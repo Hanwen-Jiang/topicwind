@@ -1,33 +1,22 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
-  Activity,
   AlertCircle,
-  Award,
   BookOpen,
   ChevronDown,
   Compass,
-  Cpu,
   Download,
   Layers,
   Loader2,
-  Radar,
   Share2,
-  ShieldCheck,
-  TrendingUp,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ThinkingLoader } from "@/components/ui/thinking-loader";
 import { Toaster, toast } from "@/components/ui/toaster";
-import { LensAuditExplorerTab } from "./components/pulse/LensAuditExplorerTab";
-import { LensLeadLagAnnualTab } from "./components/pulse/LensLeadLagAnnualTab";
 import { LensMethodologyDrawer } from "./components/pulse/LensMethodologyDrawer";
-import { LensMethodBenchmarkTab } from "./components/pulse/LensMethodBenchmarkTab";
-import { LensOverviewTab } from "./components/pulse/LensOverviewTab";
-import { LensQuadrantTab } from "./components/pulse/LensQuadrantTab";
-import { LensVenueAffinityTab } from "./components/pulse/LensVenueAffinityTab";
 import { ThreeSlotLensBar } from "./components/pulse/ThreeSlotLensBar";
+import { TopicExploreReportView } from "./components/pulse/TopicExploreReportView";
 import { TopicGalleryView } from "./components/pulse/TopicGalleryView";
 import { TopicWindLogo } from "./components/pulse/TopicWindLogo";
 import { METHOD_OVERLAY_PRESETS } from "./shared/analytics";
@@ -44,13 +33,12 @@ import { exportSlideCardPng } from "./utils/slideExport";
 const LegacyCcfaApp = lazy(() => import("./LegacyCcfaApp"));
 
 const DEFAULT_SPEC: LensQuerySpec = {
-  packId: "eeg-emotion",
-  poolId: "ccf-a",
-  topicQuery:
-    "(EEG OR electroencephalogram OR electroencephalography) AND (emotion OR affective OR valence OR arousal OR SEED OR DEAP)",
-  topicLabel: "EEG 脑电 × 情绪识别与深度学习",
-  excludeTerms: ["seizure", "epilepsy"],
-  overlayMethodId: "transformer-ssm",
+  packId: "llm-reasoning-rl",
+  poolId: "ai-core",
+  topicQuery: "",
+  topicLabel: "",
+  excludeTerms: [],
+  overlayMethodId: undefined,
   includeArxiv: true,
   windowKey: "2022-2026",
 };
@@ -143,6 +131,7 @@ export function App() {
         setActiveTab(tb);
         setViewMode("report");
         syncUrlParams("report", nextSpec, tb);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) {
         const msg = err instanceof Error ? err.message : "加载预设赛道失败";
         setErrorMsg(msg);
@@ -299,77 +288,94 @@ export function App() {
     toast.success("已生成 16:9 组会摘要卡", { description: "PNG 图片正在下载" });
   };
 
-  const reportNavTabs: { key: LensTabKey; label: string; count?: number; Icon: typeof TrendingUp }[] =
-    report
-      ? [
-          { key: "overview", label: "一页风向总览", Icon: TrendingUp },
-          {
-            key: "quadrant",
-            label: "四象限风向盘",
-            count: report.quadrantTopics.length,
-            Icon: Activity,
-          },
-          { key: "leadlag", label: "arXiv 前哨时滞", Icon: Radar },
-          {
-            key: "venues",
-            label: "选刊亲和度榜",
-            count: report.venueAffinity.length,
-            Icon: Award,
-          },
-          { key: "methods", label: "方法与基准", Icon: Cpu },
-          {
-            key: "audit",
-            label: "代表论文与口径",
-            count: report.topCitedPapers.length,
-            Icon: ShieldCheck,
-          },
-        ]
-      : [];
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const goGallery = () => {
+    setViewMode("gallery");
+    setSpec(DEFAULT_SPEC);
+    syncUrlParams("gallery", DEFAULT_SPEC, "overview");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className="min-h-screen bg-[#FAF9F5] text-slate-900">
-      {/* Editorial Top Masthead */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-[#FAF9F5]/90 backdrop-blur-md">
+      {/* Clean Trends Masthead */}
+      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#FAF9F5]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <button
               type="button"
-              onClick={() => {
-                setViewMode("gallery");
-                syncUrlParams("gallery", spec, activeTab);
-              }}
+              onClick={goGallery}
               className="rounded-lg text-left transition-opacity hover:opacity-85 focus:outline-none"
             >
               <TopicWindLogo showDomain />
             </button>
 
-            <nav className="hidden items-center gap-1 border-l border-slate-200/90 pl-4 md:flex">
+            <nav className="hidden items-center gap-1 border-l border-stone-200/90 pl-4 md:flex">
               <button
                 type="button"
-                onClick={() => {
-                  setViewMode("gallery");
-                  syncUrlParams("gallery", spec, activeTab);
-                }}
+                onClick={goGallery}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                   viewMode === "gallery"
-                    ? "bg-teal-700/10 text-teal-900 font-semibold"
-                    : "text-slate-600 hover:bg-slate-200/50 hover:text-slate-900"
+                    ? "bg-teal-700/10 font-semibold text-teal-900"
+                    : "text-slate-600 hover:bg-stone-200/50 hover:text-slate-900"
                 }`}
               >
                 <Compass className="h-3.5 w-3.5" />
                 <span>风向广场</span>
-                {cards.length > 0 && (
-                  <span className="font-mono-num rounded-full bg-white px-1.5 py-0 text-[10.5px] text-slate-600 shadow-2xs">
-                    {cards.length}
-                  </span>
-                )}
               </button>
+
+              {viewMode === "gallery" ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection("section-tracks")}
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
+                  >
+                    全部赛道 ({cards.length || 16})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection("section-pools")}
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
+                  >
+                    刊会底座 ({pools.length || 15})
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection("section-timeline")}
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
+                  >
+                    趋势主曲线
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection("section-breakdown")}
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
+                  >
+                    细分与选刊
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection("section-papers")}
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
+                  >
+                    论文与口径
+                  </button>
+                </>
+              )}
 
               <div className="relative" ref={shortcutsRef}>
                 <button
                   type="button"
                   onClick={() => setShortcutsOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-200/50 hover:text-slate-900"
+                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
                 >
                   <span>精选速达</span>
                   <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
@@ -400,10 +406,10 @@ export function App() {
                   setLegacyMode(true);
                   syncUrlParams(viewMode, spec, activeTab, true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-200/50 hover:text-slate-900"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
               >
                 <Layers className="h-3.5 w-3.5" />
-                <span>R11 脑电专刊</span>
+                <span>R11 专刊</span>
               </button>
             </nav>
           </div>
@@ -463,50 +469,54 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Content Workspace */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        {pools.length > 0 && (
-          <ThreeSlotLensBar
-            pools={pools}
-            spec={spec}
-            loading={loading}
-            onRunQuery={(nextSpec) => runLiveQuery(nextSpec)}
-            showQuickTry={viewMode === "gallery"}
-            onSelectPack={(packId) => loadStaticPack(packId)}
-          />
-        )}
+      {/* Main Views */}
+      {viewMode === "gallery" || !report ? (
+        <main>
+          {(errorMsg || loading) && (
+            <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+              {errorMsg && (
+                <div className="mb-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                  <span>{errorMsg}</span>
+                </div>
+              )}
+              {loading && (
+                <div className="mb-3 flex justify-center">
+                  <ThinkingLoader
+                    phases={[
+                      "编译 OpenAlex 安全检索式",
+                      "挂载所选刊会去重分母表",
+                      "并发聚合逐年渗透率与四象限",
+                      "对比 arXiv 预印本前哨时滞",
+                    ]}
+                    interval={1100}
+                  />
+                </div>
+              )}
+            </div>
+          )}
 
-        {errorMsg && (
-          <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-
-        {loading && (
-          <div className="mb-5 flex justify-center">
-            <ThinkingLoader
-              phases={[
-                "编译 OpenAlex 安全检索式",
-                "挂载所选刊会去重分母表",
-                "并发聚合逐年渗透率与四象限",
-                "对比 arXiv 预印本前哨时滞",
-              ]}
-              interval={1100}
-            />
-          </div>
-        )}
-
-        {viewMode === "gallery" || !report ? (
           <TopicGalleryView
             cards={cards}
             pools={pools}
+            heroSearchBar={
+              pools.length > 0 ? (
+                <ThreeSlotLensBar
+                  variant="hero"
+                  pools={pools}
+                  spec={spec}
+                  loading={loading}
+                  onRunQuery={(nextSpec) => runLiveQuery(nextSpec)}
+                  onSelectPack={(packId) => loadStaticPack(packId)}
+                />
+              ) : null
+            }
             onSelectPack={(packId) => loadStaticPack(packId)}
             onSelectPoolPreset={(poolId) => {
               setSpec((prev) => ({ ...prev, poolId, packId: undefined }));
               window.scrollTo({ top: 0, behavior: "smooth" });
-              toast.info("已切换学科底座池", {
-                description: "请在上方输入研究方向关键词后点击「测风向」",
+              toast.info("已选中底座池", {
+                description: "请在顶部搜索框输入英文研究方向关键词后点击「探索趋势」",
               });
             }}
             onOpenLegacyCcfa={() => {
@@ -514,157 +524,94 @@ export function App() {
               syncUrlParams(viewMode, spec, activeTab, true);
             }}
           />
-        ) : (
-          <div className="space-y-6">
-            {/* Report Title Strip + High-Clarity Pill Navigation */}
-            <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setViewMode("gallery");
-                      syncUrlParams("gallery", spec, activeTab);
-                    }}
-                    className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 transition hover:bg-slate-200 hover:text-slate-900"
-                  >
-                    ← 返回广场
-                  </button>
-                  <h1 className="font-editorial truncate text-xl font-semibold text-slate-950 sm:text-2xl">
-                    {report.query.topicLabel || report.query.topicQuery}
-                  </h1>
-                  <Badge tone={report.mode === "static_pack" ? "neutral" : "info"} dot>
-                    {report.mode === "static_pack"
-                      ? `${report.poolMeta.shortName} · 预聚合`
-                      : `${report.poolMeta.shortName} · ${report.cacheStatus || "LIVE"}`}
-                  </Badge>
-                </div>
+        </main>
+      ) : (
+        <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+          {pools.length > 0 && (
+            <ThreeSlotLensBar
+              variant="explore"
+              pools={pools}
+              spec={spec}
+              loading={loading}
+              onRunQuery={(nextSpec) => runLiveQuery(nextSpec)}
+              onBackToGallery={goGallery}
+            />
+          )}
 
-                <span className="font-mono-num text-[11px] text-slate-400">
-                  窗口 {windowKey} · 生成于 {report.generatedAt}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
-                {reportNavTabs.map((tb) => {
-                  const IconComp = tb.Icon;
-                  const active = activeTab === tb.key;
-                  return (
-                    <button
-                      key={tb.key}
-                      type="button"
-                      onClick={() => {
-                        setActiveTab(tb.key);
-                        syncUrlParams("report", spec, tb.key);
-                      }}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                        active
-                          ? "bg-teal-700 text-white shadow-2xs"
-                          : "bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                      }`}
-                    >
-                      <IconComp className="h-3.5 w-3.5" />
-                      <span>{tb.label}</span>
-                      {tb.count !== undefined && (
-                        <span
-                          className={`font-mono-num rounded-full px-1.5 py-0 text-[10.5px] ${
-                            active ? "bg-white/20 text-white" : "bg-slate-200/70 text-slate-600"
-                          }`}
-                        >
-                          {tb.count}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+          {errorMsg && (
+            <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+              <span>{errorMsg}</span>
             </div>
+          )}
 
-            {activeTab === "overview" && (
-              <LensOverviewTab
-                report={report}
-                windowKey={windowKey}
-                onNavigateTab={(tb) => {
-                  setActiveTab(tb);
-                  syncUrlParams("report", spec, tb);
-                }}
-                onOpenLegacyCcfa={() => {
-                  setLegacyMode(true);
-                  syncUrlParams(viewMode, spec, activeTab, true);
-                }}
+          {loading && (
+            <div className="mb-5 flex justify-center">
+              <ThinkingLoader
+                phases={[
+                  "编译 OpenAlex 安全检索式",
+                  "挂载所选刊会去重分母表",
+                  "并发聚合逐年渗透率与四象限",
+                  "对比 arXiv 预印本前哨时滞",
+                ]}
+                interval={1100}
               />
-            )}
-            {activeTab === "quadrant" && (
-              <LensQuadrantTab
-                report={report}
-                onDrillTopic={(topicName) =>
-                  runLiveQuery(
-                    {
-                      ...spec,
-                      packId: undefined,
-                      topicQuery: `"${topicName}"`,
-                      topicLabel: topicName,
-                    },
-                    "overview"
-                  )
-                }
-              />
-            )}
-            {activeTab === "leadlag" && (
-              <LensLeadLagAnnualTab
-                report={report}
-                windowKey={windowKey}
-                onEnableArxivAndRun={() =>
-                  runLiveQuery({ ...spec, packId: undefined, includeArxiv: true }, "leadlag")
-                }
-              />
-            )}
-            {activeTab === "methods" && (
-              <LensMethodBenchmarkTab
-                report={report}
-                onApplyOverlayMethod={(methodId) => {
-                  const preset = METHOD_OVERLAY_PRESETS.find((m) => m.id === methodId);
-                  runLiveQuery(
-                    {
-                      ...spec,
-                      packId: undefined,
-                      overlayMethodId: methodId,
-                      overlayQuery: preset?.query,
-                    },
-                    "overview"
-                  );
-                }}
-              />
-            )}
-            {activeTab === "venues" && <LensVenueAffinityTab report={report} />}
-            {activeTab === "audit" && (
-              <LensAuditExplorerTab
-                report={report}
-                onAddExclusionAndRun={(term) => {
-                  const nextEx = Array.from(new Set([...spec.excludeTerms, term])).slice(0, 6);
-                  runLiveQuery(
-                    { ...spec, packId: undefined, excludeTerms: nextEx },
-                    "audit"
-                  );
-                }}
-              />
-            )}
-          </div>
-        )}
+            </div>
+          )}
 
-        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-5 text-xs text-slate-400">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-600">TopicWind · 知风</span>
-            <span>(topicwind.com)</span>
-            <span>·</span>
-            <span>学术趋势透镜</span>
-          </div>
-          <div>
-            文献元数据源自 OpenAlex · 运行于 Cloudflare Workers 全球边缘节点 · 基线更新{" "}
-            {catalog?.generatedAt || "—"}
-          </div>
-        </footer>
-      </main>
+          <TopicExploreReportView
+            report={report}
+            windowKey={windowKey}
+            onDrillTopic={(topicName) =>
+              runLiveQuery(
+                {
+                  ...spec,
+                  packId: undefined,
+                  topicQuery: `"${topicName}"`,
+                  topicLabel: topicName,
+                },
+                "overview"
+              )
+            }
+            onEnableArxivAndRun={() =>
+              runLiveQuery({ ...spec, packId: undefined, includeArxiv: true }, "leadlag")
+            }
+            onApplyOverlayMethod={(methodId) => {
+              const preset = METHOD_OVERLAY_PRESETS.find((m) => m.id === methodId);
+              runLiveQuery(
+                {
+                  ...spec,
+                  packId: undefined,
+                  overlayMethodId: methodId,
+                  overlayQuery: preset?.query,
+                },
+                "overview"
+              );
+            }}
+            onAddExclusionAndRun={(term) => {
+              const nextEx = Array.from(new Set([...spec.excludeTerms, term])).slice(0, 6);
+              runLiveQuery({ ...spec, packId: undefined, excludeTerms: nextEx }, "audit");
+            }}
+            onOpenLegacyCcfa={() => {
+              setLegacyMode(true);
+              syncUrlParams(viewMode, spec, activeTab, true);
+            }}
+          />
+        </main>
+      )}
+
+      <footer className="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-stone-200/80 px-4 py-6 text-xs text-slate-400 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-slate-600">TopicWind · 知风</span>
+          <span>(topicwind.com)</span>
+          <span>·</span>
+          <span>跨学科科研趋势与顶会风向雷达</span>
+        </div>
+        <div>
+          文献元数据源自 OpenAlex · 运行于 Cloudflare Workers 全球边缘节点 · 基线更新{" "}
+          {catalog?.generatedAt || "—"}
+        </div>
+      </footer>
 
       <LensMethodologyDrawer
         open={methodologyOpen}
