@@ -1,35 +1,5 @@
 [
   {
-    "packId": "eeg-emotion",
-    "category": "cs_ai",
-    "categoryLabel": "计算机与 AI",
-    "poolId": "ccf-a",
-    "poolShortName": "CCF-A 全集",
-    "title": "EEG 脑电 × 情绪识别与深度学习",
-    "subtitle": "CCF-A 顶会标杆深度包（含完整 R11 正交家族与数据集审计入口）",
-    "topicQuery": "(EEG OR electroencephalogram OR electroencephalography) AND (emotion OR affective OR valence OR arousal OR SEED OR DEAP)",
-    "excludeTerms": [
-      "seizure",
-      "epilepsy"
-    ],
-    "overlayMethodId": "transformer-ssm",
-    "includeArxiv": true,
-    "totalHitsRecent": 95,
-    "sharePctRecent": 0.05,
-    "cagrFullYearsPct": 28.1,
-    "yoyLatestFullPct": 16.7,
-    "quadrantBadge": "breakout",
-    "sparkline": [
-      8,
-      10,
-      10,
-      18,
-      21
-    ],
-    "highlightTag": "标杆深度包 · 含 R11 8Tab",
-    "hasLegacyEegDeepDive": true
-  },
-  {
     "packId": "llm-reasoning-rl",
     "category": "cs_ai",
     "categoryLabel": "计算机与 AI",

@@ -65,7 +65,7 @@ export const METHOD_OVERLAY_PRESETS: MethodOverlayPreset[] = [
     group: "ai_computing",
     label: "图神经与拓扑几何计算 (GNN / Topology)",
     shortLabel: "GNN / Topology",
-    query: '("graph neural" OR GNN OR "persistent homology" OR "hodge")',
+    query: '("graph neural" OR GNN OR "persistent homology" OR "geometric deep learning")',
     patterns: ["graph neural", "gnn", "gcn", "topolog", "manifold", "hypergraph"],
   },
   {

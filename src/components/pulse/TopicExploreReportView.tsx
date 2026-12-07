@@ -77,7 +77,6 @@ interface TopicExploreReportViewProps {
   onEnableArxivAndRun: () => void;
   onApplyOverlayMethod: (methodId: string) => void;
   onAddExclusionAndRun: (term: string) => void;
-  onOpenLegacyCcfa: () => void;
 }
 
 type TimelineMode = "share" | "volume" | "arxiv";
@@ -172,7 +171,6 @@ export function TopicExploreReportView({
   onEnableArxivAndRun,
   onApplyOverlayMethod,
   onAddExclusionAndRun,
-  onOpenLegacyCcfa,
 }: TopicExploreReportViewProps) {
   const { lang, isEn } = useI18n();
   const [timelineMode, setTimelineMode] = useState<TimelineMode>("share");
@@ -340,16 +338,6 @@ export function TopicExploreReportView({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {report.hasLegacyEegDeepDive && (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  icon={<Layers className="h-3.5 w-3.5" />}
-                  onClick={onOpenLegacyCcfa}
-                >
-                  {isEn ? "Open R11 EEG Special" : "打开 R11 脑电深度专刊"}
-                </Button>
-              )}
               <span className="font-mono-num text-[11px] text-neutral-400">
                 {report.mode === "static_pack"
                   ? isEn

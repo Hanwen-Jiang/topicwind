@@ -40,7 +40,7 @@ const QUICK_TRY_EXAMPLES = [
   { packId: "spatial-single-cell", labelZh: "空间单细胞组学" },
   { packId: "perovskite-solid-battery", labelZh: "钙钛矿与固态电池" },
   { packId: "ai4science-protein", labelZh: "AI 蛋白设计" },
-  { packId: "eeg-emotion", labelZh: "脑电情绪识别" },
+  { packId: "quantum-error-computing", labelZh: "量子纠错计算" },
 ];
 
 export function ThreeSlotLensBar({
@@ -489,7 +489,7 @@ export function ThreeSlotLensBar({
                 value={excludeTerms}
                 onChange={setExcludeTerms}
                 max={6}
-                placeholder={isEn ? "Type term & press Enter, e.g. seizure" : "输入词按回车，如 seizure"}
+                placeholder={isEn ? "Type term & press Enter, e.g. survey" : "输入词按回车，如 survey"}
               />
 
               <div className="pt-1">

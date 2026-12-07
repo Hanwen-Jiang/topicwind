@@ -126,9 +126,9 @@ export const PACK_EN_MAP: Record<
 > = {
   "eeg-emotion": {
     title: "EEG Affective Computing & Deep Learning",
-    shortPill: "EEG Emotion · R11",
-    subtitle: "CCF-A flagship benchmark pack with full R11 orthogonal taxonomy & dataset audit",
-    highlightTag: "Flagship Pack · R11 8-Tab",
+    shortPill: "EEG Affective AI",
+    subtitle: "Physiological emotion recognition & multimodal affective decoding across CCF-A venues",
+    highlightTag: "Affective BCI",
   },
   "llm-reasoning-rl": {
     title: "LLM Reasoning & RL Fine-Tuning (CoT & RLHF)",

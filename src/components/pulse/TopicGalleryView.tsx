@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { ArrowUpRight, Compass, Flame, Layers, TrendingUp } from "lucide-react";
+import { ArrowUpRight, Compass, Flame, TrendingUp } from "lucide-react";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -27,7 +27,6 @@ interface TopicGalleryViewProps {
   heroSearchBar: ReactNode;
   onSelectPack: (packId: string) => void;
   onSelectPoolPreset: (poolId: string) => void;
-  onOpenLegacyCcfa: () => void;
 }
 
 type SortKey = "yoy" | "share" | "volume";
@@ -54,7 +53,6 @@ export function TopicGalleryView({
   heroSearchBar,
   onSelectPack,
   onSelectPoolPreset,
-  onOpenLegacyCcfa,
 }: TopicGalleryViewProps) {
   const { lang, isEn } = useI18n();
   const [cat, setCat] = useState<GalleryCategoryKey>("all");
@@ -198,11 +196,20 @@ export function TopicGalleryView({
 
             <button
               type="button"
-              onClick={onOpenLegacyCcfa}
+              onClick={() => {
+                document.getElementById("section-pools")?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "start",
+                });
+              }}
               className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-medium text-white transition hover:border-teal-400 hover:bg-teal-600 hover:text-white sm:self-auto"
             >
-              <Layers className="h-3.5 w-3.5" />
-              <span>{isEn ? "CCF-A × EEG R11 Special" : "CCF-A × EEG R11 专刊"}</span>
+              <Compass className="h-3.5 w-3.5" />
+              <span>
+                {isEn
+                  ? `Browse ${localizedPools.length || 15} Baseline Pools`
+                  : `浏览 ${localizedPools.length || 15} 个学科底座池`}
+              </span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>

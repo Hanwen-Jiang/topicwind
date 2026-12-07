@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
   BookOpen,
@@ -6,8 +6,6 @@ import {
   Compass,
   Download,
   Languages,
-  Layers,
-  Loader2,
   Share2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -33,8 +31,6 @@ import type {
 } from "./types/lens";
 import { exportSlideCardPng } from "./utils/slideExport";
 
-const LegacyCcfaApp = lazy(() => import("./LegacyCcfaApp"));
-
 const DEFAULT_SPEC: LensQuerySpec = {
   packId: "llm-reasoning-rl",
   poolId: "ai-core",
@@ -53,15 +49,12 @@ const FEATURED_SHORTCUTS = [
   { labelZh: "空间单细胞 · CNS", labelEn: "Spatial Single-Cell", packId: "spatial-single-cell", poolZh: "CNS 顶刊", poolEn: "CNS Flagships" },
   { labelZh: "钙钛矿与固态电池", labelEn: "Perovskite & Batteries", packId: "perovskite-solid-battery", poolZh: "物理材料化学", poolEn: "Phys & Materials" },
   { labelZh: "AI 蛋白设计", labelEn: "AI Protein Design", packId: "ai4science-protein", poolZh: "AI × 生命", poolEn: "AI × Biology" },
-  { labelZh: "脑电情绪 · R11", labelEn: "EEG Emotion · R11", packId: "eeg-emotion", poolZh: "CCF-A", poolEn: "CCF-A Full" },
+  { labelZh: "量子纠错与容错计算", labelEn: "Quantum Error Correction", packId: "quantum-error-computing", poolZh: "数理全库", poolEn: "Physics & Math" },
+  { labelZh: "生成式 AI 劳动经济", labelEn: "GenAI Labor Economics", packId: "genai-econ-labor", poolZh: "经管顶刊", poolEn: "Econ Flagships" },
 ];
 
 export function App() {
   const { lang, isEn, toggleLang } = useI18n();
-  const [legacyMode, setLegacyMode] = useState<boolean>(() => {
-    const sp = new URLSearchParams(window.location.search);
-    return sp.get("legacy") === "r11";
-  });
 
   const [catalog, setCatalog] = useState<VenueBaselineCatalog | null>(null);
   const [cards, setCards] = useState<CuratedPackCardMeta[]>([]);
@@ -87,7 +80,7 @@ export function App() {
   }, []);
 
   const syncUrlParams = useCallback(
-    (nextView: "gallery" | "report", nextSpec: LensQuerySpec, nextTab: LensTabKey, isLegacy = false) => {
+    (nextView: "gallery" | "report", nextSpec: LensQuerySpec, nextTab: LensTabKey) => {
       const url = new URL(window.location.href);
       const currentUrlLang = url.searchParams.get("lang");
       url.search = "";
@@ -96,9 +89,7 @@ export function App() {
       } else {
         url.searchParams.set("lang", lang);
       }
-      if (isLegacy) {
-        url.searchParams.set("legacy", "r11");
-      } else if (nextView === "report") {
+      if (nextView === "report") {
         if (nextSpec.packId) {
           url.searchParams.set("pack", nextSpec.packId);
         } else {
@@ -247,7 +238,7 @@ export function App() {
           const preset = METHOD_OVERLAY_PRESETS.find((m) => m.id === ovId);
           await runLiveQuery(
             {
-              poolId: sp.get("pool") || "ccf-a",
+              poolId: sp.get("pool") || "ai-core",
               topicQuery: qParam,
               excludeTerms: ex,
               overlayMethodId: ovId,
@@ -275,26 +266,6 @@ export function App() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  if (legacyMode) {
-    return (
-      <Suspense
-        fallback={
-          <div className="flex min-h-screen items-center justify-center bg-white text-sm text-neutral-600">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin text-teal-700" />
-            {isEn ? "Loading CCF-A × EEG R11 Special Issue..." : "正在加载 CCF-A × EEG R11 完整专题..."}
-          </div>
-        }
-      >
-        <LegacyCcfaApp
-          onBackToFieldPulse={() => {
-            setLegacyMode(false);
-            syncUrlParams(viewMode, spec, activeTab, false);
-          }}
-        />
-      </Suspense>
-    );
-  }
 
   const pools = catalog?.pools || [];
 
@@ -366,7 +337,7 @@ export function App() {
                     onClick={() => scrollToSection("section-tracks")}
                     className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                   >
-                    {isEn ? `Topics (${cards.length || 16})` : `全部赛道 (${cards.length || 16})`}
+                    {isEn ? `Topics (${cards.length || 15})` : `全部赛道 (${cards.length || 15})`}
                   </button>
                   <button
                     type="button"
@@ -432,18 +403,6 @@ export function App() {
                   </div>
                 )}
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setLegacyMode(true);
-                  syncUrlParams(viewMode, spec, activeTab, true);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
-              >
-                <Layers className="h-3.5 w-3.5" />
-                <span>{isEn ? "R11 Special" : "R11 专刊"}</span>
-              </button>
             </nav>
           </div>
 
@@ -608,10 +567,6 @@ export function App() {
                   : "请在顶部搜索框输入英文研究方向关键词后点击「探索趋势」",
               });
             }}
-            onOpenLegacyCcfa={() => {
-              setLegacyMode(true);
-              syncUrlParams(viewMode, spec, activeTab, true);
-            }}
           />
         </main>
       ) : (
@@ -689,10 +644,6 @@ export function App() {
             onAddExclusionAndRun={(term) => {
               const nextEx = Array.from(new Set([...spec.excludeTerms, term])).slice(0, 6);
               runLiveQuery({ ...spec, packId: undefined, excludeTerms: nextEx }, "audit");
-            }}
-            onOpenLegacyCcfa={() => {
-              setLegacyMode(true);
-              syncUrlParams(viewMode, spec, activeTab, true);
             }}
           />
         </main>
