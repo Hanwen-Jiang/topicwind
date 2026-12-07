@@ -93,7 +93,8 @@ interface Particle {
   velocity: { x: number; y: number };
   life: number;
   maxLife: number;
-  primary: boolean;
+  variant: number;
+  hueJitter: number;
 }
 
 export const FluidParticlesBackground = ({
@@ -134,11 +135,13 @@ export const FluidParticlesBackground = ({
       velocity: { x: 0, y: 0 },
       life: Math.random() * 110,
       maxLife: 100 + Math.random() * 60,
-      primary: i % 3 !== 0,
+      variant: i % 12,
+      hueJitter: (Math.random() - 0.5) * 10,
     }));
 
     let rafId = 0;
     let inView = true;
+    const isDark = theme === "dark";
 
     const animate = () => {
       if (!inView) {
@@ -174,15 +177,29 @@ export const FluidParticlesBackground = ({
         if (particle.y < 0) particle.y = height;
         if (particle.y > height) particle.y = 0;
 
-        // Strictly black-to-white grayscale particles
-        if (theme === "dark") {
-          ctx.fillStyle = particle.primary
-            ? `rgba(255, 255, 255, ${opacity * 0.75})`
-            : `rgba(163, 163, 163, ${opacity * 0.5})`;
+        const flowShift = Math.sin(t * 14 + n * Math.PI) * 10;
+        if (particle.variant < 5) {
+          ctx.fillStyle = isDark
+            ? `rgba(226, 232, 240, ${(opacity * 0.52).toFixed(3)})`
+            : `rgba(30, 41, 59, ${(opacity * 0.44).toFixed(3)})`;
+        } else if (particle.variant < 9) {
+          const hue = (169 + flowShift + particle.hueJitter).toFixed(1);
+          const sat = isDark ? 58 : 52;
+          const light = isDark ? 62 : 37;
+          const alpha = (opacity * (isDark ? 0.78 : 0.68)).toFixed(3);
+          ctx.fillStyle = `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`;
+        } else if (particle.variant === 9 || particle.variant === 10) {
+          const hue = (196 + flowShift + particle.hueJitter).toFixed(1);
+          const sat = isDark ? 56 : 50;
+          const light = isDark ? 65 : 40;
+          const alpha = (opacity * (isDark ? 0.72 : 0.62)).toFixed(3);
+          ctx.fillStyle = `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`;
         } else {
-          ctx.fillStyle = particle.primary
-            ? `rgba(15, 15, 15, ${opacity * 0.65})`
-            : `rgba(82, 82, 82, ${opacity * 0.45})`;
+          const hue = (38 + flowShift * 0.6).toFixed(1);
+          const sat = isDark ? 60 : 54;
+          const light = isDark ? 66 : 44;
+          const alpha = (opacity * (isDark ? 0.66 : 0.56)).toFixed(3);
+          ctx.fillStyle = `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`;
         }
 
         ctx.beginPath();
@@ -213,12 +230,14 @@ export const FluidParticlesBackground = ({
     };
   }, [particleCount, noiseIntensity, particleSize.min, particleSize.max, theme, noise]);
 
+  const hasCustomBg = Boolean(className && /\bbg-/.test(className));
+
   return (
     <div
       ref={containerRef}
       className={cn(
         "relative h-full w-full overflow-hidden",
-        theme === "dark" ? "bg-[#0A0A0A]" : "bg-white",
+        !hasCustomBg && (theme === "dark" ? "bg-[#0A0A0A]" : "bg-white"),
         className
       )}
     >

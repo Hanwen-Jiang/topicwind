@@ -19,6 +19,8 @@ class Particle {
   originalY: number;
   influence: number;
   neighbors: Particle[];
+  phase: number;
+  band: number;
 
   constructor(x: number, y: number, order: boolean) {
     this.x = x;
@@ -33,6 +35,8 @@ class Particle {
     };
     this.influence = 0;
     this.neighbors = [];
+    this.phase = Math.random() * Math.PI * 2;
+    this.band = Math.floor(Math.random() * 20);
   }
 
   update(width: number, height: number) {
@@ -67,10 +71,35 @@ class Particle {
     }
   }
 
-  draw(ctx: CanvasRenderingContext2D, baseRgb: string, accentRgb: string) {
-    const alpha = this.order ? 0.85 - this.influence * 0.45 : 0.88;
-    const rgb = this.order ? baseRgb : accentRgb;
-    ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+  getColor(time: number, isDark: boolean, alpha: number): string {
+    if (this.order) {
+      const hue = (184 - this.influence * 12).toFixed(1);
+      const sat = Math.round(10 + this.influence * 48);
+      const light = isDark
+        ? Math.round(86 - this.influence * 22)
+        : Math.round(16 + this.influence * 22);
+      return `hsla(${hue}, ${sat}%, ${light}%, ${alpha.toFixed(3)})`;
+    }
+
+    const wave = Math.sin(time * 0.02 + this.phase);
+    let hue = 170 + wave * 12;
+    let sat = isDark ? 56 : 50;
+    let light = isDark ? 62 : 37;
+    if (this.band >= 11 && this.band < 17) {
+      hue = 195 + wave * 10;
+      sat = isDark ? 54 : 48;
+      light = isDark ? 65 : 40;
+    } else if (this.band >= 17) {
+      hue = 38 + wave * 7;
+      sat = isDark ? 58 : 52;
+      light = isDark ? 66 : 44;
+    }
+    return `hsla(${hue.toFixed(1)}, ${sat}%, ${light}%, ${alpha.toFixed(3)})`;
+  }
+
+  draw(ctx: CanvasRenderingContext2D, time: number, isDark: boolean) {
+    const alpha = this.order ? 0.85 - this.influence * 0.42 : 0.88;
+    ctx.fillStyle = this.getColor(time, isDark, alpha);
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
     ctx.fill();
@@ -142,14 +171,14 @@ export function Entropy({
     let time = 0;
     let animationId = 0;
     let inView = true;
+    const isDark = theme === "dark";
 
-    // Strictly black-to-white grayscale palette
-    const baseRgb = theme === "dark" ? "255, 255, 255" : "15, 15, 15";
-    const accentRgb = theme === "dark" ? "185, 185, 185" : "95, 95, 95";
-    const dividerColor =
-      theme === "dark" ? "rgba(255, 255, 255, 0.18)" : "rgba(0, 0, 0, 0.14)";
-    const labelColor =
-      theme === "dark" ? "rgba(255, 255, 255, 0.65)" : "rgba(23, 23, 23, 0.65)";
+    const dividerColor = isDark
+      ? "rgba(45, 212, 191, 0.22)"
+      : "rgba(13, 148, 136, 0.18)";
+    const labelColor = isDark
+      ? "rgba(255, 255, 255, 0.65)"
+      : "rgba(23, 23, 23, 0.65)";
 
     const animate = () => {
       if (!inView) {
@@ -161,12 +190,12 @@ export function Entropy({
 
       for (const p of particles) {
         p.update(width, height);
-        p.draw(ctx, baseRgb, accentRgb);
+        p.draw(ctx, time, isDark);
         for (const nb of p.neighbors) {
           const distance = Math.hypot(p.x - nb.x, p.y - nb.y);
           if (distance < 48) {
-            const alpha = 0.22 * (1 - distance / 48);
-            ctx.strokeStyle = `rgba(${p.order ? baseRgb : accentRgb}, ${alpha.toFixed(3)})`;
+            const alpha = 0.24 * (1 - distance / 48);
+            ctx.strokeStyle = p.getColor(time, isDark, alpha);
             ctx.lineWidth = 0.75;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
@@ -230,10 +259,12 @@ export function Entropy({
     };
   }, [size, theme, showCaptions]);
 
+  const hasCustomBg = Boolean(className && /\bbg-/.test(className));
+
   return (
     <div
       ref={containerRef}
-      className={`relative overflow-hidden ${theme === "dark" ? "bg-[#0A0A0A]" : "bg-[#F5F5F5]"} ${className}`}
+      className={`relative overflow-hidden ${hasCustomBg ? "" : "bg-transparent"} ${className}`}
       style={size ? { width: size, height: size } : { width: "100%", height: "100%" }}
     >
       <canvas ref={canvasRef} className="block h-full w-full" />

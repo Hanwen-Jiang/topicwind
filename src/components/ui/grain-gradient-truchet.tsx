@@ -248,7 +248,14 @@ void main() {
 }
 `;
 
-export type ShaderPalette = "mono-light" | "mono-dark" | "obsidian-wind" | "paper-breeze" | "truchet-original";
+export type ShaderPalette =
+  | "mono-light"
+  | "mono-dark"
+  | "breeze-light"
+  | "breeze-dark"
+  | "obsidian-wind"
+  | "paper-breeze"
+  | "truchet-original";
 
 const PALETTES: Record<
   ShaderPalette,
@@ -259,6 +266,9 @@ const PALETTES: Record<
     grain: number;
     vignette: number;
     timeScale: number;
+    colorCount?: number;
+    hueSwing?: number;
+    drift?: number;
   }
 > = {
   "mono-light": {
@@ -294,6 +304,46 @@ const PALETTES: Record<
     grain: 0.09,
     vignette: 0.16,
     timeScale: 0.42,
+  },
+  "breeze-light": {
+    colors: [
+      [1.0, 1.0, 1.0],
+      [0.895, 0.966, 0.955],
+      [0.994, 0.996, 0.996],
+      [0.905, 0.948, 0.982],
+      [0.984, 0.958, 0.916],
+      [1.0, 1.0, 1.0],
+      [1.0, 1.0, 1.0],
+      [1.0, 1.0, 1.0],
+    ],
+    colorCount: 5,
+    oklab: 1.0,
+    saturation: 0.85,
+    grain: 0.058,
+    vignette: 0.0,
+    timeScale: 0.36,
+    hueSwing: 0.16,
+    drift: 0.14,
+  },
+  "breeze-dark": {
+    colors: [
+      [0.008, 0.01, 0.012],
+      [0.032, 0.142, 0.132],
+      [0.016, 0.019, 0.021],
+      [0.035, 0.104, 0.162],
+      [0.128, 0.094, 0.044],
+      [0.012, 0.014, 0.016],
+      [0.012, 0.014, 0.016],
+      [0.012, 0.014, 0.016],
+    ],
+    colorCount: 5,
+    oklab: 1.0,
+    saturation: 0.88,
+    grain: 0.075,
+    vignette: 0.14,
+    timeScale: 0.4,
+    hueSwing: 0.14,
+    drift: 0.14,
   },
   "obsidian-wind": {
     colors: [
@@ -375,7 +425,7 @@ const pendingContextReleases = new WeakMap<HTMLCanvasElement, number>();
 
 export function ShaderBackground({
   className,
-  palette = "mono-light",
+  palette = "breeze-light",
   timeScale,
 }: {
   className?: string;
@@ -387,7 +437,7 @@ export function ShaderBackground({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const preset = PALETTES[palette] || PALETTES["mono-light"];
+    const preset = PALETTES[palette] || PALETTES["breeze-light"];
     const effectiveTimeScale = timeScale ?? preset.timeScale;
 
     const pendingRelease = pendingContextReleases.get(canvas);
@@ -461,7 +511,7 @@ export function ShaderBackground({
       uni.transform,
       BASE_UNIFORMS.seed,
       BASE_UNIFORMS.rotate,
-      BASE_UNIFORMS.drift,
+      preset.drift ?? BASE_UNIFORMS.drift,
       preset.oklab
     );
     glCtx.uniform4f(
@@ -478,7 +528,9 @@ export function ShaderBackground({
     let inView = true;
     let disposed = false;
     const start = performance.now();
-    const timeAnimated = Math.abs(effectiveTimeScale) > 0.0001;
+    const effectiveColorCount = preset.colorCount ?? BASE_UNIFORMS.colorCount;
+    const hueSwing = preset.hueSwing ?? 0;
+    const timeAnimated = Math.abs(effectiveTimeScale) > 0.0001 || hueSwing > 0.0001;
 
     const resizeCanvas = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -535,13 +587,23 @@ export function ShaderBackground({
       raf = 0;
       if (disposed || !visible || !inView) return;
       resizeCanvas();
+      const elapsedSec = (now - start) / 1000;
       glCtx.uniform4f(
         uni.scene,
         canvas!.width,
         canvas!.height,
-        ((now - start) / 1000) * effectiveTimeScale,
-        BASE_UNIFORMS.colorCount
+        elapsedSec * effectiveTimeScale,
+        effectiveColorCount
       );
+      if (hueSwing > 0.0001) {
+        glCtx.uniform4f(
+          uni.finish,
+          BASE_UNIFORMS.hue + Math.sin(elapsedSec * 0.22) * hueSwing,
+          preset.vignette,
+          BASE_UNIFORMS.blur,
+          preset.grain
+        );
+      }
       glCtx.uniform4f(uni.space, BASE_UNIFORMS.offsetX, BASE_UNIFORMS.offsetY, 0, 0);
       glCtx.uniform4f(
         uni.cursor,

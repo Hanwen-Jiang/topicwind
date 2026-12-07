@@ -370,14 +370,14 @@ export function TopicExploreReportView({
 
   return (
     <div className="space-y-6 pb-8">
-      {/* BLOCK 1 (ABOVE THE FOLD): Hero Trajectory Card with Monochrome Paper Grain + Fluid + Polar Vortex */}
+      {/* BLOCK 1 (ABOVE THE FOLD): Hero Trajectory Card with Subtle Dynamic Paper Grain + Fluid + Polar Vortex */}
       <section
         id="section-timeline"
         className="relative z-10 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_2px_16px_-8px_rgba(0,0,0,0.08)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-[0_6px_28px_-10px_rgba(0,0,0,0.75)]"
       >
-        {/* Monochrome Paper Grain + Simplex Fluid streamlines seamlessly integrated behind header */}
+        {/* Subtle Dynamic Paper Grain + Simplex Fluid streamlines seamlessly integrated behind header */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-36 opacity-55">
-          <ShaderBackground palette={isDark ? "mono-dark" : "mono-light"} timeScale={0.28} className="h-full w-full" />
+          <ShaderBackground palette={isDark ? "breeze-dark" : "breeze-light"} timeScale={0.28} className="h-full w-full" />
           <div className="absolute inset-0 opacity-45">
             <FluidParticlesBackground
               particleCount={95}
@@ -443,7 +443,7 @@ export function TopicExploreReportView({
             </div>
           </div>
 
-          {/* 3 Giant Inline Headline Metrics + Verdict with subtle right-edge Monochrome Polar Vortex */}
+          {/* 3 Giant Inline Headline Metrics + Verdict with subtle right-edge Dynamic Polar Vortex */}
           <div className="relative overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900">
             <div className="pointer-events-none absolute inset-y-0 right-0 w-44 opacity-25">
               <VortexCanvas theme={isDark ? "dark" : "light"} expressionIndex={1} className="h-full w-full" />

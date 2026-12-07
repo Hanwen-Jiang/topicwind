@@ -139,12 +139,12 @@ export function TopicGalleryView({
 
   return (
     <div className="space-y-9 pb-10">
-      {/* Zone A: Pure Achromatic Monochrome Search Hero (Paper Grain Shader + Simplex Fluid Wind) */}
+      {/* Zone A: Pure White/Black Search Hero with Subtle Dynamic Wind-Breeze Paper Grain & Simplex Fluid */}
       <section className="relative z-30 border-b border-neutral-200/90 bg-white dark:border-neutral-800 dark:bg-black">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute inset-0 opacity-80">
             <ShaderBackground
-              palette={isDark ? "mono-dark" : "mono-light"}
+              palette={isDark ? "breeze-dark" : "breeze-light"}
               timeScale={0.38}
               className="h-full w-full"
             />
@@ -184,7 +184,7 @@ export function TopicGalleryView({
 
       {/* Main Discovery Container */}
       <div className="relative z-10 mx-auto max-w-7xl space-y-9 px-4 sm:px-6 lg:px-8">
-        {/* Zone B: Pure Black Architectural Obsidian Strip powered seamlessly by Monochrome Entropy */}
+        {/* Zone B: Pure Black Architectural Obsidian Strip powered by Dynamic Order-to-Emergence Entropy */}
         <section className="relative overflow-hidden rounded-2xl border border-neutral-900 bg-black text-white dark:border-neutral-800 dark:bg-neutral-950">
           <div className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-80 md:w-3/5">
             <Entropy theme="dark" showCaptions={false} className="h-full w-full" />
@@ -584,7 +584,7 @@ export function TopicGalleryView({
           </div>
         </section>
 
-        {/* Zone D: 15 Venue Pools Observatory Card with Seamless Monochrome Polar Vortex Wave */}
+        {/* Zone D: 15 Venue Pools Observatory Card with Seamless Dynamic Polar Vortex Wave */}
         <section id="section-pools">
           <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
             <div className="pointer-events-none absolute right-0 top-0 h-36 w-full opacity-30 sm:w-96">

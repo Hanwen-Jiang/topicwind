@@ -122,17 +122,22 @@ export function VortexCanvas({
           const intensity = Math.abs(val);
           if (intensity < 0.09) continue;
 
-          // Pure achromatic monochrome dithered polar waves (0% saturation)
-          if (isDark) {
-            ctx.fillStyle =
-              val > 0
-                ? `rgba(255, 255, 255, ${(intensity * 0.48).toFixed(3)})`
-                : `rgba(163, 163, 163, ${(intensity * 0.26).toFixed(3)})`;
+          // Subtle dynamic polar chromatic waves anchored in Wind-Teal, Emerald, Mist-Cyan & Dawn-Amber
+          if (val > 0) {
+            const hue = (172 + Math.sin(t * 0.45 + r * 2.1) * 18).toFixed(1);
+            const sat = isDark ? 50 : 45;
+            const light = isDark ? 62 : 36;
+            const alpha = (intensity * (isDark ? 0.48 : 0.36)).toFixed(3);
+            ctx.fillStyle = `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`;
           } else {
-            ctx.fillStyle =
-              val > 0
-                ? `rgba(15, 15, 15, ${(intensity * 0.34).toFixed(3)})`
-                : `rgba(115, 115, 115, ${(intensity * 0.22).toFixed(3)})`;
+            const warmMix = Math.cos(th * 2 + t * 0.32) > 0.35;
+            const hue = warmMix
+              ? (38 + Math.sin(t * 0.3 + r) * 6).toFixed(1)
+              : (200 + Math.cos(t * 0.35 + r * 1.5) * 10).toFixed(1);
+            const sat = warmMix ? (isDark ? 42 : 38) : isDark ? 28 : 24;
+            const light = isDark ? 58 : 44;
+            const alpha = (intensity * (isDark ? 0.26 : 0.21)).toFixed(3);
+            ctx.fillStyle = `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`;
           }
           ctx.fillRect(cx + px, cy + py, step, step);
         }
