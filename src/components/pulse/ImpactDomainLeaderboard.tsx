@@ -146,11 +146,11 @@ export function ImpactDomainLeaderboard({
       id="section-ranking"
       className="relative z-10"
     >
-      <div className="rounded-2xl border border-neutral-200 bg-white shadow-sm p-4 sm:p-6">
+      <div className="rounded-2xl border border-neutral-200 bg-white shadow-sm p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-950">
         {/* Header & White-Box Formula Banner */}
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-5 border-b border-neutral-200">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-5 border-b border-neutral-200 dark:border-neutral-800">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-700">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
               <Award className="w-3.5 h-3.5 shrink-0" />
               <span>
                 {isEn
@@ -158,12 +158,12 @@ export function ImpactDomainLeaderboard({
                   : "科学计量加权模型 × 七大学科分类排行"}
               </span>
             </div>
-            <h2 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-neutral-950">
+            <h2 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-neutral-950 dark:text-neutral-50">
               {isEn
                 ? "Impact-Weighted Topic Ranking by Academic Domain"
                 : "论文影响因子 · 引用 · FWCI 多维加权与分领域排行榜"}
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-neutral-600 max-w-3xl leading-relaxed">
+            <p className="mt-1 text-xs sm:text-sm text-neutral-600 max-w-3xl leading-relaxed dark:text-neutral-400">
               {isEn
                 ? "Fuses OpenAlex 2-Year Venue Impact Factor (2Y-IF), h-index, age-normalized citation velocity, field-weighted FWCI / Top 10% rate, and YoY growth into a transparent 0–100 score."
                 : "融合 OpenAlex 期刊/顶会两年影响因子 (2Y-IF)、h-index、年均引用速率、学科归一化 FWCI / Top 10% 高引占比与完整自然年增速，透明合成 0–100 加权指数。"}
@@ -171,7 +171,7 @@ export function ImpactDomainLeaderboard({
           </div>
 
           <div className="shrink-0 w-full lg:w-auto max-w-full min-w-0">
-            <div className="text-[11px] font-medium text-neutral-500 mb-1.5">
+            <div className="text-[11px] font-medium text-neutral-500 mb-1.5 dark:text-neutral-400">
               {isEn ? "Weighting Scheme Preset" : "加权方案切换"}
             </div>
             <div className="w-full max-w-full overflow-x-auto pb-1">
@@ -192,14 +192,14 @@ export function ImpactDomainLeaderboard({
         </div>
 
         {/* Formula Legend Bar */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs text-neutral-700">
-          <div className="font-mono text-[11px] sm:text-xs text-neutral-800 break-words">
-            <span className="font-semibold text-neutral-950">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
+          <div className="font-mono text-[11px] sm:text-xs text-neutral-800 break-words dark:text-neutral-200">
+            <span className="font-semibold text-neutral-950 dark:text-neutral-50">
               {isEn ? "Formula: " : "权重公式："}
             </span>
             {isEn ? presetSpec.descriptionEn : presetSpec.descriptionZh}
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-neutral-600">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm bg-teal-600" />
               {isEn ? "Venue 2Y-IF" : "期刊IF"} ({Math.round(presetSpec.weights.venue * 100)}%)
@@ -222,10 +222,10 @@ export function ImpactDomainLeaderboard({
         {/* Interactive Layout: Left Classifier Workbench + Right Ranked Leaderboard */}
         <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Domain Classifier Workbench */}
-          <div className="lg:col-span-4 rounded-xl border border-neutral-200 bg-white p-4 min-w-0">
+          <div className="lg:col-span-4 rounded-xl border border-neutral-200 bg-white p-4 min-w-0 dark:border-neutral-800 dark:bg-neutral-900/50">
             <div className="flex items-center justify-between gap-2 mb-2.5">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-900">
-                <Sparkles className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+                <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>
                   {isEn ? "Interactive Domain Classifier" : "学术领域智能分类器"}
                 </span>
@@ -234,7 +234,7 @@ export function ImpactDomainLeaderboard({
             </div>
 
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-neutral-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={classifierQuery}
@@ -245,7 +245,7 @@ export function ImpactDomainLeaderboard({
                     : "输入任意论文标题、关键词或研究方向..."
                 }
                 aria-label={isEn ? "Classify research topic" : "输入主题进行领域分类"}
-                className="w-full h-9 pl-8 pr-3 rounded-lg border border-neutral-200 bg-white text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                className="w-full h-9 pl-8 pr-3 rounded-lg border border-neutral-200 bg-white text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-teal-500"
               />
             </div>
 
@@ -255,7 +255,7 @@ export function ImpactDomainLeaderboard({
                   key={s.en}
                   type="button"
                   onClick={() => setClassifierQuery(s.query)}
-                  className="text-[11px] px-2 py-0.5 rounded-md border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 transition-colors cursor-pointer"
+                  className="text-[11px] px-2 py-0.5 rounded-md border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 transition-colors cursor-pointer dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800 dark:text-neutral-300"
                 >
                   {isEn ? s.en : s.zh}
                 </button>
@@ -263,27 +263,27 @@ export function ImpactDomainLeaderboard({
             </div>
 
             {/* Prediction Result Box */}
-            <div className="mt-3.5 rounded-xl border border-neutral-200 bg-neutral-50 p-3 space-y-2.5">
+            <div className="mt-3.5 rounded-xl border border-neutral-200 bg-neutral-50 p-3 space-y-2.5 dark:border-neutral-800 dark:bg-neutral-900">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="inline-flex items-center gap-1.5 min-w-0">
                   <span
                     className={`w-2.5 h-2.5 rounded-full shrink-0 ${primarySpec.barClass}`}
                   />
-                  <span className="text-xs font-bold text-neutral-950 truncate">
+                  <span className="text-xs font-bold text-neutral-950 truncate dark:text-neutral-50">
                     {isEn ? primarySpec.labelEn : primarySpec.labelZh}
                   </span>
                 </div>
-                <span className="text-[11px] font-mono font-semibold text-neutral-700">
+                <span className="text-[11px] font-mono font-semibold text-neutral-700 dark:text-neutral-300">
                   {Math.round(classification.confidence * 100)}%
                 </span>
               </div>
 
               {secondarySpec && (
-                <div className="flex items-center gap-1.5 text-[11px] text-neutral-600">
-                  <Layers className="w-3 h-3 text-violet-600 shrink-0" />
+                <div className="flex items-center gap-1.5 text-[11px] text-neutral-600 dark:text-neutral-400">
+                  <Layers className="w-3 h-3 text-violet-600 dark:text-violet-400 shrink-0" />
                   <span>
                     {isEn ? "Interdisciplinary w/ " : "跨学科交叉："}
-                    <strong className="text-neutral-800">
+                    <strong className="text-neutral-800 dark:text-neutral-200">
                       {isEn ? secondarySpec.shortEn : secondarySpec.shortZh}
                     </strong>
                   </span>
@@ -294,15 +294,15 @@ export function ImpactDomainLeaderboard({
               <div className="space-y-1.5 pt-1">
                 {topProbEntries.map(({ spec, prob }) => (
                   <div key={spec.id} className="space-y-0.5">
-                    <div className="flex justify-between text-[11px] text-neutral-600">
+                    <div className="flex justify-between text-[11px] text-neutral-600 dark:text-neutral-400">
                       <span className="truncate">
                         {isEn ? spec.shortEn : spec.shortZh}
                       </span>
-                      <span className="font-mono text-neutral-700">
+                      <span className="font-mono text-neutral-700 dark:text-neutral-300">
                         {(prob * 100).toFixed(0)}%
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-neutral-200 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-neutral-200 overflow-hidden dark:bg-neutral-800">
                       <div
                         className={`h-full rounded-full ${spec.barClass}`}
                         style={{ width: `${Math.min(100, Math.max(4, prob * 100))}%` }}
@@ -317,7 +317,7 @@ export function ImpactDomainLeaderboard({
                   {classification.matchedSignals.slice(0, 4).map((sig) => (
                     <span
                       key={sig}
-                      className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-neutral-200 text-neutral-600"
+                      className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-neutral-200 text-neutral-600 dark:bg-neutral-950 dark:border-neutral-800 dark:text-neutral-300"
                     >
                       {sig}
                     </span>
@@ -361,8 +361,8 @@ export function ImpactDomainLeaderboard({
                 onClick={() => setSelectedDomain("all")}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                   selectedDomain === "all"
-                    ? "bg-neutral-950 text-white border-neutral-950"
-                    : "bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50"
+                    ? "bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white"
+                    : "bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50 dark:bg-neutral-900 dark:text-neutral-300 dark:border-neutral-800 dark:hover:bg-neutral-800"
                 }`}
               >
                 {isEn ? `All Domains (${cards.length})` : `全部领域 (${cards.length})`}
@@ -377,15 +377,15 @@ export function ImpactDomainLeaderboard({
                     onClick={() => setSelectedDomain(d.id)}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                       active
-                        ? "bg-neutral-950 text-white border-neutral-950"
-                        : "bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50"
+                        ? "bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white"
+                        : "bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50 dark:bg-neutral-900 dark:text-neutral-300 dark:border-neutral-800 dark:hover:bg-neutral-800"
                     }`}
                   >
                     <span className={`w-2 h-2 rounded-full shrink-0 ${d.barClass}`} />
                     <span>{isEn ? d.shortEn : d.shortZh}</span>
                     <span
                       className={`text-[10px] font-mono ${
-                        active ? "text-neutral-300" : "text-neutral-400"
+                        active ? "text-neutral-300 dark:text-neutral-600" : "text-neutral-400 dark:text-neutral-500"
                       }`}
                     >
                       {cnt}
@@ -397,8 +397,8 @@ export function ImpactDomainLeaderboard({
 
             {/* Active Domain Description Notice */}
             {selectedDomain !== "all" && (
-              <div className="text-xs text-neutral-600 px-3 py-2 rounded-lg border border-neutral-200 bg-neutral-50">
-                <strong className="text-neutral-900">
+              <div className="text-xs text-neutral-600 px-3 py-2 rounded-lg border border-neutral-200 bg-neutral-50 dark:text-neutral-300 dark:border-neutral-800 dark:bg-neutral-900">
+                <strong className="text-neutral-900 dark:text-neutral-100">
                   {isEn
                     ? DOMAIN_BY_ID[selectedDomain].labelEn
                     : DOMAIN_BY_ID[selectedDomain].labelZh}
@@ -411,7 +411,7 @@ export function ImpactDomainLeaderboard({
             )}
 
             {/* Leaderboard Rows */}
-            <div className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white overflow-hidden">
+            <div className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white overflow-hidden dark:divide-neutral-800/90 dark:border-neutral-800 dark:bg-neutral-950">
               {rankedCards.map(({ raw, card, score, imp, domainId }, idx) => {
                 const domSpec = DOMAIN_BY_ID[domainId];
                 const comps = imp?.components;
@@ -426,19 +426,19 @@ export function ImpactDomainLeaderboard({
                     key={raw.packId}
                     type="button"
                     onClick={() => onSelectPack(raw.packId)}
-                    className="w-full text-left px-3.5 sm:px-4 py-3 hover:bg-neutral-50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer"
+                    className="w-full text-left px-3.5 sm:px-4 py-3 hover:bg-neutral-50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer dark:hover:bg-neutral-900/80"
                   >
                     <div className="flex items-start gap-3 min-w-0 flex-1">
                       <span
                         className={`mt-0.5 text-xs font-mono font-bold w-6 shrink-0 ${
-                          idx < 3 ? "text-teal-700" : "text-neutral-400"
+                          idx < 3 ? "text-teal-700 dark:text-teal-400" : "text-neutral-400 dark:text-neutral-500"
                         }`}
                       >
                         {String(idx + 1).padStart(2, "0")}
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-xs sm:text-sm font-semibold text-neutral-950 truncate max-w-full">
+                          <span className="text-xs sm:text-sm font-semibold text-neutral-950 truncate max-w-full dark:text-neutral-50">
                             {card.title}
                           </span>
                           <span
@@ -448,19 +448,19 @@ export function ImpactDomainLeaderboard({
                           </span>
                         </div>
 
-                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-neutral-500">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-neutral-500 dark:text-neutral-400">
                           <span>{card.poolShortName}</span>
                           {imp && (
                             <>
-                              <span className="font-mono text-neutral-700">
+                              <span className="font-mono text-neutral-700 dark:text-neutral-300">
                                 2Y-IF{" "}
                                 <strong>{imp.meanVenueIf2Yr.toFixed(1)}</strong>
                               </span>
-                              <span className="font-mono text-neutral-700">
+                              <span className="font-mono text-neutral-700 dark:text-neutral-300">
                                 FWCI{" "}
                                 <strong>{imp.meanPaperFwci.toFixed(1)}</strong>
                               </span>
-                              <span className="font-mono text-neutral-700">
+                              <span className="font-mono text-neutral-700 dark:text-neutral-300">
                                 Top10%{" "}
                                 <strong>{imp.top10PctRate.toFixed(0)}%</strong>
                               </span>
@@ -475,7 +475,7 @@ export function ImpactDomainLeaderboard({
                         {/* Stacked Contribution Bar (4 white-box weighted components) */}
                         {comps && (
                           <div className="mt-2 flex items-center gap-2 max-w-md">
-                            <div className="flex-1 h-1.5 rounded-full bg-neutral-100 overflow-hidden flex">
+                            <div className="flex-1 h-1.5 rounded-full bg-neutral-100 overflow-hidden flex dark:bg-neutral-800">
                               <div
                                 className="h-full bg-teal-600"
                                 style={{ width: `${vPart}%` }}
@@ -504,23 +504,23 @@ export function ImpactDomainLeaderboard({
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-9 sm:pl-0">
                       <div className="text-left sm:text-right">
-                        <div className="text-sm sm:text-base font-mono font-bold text-neutral-950">
+                        <div className="text-sm sm:text-base font-mono font-bold text-neutral-950 dark:text-neutral-50">
                           {score.toFixed(1)}
-                          <span className="text-[10px] font-normal text-neutral-400 ml-0.5">
+                          <span className="text-[10px] font-normal text-neutral-400 dark:text-neutral-500 ml-0.5">
                             /100
                           </span>
                         </div>
                         <div
                           className={`text-[11px] font-mono ${
                             (raw.yoyLatestFullPct || 0) >= 0
-                              ? "text-emerald-700"
-                              : "text-neutral-500"
+                              ? "text-emerald-700 dark:text-emerald-400"
+                              : "text-neutral-500 dark:text-neutral-400"
                           }`}
                         >
                           YoY {formatSignedPct(raw.yoyLatestFullPct)}
                         </div>
                       </div>
-                      <ArrowUpRight className="w-4 h-4 text-neutral-400 shrink-0" />
+                      <ArrowUpRight className="w-4 h-4 text-neutral-400 dark:text-neutral-500 shrink-0" />
                     </div>
                   </button>
                 );

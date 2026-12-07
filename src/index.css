@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --aui-font: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -25,6 +26,39 @@
   --aui-radius-lg: 14px;
 }
 
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --aui-surface: #0a0a0a;
+  --aui-overlay: #141414;
+  --aui-ink: rgba(250, 250, 250, 0.94);
+  --aui-muted: rgba(163, 163, 163, 0.88);
+  --aui-placeholder: rgba(115, 115, 115, 0.72);
+  --aui-subtle: rgba(255, 255, 255, 0.055);
+  --aui-border: rgba(255, 255, 255, 0.11);
+  --aui-border-strong: rgba(255, 255, 255, 0.22);
+  --aui-primary: #0d9488;
+  --aui-on-primary: #ffffff;
+  --aui-focus: rgba(20, 184, 166, 0.75);
+  --aui-blue: #60a5fa;
+  --aui-teal: #2dd4bf;
+  --aui-purple: #818cf8;
+  --aui-amber: #fbbf24;
+  --aui-pink: #fb7185;
+  --aui-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 4px 16px -4px rgba(0, 0, 0, 0.65);
+  --aui-shadow-popover: 0 0 0 1px rgba(255, 255, 255, 0.13), 0 20px 44px -12px rgba(0, 0, 0, 0.85);
+}
+
+.dark .ui-buttonc,
+[data-theme="dark"] .ui-buttonc {
+  --ui-btnc-solid-hover: #0f766e;
+}
+
+.dark .ui-dlgc,
+[data-theme="dark"] .ui-dlgc {
+  --ui-dlgc-solid-hover: #0f766e;
+}
+
 @layer base {
   html {
     overscroll-behavior: none;
@@ -47,6 +81,12 @@
     max-width: 100%;
     overflow-x: clip;
   }
+
+  html.dark,
+  html.dark body {
+    background-color: #000000;
+    color: #fafafa;
+  }
 }
 
 .font-editorial {
@@ -68,6 +108,14 @@
   background-image:
     radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px),
     linear-gradient(to bottom right, #ffffff, #fafafa);
+  background-size: 22px 22px, 100% 100%;
+}
+
+.dark .tw-paper-grid {
+  background-color: #000000;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom right, #000000, #0a0a0a);
   background-size: 22px 22px, 100% 100%;
 }
 
@@ -101,4 +149,12 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(64, 64, 64, 0.75);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.42);
 }

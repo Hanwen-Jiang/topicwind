@@ -68,9 +68,18 @@ export function exportSlideCardPng(
   report: UniversalLensReport,
   windowKey: WindowKey,
   shareUrl: string,
-  lang: Locale = "zh"
+  lang: Locale = "zh",
+  theme: "light" | "dark" = "light"
 ): void {
   const isEn = lang === "en";
+  const isDark = theme === "dark";
+  const canvasBg = isDark ? "#000000" : "#FFFFFF";
+  const cardBg = isDark ? "#0A0A0A" : "#FFFFFF";
+  const cardBorder = isDark ? "#262626" : "#E5E5E5";
+  const inkPrimary = isDark ? "#FAFAFA" : "#0A0A0A";
+  const inkSecondary = isDark ? "#A3A3A3" : "#525252";
+  const inkMuted = isDark ? "#737373" : "#64748B";
+  const gridStroke = isDark ? "#1F1F1F" : "#F0F0F0";
   const width = 1600;
   const height = 900;
   const canvas = document.createElement("canvas");
@@ -82,14 +91,14 @@ export function exportSlideCardPng(
   const poolShort = localizePoolShortName(report.poolMeta.id, report.poolMeta.shortName, lang);
   const localizedTopicTitle = localizeReportTopicTitle(report, lang);
 
-  // Background
-  ctx.fillStyle = "#F8FAFC";
+  // Background (strictly achromatic black/white)
+  ctx.fillStyle = canvasBg;
   ctx.fillRect(0, 0, width, height);
 
   // Header gradient bar
   const grad = ctx.createLinearGradient(0, 0, width, 0);
-  grad.addColorStop(0, "#0F172A");
-  grad.addColorStop(1, "#1E293B");
+  grad.addColorStop(0, "#0A0A0A");
+  grad.addColorStop(1, isDark ? "#141414" : "#171717");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, 124);
 
@@ -189,36 +198,36 @@ export function exportSlideCardPng(
     const x = 56 + i * (cardW + cardGap);
     const y = 152;
     drawRoundedRect(ctx, x, y, cardW, 134, 16);
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = cardBg;
     ctx.fill();
-    ctx.strokeStyle = "#E2E8F0";
+    ctx.strokeStyle = cardBorder;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
     ctx.fillStyle = k.accent;
     ctx.fillRect(x + 22, y + 22, 6, 36);
 
-    ctx.fillStyle = "#64748B";
+    ctx.fillStyle = inkMuted;
     ctx.font = "500 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillText(k.label, x + 40, y + 36);
 
-    ctx.fillStyle = "#0F172A";
+    ctx.fillStyle = inkPrimary;
     ctx.font = "700 36px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillText(k.val, x + 40, y + 82);
 
-    ctx.fillStyle = "#475569";
+    ctx.fillStyle = inkSecondary;
     ctx.font = "500 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillText(k.sub.slice(0, 34), x + 40, y + 112);
   });
 
   // Left box: Trend Chart (Years)
   drawRoundedRect(ctx, 56, 314, 728, 490, 18);
-  ctx.fillStyle = "#FFFFFF";
+  ctx.fillStyle = cardBg;
   ctx.fill();
-  ctx.strokeStyle = "#E2E8F0";
+  ctx.strokeStyle = cardBorder;
   ctx.stroke();
 
-  ctx.fillStyle = "#0F172A";
+  ctx.fillStyle = inkPrimary;
   ctx.font = "700 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
   ctx.fillText(
     isEn
@@ -237,7 +246,7 @@ export function exportSlideCardPng(
   const chartH = 310;
 
   // Grid lines
-  ctx.strokeStyle = "#F1F5F9";
+  ctx.strokeStyle = gridStroke;
   ctx.lineWidth = 1;
   for (let g = 0; g <= 4; g++) {
     const gy = chartY + (chartH * g) / 4;
@@ -257,12 +266,12 @@ export function exportSlideCardPng(
     drawRoundedRect(ctx, cx - barW / 2, by, barW, Math.max(4, h), 8);
     ctx.fill();
 
-    ctx.fillStyle = "#0F172A";
+    ctx.fillStyle = inkPrimary;
     ctx.textAlign = "center";
     ctx.font = "600 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillText(formatCompact(counts[idx]), cx, by - 10);
 
-    ctx.fillStyle = "#475569";
+    ctx.fillStyle = inkSecondary;
     ctx.font = "600 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillText(
       y === report.partialYear ? (isEn ? `${y} YTD` : `${y} 至今`) : y,
@@ -278,12 +287,12 @@ export function exportSlideCardPng(
 
   // Right top: Top 4 Quadrant Sub-Topics
   drawRoundedRect(ctx, 812, 314, 732, 232, 18);
-  ctx.fillStyle = "#FFFFFF";
+  ctx.fillStyle = cardBg;
   ctx.fill();
-  ctx.strokeStyle = "#E2E8F0";
+  ctx.strokeStyle = cardBorder;
   ctx.stroke();
 
-  ctx.fillStyle = "#0F172A";
+  ctx.fillStyle = inkPrimary;
   ctx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
   ctx.fillText(
     isEn ? "Top 4 Subtopic Momentum Quadrants" : "核心子方向风向动量 Top 4",
@@ -304,11 +313,11 @@ export function exportSlideCardPng(
     ctx.font = "600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillText(badge.label, 840, ry);
 
-    ctx.fillStyle = "#1E293B";
+    ctx.fillStyle = inkPrimary;
     ctx.font = "500 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillText(qt.name.slice(0, 38), 934, ry);
 
-    ctx.fillStyle = "#64748B";
+    ctx.fillStyle = inkMuted;
     ctx.textAlign = "right";
     ctx.fillText(
       `${qt.count} ${isEn ? "works" : "篇"} · ${qt.momentumLog2 >= 0 ? "+" : ""}${qt.momentumLog2}`,
@@ -320,12 +329,12 @@ export function exportSlideCardPng(
 
   // Right bottom: Top 4 Venue Affinity
   drawRoundedRect(ctx, 812, 572, 732, 232, 18);
-  ctx.fillStyle = "#FFFFFF";
+  ctx.fillStyle = cardBg;
   ctx.fill();
-  ctx.strokeStyle = "#E2E8F0";
+  ctx.strokeStyle = cardBorder;
   ctx.stroke();
 
-  ctx.fillStyle = "#0F172A";
+  ctx.fillStyle = inkPrimary;
   ctx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
   ctx.fillText(
     isEn ? "Top 4 High-Affinity Flagship Venues" : "高亲和力期刊/顶会分布 Top 4",
@@ -335,11 +344,11 @@ export function exportSlideCardPng(
 
   report.venueAffinity.slice(0, 4).forEach((va, idx) => {
     const ry = 656 + idx * 36;
-    ctx.fillStyle = "#0F172A";
+    ctx.fillStyle = inkPrimary;
     ctx.font = "600 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillText(va.abbr, 840, ry);
 
-    ctx.fillStyle = "#64748B";
+    ctx.fillStyle = inkMuted;
     ctx.font = "500 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillText(localizeDomainShort(va.domainShort, lang), 1020, ry);
 
@@ -357,7 +366,7 @@ export function exportSlideCardPng(
   });
 
   // Footer
-  ctx.fillStyle = "#64748B";
+  ctx.fillStyle = inkMuted;
   ctx.font = "500 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
   ctx.fillText(
     isEn

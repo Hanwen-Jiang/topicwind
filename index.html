@@ -4,6 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" />
+    <script>
+      (function () {
+        try {
+          var p = new URLSearchParams(window.location.search).get("theme");
+          var s = window.localStorage.getItem("topicwind_theme");
+          var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme = (p === "dark" || p === "light") ? p : (s === "dark" || s === "light") ? s : (sysDark ? "dark" : "light");
+          var dark = theme === "dark";
+          var root = document.documentElement;
+          root.classList.toggle("dark", dark);
+          root.dataset.theme = theme;
+          root.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", dark ? "#000000" : "#ffffff");
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,7 +40,7 @@
     />
     <meta property="og:type" content="website" />
   </head>
-  <body class="bg-white text-neutral-950 antialiased selection:bg-teal-600/15 selection:text-teal-950">
+  <body class="bg-white text-neutral-950 dark:bg-black dark:text-neutral-50 antialiased selection:bg-teal-600/15 selection:text-teal-950 dark:selection:bg-teal-400/25 dark:selection:text-teal-100">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -12,6 +12,7 @@ import { VortexCanvas } from "@/components/ui/vortex";
 import { ImpactDomainLeaderboard } from "./ImpactDomainLeaderboard";
 import { DOMAIN_BY_ID } from "../../shared/domainClassifier";
 import { useI18n } from "../../i18n/context";
+import { useTheme } from "../../theme/context";
 import {
   CATEGORY_I18N,
   PACK_EN_MAP,
@@ -59,6 +60,7 @@ export function TopicGalleryView({
   onQuickExplorePool,
 }: TopicGalleryViewProps) {
   const { lang, isEn } = useI18n();
+  const { isDark } = useTheme();
   const [cat, setCat] = useState<GalleryCategoryKey>("all");
   const [sortBy, setSortBy] = useState<SortKey>("yoy");
   const spotlightIds = Object.keys(SPOTLIGHT_PILLS);
@@ -137,25 +139,29 @@ export function TopicGalleryView({
 
   return (
     <div className="space-y-9 pb-10">
-      {/* Zone A: Pure White & Monochrome Search Hero (Paper Grain Shader + Simplex Fluid Wind) */}
-      <section className="relative z-30 border-b border-neutral-200/90 bg-white">
+      {/* Zone A: Pure Achromatic Monochrome Search Hero (Paper Grain Shader + Simplex Fluid Wind) */}
+      <section className="relative z-30 border-b border-neutral-200/90 bg-white dark:border-neutral-800 dark:bg-black">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute inset-0 opacity-80">
-            <ShaderBackground palette="mono-light" timeScale={0.38} className="h-full w-full" />
+            <ShaderBackground
+              palette={isDark ? "mono-dark" : "mono-light"}
+              timeScale={0.38}
+              className="h-full w-full"
+            />
           </div>
           <div className="absolute inset-0 opacity-55">
             <FluidParticlesBackground
               particleCount={180}
-              theme="light"
+              theme={isDark ? "dark" : "light"}
               className="bg-transparent"
             />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/35 to-white" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/35 to-white dark:from-black/10 dark:via-black/45 dark:to-black" />
         </div>
 
         <div className="relative z-20 mx-auto max-w-5xl px-4 pb-11 pt-9 text-center sm:px-6 sm:pb-14 sm:pt-12 lg:px-8">
-          <div className="font-mono-num mx-auto mb-3 inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1 text-[11px] font-medium text-neutral-700 shadow-2xs">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600" />
+          <div className="font-mono-num mx-auto mb-3 inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1 text-[11px] font-medium text-neutral-700 shadow-2xs dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" />
             <span>
               {isEn
                 ? `OPENALEX 250M+ WORKS · ${localizedPools.length || 15} VENUE POOLS · DEFLATED PUBLICATION SHARE`
@@ -163,10 +169,10 @@ export function TopicGalleryView({
             </span>
           </div>
 
-          <h1 className="font-editorial text-3xl font-semibold tracking-tight text-neutral-950 sm:text-[42px] sm:leading-[1.15]">
+          <h1 className="font-editorial text-3xl font-semibold tracking-tight text-neutral-950 sm:text-[42px] sm:leading-[1.15] dark:text-white">
             {isEn ? "Read the Winds of Academic Frontier" : "知学术之风，察前沿之潮"}
           </h1>
-          <p className="mx-auto mt-2.5 max-w-3xl text-sm leading-relaxed text-neutral-600 sm:text-[15px]">
+          <p className="mx-auto mt-2.5 max-w-3xl text-sm leading-relaxed text-neutral-600 sm:text-[15px] dark:text-neutral-400">
             {isEn
               ? "Google Trends for Scholarship — Track true deflated share across top CS conferences, CNS flagships, and arXiv preprints."
               : "学术版的 Google Trends —— 一眼看清任意研究方向在顶会、CNS 顶刊与 arXiv 预印本中的真实走势与投稿风向"}
@@ -179,10 +185,10 @@ export function TopicGalleryView({
       {/* Main Discovery Container */}
       <div className="relative z-10 mx-auto max-w-7xl space-y-9 px-4 sm:px-6 lg:px-8">
         {/* Zone B: Pure Black Architectural Obsidian Strip powered seamlessly by Monochrome Entropy */}
-        <section className="relative overflow-hidden rounded-2xl border border-neutral-900 bg-black text-white">
+        <section className="relative overflow-hidden rounded-2xl border border-neutral-900 bg-black text-white dark:border-neutral-800 dark:bg-neutral-950">
           <div className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-80 md:w-3/5">
             <Entropy theme="dark" showCaptions={false} className="h-full w-full" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent dark:from-neutral-950 dark:via-neutral-950/80" />
           </div>
 
           <div className="relative z-10 flex flex-col justify-between gap-4 px-5 py-5 sm:flex-row sm:items-center sm:px-7">
@@ -225,15 +231,15 @@ export function TopicGalleryView({
         {/* Zone C1: Asymmetric Trends Pulse (Left: Interactive Spotlight Chart | Right: Rising Now Leaderboard) */}
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {activeSpotlight && (
-            <Card className="justify-between border-neutral-200 bg-white lg:col-span-7">
+            <Card className="justify-between border-neutral-200 bg-white lg:col-span-7 dark:border-neutral-800 dark:bg-neutral-950">
               <div className="min-w-0 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 dark:bg-teal-500/15 dark:text-teal-300">
                       <TrendingUp className="h-3 w-3" />
                       {isEn ? "Spotlight Pulse" : "焦点趋势透视"}
                     </span>
-                    <span className="text-xs text-neutral-400">
+                    <span className="text-xs text-neutral-400 dark:text-neutral-500">
                       {isEn ? "2021–2025 Annual Trajectory" : "2021–2025 真实年度轨迹"}
                     </span>
                   </div>
@@ -252,7 +258,7 @@ export function TopicGalleryView({
                             className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
                               active
                                 ? "bg-teal-700 text-white"
-                                : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-950"
+                                : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-950 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
                             }`}
                           >
                             {pillText}
@@ -263,10 +269,10 @@ export function TopicGalleryView({
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-100 pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-100 pb-4 dark:border-neutral-800">
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[11px] font-medium text-neutral-700">
+                      <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[11px] font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
                         {activeSpotlight.poolShortName}
                       </span>
                       <Badge
@@ -278,30 +284,30 @@ export function TopicGalleryView({
                           : (QUADRANT_I18N[activeSpotlight.quadrantBadge] || QUADRANT_I18N.mainstream).zh}
                       </Badge>
                     </div>
-                    <h2 className="font-editorial text-xl font-semibold text-neutral-950">
+                    <h2 className="font-editorial text-xl font-semibold text-neutral-950 dark:text-neutral-50">
                       {activeSpotlight.title}
                     </h2>
-                    <p className="text-xs text-neutral-500">{activeSpotlight.subtitle}</p>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400">{activeSpotlight.subtitle}</p>
                   </div>
 
                   <div className="flex items-baseline gap-4 text-right">
                     <div>
-                      <div className="text-[11px] text-neutral-400">
+                      <div className="text-[11px] text-neutral-400 dark:text-neutral-500">
                         {isEn ? "5Y Pool Share" : "近5年池内份额"}
                       </div>
-                      <div className="font-mono-num text-2xl font-bold text-neutral-950">
+                      <div className="font-mono-num text-2xl font-bold text-neutral-950 dark:text-neutral-50">
                         {formatPct(activeSpotlight.sharePctRecent, 2)}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[11px] text-neutral-400">
+                      <div className="text-[11px] text-neutral-400 dark:text-neutral-500">
                         {isEn ? "24→25 YoY" : "24→25 同比"}
                       </div>
                       <div
                         className={`font-mono-num text-xl font-bold ${
                           (activeSpotlight.yoyLatestFullPct ?? 0) >= 0
-                            ? "text-emerald-600"
-                            : "text-neutral-500"
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-neutral-500 dark:text-neutral-400"
                         }`}
                       >
                         {formatSignedPct(activeSpotlight.yoyLatestFullPct)}
@@ -328,10 +334,10 @@ export function TopicGalleryView({
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-3 text-xs">
-                <span className="font-mono-num text-neutral-500">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-3 text-xs dark:border-neutral-800">
+                <span className="font-mono-num text-neutral-500 dark:text-neutral-400">
                   {isEn ? "5Y Cumulative Hits " : "近5年累计命中 "}
-                  <strong className="text-neutral-950">
+                  <strong className="text-neutral-950 dark:text-neutral-50">
                     {formatCompact(activeSpotlight.totalHitsRecent)} {isEn ? "works" : "篇"}
                   </strong>
                 </span>
@@ -347,10 +353,10 @@ export function TopicGalleryView({
             </Card>
           )}
 
-          {/* Right 5 cols: Rising Now Leaderboard on Pure White Card */}
-          <Card className="border-neutral-200 bg-white lg:col-span-5">
+          {/* Right 5 cols: Rising Now Leaderboard */}
+          <Card className="border-neutral-200 bg-white lg:col-span-5 dark:border-neutral-800 dark:bg-neutral-950">
             <CardHeader
-              icon={<Flame className="h-4 w-4 text-rose-600" />}
+              icon={<Flame className="h-4 w-4 text-rose-600 dark:text-rose-400" />}
               title={isEn ? "Rising Now Leaderboard" : "全学科风速飙升榜"}
               description={
                 isEn
@@ -359,7 +365,7 @@ export function TopicGalleryView({
               }
             />
             <CardContent>
-              <div className="divide-y divide-neutral-100">
+              <div className="divide-y divide-neutral-100 dark:divide-neutral-800/80">
                 {risingLeaderboard.map((item, idx) => {
                   const isPos = (item.yoyLatestFullPct ?? 0) >= 0;
                   return (
@@ -367,21 +373,21 @@ export function TopicGalleryView({
                       key={item.packId}
                       type="button"
                       onClick={() => onSelectPack(item.packId)}
-                      className="group -mx-1.5 flex w-full items-center justify-between gap-3 rounded-lg px-1.5 py-2.5 text-left transition hover:bg-neutral-50"
+                      className="group -mx-1.5 flex w-full items-center justify-between gap-3 rounded-lg px-1.5 py-2.5 text-left transition hover:bg-neutral-50 dark:hover:bg-neutral-900/70"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <span
                           className={`font-mono-num w-5 shrink-0 text-xs font-bold ${
-                            idx < 3 ? "text-teal-700" : "text-neutral-400"
+                            idx < 3 ? "text-teal-700 dark:text-teal-400" : "text-neutral-400 dark:text-neutral-500"
                           }`}
                         >
                           {String(idx + 1).padStart(2, "0")}
                         </span>
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold text-neutral-900 group-hover:text-teal-800">
+                          <div className="truncate text-xs font-semibold text-neutral-900 group-hover:text-teal-800 dark:text-neutral-100 dark:group-hover:text-teal-300">
                             {isEn ? item.title : item.title.replace(/\s*\([^)]*\)\s*$/, "")}
                           </div>
-                          <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-neutral-400">
+                          <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-neutral-400 dark:text-neutral-500">
                             <span>{item.poolShortName}</span>
                             <span>·</span>
                             <span className="font-mono-num">
@@ -410,8 +416,8 @@ export function TopicGalleryView({
                         <span
                           className={`font-mono-num min-w-[68px] rounded-full px-2 py-0.5 text-right text-[11px] font-semibold ${
                             isPos
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-neutral-100 text-neutral-600"
+                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                              : "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
                           }`}
                         >
                           {formatSignedPct(item.yoyLatestFullPct)}
@@ -437,10 +443,10 @@ export function TopicGalleryView({
         <section id="section-tracks" className="space-y-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0">
-              <h2 className="font-editorial text-xl font-semibold text-neutral-950">
+              <h2 className="font-editorial text-xl font-semibold text-neutral-950 dark:text-neutral-50">
                 {isEn ? "Cross-Disciplinary Trend Explorer" : "跨学科趋势卡片库"}
               </h2>
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 {isEn
                   ? "Spanning CS flagships, CNS journals, BioMed, Physical Sciences & Econ—showing 5Y curves and deflated pool share."
                   : "横跨 CS 顶会、CNS、临床生医、物理化学与经管社科；每张卡直观呈现 5 年曲线形态与去通胀真实份额"}
@@ -494,12 +500,12 @@ export function TopicGalleryView({
                       onSelectPack(card.packId);
                     }
                   }}
-                  className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-teal-600/40 hover:shadow-[0_12px_28px_-14px_rgba(13,148,136,0.18)]"
+                  className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-teal-600/40 hover:shadow-[0_12px_28px_-14px_rgba(13,148,136,0.18)] dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-teal-500/40 dark:hover:shadow-[0_14px_32px_-12px_rgba(20,184,166,0.22)]"
                 >
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                        <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-700">
+                        <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
                           {card.poolShortName}
                         </span>
                         <span
@@ -514,10 +520,10 @@ export function TopicGalleryView({
                     </div>
 
                     <div>
-                      <h3 className="line-clamp-1 text-[15.5px] font-semibold text-neutral-950 transition group-hover:text-teal-800">
+                      <h3 className="line-clamp-1 text-[15.5px] font-semibold text-neutral-950 transition group-hover:text-teal-800 dark:text-neutral-50 dark:group-hover:text-teal-300">
                         {card.title}
                       </h3>
-                      <p className="mt-0.5 line-clamp-1 text-xs text-neutral-500">
+                      <p className="mt-0.5 line-clamp-1 text-xs text-neutral-500 dark:text-neutral-400">
                         {card.subtitle}
                       </p>
                     </div>
@@ -541,17 +547,17 @@ export function TopicGalleryView({
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-neutral-100 pt-3">
+                  <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
                     <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="font-mono-num text-lg font-bold text-neutral-950">
+                      <span className="font-mono-num text-lg font-bold text-neutral-950 dark:text-neutral-50">
                         {formatPct(card.sharePctRecent, 2)}
                       </span>
-                      <span className="text-[11px] text-neutral-400">
+                      <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
                         {isEn ? "Share" : "份额"} · {formatCompact(card.totalHitsRecent)}{" "}
                         {isEn ? "works" : "篇"}
                       </span>
                       {card.impactSummary && (
-                        <span className="font-mono-num rounded bg-neutral-100 px-1.5 py-0.5 text-[10.5px] font-medium text-neutral-700">
+                        <span className="font-mono-num rounded bg-neutral-100 px-1.5 py-0.5 text-[10.5px] font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
                           {isEn ? "Impact" : "影响力"}{" "}
                           {card.impactSummary.compositeScore.toFixed(1)} · IF{" "}
                           {card.impactSummary.meanVenueIf2Yr.toFixed(1)}
@@ -563,13 +569,13 @@ export function TopicGalleryView({
                       <span
                         className={`font-mono-num rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                           yoyPos
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-neutral-100 text-neutral-600"
+                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                            : "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
                         }`}
                       >
                         {formatSignedPct(card.yoyLatestFullPct)}
                       </span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-neutral-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-teal-700" />
+                      <ArrowUpRight className="h-3.5 w-3.5 text-neutral-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-teal-700 dark:text-neutral-500 dark:group-hover:text-teal-400" />
                     </div>
                   </div>
                 </div>
@@ -580,31 +586,31 @@ export function TopicGalleryView({
 
         {/* Zone D: 15 Venue Pools Observatory Card with Seamless Monochrome Polar Vortex Wave */}
         <section id="section-pools">
-          <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+          <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
             <div className="pointer-events-none absolute right-0 top-0 h-36 w-full opacity-30 sm:w-96">
-              <VortexCanvas theme="light" expressionIndex={0} className="h-full w-full" />
-              <div className="absolute inset-0 bg-gradient-to-r from-white via-white/60 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent" />
+              <VortexCanvas theme={isDark ? "dark" : "light"} expressionIndex={0} className="h-full w-full" />
+              <div className="absolute inset-0 bg-gradient-to-r from-white via-white/60 to-transparent dark:from-neutral-950 dark:via-neutral-950/60" />
+              <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent dark:from-neutral-950" />
             </div>
 
             <div className="relative z-10 p-5 sm:p-6">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-start gap-2.5">
-                  <Compass className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+                  <Compass className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" />
                   <div>
-                    <h2 className="text-[15px] font-semibold text-neutral-950">
+                    <h2 className="text-[15px] font-semibold text-neutral-950 dark:text-neutral-50">
                       {isEn
                         ? "15 Cross-Disciplinary Venue & Field Baseline Pools"
                         : "15 个跨学科权威刊会底座池"}
                     </h2>
-                    <p className="mt-0.5 text-xs text-neutral-500">
+                    <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
                       {isEn
                         ? "Covering CS top conferences, multidisciplinary flagship journals & OpenAlex global fields. Click any pool to test in the hero search bar."
                         : "分为计算机顶会群、跨学科旗舰顶刊与 OpenAlex 开放全学科域；点击任一底座立即回到顶部搜索栏试跑"}
                     </p>
                   </div>
                 </div>
-                <span className="font-mono-num rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
+                <span className="font-mono-num rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800 dark:bg-teal-500/15 dark:text-teal-300">
                   {localizedPools.length} {isEn ? "Pools" : "底座"}
                 </span>
               </div>
@@ -616,13 +622,13 @@ export function TopicGalleryView({
                   return (
                     <div
                       key={grpKey}
-                      className="rounded-xl border border-neutral-200/80 bg-neutral-50/90 p-3.5"
+                      className="rounded-xl border border-neutral-200/80 bg-neutral-50/90 p-3.5 dark:border-neutral-800 dark:bg-neutral-900/70"
                     >
                       <div className="mb-2.5 flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-neutral-900">
+                        <span className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
                           {isEn ? grp.en : grp.zh}
                         </span>
-                        <span className="font-mono-num text-[10.5px] font-medium text-neutral-500">
+                        <span className="font-mono-num text-[10.5px] font-medium text-neutral-500 dark:text-neutral-400">
                           {isEn ? grp.badgeEn : grp.badgeZh}
                         </span>
                       </div>
@@ -632,17 +638,17 @@ export function TopicGalleryView({
                             key={p.id}
                             type="button"
                             onClick={() => onSelectPoolPreset(p.id)}
-                            className="flex w-full items-start justify-between gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-left transition hover:border-teal-600/40 hover:bg-neutral-50"
+                            className="flex w-full items-start justify-between gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-left transition hover:border-teal-600/40 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-teal-500/40 dark:hover:bg-neutral-900"
                           >
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-neutral-950">
+                              <div className="text-xs font-semibold text-neutral-950 dark:text-neutral-100">
                                 {p.shortName}
                               </div>
-                              <div className="mt-0.5 line-clamp-1 text-[11px] text-neutral-500">
+                              <div className="mt-0.5 line-clamp-1 text-[11px] text-neutral-500 dark:text-neutral-400">
                                 {p.description}
                               </div>
                             </div>
-                            <span className="font-mono-num shrink-0 rounded bg-teal-50 px-1.5 py-0.5 text-[10.5px] font-medium text-teal-700">
+                            <span className="font-mono-num shrink-0 rounded bg-teal-50 px-1.5 py-0.5 text-[10.5px] font-medium text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
                               {p.kind === "openalex_field"
                                 ? isEn
                                   ? "Open Field"

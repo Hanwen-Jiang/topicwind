@@ -15,7 +15,7 @@ export function TopicWindMark({ size = 28, className = "" }: TopicWindMarkProps)
       className={`shrink-0 ${className}`}
       aria-hidden="true"
     >
-      <rect x="2" y="2" width="28" height="28" rx="7.5" fill="#0A0A0A" />
+      <rect x="2" y="2" width="28" height="28" rx="7.5" fill="#0A0A0A" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
       <path
         d="M8.5 13.5C13 13.5 16.2 11.2 22.5 8.5"
         stroke="#14B8A6"
@@ -52,15 +52,15 @@ export function TopicWindLogo({ compact = false }: TopicWindLogoProps) {
       <TopicWindMark size={compact ? 24 : 28} />
       <span className="inline-flex items-center gap-2 leading-none">
         <span
-          className={`${compact ? "text-[15px]" : "text-[16.5px]"} font-bold tracking-[-0.03em] text-neutral-950`}
+          className={`${compact ? "text-[15px]" : "text-[16.5px]"} font-bold tracking-[-0.03em] text-neutral-950 dark:text-white`}
         >
-          Topic<span className="text-teal-700">Wind</span>
+          Topic<span className="text-teal-700 dark:text-teal-400">Wind</span>
         </span>
         {!isEn && (
           <>
-            <span className="h-3.5 w-px bg-neutral-300" aria-hidden="true" />
+            <span className="h-3.5 w-px bg-neutral-300 dark:bg-neutral-700" aria-hidden="true" />
             <span
-              className={`font-editorial ${compact ? "text-[14px]" : "text-[15px]"} font-semibold tracking-wide text-neutral-800`}
+              className={`font-editorial ${compact ? "text-[14px]" : "text-[15px]"} font-semibold tracking-wide text-neutral-800 dark:text-neutral-200`}
             >
               知风
             </span>

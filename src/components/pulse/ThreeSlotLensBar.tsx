@@ -183,10 +183,10 @@ export function ThreeSlotLensBar({
   if (isHero) {
     return (
       <div className="relative z-30 mx-auto w-full max-w-4xl space-y-3.5">
-        <div className="relative z-30 rounded-2xl border border-neutral-200/95 bg-white p-2 shadow-[0_14px_38px_-14px_rgba(0,0,0,0.12)]">
+        <div className="relative z-30 rounded-2xl border border-neutral-200/95 bg-white p-2 shadow-[0_14px_38px_-14px_rgba(0,0,0,0.12)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-[0_18px_42px_-16px_rgba(0,0,0,0.75)]">
           <form onSubmit={handleSubmit}>
             <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-0">
-              <div className="relative z-30 w-full md:w-60 md:shrink-0 md:border-r md:border-neutral-200 md:pr-2">
+              <div className="relative z-30 w-full md:w-60 md:shrink-0 md:border-r md:border-neutral-200 md:pr-2 dark:md:border-neutral-800">
                 <Combobox
                   aria-label={isEn ? "Select venue pool or field" : "选择刊会或学科底座"}
                   options={poolOptions}
@@ -225,8 +225,8 @@ export function ThreeSlotLensBar({
                   }
                 />
                 {showSuggest && suggestions.length > 0 && (
-                  <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-left shadow-xl">
-                    <div className="px-2.5 py-1 text-[11px] font-medium text-neutral-400">
+                  <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-left shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+                    <div className="px-2.5 py-1 text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
                       {isEn
                         ? "OpenAlex Topic Suggestions (click to fill)"
                         : "OpenAlex 权威主题联想（点击填入）"}
@@ -239,10 +239,10 @@ export function ThreeSlotLensBar({
                           setTopicQuery(`"${s.displayName}"`);
                           setShowSuggest(false);
                         }}
-                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-teal-50"
+                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-teal-50 dark:hover:bg-teal-500/15"
                       >
-                        <span className="font-medium text-neutral-900">{s.displayName}</span>
-                        <span className="font-mono-num text-[11px] text-neutral-500">
+                        <span className="font-medium text-neutral-900 dark:text-neutral-100">{s.displayName}</span>
+                        <span className="font-mono-num text-[11px] text-neutral-500 dark:text-neutral-400">
                           {s.worksCount.toLocaleString("en-US")} {isEn ? "works" : "篇"}
                         </span>
                       </button>
@@ -281,7 +281,7 @@ export function ThreeSlotLensBar({
             </div>
 
             {expanded && (
-              <div className="mt-2 rounded-xl border-t border-neutral-100 bg-neutral-50 px-3 py-3 text-left">
+              <div className="mt-2 rounded-xl border-t border-neutral-100 bg-neutral-50 px-3 py-3 text-left dark:border-neutral-800 dark:bg-neutral-900">
                 <div className="fp-disclosure-grid">
                   <div className="space-y-2">
                     <Select
@@ -335,18 +335,18 @@ export function ThreeSlotLensBar({
         </div>
 
         {liveDomainHint && (
-          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-600">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 shadow-xs">
-              <Sparkles className="w-3 h-3 text-teal-600 shrink-0" />
-              <span className="text-neutral-500">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-600 dark:text-neutral-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 shadow-xs dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
+              <Sparkles className="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0" />
+              <span className="text-neutral-500 dark:text-neutral-400">
                 {isEn ? "Predicted Domain:" : "识别领域："}
               </span>
-              <span className="font-semibold text-neutral-900">
+              <span className="font-semibold text-neutral-900 dark:text-neutral-100">
                 {isEn
                   ? DOMAIN_BY_ID[liveDomainHint.primaryDomain].labelEn
                   : DOMAIN_BY_ID[liveDomainHint.primaryDomain].labelZh}
               </span>
-              <span className="font-mono text-[11px] text-neutral-500">
+              <span className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
                 ({Math.round(liveDomainHint.confidence * 100)}%)
               </span>
             </span>
@@ -354,7 +354,7 @@ export function ThreeSlotLensBar({
               <button
                 type="button"
                 onClick={() => setPoolId(liveDomainHint.recommendedPoolId)}
-                className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-teal-800 hover:bg-teal-100 transition-colors cursor-pointer"
+                className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-teal-800 hover:bg-teal-100 transition-colors cursor-pointer dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300 dark:hover:bg-teal-500/25"
               >
                 {isEn
                   ? `Use Recommended Pool: ${localizePoolShortName(
@@ -375,13 +375,13 @@ export function ThreeSlotLensBar({
 
         {onSelectPack && (
           <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs">
-            <span className="text-neutral-500">{isEn ? "Trending:" : "热门风向："}</span>
+            <span className="text-neutral-500 dark:text-neutral-400">{isEn ? "Trending:" : "热门风向："}</span>
             {QUICK_TRY_EXAMPLES.map((item) => (
               <button
                 key={item.packId}
                 type="button"
                 onClick={() => onSelectPack(item.packId)}
-                className="rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-700 transition hover:border-teal-600/40 hover:bg-teal-50/60 hover:text-teal-800"
+                className="rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-700 transition hover:border-teal-600/40 hover:bg-teal-50/60 hover:text-teal-800 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300 dark:hover:border-teal-500/40 dark:hover:bg-teal-500/15 dark:hover:text-teal-300"
               >
                 {isEn ? PACK_EN_MAP[item.packId]?.shortPill || item.labelZh : item.labelZh}
               </button>
@@ -393,7 +393,7 @@ export function ThreeSlotLensBar({
   }
 
   return (
-    <div className="relative z-30 mb-5 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+    <div className="relative z-30 mb-5 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
       <form onSubmit={handleSubmit} className="space-y-2.5">
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
           <div className="relative z-30 flex min-w-0 items-center gap-2">
@@ -448,7 +448,7 @@ export function ThreeSlotLensBar({
               }
             />
             {showSuggest && suggestions.length > 0 && (
-              <div className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
+              <div className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
                 {suggestions.map((s) => (
                   <button
                     key={s.id}
@@ -457,10 +457,10 @@ export function ThreeSlotLensBar({
                       setTopicQuery(`"${s.displayName}"`);
                       setShowSuggest(false);
                     }}
-                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-teal-50"
+                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-teal-50 dark:hover:bg-teal-500/15"
                   >
-                    <span className="font-medium text-neutral-900">{s.displayName}</span>
-                    <span className="font-mono-num text-[11px] text-neutral-500">
+                    <span className="font-medium text-neutral-900 dark:text-neutral-100">{s.displayName}</span>
+                    <span className="font-mono-num text-[11px] text-neutral-500 dark:text-neutral-400">
                       {s.worksCount.toLocaleString("en-US")} {isEn ? "works" : "篇"}
                     </span>
                   </button>
@@ -504,7 +504,7 @@ export function ThreeSlotLensBar({
         </div>
 
         {expanded && (
-          <div className="border-t border-neutral-100 pt-3">
+          <div className="border-t border-neutral-100 pt-3 dark:border-neutral-800">
             <div className="fp-disclosure-grid">
               <div className="space-y-2">
                 <Select

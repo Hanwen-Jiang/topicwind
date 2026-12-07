@@ -6,7 +6,9 @@ import {
   Compass,
   Download,
   Languages,
+  Moon,
   Share2,
+  Sun,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,7 @@ import { TopicWindLogo } from "./components/pulse/TopicWindLogo";
 import { METHOD_OVERLAY_PRESETS } from "./shared/analytics";
 import { useI18n } from "./i18n/context";
 import { localizePoolShortName } from "./i18n/catalog";
+import { useTheme } from "./theme/context";
 import type {
   CuratedPackCardMeta,
   LensQuerySpec,
@@ -55,6 +58,7 @@ const FEATURED_SHORTCUTS = [
 
 export function App() {
   const { lang, isEn, toggleLang } = useI18n();
+  const { isDark, toggleTheme } = useTheme();
 
   const [catalog, setCatalog] = useState<VenueBaselineCatalog | null>(null);
   const [cards, setCards] = useState<CuratedPackCardMeta[]>([]);
@@ -284,7 +288,13 @@ export function App() {
 
   const handleExportPng = () => {
     if (!report) return;
-    exportSlideCardPng(report, windowKey, window.location.href, lang);
+    exportSlideCardPng(
+      report,
+      windowKey,
+      window.location.href,
+      lang,
+      isDark ? "dark" : "light"
+    );
     toast.success(isEn ? "16:9 slide card generated" : "已生成 16:9 组会摘要卡", {
       description: isEn ? "Downloading PNG image..." : "PNG 图片正在下载",
     });
@@ -303,9 +313,9 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-neutral-950">
-      {/* Pure White Sticky Masthead */}
-      <header className="sticky top-0 z-50 border-b border-neutral-200/90 bg-white/92 backdrop-blur-md">
+    <div className="min-h-screen bg-white text-neutral-950 dark:bg-black dark:text-neutral-50">
+      {/* Pure Monochrome Sticky Masthead */}
+      <header className="sticky top-0 z-50 border-b border-neutral-200/90 bg-white/92 backdrop-blur-md dark:border-neutral-800 dark:bg-black/88">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:gap-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-4">
             <button
@@ -316,17 +326,17 @@ export function App() {
               <TopicWindLogo />
             </button>
 
-            <nav className="hidden items-center gap-1 border-l border-neutral-200 pl-4 md:flex">
+            <nav className="hidden items-center gap-1 border-l border-neutral-200 pl-4 md:flex dark:border-neutral-800">
               <button
                 type="button"
                 onClick={goGallery}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                   viewMode === "gallery"
-                    ? "bg-teal-50 font-semibold text-teal-800"
-                    : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950"
+                    ? "bg-teal-50 font-semibold text-teal-800 dark:bg-teal-500/15 dark:text-teal-300"
+                    : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                 }`}
               >
-                <Compass className={`h-3.5 w-3.5 ${viewMode === "gallery" ? "text-teal-700" : ""}`} />
+                <Compass className={`h-3.5 w-3.5 ${viewMode === "gallery" ? "text-teal-700 dark:text-teal-400" : ""}`} />
                 <span>{isEn ? "Trends" : "风向广场"}</span>
               </button>
 
@@ -335,21 +345,21 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-ranking")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
                     {isEn ? "Rankings" : "加权排行"}
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-tracks")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
                     {isEn ? `Topics (${cards.length || 16})` : `全部赛道 (${cards.length || 16})`}
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-pools")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
                     {isEn ? `Pools (${pools.length || 15})` : `刊会底座 (${pools.length || 15})`}
                   </button>
@@ -359,21 +369,21 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-timeline")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
                     {isEn ? "Trajectory" : "趋势主曲线"}
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-breakdown")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
                     {isEn ? "Subtopics & Venues" : "细分与选刊"}
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-papers")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
                     {isEn ? "Papers & Audit" : "论文与口径"}
                   </button>
@@ -384,14 +394,14 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setShortcutsOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
+                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                 >
                   <span>{isEn ? "Featured" : "精选速达"}</span>
                   <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
                 </button>
                 {shortcutsOpen && (
-                  <div className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
-                    <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400">
+                  <div className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+                    <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
                       {isEn ? "Featured Research Tracks" : "精选跨学科风向样本"}
                     </div>
                     {FEATURED_SHORTCUTS.map((sc) => (
@@ -399,10 +409,10 @@ export function App() {
                         key={sc.packId}
                         type="button"
                         onClick={() => loadStaticPack(sc.packId)}
-                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900"
+                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900 dark:text-neutral-200 dark:hover:bg-teal-500/15 dark:hover:text-teal-200"
                       >
                         <span className="font-medium">{isEn ? sc.labelEn : sc.labelZh}</span>
-                        <span className="text-[10.5px] text-neutral-400">
+                        <span className="text-[10.5px] text-neutral-400 dark:text-neutral-500">
                           {isEn ? sc.poolEn : sc.poolZh}
                         </span>
                       </button>
@@ -465,14 +475,14 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => setShortcutsOpen((v) => !v)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 shadow-2xs transition hover:border-teal-600/40 hover:text-teal-800"
+                    className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 shadow-2xs transition hover:border-teal-600/40 hover:text-teal-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-teal-500/40 dark:hover:text-teal-300"
                   >
                     <span>{isEn ? "Featured" : "精选速达"}</span>
                     <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
                   </button>
                   {shortcutsOpen && (
-                    <div className="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
-                      <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400">
+                    <div className="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+                      <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
                         {isEn ? "Featured Research Tracks" : "精选跨学科风向样本"}
                       </div>
                       {FEATURED_SHORTCUTS.map((sc) => (
@@ -480,10 +490,10 @@ export function App() {
                           key={sc.packId}
                           type="button"
                           onClick={() => loadStaticPack(sc.packId)}
-                          className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900"
+                          className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900 dark:text-neutral-200 dark:hover:bg-teal-500/15 dark:hover:text-teal-200"
                         >
                           <span className="font-medium">{isEn ? sc.labelEn : sc.labelZh}</span>
-                          <span className="text-[10.5px] text-neutral-400">
+                          <span className="text-[10.5px] text-neutral-400 dark:text-neutral-500">
                             {isEn ? sc.poolEn : sc.poolZh}
                           </span>
                         </button>
@@ -491,7 +501,7 @@ export function App() {
                     </div>
                   )}
                 </div>
-                <div className="hidden items-center gap-2 text-xs text-neutral-500 sm:flex">
+                <div className="hidden items-center gap-2 text-xs text-neutral-500 sm:flex dark:text-neutral-400">
                   <Badge tone="neutral">
                     {isEn ? "topicwind.com · OpenAlex 250M+ Works" : "topicwind.com · OpenAlex 2.5亿+ 文献"}
                   </Badge>
@@ -501,12 +511,42 @@ export function App() {
 
             <button
               type="button"
+              onClick={toggleTheme}
+              aria-label={
+                isDark
+                  ? isEn
+                    ? "Switch to light mode"
+                    : "切换浅色模式"
+                  : isEn
+                    ? "Switch to dark mode"
+                    : "切换深色模式"
+              }
+              title={
+                isDark
+                  ? isEn
+                    ? "Switch to light mode"
+                    : "切换浅色模式"
+                  : isEn
+                    ? "Switch to dark mode"
+                    : "切换深色模式"
+              }
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-700 shadow-2xs transition hover:border-teal-600/40 hover:bg-teal-50/50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-teal-500/40 dark:hover:bg-teal-500/15"
+            >
+              {isDark ? (
+                <Sun className="h-3.5 w-3.5 text-amber-400" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-neutral-700" />
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={toggleLang}
               aria-label={isEn ? "切换为简体中文" : "Switch to English"}
               title={isEn ? "切换为简体中文" : "Switch to English"}
-              className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-semibold text-neutral-700 shadow-2xs transition hover:border-teal-600/40 hover:bg-teal-50/50 hover:text-teal-800"
+              className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-semibold text-neutral-700 shadow-2xs transition hover:border-teal-600/40 hover:bg-teal-50/50 hover:text-teal-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-teal-500/40 dark:hover:bg-teal-500/15 dark:hover:text-teal-300"
             >
-              <Languages className="h-3.5 w-3.5 text-teal-700" />
+              <Languages className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" />
               <span>{isEn ? "中文" : "EN"}</span>
             </button>
           </div>
@@ -519,8 +559,8 @@ export function App() {
           {(errorMsg || loading) && (
             <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
               {errorMsg && (
-                <div className="mb-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                <div className="mb-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/60 dark:text-rose-200">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                   <span>{errorMsg}</span>
                 </div>
               )}
@@ -599,8 +639,8 @@ export function App() {
           )}
 
           {errorMsg && (
-            <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+            <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/60 dark:text-rose-200">
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
               <span>{errorMsg}</span>
             </div>
           )}
@@ -665,9 +705,9 @@ export function App() {
         </main>
       )}
 
-      <footer className="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-neutral-200 px-4 py-6 text-xs text-neutral-500 sm:px-6 lg:px-8">
+      <footer className="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-neutral-200 px-4 py-6 text-xs text-neutral-500 sm:px-6 lg:px-8 dark:border-neutral-800 dark:text-neutral-400">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-neutral-900">
+          <span className="font-semibold text-neutral-900 dark:text-neutral-100">
             {isEn ? "TopicWind" : "TopicWind · 知风"}
           </span>
           <span>(topicwind.com)</span>

@@ -33,7 +33,7 @@ export const ACADEMIC_DOMAINS: AcademicDomainSpec[] = [
     recommendedPoolId: "ai-core",
     accentHex: "#0d9488",
     barClass: "bg-teal-600",
-    pillClass: "border-teal-200 bg-teal-50 text-teal-800",
+    pillClass: "border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300",
     openAlexFields: [
       "artificial intelligence",
       "computer vision and pattern recognition",
@@ -90,7 +90,7 @@ export const ACADEMIC_DOMAINS: AcademicDomainSpec[] = [
     recommendedPoolId: "sys-sec-db",
     accentHex: "#2563eb",
     barClass: "bg-blue-600",
-    pillClass: "border-blue-200 bg-blue-50 text-blue-800",
+    pillClass: "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300",
     openAlexFields: [
       "computer networks and communications",
       "hardware and architecture",
@@ -153,7 +153,7 @@ export const ACADEMIC_DOMAINS: AcademicDomainSpec[] = [
     recommendedPoolId: "field-cs-eng",
     accentHex: "#7c3aed",
     barClass: "bg-violet-600",
-    pillClass: "border-violet-200 bg-violet-50 text-violet-800",
+    pillClass: "border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300",
     openAlexFields: [
       "control and systems engineering",
       "mechanical engineering",
@@ -209,7 +209,7 @@ export const ACADEMIC_DOMAINS: AcademicDomainSpec[] = [
     recommendedPoolId: "cns-flagship",
     accentHex: "#16a34a",
     barClass: "bg-emerald-600",
-    pillClass: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    pillClass: "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300",
     openAlexFields: [
       "biochemistry, genetics and molecular biology",
       "immunology and microbiology",
@@ -258,7 +258,7 @@ export const ACADEMIC_DOMAINS: AcademicDomainSpec[] = [
     recommendedPoolId: "biomed-neuro",
     accentHex: "#e11d48",
     barClass: "bg-rose-600",
-    pillClass: "border-rose-200 bg-rose-50 text-rose-800",
+    pillClass: "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300",
     openAlexFields: [
       "medicine",
       "neuroscience",
@@ -312,7 +312,7 @@ export const ACADEMIC_DOMAINS: AcademicDomainSpec[] = [
     recommendedPoolId: "phys-mat-chem",
     accentHex: "#d97706",
     barClass: "bg-amber-500",
-    pillClass: "border-amber-200 bg-amber-50 text-amber-800",
+    pillClass: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300",
     openAlexFields: [
       "physics and astronomy",
       "chemistry",
@@ -364,7 +364,7 @@ export const ACADEMIC_DOMAINS: AcademicDomainSpec[] = [
     recommendedPoolId: "econ-mgmt-soc",
     accentHex: "#4f46e5",
     barClass: "bg-indigo-600",
-    pillClass: "border-indigo-200 bg-indigo-50 text-indigo-800",
+    pillClass: "border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300",
     openAlexFields: [
       "economics, econometrics and finance",
       "business, management and accounting",

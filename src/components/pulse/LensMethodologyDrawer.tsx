@@ -41,9 +41,9 @@ export function LensMethodologyDrawer({
         </Button>
       }
     >
-      <div className="space-y-4 text-[13px] leading-relaxed text-slate-700">
+      <div className="space-y-4 text-[13px] leading-relaxed text-neutral-700 dark:text-neutral-300">
         <div className="space-y-1">
-          <div className="text-xs font-semibold text-slate-900">
+          <div className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
             {isEn ? "1. Active Baseline Pool" : "1. 当前底座口径"}
           </div>
           <p>
@@ -52,7 +52,7 @@ export function LensMethodologyDrawer({
               ? `${localizedPool.name} (${localizedPool.edition})`
               : `${localizedPool.name}（${localizedPool.edition}）`}
           </p>
-          <p className="text-slate-600">
+          <p className="text-neutral-600 dark:text-neutral-400">
             {localizedPool.kind === "venue_curated"
               ? isEn
                 ? `Curated flagship conference/journal list (deduplicated by canonical OpenAlex Source IDs, ${localizedPool.uniqueSourceIds.length} unique IDs total to prevent double-counting shared volumes such as PACMPL).`
@@ -62,7 +62,7 @@ export function LensMethodologyDrawer({
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-xs font-semibold text-slate-900">
+          <div className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
             {isEn ? "2. Compiled OpenAlex Filter Expression" : "2. 编译后的 OpenAlex 过滤表达式"}
           </div>
           <CodeBlock
@@ -75,10 +75,10 @@ export function LensMethodologyDrawer({
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-xs font-semibold text-slate-900">
+          <div className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
             {isEn ? "3. Core Statistical Metrics" : "3. 核心统计口径"}
           </div>
-          <ul className="list-disc space-y-1 pl-4 text-xs text-slate-600">
+          <ul className="list-disc space-y-1 pl-4 text-xs text-neutral-600 dark:text-neutral-400">
             <li>
               <strong>{isEn ? "Pool Share (%):" : "池内份额（Share %）："}</strong>
               {isEn
@@ -90,7 +90,7 @@ export function LensMethodologyDrawer({
               {isEn
                 ? "Full-year ratio between recent and prior 2-year windows: "
                 : "严格采用完整自然年对比 "}
-              <code className="rounded bg-slate-100 px-1">
+              <code className="rounded bg-neutral-100 px-1 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">
                 log2((Share_2024_2025 + ε) / (Share_2022_2023 + ε))
               </code>
               {isEn ? "." : "。"}
@@ -98,7 +98,7 @@ export function LensMethodologyDrawer({
             <li>
               <strong>{isEn ? "arXiv Lead-Lag Ratio (PSR):" : "arXiv 前哨剪刀差（PSR）："}</strong>
               {isEn ? "Tracks all works ever hosted on arXiv via " : "采用 "}
-              <code className="rounded bg-slate-100 px-1">locations.source.id:S4306400194</code>
+              <code className="rounded bg-neutral-100 px-1 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">locations.source.id:S4306400194</code>
               {isEn
                 ? " (including papers later accepted into peer-reviewed venues)."
                 : " 追踪全部曾发布于 arXiv 的文献（含后续正式见刊版本）。"}
@@ -113,12 +113,12 @@ export function LensMethodologyDrawer({
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-xs font-semibold text-slate-900">
+          <div className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
             {isEn
               ? "4. Scientometric Impact Weighting & 7-Domain Classifier"
               : "4. 论文影响力白盒加权公式与七大学科分类器"}
           </div>
-          <ul className="list-disc space-y-1 pl-4 text-xs text-slate-600">
+          <ul className="list-disc space-y-1 pl-4 text-xs text-neutral-600 dark:text-neutral-400">
             <li>
               <strong>{isEn ? "Paper & Track Impact Weighting:" : "论文与赛道多维加权："}</strong>
               {isEn
@@ -134,7 +134,7 @@ export function LensMethodologyDrawer({
           </ul>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-3 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
           <Badge tone="neutral">
             {report.mode === "static_pack"
               ? isEn
