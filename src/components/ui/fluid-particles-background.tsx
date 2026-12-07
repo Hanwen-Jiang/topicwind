@@ -140,16 +140,16 @@ export const FluidParticlesBackground = ({
     let rafId = 0;
     let inView = true;
 
-    const trailBg =
-      theme === "dark" ? "rgba(10, 10, 10, 0.2)" : "rgba(247, 247, 247, 0.22)";
-
     const animate = () => {
       if (!inView) {
         rafId = 0;
         return;
       }
-      ctx.fillStyle = trailBg;
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
       ctx.fillRect(0, 0, width, height);
+      ctx.restore();
 
       const t = Date.now() * 0.00012;
       for (const particle of particles) {
@@ -218,7 +218,7 @@ export const FluidParticlesBackground = ({
       ref={containerRef}
       className={cn(
         "relative h-full w-full overflow-hidden",
-        theme === "dark" ? "bg-[#0A0A0A]" : "bg-[#F7F7F7]",
+        theme === "dark" ? "bg-[#0A0A0A]" : "bg-white",
         className
       )}
     >

@@ -16,7 +16,7 @@ export function TopicWindMark({ size = 28, className = "" }: TopicWindMarkProps)
       <rect x="2" y="2" width="28" height="28" rx="7.5" fill="#0A0A0A" />
       <path
         d="M8.5 13.5C13 13.5 16.2 11.2 22.5 8.5"
-        stroke="#FFFFFF"
+        stroke="#14B8A6"
         strokeWidth="2.4"
         strokeLinecap="round"
       />
@@ -25,14 +25,14 @@ export function TopicWindMark({ size = 28, className = "" }: TopicWindMarkProps)
         stroke="#FFFFFF"
         strokeWidth="2.1"
         strokeLinecap="round"
-        strokeOpacity="0.88"
+        strokeOpacity="0.92"
       />
       <path
         d="M8.5 23.2C14.2 23.2 18 21 22.5 18.5"
         stroke="#FFFFFF"
         strokeWidth="1.7"
         strokeLinecap="round"
-        strokeOpacity="0.62"
+        strokeOpacity="0.65"
       />
     </svg>
   );
@@ -51,7 +51,7 @@ export function TopicWindLogo({ compact = false }: TopicWindLogoProps) {
         <span
           className={`${compact ? "text-[15px]" : "text-[16.5px]"} font-bold tracking-[-0.03em] text-neutral-950`}
         >
-          TopicWind
+          Topic<span className="text-teal-700">Wind</span>
         </span>
         <span className="h-3.5 w-px bg-neutral-300" aria-hidden="true" />
         <span

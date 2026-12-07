@@ -5,38 +5,47 @@
   --tw-font-editorial: "Newsreader", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
   --tw-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Strict achromatic black-to-white grayscale system */
+  /* Pure white surface + neutral ink/borders + TopicWind foreground theme accents */
   --aui-surface: #ffffff;
   --aui-ink: rgba(10, 10, 10, 0.94);
   --aui-muted: rgba(82, 82, 82, 0.82);
   --aui-subtle: rgba(10, 10, 10, 0.04);
   --aui-border: rgba(10, 10, 10, 0.09);
   --aui-border-strong: rgba(10, 10, 10, 0.18);
-  --aui-primary: #0a0a0a;
+  --aui-primary: #0f766e;
   --aui-on-primary: #ffffff;
-  --aui-focus: rgba(23, 23, 23, 0.75);
-  --aui-blue: #171717;
-  --aui-teal: #171717;
-  --aui-purple: #525252;
-  --aui-amber: #404040;
-  --aui-pink: #262626;
+  --aui-focus: rgba(13, 148, 136, 0.72);
+  --aui-blue: #2563eb;
+  --aui-teal: #0d9488;
+  --aui-purple: #4f46e5;
+  --aui-amber: #d97706;
+  --aui-pink: #e11d48;
   --aui-radius-sm: 6px;
   --aui-radius: 10px;
   --aui-radius-lg: 14px;
 }
 
 @layer base {
-  html,
+  html {
+    overscroll-behavior: none;
+    max-width: 100%;
+    background-color: #ffffff;
+  }
+
   body {
     overscroll-behavior: none;
-    overscroll-behavior-x: none;
-    overscroll-behavior-y: none;
-    overflow-x: clip;
+    max-width: 100%;
+    width: 100%;
     font-family: var(--aui-font);
-    background-color: #f7f7f7;
+    background-color: #ffffff;
     color: #0a0a0a;
     margin: 0;
     -webkit-font-smoothing: antialiased;
+  }
+
+  #root {
+    max-width: 100%;
+    overflow-x: clip;
   }
 }
 
@@ -57,8 +66,8 @@
 .tw-paper-grid {
   background-color: #ffffff;
   background-image:
-    radial-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom right, #ffffff, #f5f5f5);
+    radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom right, #ffffff, #fafafa);
   background-size: 22px 22px, 100% 100%;
 }
 

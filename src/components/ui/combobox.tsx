@@ -786,9 +786,9 @@ const css = /* css */ `
   --ui-cbxc-wash: rgba(0, 0, 0, 0.03);
   --ui-cbxc-flash: rgba(0, 0, 0, 0.14);
   --ui-cbxc-avatar: rgba(0, 0, 0, 0.06);
-  --ui-cbxc-mark: rgba(0, 96, 226, 0.12);
-  --ui-cbxc-accent: rgba(0, 96, 226, 0.765);
-  --ui-cbxc-focus: var(--aui-focus, rgba(0, 96, 226, 0.7));
+  --ui-cbxc-mark: rgba(13, 148, 136, 0.14);
+  --ui-cbxc-accent: var(--aui-primary, #0f766e);
+  --ui-cbxc-focus: var(--aui-focus, rgba(13, 148, 136, 0.72));
   /* Strokes are shadows: a 0.5px hairline plus a soft lift */
   --ui-cbxc-shadow: 0 0 0 0.5px var(--aui-border, rgba(0, 0, 0, 0.06)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-cbxc-shadow-hover: 0 0 0 0.5px var(--aui-border-strong, rgba(0, 0, 0, 0.12)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -807,6 +807,7 @@ const css = /* css */ `
   color: var(--ui-cbxc-ink);
   -webkit-font-smoothing: antialiased;
 }
+.ui-cbxc[data-open] { z-index: 40; }
 .ui-cbxc *, .ui-cbxc *::before, .ui-cbxc *::after { box-sizing: border-box; }
 :where(.ui-cbxc) button { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 :where(.ui-cbxc) svg { display: block; flex: none; }
@@ -926,7 +927,7 @@ const css = /* css */ `
 /* The list: one white popover with the count and keys as its last row */
 .ui-cbxc__pop {
   position: absolute;
-  z-index: 30;
+  z-index: 60;
   top: calc(100% + 6px);
   left: 0;
   right: 0;

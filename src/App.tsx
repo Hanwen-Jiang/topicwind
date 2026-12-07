@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
   BookOpen,
@@ -70,11 +70,11 @@ export function App() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [methodologyOpen, setMethodologyOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const shortcutsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
-      if (shortcutsRef.current && !shortcutsRef.current.contains(e.target as Node)) {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest("[data-shortcuts-root]")) {
         setShortcutsOpen(false);
       }
     };
@@ -255,8 +255,8 @@ export function App() {
     return (
       <Suspense
         fallback={
-          <div className="flex min-h-screen items-center justify-center bg-[#F7F7F7] text-sm text-neutral-600">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin text-neutral-900" />
+          <div className="flex min-h-screen items-center justify-center bg-white text-sm text-neutral-600">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin text-teal-700" />
             正在加载 CCF-A × EEG R11 完整专题...
           </div>
         }
@@ -301,11 +301,11 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7F7] text-neutral-950">
-      {/* Monochrome Sticky Masthead */}
-      <header className="sticky top-0 z-30 border-b border-neutral-200/90 bg-[#F7F7F7]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4">
+    <div className="min-h-screen bg-white text-neutral-950">
+      {/* Pure White Sticky Masthead */}
+      <header className="sticky top-0 z-50 border-b border-neutral-200/90 bg-white/92 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:gap-3 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-4">
             <button
               type="button"
               onClick={goGallery}
@@ -320,11 +320,11 @@ export function App() {
                 onClick={goGallery}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                   viewMode === "gallery"
-                    ? "bg-neutral-900 text-white font-semibold"
-                    : "text-neutral-600 hover:bg-neutral-200/70 hover:text-neutral-950"
+                    ? "bg-teal-50 font-semibold text-teal-800"
+                    : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950"
                 }`}
               >
-                <Compass className="h-3.5 w-3.5" />
+                <Compass className={`h-3.5 w-3.5 ${viewMode === "gallery" ? "text-teal-700" : ""}`} />
                 <span>风向广场</span>
               </button>
 
@@ -333,14 +333,14 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-tracks")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                   >
                     全部赛道 ({cards.length || 16})
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-pools")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                   >
                     刊会底座 ({pools.length || 15})
                   </button>
@@ -350,38 +350,38 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-timeline")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                   >
                     趋势主曲线
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-breakdown")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                   >
                     细分与选刊
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-papers")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                   >
                     论文与口径
                   </button>
                 </>
               )}
 
-              <div className="relative" ref={shortcutsRef}>
+              <div className="relative" data-shortcuts-root>
                 <button
                   type="button"
                   onClick={() => setShortcutsOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
+                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                 >
                   <span>精选速达</span>
                   <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
                 </button>
                 {shortcutsOpen && (
-                  <div className="absolute left-0 top-full z-40 mt-1.5 w-64 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
+                  <div className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
                     <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400">
                       精选跨学科风向样本
                     </div>
@@ -390,7 +390,7 @@ export function App() {
                         key={sc.packId}
                         type="button"
                         onClick={() => loadStaticPack(sc.packId)}
-                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-neutral-100 hover:text-neutral-950"
+                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900"
                       >
                         <span className="font-medium">{sc.label}</span>
                         <span className="text-[10.5px] text-neutral-400">{sc.pool}</span>
@@ -406,7 +406,7 @@ export function App() {
                   setLegacyMode(true);
                   syncUrlParams(viewMode, spec, activeTab, true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
               >
                 <Layers className="h-3.5 w-3.5" />
                 <span>R11 专刊</span>
@@ -414,25 +414,27 @@ export function App() {
             </nav>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
             {viewMode === "report" && report ? (
               <>
-                <SegmentedControl
-                  aria-label="统计时间窗"
-                  size="sm"
-                  variant="tray"
-                  value={windowKey}
-                  onChange={(wk) => {
-                    setWindowKey(wk);
-                    const next = { ...spec, windowKey: wk };
-                    setSpec(next);
-                    syncUrlParams("report", next, activeTab);
-                  }}
-                  options={[
-                    { value: "2022-2026", label: "2022–2026" },
-                    { value: "2021-2025", label: "2021–2025" },
-                  ]}
-                />
+                <div className="max-w-full min-w-0">
+                  <SegmentedControl
+                    aria-label="统计时间窗"
+                    size="sm"
+                    variant="tray"
+                    value={windowKey}
+                    onChange={(wk) => {
+                      setWindowKey(wk);
+                      const next = { ...spec, windowKey: wk };
+                      setSpec(next);
+                      syncUrlParams("report", next, activeTab);
+                    }}
+                    options={[
+                      { value: "2022-2026", label: "2022–2026" },
+                      { value: "2021-2025", label: "2021–2025" },
+                    ]}
+                  />
+                </div>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -459,9 +461,39 @@ export function App() {
                 </Button>
               </>
             ) : (
-              <div className="hidden items-center gap-2 text-xs text-neutral-500 sm:flex">
-                <Badge tone="neutral">topicwind.com · OpenAlex 2.5亿+ 文献</Badge>
-              </div>
+              <>
+                <div className="relative md:hidden" data-shortcuts-root>
+                  <button
+                    type="button"
+                    onClick={() => setShortcutsOpen((v) => !v)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 shadow-2xs transition hover:border-teal-600/40 hover:text-teal-800"
+                  >
+                    <span>精选速达</span>
+                    <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
+                  </button>
+                  {shortcutsOpen && (
+                    <div className="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
+                      <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400">
+                        精选跨学科风向样本
+                      </div>
+                      {FEATURED_SHORTCUTS.map((sc) => (
+                        <button
+                          key={sc.packId}
+                          type="button"
+                          onClick={() => loadStaticPack(sc.packId)}
+                          className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900"
+                        >
+                          <span className="font-medium">{sc.label}</span>
+                          <span className="text-[10.5px] text-neutral-400">{sc.pool}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="hidden items-center gap-2 text-xs text-neutral-500 sm:flex">
+                  <Badge tone="neutral">topicwind.com · OpenAlex 2.5亿+ 文献</Badge>
+                </div>
+              </>
             )}
           </div>
         </div>
@@ -473,8 +505,8 @@ export function App() {
           {(errorMsg || loading) && (
             <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
               {errorMsg && (
-                <div className="mb-3 flex items-center gap-2 rounded-xl border border-neutral-900/20 bg-neutral-100 px-4 py-3 text-xs text-neutral-900">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-neutral-900" />
+                <div className="mb-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
                   <span>{errorMsg}</span>
                 </div>
               )}
@@ -537,8 +569,8 @@ export function App() {
           )}
 
           {errorMsg && (
-            <div className="mb-5 flex items-center gap-2 rounded-xl border border-neutral-900/20 bg-neutral-100 px-4 py-3 text-xs text-neutral-900">
-              <AlertCircle className="h-4 w-4 shrink-0 text-neutral-900" />
+            <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
               <span>{errorMsg}</span>
             </div>
           )}

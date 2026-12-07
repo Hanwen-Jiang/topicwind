@@ -155,11 +155,11 @@ export function ThreeSlotLensBar({
 
   if (isHero) {
     return (
-      <div className="mx-auto w-full max-w-4xl space-y-3.5">
-        <div className="rounded-2xl border border-neutral-200 bg-white/95 p-2 shadow-[0_14px_40px_-14px_rgba(0,0,0,0.12)] backdrop-blur-md">
+      <div className="relative z-30 mx-auto w-full max-w-4xl space-y-3.5">
+        <div className="relative z-30 rounded-2xl border border-neutral-200/95 bg-white p-2 shadow-[0_14px_38px_-14px_rgba(0,0,0,0.12)]">
           <form onSubmit={handleSubmit}>
             <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-0">
-              <div className="md:w-60 md:shrink-0 md:border-r md:border-neutral-200 md:pr-2">
+              <div className="relative z-30 w-full md:w-60 md:shrink-0 md:border-r md:border-neutral-200 md:pr-2">
                 <Combobox
                   aria-label="选择刊会或学科底座"
                   options={poolOptions}
@@ -172,12 +172,12 @@ export function ThreeSlotLensBar({
                 />
               </div>
 
-              <div className="relative min-w-0 flex-1 md:px-2">
+              <div className="relative z-20 min-w-0 flex-1 md:px-2">
                 <TextField
                   aria-label="输入研究方向英文关键词"
                   type="search"
                   size="md"
-                  prefix={<Search className="h-4 w-4 text-neutral-700" />}
+                  prefix={<Search className="h-4 w-4 text-teal-700" />}
                   value={topicQuery}
                   clearable
                   onClear={() => setTopicQuery("")}
@@ -190,7 +190,7 @@ export function ThreeSlotLensBar({
                   placeholder='输入任意研究方向，如 Embodied AI、"spatial transcriptomics"、Perovskite...'
                 />
                 {showSuggest && suggestions.length > 0 && (
-                  <div className="absolute left-0 right-0 top-full z-40 mt-2 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-left shadow-xl">
+                  <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-left shadow-xl">
                     <div className="px-2.5 py-1 text-[11px] font-medium text-neutral-400">
                       OpenAlex 权威主题联想（点击填入）
                     </div>
@@ -202,7 +202,7 @@ export function ThreeSlotLensBar({
                           setTopicQuery(`"${s.displayName}"`);
                           setShowSuggest(false);
                         }}
-                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-neutral-100"
+                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-teal-50"
                       >
                         <span className="font-medium text-neutral-900">{s.displayName}</span>
                         <span className="font-mono-num text-[11px] text-neutral-500">
@@ -214,7 +214,7 @@ export function ThreeSlotLensBar({
                 )}
               </div>
 
-              <div className="flex shrink-0 items-center justify-end gap-1.5 md:pl-1">
+              <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end md:pl-1">
                 <Button
                   type="button"
                   variant="ghost"
@@ -225,7 +225,7 @@ export function ThreeSlotLensBar({
                 >
                   <span className="text-xs">筛选</span>
                   {activeAdvancedCount > 0 && (
-                    <Badge tone="neutral" count={activeAdvancedCount} size="sm" />
+                    <Badge tone="info" count={activeAdvancedCount} size="sm" />
                   )}
                 </Button>
 
@@ -233,6 +233,7 @@ export function ThreeSlotLensBar({
                   type="submit"
                   variant="primary"
                   size="md"
+                  className="flex-1 sm:flex-none"
                   loading={loading}
                   disabled={!topicQuery.trim()}
                   icon={<Wind className="h-3.5 w-3.5" />}
@@ -295,7 +296,7 @@ export function ThreeSlotLensBar({
                 key={item.packId}
                 type="button"
                 onClick={() => onSelectPack(item.packId)}
-                className="rounded-full border border-neutral-300/90 bg-white/90 px-3 py-1 text-xs font-medium text-neutral-700 transition hover:border-neutral-900 hover:bg-neutral-900 hover:text-white"
+                className="rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-700 transition hover:border-teal-600/40 hover:bg-teal-50/60 hover:text-teal-800"
               >
                 {item.label}
               </button>
@@ -307,10 +308,10 @@ export function ThreeSlotLensBar({
   }
 
   return (
-    <div className="mb-5 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+    <div className="relative z-30 mb-5 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
       <form onSubmit={handleSubmit} className="space-y-2.5">
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-          <div className="flex items-center gap-2">
+          <div className="relative z-30 flex min-w-0 items-center gap-2">
             {onBackToGallery && (
               <Button
                 type="button"
@@ -322,7 +323,7 @@ export function ThreeSlotLensBar({
                 广场
               </Button>
             )}
-            <div className="w-52 shrink-0">
+            <div className="min-w-0 flex-1 lg:w-56 lg:flex-none">
               <Combobox
                 aria-label="底座刊会 / 学科域"
                 options={poolOptions}
@@ -336,12 +337,12 @@ export function ThreeSlotLensBar({
             </div>
           </div>
 
-          <div className="relative min-w-0 flex-1">
+          <div className="relative z-20 min-w-0 flex-1">
             <TextField
               aria-label="研究方向布尔检索式"
               type="search"
               size="sm"
-              prefix={<Compass className="h-3.5 w-3.5 text-neutral-700" />}
+              prefix={<Compass className="h-3.5 w-3.5 text-teal-700" />}
               value={topicQuery}
               clearable
               onClear={() => setTopicQuery("")}
@@ -354,7 +355,7 @@ export function ThreeSlotLensBar({
               placeholder="修改或输入新的研究方向英文关键词..."
             />
             {showSuggest && suggestions.length > 0 && (
-              <div className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
+              <div className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
                 {suggestions.map((s) => (
                   <button
                     key={s.id}
@@ -363,7 +364,7 @@ export function ThreeSlotLensBar({
                       setTopicQuery(`"${s.displayName}"`);
                       setShowSuggest(false);
                     }}
-                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-neutral-100"
+                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-teal-50"
                   >
                     <span className="font-medium text-neutral-900">{s.displayName}</span>
                     <span className="font-mono-num text-[11px] text-neutral-500">
@@ -392,7 +393,7 @@ export function ThreeSlotLensBar({
             >
               <span>交叉与排除</span>
               {activeAdvancedCount > 0 && (
-                <Badge tone="neutral" count={activeAdvancedCount} size="sm" />
+                <Badge tone="info" count={activeAdvancedCount} size="sm" />
               )}
             </Button>
 
