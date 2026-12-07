@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --aui-font: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --aui-surface: #ffffff;
+  --aui-ink: rgba(15, 23, 42, 0.92);
+  --aui-muted: rgba(51, 65, 85, 0.65);
+  --aui-subtle: rgba(15, 23, 42, 0.05);
+  --aui-border: rgba(15, 23, 42, 0.08);
+  --aui-border-strong: rgba(15, 23, 42, 0.14);
+  --aui-primary: #0f172a;
+  --aui-on-primary: #ffffff;
+  --aui-focus: rgba(37, 99, 235, 0.72);
+  --aui-blue: #2563eb;
+  --aui-teal: #0d9488;
+  --aui-purple: #6366f1;
+  --aui-amber: #d97706;
+  --aui-pink: #e11d48;
+  --aui-radius-sm: 6px;
+  --aui-radius: 8px;
+  --aui-radius-lg: 12px;
+}
+
+@layer base {
+  body {
+    font-family: var(--aui-font);
+    background-color: #f8fafc;
+    color: #0f172a;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.fp-composer-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: end;
+}
+
+@media (max-width: 900px) {
+  .fp-composer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fp-disclosure-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(240px, 1.3fr) minmax(200px, 0.9fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .fp-disclosure-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Thin scrollbars for tables & dialogs */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.55);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.8);
+}
