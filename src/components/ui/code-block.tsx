@@ -32,6 +32,8 @@ export type CodeBlockProps = {
   copyable?: boolean;
   /** Called after the code was copied – e.g. for a toast */
   onCopy?: (code: string) => void;
+  copyLabel?: string;
+  copiedLabel?: string;
   className?: string;
   style?: CSSProperties;
 };
@@ -49,6 +51,8 @@ export function CodeBlock({
   maxHeight,
   copyable = true,
   onCopy,
+  copyLabel = "Copy code",
+  copiedLabel = "Copied",
   className,
   style,
 }: CodeBlockProps) {
@@ -113,8 +117,8 @@ export function CodeBlock({
               type="button"
               className="ui-codec__copy"
               data-copied={copied || undefined}
-              aria-label={copied ? "Copied" : "Copy code"}
-              title={copied ? "Copied" : "Copy code"}
+              aria-label={copied ? copiedLabel : copyLabel}
+              title={copied ? copiedLabel : copyLabel}
               onClick={copy}
             >
               <svg className="ui-codec__copy-icon" viewBox="0 0 16 16" aria-hidden="true">

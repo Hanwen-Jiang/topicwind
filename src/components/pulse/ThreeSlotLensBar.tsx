@@ -8,6 +8,8 @@ import { Switch } from "@/components/ui/switch";
 import { TagInput } from "@/components/ui/tag-input";
 import { TextField } from "@/components/ui/text-field";
 import { METHOD_OVERLAY_PRESETS } from "../../shared/analytics";
+import { useI18n } from "../../i18n/context";
+import { METHOD_GROUP_I18N, PACK_EN_MAP, POOL_GROUP_I18N, localizePool } from "../../i18n/catalog";
 import type { LensQuerySpec, VenuePoolMeta } from "../../types/lens";
 
 interface ThreeSlotLensBarProps {
@@ -33,12 +35,12 @@ const POOL_GROUP_LABELS: Record<VenuePoolMeta["group"], string> = {
 };
 
 const QUICK_TRY_EXAMPLES = [
-  { label: "大模型推理与 RL", packId: "llm-reasoning-rl" },
-  { label: "具身智能 VLA", packId: "embodied-vla" },
-  { label: "空间单细胞组学", packId: "spatial-single-cell" },
-  { label: "钙钛矿与固态电池", packId: "perovskite-solid-battery" },
-  { label: "AI 蛋白设计", packId: "ai4science-protein" },
-  { label: "脑电情绪识别", packId: "eeg-emotion" },
+  { packId: "llm-reasoning-rl", labelZh: "大模型推理与 RL" },
+  { packId: "embodied-vla", labelZh: "具身智能 VLA" },
+  { packId: "spatial-single-cell", labelZh: "空间单细胞组学" },
+  { packId: "perovskite-solid-battery", labelZh: "钙钛矿与固态电池" },
+  { packId: "ai4science-protein", labelZh: "AI 蛋白设计" },
+  { packId: "eeg-emotion", labelZh: "脑电情绪识别" },
 ];
 
 export function ThreeSlotLensBar({
@@ -50,6 +52,7 @@ export function ThreeSlotLensBar({
   onSelectPack,
   onBackToGallery,
 }: ThreeSlotLensBarProps) {
+  const { lang, isEn } = useI18n();
   const isHero = variant === "hero";
   const [poolId, setPoolId] = useState(spec.poolId);
   const [topicQuery, setTopicQuery] = useState(() => (isHero ? "" : spec.topicQuery));
@@ -107,27 +110,44 @@ export function ThreeSlotLensBar({
 
   const poolOptions: ComboboxOption[] = useMemo(
     () =>
-      pools.map((p) => ({
-        value: p.id,
-        label: p.shortName,
-        hint: p.kind === "openalex_field" ? p.disciplineTag : `${p.venueCount} 刊`,
-        group: POOL_GROUP_LABELS[p.group],
-        keywords: `${p.name} ${p.disciplineTag} ${p.edition}`,
-      })),
-    [pools]
+      pools.map((raw) => {
+        const p = localizePool(raw, lang);
+        const grp = POOL_GROUP_I18N[p.group];
+        return {
+          value: p.id,
+          label: p.shortName,
+          hint:
+            p.kind === "openalex_field"
+              ? p.disciplineTag
+              : isEn
+                ? `${p.venueCount} venues`
+                : `${p.venueCount} 刊`,
+          group: isEn ? grp.en : grp.zh,
+          keywords: `${raw.shortName} ${raw.name} ${p.name} ${p.disciplineTag} ${p.edition}`,
+        };
+      }),
+    [pools, lang, isEn]
   );
 
   const methodOptions: SelectOption[] = useMemo(
     () => [
-      { value: "__none__", label: "不叠加交叉方法", description: "仅分析目标方向与底座池" },
+      {
+        value: "__none__",
+        label: isEn ? "No method overlay" : "不叠加交叉方法",
+        description: isEn ? "Analyze target topic & baseline pool only" : "仅分析目标方向与底座池",
+      },
       ...METHOD_OVERLAY_PRESETS.map((m) => ({
         value: m.id,
         label: m.shortLabel,
-        description: m.group === "ai_computing" ? "AI 与计算范式" : "跨学科研究方法",
+        description: isEn ? METHOD_GROUP_I18N[m.group].en : METHOD_GROUP_I18N[m.group].zh,
       })),
-      { value: "custom", label: "自定义第二交叉词", description: "手动输入 Topic B 布尔式" },
+      {
+        value: "custom",
+        label: isEn ? "Custom secondary overlay" : "自定义第二交叉词",
+        description: isEn ? "Enter Topic B boolean query manually" : "手动输入 Topic B 布尔式",
+      },
     ],
-    []
+    [isEn]
   );
 
   const activeAdvancedCount =
@@ -161,20 +181,24 @@ export function ThreeSlotLensBar({
             <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-0">
               <div className="relative z-30 w-full md:w-60 md:shrink-0 md:border-r md:border-neutral-200 md:pr-2">
                 <Combobox
-                  aria-label="选择刊会或学科底座"
+                  aria-label={isEn ? "Select venue pool or field" : "选择刊会或学科底座"}
                   options={poolOptions}
                   multiple={false}
                   value={poolId ? [poolId] : []}
                   onChange={(vals) => {
                     if (vals[0]) setPoolId(vals[0]);
                   }}
-                  placeholder="选择刊会底座..."
+                  placeholder={isEn ? "Select venue pool..." : "选择刊会底座..."}
+                  emptyText={isEn ? "No matching pools" : "无匹配底座"}
+                  selectedLabel={isEn ? "selected" : "项已选"}
+                  moveKeyLabel={isEn ? "to move" : "移动"}
+                  pickKeyLabel={isEn ? "to pick" : "选择"}
                 />
               </div>
 
               <div className="relative z-20 min-w-0 flex-1 md:px-2">
                 <TextField
-                  aria-label="输入研究方向英文关键词"
+                  aria-label={isEn ? "Enter English research topic query" : "输入研究方向英文关键词"}
                   type="search"
                   size="md"
                   prefix={<Search className="h-4 w-4 text-teal-700" />}
@@ -187,12 +211,18 @@ export function ThreeSlotLensBar({
                     setTopicQuery(e.target.value);
                     setShowSuggest(true);
                   }}
-                  placeholder='输入任意研究方向，如 Embodied AI、"spatial transcriptomics"、Perovskite...'
+                  placeholder={
+                    isEn
+                      ? 'Search any topic, e.g. Embodied AI, "spatial transcriptomics", Perovskite...'
+                      : '输入任意研究方向，如 Embodied AI、"spatial transcriptomics"、Perovskite...'
+                  }
                 />
                 {showSuggest && suggestions.length > 0 && (
                   <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-left shadow-xl">
                     <div className="px-2.5 py-1 text-[11px] font-medium text-neutral-400">
-                      OpenAlex 权威主题联想（点击填入）
+                      {isEn
+                        ? "OpenAlex Topic Suggestions (click to fill)"
+                        : "OpenAlex 权威主题联想（点击填入）"}
                     </div>
                     {suggestions.map((s) => (
                       <button
@@ -206,7 +236,7 @@ export function ThreeSlotLensBar({
                       >
                         <span className="font-medium text-neutral-900">{s.displayName}</span>
                         <span className="font-mono-num text-[11px] text-neutral-500">
-                          {s.worksCount.toLocaleString()} 篇
+                          {s.worksCount.toLocaleString("en-US")} {isEn ? "works" : "篇"}
                         </span>
                       </button>
                     ))}
@@ -221,9 +251,9 @@ export function ThreeSlotLensBar({
                   size="md"
                   icon={<SlidersHorizontal className="h-3.5 w-3.5" />}
                   onClick={() => setExpanded((v) => !v)}
-                  title="高级筛选：交叉方法与排除词"
+                  title={isEn ? "Advanced: method overlay & exclusions" : "高级筛选：交叉方法与排除词"}
                 >
-                  <span className="text-xs">筛选</span>
+                  <span className="text-xs">{isEn ? "Filters" : "筛选"}</span>
                   {activeAdvancedCount > 0 && (
                     <Badge tone="info" count={activeAdvancedCount} size="sm" />
                   )}
@@ -238,7 +268,7 @@ export function ThreeSlotLensBar({
                   disabled={!topicQuery.trim()}
                   icon={<Wind className="h-3.5 w-3.5" />}
                 >
-                  探索趋势
+                  {isEn ? "Explore" : "探索趋势"}
                 </Button>
               </div>
             </div>
@@ -248,7 +278,7 @@ export function ThreeSlotLensBar({
                 <div className="fp-disclosure-grid">
                   <div className="space-y-2">
                     <Select
-                      label="交叉方法范式（可选）"
+                      label={isEn ? "Method Overlay (Optional)" : "交叉方法范式（可选）"}
                       size="sm"
                       options={methodOptions}
                       value={overlayMethodId || "__none__"}
@@ -259,25 +289,34 @@ export function ThreeSlotLensBar({
                         size="sm"
                         value={customOverlayQuery}
                         onChange={(e) => setCustomOverlayQuery(e.target.value)}
-                        placeholder="输入自定义交叉词，如 causal OR Bayesian"
+                        placeholder={
+                          isEn
+                            ? "Custom overlay query, e.g. causal OR Bayesian"
+                            : "输入自定义交叉词，如 causal OR Bayesian"
+                        }
                       />
                     )}
                   </div>
 
                   <TagInput
-                    label="排除干扰词（防歧义）"
+                    label={isEn ? "Exclude Terms" : "排除干扰词（防歧义）"}
                     optional
+                    optionalText={isEn ? "Optional" : "可选"}
                     value={excludeTerms}
                     onChange={setExcludeTerms}
                     max={6}
-                    placeholder="输入词按回车"
+                    placeholder={isEn ? "Type term & press Enter" : "输入词按回车"}
                   />
 
                   <div className="pt-1">
                     <Switch
                       placement="end"
-                      label="叠加 arXiv 前哨时滞"
-                      description="测算预印本提前正刊 6–12 个月的领先剪刀差"
+                      label={isEn ? "Compare arXiv Lead-Lag" : "叠加 arXiv 前哨时滞"}
+                      description={
+                        isEn
+                          ? "Track 6–12 mo preprint surge ahead of published venues"
+                          : "测算预印本提前正刊 6–12 个月的领先剪刀差"
+                      }
                       checked={includeArxiv}
                       onChange={(e) => setIncludeArxiv(e.target.checked)}
                     />
@@ -290,7 +329,7 @@ export function ThreeSlotLensBar({
 
         {onSelectPack && (
           <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs">
-            <span className="text-neutral-500">热门风向：</span>
+            <span className="text-neutral-500">{isEn ? "Trending:" : "热门风向："}</span>
             {QUICK_TRY_EXAMPLES.map((item) => (
               <button
                 key={item.packId}
@@ -298,7 +337,7 @@ export function ThreeSlotLensBar({
                 onClick={() => onSelectPack(item.packId)}
                 className="rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-700 transition hover:border-teal-600/40 hover:bg-teal-50/60 hover:text-teal-800"
               >
-                {item.label}
+                {isEn ? PACK_EN_MAP[item.packId]?.shortPill || item.labelZh : item.labelZh}
               </button>
             ))}
           </div>
@@ -320,26 +359,30 @@ export function ThreeSlotLensBar({
                 icon={<ArrowLeft className="h-3.5 w-3.5" />}
                 onClick={onBackToGallery}
               >
-                广场
+                {isEn ? "Trends" : "广场"}
               </Button>
             )}
             <div className="min-w-0 flex-1 lg:w-56 lg:flex-none">
               <Combobox
-                aria-label="底座刊会 / 学科域"
+                aria-label={isEn ? "Venue pool / discipline" : "底座刊会 / 学科域"}
                 options={poolOptions}
                 multiple={false}
                 value={poolId ? [poolId] : []}
                 onChange={(vals) => {
                   if (vals[0]) setPoolId(vals[0]);
                 }}
-                placeholder="选择底座池..."
+                placeholder={isEn ? "Select pool..." : "选择底座池..."}
+                emptyText={isEn ? "No matching pools" : "无匹配底座"}
+                selectedLabel={isEn ? "selected" : "项已选"}
+                moveKeyLabel={isEn ? "to move" : "移动"}
+                pickKeyLabel={isEn ? "to pick" : "选择"}
               />
             </div>
           </div>
 
           <div className="relative z-20 min-w-0 flex-1">
             <TextField
-              aria-label="研究方向布尔检索式"
+              aria-label={isEn ? "Research topic boolean query" : "研究方向布尔检索式"}
               type="search"
               size="sm"
               prefix={<Compass className="h-3.5 w-3.5 text-teal-700" />}
@@ -352,7 +395,11 @@ export function ThreeSlotLensBar({
                 setTopicQuery(e.target.value);
                 setShowSuggest(true);
               }}
-              placeholder="修改或输入新的研究方向英文关键词..."
+              placeholder={
+                isEn
+                  ? "Modify or enter a new English research topic query..."
+                  : "修改或输入新的研究方向英文关键词..."
+              }
             />
             {showSuggest && suggestions.length > 0 && (
               <div className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
@@ -368,7 +415,7 @@ export function ThreeSlotLensBar({
                   >
                     <span className="font-medium text-neutral-900">{s.displayName}</span>
                     <span className="font-mono-num text-[11px] text-neutral-500">
-                      {s.worksCount.toLocaleString()} 篇
+                      {s.worksCount.toLocaleString("en-US")} {isEn ? "works" : "篇"}
                     </span>
                   </button>
                 ))}
@@ -391,7 +438,7 @@ export function ThreeSlotLensBar({
               }
               onClick={() => setExpanded((v) => !v)}
             >
-              <span>交叉与排除</span>
+              <span>{isEn ? "Overlay & Exclude" : "交叉与排除"}</span>
               {activeAdvancedCount > 0 && (
                 <Badge tone="info" count={activeAdvancedCount} size="sm" />
               )}
@@ -405,7 +452,7 @@ export function ThreeSlotLensBar({
               disabled={!topicQuery.trim()}
               icon={<Wind className="h-3.5 w-3.5" />}
             >
-              测风向
+              {isEn ? "Analyze" : "测风向"}
             </Button>
           </div>
         </div>
@@ -415,7 +462,7 @@ export function ThreeSlotLensBar({
             <div className="fp-disclosure-grid">
               <div className="space-y-2">
                 <Select
-                  label="交叉方法范式（可选）"
+                  label={isEn ? "Method Overlay (Optional)" : "交叉方法范式（可选）"}
                   size="sm"
                   options={methodOptions}
                   value={overlayMethodId || "__none__"}
@@ -426,25 +473,34 @@ export function ThreeSlotLensBar({
                     size="sm"
                     value={customOverlayQuery}
                     onChange={(e) => setCustomOverlayQuery(e.target.value)}
-                    placeholder="输入自定义交叉词，如 causal OR Bayesian"
+                    placeholder={
+                      isEn
+                        ? "Custom overlay query, e.g. causal OR Bayesian"
+                        : "输入自定义交叉词，如 causal OR Bayesian"
+                    }
                   />
                 )}
               </div>
 
               <TagInput
-                label="排除干扰词（防跨学科歧义）"
+                label={isEn ? "Exclude Terms" : "排除干扰词（防跨学科歧义）"}
                 optional
+                optionalText={isEn ? "Optional" : "可选"}
                 value={excludeTerms}
                 onChange={setExcludeTerms}
                 max={6}
-                placeholder="输入词按回车，如 seizure"
+                placeholder={isEn ? "Type term & press Enter, e.g. seizure" : "输入词按回车，如 seizure"}
               />
 
               <div className="pt-1">
                 <Switch
                   placement="end"
-                  label="叠加 arXiv 前哨时滞"
-                  description="同步对比预印本与正式刊会节奏"
+                  label={isEn ? "Compare arXiv Lead-Lag" : "叠加 arXiv 前哨时滞"}
+                  description={
+                    isEn
+                      ? "Benchmark preprints vs. peer-reviewed venue acceptance pace"
+                      : "同步对比预印本与正式刊会节奏"
+                  }
                   checked={includeArxiv}
                   onChange={(e) => setIncludeArxiv(e.target.checked)}
                 />

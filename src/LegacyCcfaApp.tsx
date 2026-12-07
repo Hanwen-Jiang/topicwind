@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ArrowLeft, Calendar, RotateCcw } from "lucide-react";
+import { ArrowLeft, Calendar, Languages, RotateCcw } from "lucide-react";
+import { useI18n } from "./i18n/context";
 import rawDataset from "./data/ccfa_dataset.json";
 import rawPapers from "./data/eeg_papers.json";
 import type { CcfaDataset, EegPaper, TabKey, WindowKey } from "./types/ccfa";
@@ -22,6 +23,7 @@ interface LegacyCcfaAppProps {
 }
 
 export function LegacyCcfaApp({ onBackToFieldPulse }: LegacyCcfaAppProps) {
+  const { isEn, toggleLang } = useI18n();
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
   const [windowKey, setWindowKey] = useState<WindowKey>("2022-2026");
   const [selectedYear, setSelectedYear] = useState<string>("all");
@@ -47,16 +49,34 @@ export function LegacyCcfaApp({ onBackToFieldPulse }: LegacyCcfaAppProps) {
         <div className="border-b border-indigo-200 bg-indigo-950 px-4 py-2 text-xs text-indigo-100">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
             <span>
-              当前处于 <strong className="text-white">CCF-A × EEG 情绪识别 R11 专题深度版</strong>（含 6 正交家族 17 篇综述审计与 447 篇精筛全库）
+              {isEn ? (
+                <>
+                  Viewing the <strong className="text-white">CCF-A × EEG Affective Computing R11 Archival Special Issue</strong> (Chinese Monograph · 6 orthogonal families, 17 surveys &amp; 447 curated papers)
+                </>
+              ) : (
+                <>
+                  当前处于 <strong className="text-white">CCF-A × EEG 情绪识别 R11 专题深度版</strong>（含 6 正交家族 17 篇综述审计与 447 篇精筛全库）
+                </>
+              )}
             </span>
-            <button
-              type="button"
-              onClick={onBackToFieldPulse}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1 font-semibold text-indigo-900 shadow-xs transition hover:bg-indigo-50"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              返回 TopicWind · 知风 (topicwind.com)
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleLang}
+                className="inline-flex items-center gap-1 rounded-lg border border-indigo-300/40 bg-indigo-900/70 px-2.5 py-1 font-medium text-white transition hover:bg-indigo-800"
+              >
+                <Languages className="h-3.5 w-3.5" />
+                <span>{isEn ? "中文" : "EN"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onBackToFieldPulse}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1 font-semibold text-indigo-900 shadow-xs transition hover:bg-indigo-50"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                {isEn ? "Back to TopicWind (topicwind.com)" : "返回 TopicWind · 知风 (topicwind.com)"}
+              </button>
+            </div>
           </div>
         </div>
       )}

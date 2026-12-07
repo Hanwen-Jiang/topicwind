@@ -1,3 +1,5 @@
+import { useI18n } from "../../i18n/context";
+
 interface TopicWindMarkProps {
   size?: number;
   className?: string;
@@ -44,6 +46,7 @@ interface TopicWindLogoProps {
 }
 
 export function TopicWindLogo({ compact = false }: TopicWindLogoProps) {
+  const { isEn } = useI18n();
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
       <TopicWindMark size={compact ? 24 : 28} />
@@ -53,12 +56,16 @@ export function TopicWindLogo({ compact = false }: TopicWindLogoProps) {
         >
           Topic<span className="text-teal-700">Wind</span>
         </span>
-        <span className="h-3.5 w-px bg-neutral-300" aria-hidden="true" />
-        <span
-          className={`font-editorial ${compact ? "text-[14px]" : "text-[15px]"} font-semibold tracking-wide text-neutral-800`}
-        >
-          知风
-        </span>
+        {!isEn && (
+          <>
+            <span className="h-3.5 w-px bg-neutral-300" aria-hidden="true" />
+            <span
+              className={`font-editorial ${compact ? "text-[14px]" : "text-[15px]"} font-semibold tracking-wide text-neutral-800`}
+            >
+              知风
+            </span>
+          </>
+        )}
       </span>
     </span>
   );

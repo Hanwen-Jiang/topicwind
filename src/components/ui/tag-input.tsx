@@ -24,6 +24,7 @@ export type TagInputProps = {
   error?: ReactNode;
   /** "Optional" next to the label */
   optional?: boolean;
+  optionalText?: string;
   placeholder?: string;
   /** Checks a value before it becomes a chip: true to accept, or a message that says what's wrong */
   validate?: (tag: string) => true | string;
@@ -52,6 +53,7 @@ export function TagInput({
   hint,
   error,
   optional = false,
+  optionalText = "Optional",
   placeholder = "Add…",
   validate,
   normalize = (t) => t.trim(),
@@ -200,7 +202,7 @@ export function TagInput({
           <label className="ui-tagc__label" id={labelId} htmlFor={inputId}>
             {label}
           </label>
-          {optional && <span className="ui-tagc__optional">Optional</span>}
+          {optional && <span className="ui-tagc__optional">{optionalText}</span>}
         </div>
       )}
       {/* A click on the box's empty space puts the caret in the field */}

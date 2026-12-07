@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Compass,
   Download,
+  Languages,
   Layers,
   Loader2,
   Share2,
@@ -20,6 +21,8 @@ import { TopicExploreReportView } from "./components/pulse/TopicExploreReportVie
 import { TopicGalleryView } from "./components/pulse/TopicGalleryView";
 import { TopicWindLogo } from "./components/pulse/TopicWindLogo";
 import { METHOD_OVERLAY_PRESETS } from "./shared/analytics";
+import { useI18n } from "./i18n/context";
+import { localizePoolShortName } from "./i18n/catalog";
 import type {
   CuratedPackCardMeta,
   LensQuerySpec,
@@ -44,16 +47,17 @@ const DEFAULT_SPEC: LensQuerySpec = {
 };
 
 const FEATURED_SHORTCUTS = [
-  { label: "大模型推理 · RL", packId: "llm-reasoning-rl", pool: "AI 核心顶会" },
-  { label: "AI 智能体 · Agents", packId: "ai-agents", pool: "AI 核心顶会" },
-  { label: "具身智能 · VLA", packId: "embodied-vla", pool: "CV / 机器人" },
-  { label: "空间单细胞 · CNS", packId: "spatial-single-cell", pool: "CNS 顶刊" },
-  { label: "钙钛矿与固态电池", packId: "perovskite-solid-battery", pool: "物理材料化学" },
-  { label: "AI 蛋白设计", packId: "ai4science-protein", pool: "AI × 生命" },
-  { label: "脑电情绪 · R11", packId: "eeg-emotion", pool: "CCF-A" },
+  { labelZh: "大模型推理 · RL", labelEn: "LLM Reasoning · RL", packId: "llm-reasoning-rl", poolZh: "AI 核心顶会", poolEn: "AI Core Venues" },
+  { labelZh: "AI 智能体 · Agents", labelEn: "AI Agents", packId: "ai-agents", poolZh: "AI 核心顶会", poolEn: "AI Core Venues" },
+  { labelZh: "具身智能 · VLA", labelEn: "Embodied VLA", packId: "embodied-vla", poolZh: "CV / 机器人", poolEn: "CV / Robotics" },
+  { labelZh: "空间单细胞 · CNS", labelEn: "Spatial Single-Cell", packId: "spatial-single-cell", poolZh: "CNS 顶刊", poolEn: "CNS Flagships" },
+  { labelZh: "钙钛矿与固态电池", labelEn: "Perovskite & Batteries", packId: "perovskite-solid-battery", poolZh: "物理材料化学", poolEn: "Phys & Materials" },
+  { labelZh: "AI 蛋白设计", labelEn: "AI Protein Design", packId: "ai4science-protein", poolZh: "AI × 生命", poolEn: "AI × Biology" },
+  { labelZh: "脑电情绪 · R11", labelEn: "EEG Emotion · R11", packId: "eeg-emotion", poolZh: "CCF-A", poolEn: "CCF-A Full" },
 ];
 
 export function App() {
+  const { lang, isEn, toggleLang } = useI18n();
   const [legacyMode, setLegacyMode] = useState<boolean>(() => {
     const sp = new URLSearchParams(window.location.search);
     return sp.get("legacy") === "r11";
@@ -85,7 +89,13 @@ export function App() {
   const syncUrlParams = useCallback(
     (nextView: "gallery" | "report", nextSpec: LensQuerySpec, nextTab: LensTabKey, isLegacy = false) => {
       const url = new URL(window.location.href);
+      const currentUrlLang = url.searchParams.get("lang");
       url.search = "";
+      if (currentUrlLang === "en" || currentUrlLang === "zh") {
+        url.searchParams.set("lang", currentUrlLang);
+      } else {
+        url.searchParams.set("lang", lang);
+      }
       if (isLegacy) {
         url.searchParams.set("legacy", "r11");
       } else if (nextView === "report") {
@@ -110,7 +120,7 @@ export function App() {
       }
       window.history.replaceState({}, "", url.toString());
     },
-    []
+    [lang]
   );
 
   const loadStaticPack = useCallback(
@@ -120,7 +130,11 @@ export function App() {
       setShortcutsOpen(false);
       try {
         const resp = await fetch(`/packs/${encodeURIComponent(packId)}.json`);
-        if (!resp.ok) throw new Error(`加载预设赛道包失败 (HTTP ${resp.status})`);
+        if (!resp.ok) {
+          throw new Error(
+            isEn ? `Failed to load curated pack (HTTP ${resp.status})` : `加载预设赛道包失败 (HTTP ${resp.status})`
+          );
+        }
         const data = (await resp.json()) as UniversalLensReport;
         const wk = preferredWindow || "2022-2026";
         const tb = preferredTab || "overview";
@@ -133,14 +147,14 @@ export function App() {
         syncUrlParams("report", nextSpec, tb);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "加载预设赛道失败";
+        const msg = err instanceof Error ? err.message : isEn ? "Failed to load topic pack" : "加载预设赛道失败";
         setErrorMsg(msg);
-        toast.error("加载失败", { description: msg });
+        toast.error(isEn ? "Load failed" : "加载失败", { description: msg });
       } finally {
         setLoading(false);
       }
     },
-    [syncUrlParams]
+    [isEn, syncUrlParams]
   );
 
   const runLiveQuery = useCallback(
@@ -171,7 +185,10 @@ export function App() {
         const resp = await fetch(`/api/lens?${params.toString()}`);
         const payload = (await resp.json()) as UniversalLensReport & { error?: string };
         if (!resp.ok) {
-          throw new Error(payload.error || `实时边缘查询失败 (HTTP ${resp.status})`);
+          throw new Error(
+            payload.error ||
+              (isEn ? `Edge query failed (HTTP ${resp.status})` : `实时边缘查询失败 (HTTP ${resp.status})`)
+          );
         }
         const tb = preferredTab || activeTab || "overview";
         setReport(payload);
@@ -179,21 +196,23 @@ export function App() {
         setActiveTab(tb);
         setViewMode("report");
         syncUrlParams("report", cleanSpec, tb);
-        toast.success("实时风向已更新", {
-          description: `${payload.poolMeta.shortName} · ${payload.cacheStatus || "LIVE"}`,
+        toast.success(isEn ? "Live trend updated" : "实时风向已更新", {
+          description: `${localizePoolShortName(payload.poolMeta.id, payload.poolMeta.shortName, lang)} · ${payload.cacheStatus || "LIVE"}`,
         });
       } catch (err) {
         const msg =
           err instanceof Error
             ? err.message
-            : "实时查询暂不可用（纯静态模式下请切换预设赛道或部署到 Cloudflare）";
+            : isEn
+              ? "Live query unavailable (switch curated packs or deploy on Cloudflare Workers)"
+              : "实时查询暂不可用（纯静态模式下请切换预设赛道或部署到 Cloudflare）";
         setErrorMsg(msg);
-        toast.error("聚合中断", { description: msg });
+        toast.error(isEn ? "Aggregation interrupted" : "聚合中断", { description: msg });
       } finally {
         setLoading(false);
       }
     },
-    [activeTab, syncUrlParams]
+    [activeTab, isEn, lang, syncUrlParams]
   );
 
   useEffect(() => {
@@ -241,7 +260,13 @@ export function App() {
         }
       } catch (err) {
         if (mounted) {
-          setErrorMsg(err instanceof Error ? err.message : "初始化目录失败");
+          setErrorMsg(
+            err instanceof Error
+              ? err.message
+              : isEn
+                ? "Failed to initialize catalog"
+                : "初始化目录失败"
+          );
         }
       }
     })();
@@ -257,7 +282,7 @@ export function App() {
         fallback={
           <div className="flex min-h-screen items-center justify-center bg-white text-sm text-neutral-600">
             <Loader2 className="mr-2 h-4 w-4 animate-spin text-teal-700" />
-            正在加载 CCF-A × EEG R11 完整专题...
+            {isEn ? "Loading CCF-A × EEG R11 Special Issue..." : "正在加载 CCF-A × EEG R11 完整专题..."}
           </div>
         }
       >
@@ -276,16 +301,22 @@ export function App() {
   const handleCopyShare = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      toast.success("已复制分享链接", { description: "可直接发给导师、同门或粘贴到组会纪要" });
+      toast.success(isEn ? "Share link copied" : "已复制分享链接", {
+        description: isEn
+          ? "Ready to share with collaborators or paste into group notes"
+          : "可直接发给导师、同门或粘贴到组会纪要",
+      });
     } catch {
-      toast.error("无法访问剪贴板");
+      toast.error(isEn ? "Clipboard access denied" : "无法访问剪贴板");
     }
   };
 
   const handleExportPng = () => {
     if (!report) return;
-    exportSlideCardPng(report, windowKey, window.location.href);
-    toast.success("已生成 16:9 组会摘要卡", { description: "PNG 图片正在下载" });
+    exportSlideCardPng(report, windowKey, window.location.href, lang);
+    toast.success(isEn ? "16:9 slide card generated" : "已生成 16:9 组会摘要卡", {
+      description: isEn ? "Downloading PNG image..." : "PNG 图片正在下载",
+    });
   };
 
   const scrollToSection = (id: string) => {
@@ -325,7 +356,7 @@ export function App() {
                 }`}
               >
                 <Compass className={`h-3.5 w-3.5 ${viewMode === "gallery" ? "text-teal-700" : ""}`} />
-                <span>风向广场</span>
+                <span>{isEn ? "Trends" : "风向广场"}</span>
               </button>
 
               {viewMode === "gallery" ? (
@@ -335,14 +366,14 @@ export function App() {
                     onClick={() => scrollToSection("section-tracks")}
                     className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                   >
-                    全部赛道 ({cards.length || 16})
+                    {isEn ? `Topics (${cards.length || 16})` : `全部赛道 (${cards.length || 16})`}
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-pools")}
                     className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                   >
-                    刊会底座 ({pools.length || 15})
+                    {isEn ? `Pools (${pools.length || 15})` : `刊会底座 (${pools.length || 15})`}
                   </button>
                 </>
               ) : (
@@ -352,21 +383,21 @@ export function App() {
                     onClick={() => scrollToSection("section-timeline")}
                     className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                   >
-                    趋势主曲线
+                    {isEn ? "Trajectory" : "趋势主曲线"}
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-breakdown")}
                     className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                   >
-                    细分与选刊
+                    {isEn ? "Subtopics & Venues" : "细分与选刊"}
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-papers")}
                     className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                   >
-                    论文与口径
+                    {isEn ? "Papers & Audit" : "论文与口径"}
                   </button>
                 </>
               )}
@@ -377,13 +408,13 @@ export function App() {
                   onClick={() => setShortcutsOpen((v) => !v)}
                   className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                 >
-                  <span>精选速达</span>
+                  <span>{isEn ? "Featured" : "精选速达"}</span>
                   <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
                 </button>
                 {shortcutsOpen && (
                   <div className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
                     <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400">
-                      精选跨学科风向样本
+                      {isEn ? "Featured Research Tracks" : "精选跨学科风向样本"}
                     </div>
                     {FEATURED_SHORTCUTS.map((sc) => (
                       <button
@@ -392,8 +423,10 @@ export function App() {
                         onClick={() => loadStaticPack(sc.packId)}
                         className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900"
                       >
-                        <span className="font-medium">{sc.label}</span>
-                        <span className="text-[10.5px] text-neutral-400">{sc.pool}</span>
+                        <span className="font-medium">{isEn ? sc.labelEn : sc.labelZh}</span>
+                        <span className="text-[10.5px] text-neutral-400">
+                          {isEn ? sc.poolEn : sc.poolZh}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -409,7 +442,7 @@ export function App() {
                 className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
               >
                 <Layers className="h-3.5 w-3.5" />
-                <span>R11 专刊</span>
+                <span>{isEn ? "R11 Special" : "R11 专刊"}</span>
               </button>
             </nav>
           </div>
@@ -419,7 +452,7 @@ export function App() {
               <>
                 <div className="max-w-full min-w-0">
                   <SegmentedControl
-                    aria-label="统计时间窗"
+                    aria-label={isEn ? "Time window" : "统计时间窗"}
                     size="sm"
                     variant="tray"
                     value={windowKey}
@@ -441,7 +474,7 @@ export function App() {
                   icon={<BookOpen className="h-3.5 w-3.5" />}
                   onClick={() => setMethodologyOpen(true)}
                 >
-                  统计口径
+                  {isEn ? "Methodology" : "统计口径"}
                 </Button>
                 <Button
                   variant="secondary"
@@ -449,7 +482,7 @@ export function App() {
                   icon={<Share2 className="h-3.5 w-3.5" />}
                   onClick={handleCopyShare}
                 >
-                  分享
+                  {isEn ? "Share" : "分享"}
                 </Button>
                 <Button
                   variant="secondary"
@@ -457,7 +490,7 @@ export function App() {
                   icon={<Download className="h-3.5 w-3.5" />}
                   onClick={handleExportPng}
                 >
-                  组会卡片
+                  {isEn ? "Slide PNG" : "组会卡片"}
                 </Button>
               </>
             ) : (
@@ -468,13 +501,13 @@ export function App() {
                     onClick={() => setShortcutsOpen((v) => !v)}
                     className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 shadow-2xs transition hover:border-teal-600/40 hover:text-teal-800"
                   >
-                    <span>精选速达</span>
+                    <span>{isEn ? "Featured" : "精选速达"}</span>
                     <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
                   </button>
                   {shortcutsOpen && (
                     <div className="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
                       <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400">
-                        精选跨学科风向样本
+                        {isEn ? "Featured Research Tracks" : "精选跨学科风向样本"}
                       </div>
                       {FEATURED_SHORTCUTS.map((sc) => (
                         <button
@@ -483,18 +516,33 @@ export function App() {
                           onClick={() => loadStaticPack(sc.packId)}
                           className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900"
                         >
-                          <span className="font-medium">{sc.label}</span>
-                          <span className="text-[10.5px] text-neutral-400">{sc.pool}</span>
+                          <span className="font-medium">{isEn ? sc.labelEn : sc.labelZh}</span>
+                          <span className="text-[10.5px] text-neutral-400">
+                            {isEn ? sc.poolEn : sc.poolZh}
+                          </span>
                         </button>
                       ))}
                     </div>
                   )}
                 </div>
                 <div className="hidden items-center gap-2 text-xs text-neutral-500 sm:flex">
-                  <Badge tone="neutral">topicwind.com · OpenAlex 2.5亿+ 文献</Badge>
+                  <Badge tone="neutral">
+                    {isEn ? "topicwind.com · OpenAlex 250M+ Works" : "topicwind.com · OpenAlex 2.5亿+ 文献"}
+                  </Badge>
                 </div>
               </>
             )}
+
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label={isEn ? "切换为简体中文" : "Switch to English"}
+              title={isEn ? "切换为简体中文" : "Switch to English"}
+              className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-semibold text-neutral-700 shadow-2xs transition hover:border-teal-600/40 hover:bg-teal-50/50 hover:text-teal-800"
+            >
+              <Languages className="h-3.5 w-3.5 text-teal-700" />
+              <span>{isEn ? "中文" : "EN"}</span>
+            </button>
           </div>
         </div>
       </header>
@@ -513,12 +561,21 @@ export function App() {
               {loading && (
                 <div className="mb-3 flex justify-center">
                   <ThinkingLoader
-                    phases={[
-                      "编译 OpenAlex 安全检索式",
-                      "挂载所选刊会去重分母表",
-                      "并发聚合逐年渗透率与四象限",
-                      "对比 arXiv 预印本前哨时滞",
-                    ]}
+                    phases={
+                      isEn
+                        ? [
+                            "Compiling safe OpenAlex boolean query",
+                            "Mounting deduplicated pool baseline denominators",
+                            "Aggregating share trajectories & momentum quadrants",
+                            "Cross-checking arXiv preprint lead-lag differential",
+                          ]
+                        : [
+                            "编译 OpenAlex 安全检索式",
+                            "挂载所选刊会去重分母表",
+                            "并发聚合逐年渗透率与四象限",
+                            "对比 arXiv 预印本前哨时滞",
+                          ]
+                    }
                     interval={1100}
                   />
                 </div>
@@ -545,8 +602,10 @@ export function App() {
             onSelectPoolPreset={(poolId) => {
               setSpec((prev) => ({ ...prev, poolId, packId: undefined }));
               window.scrollTo({ top: 0, behavior: "smooth" });
-              toast.info("已选中底座池", {
-                description: "请在顶部搜索框输入英文研究方向关键词后点击「探索趋势」",
+              toast.info(isEn ? "Venue pool selected" : "已选中底座池", {
+                description: isEn
+                  ? 'Enter your English research topic above and click "Explore"'
+                  : "请在顶部搜索框输入英文研究方向关键词后点击「探索趋势」",
               });
             }}
             onOpenLegacyCcfa={() => {
@@ -578,12 +637,21 @@ export function App() {
           {loading && (
             <div className="mb-5 flex justify-center">
               <ThinkingLoader
-                phases={[
-                  "编译 OpenAlex 安全检索式",
-                  "挂载所选刊会去重分母表",
-                  "并发聚合逐年渗透率与四象限",
-                  "对比 arXiv 预印本前哨时滞",
-                ]}
+                phases={
+                  isEn
+                    ? [
+                        "Compiling safe OpenAlex boolean query",
+                        "Mounting deduplicated pool baseline denominators",
+                        "Aggregating share trajectories & momentum quadrants",
+                        "Cross-checking arXiv preprint lead-lag differential",
+                      ]
+                    : [
+                        "编译 OpenAlex 安全检索式",
+                        "挂载所选刊会去重分母表",
+                        "并发聚合逐年渗透率与四象限",
+                        "对比 arXiv 预印本前哨时滞",
+                      ]
+                }
                 interval={1100}
               />
             </div>
@@ -632,14 +700,21 @@ export function App() {
 
       <footer className="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-neutral-200 px-4 py-6 text-xs text-neutral-500 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-neutral-900">TopicWind · 知风</span>
+          <span className="font-semibold text-neutral-900">
+            {isEn ? "TopicWind" : "TopicWind · 知风"}
+          </span>
           <span>(topicwind.com)</span>
           <span>·</span>
-          <span>跨学科科研趋势与顶会风向雷达</span>
+          <span>
+            {isEn
+              ? "Academic Research & Flagship Venue Trend Radar"
+              : "跨学科科研趋势与顶会风向雷达"}
+          </span>
         </div>
         <div>
-          文献元数据源自 OpenAlex · 运行于 Cloudflare Workers 边缘节点 · 基线更新{" "}
-          {catalog?.generatedAt || "—"}
+          {isEn
+            ? `Metadata via OpenAlex · Edge compute on Cloudflare Workers · Baseline ${catalog?.generatedAt || "—"}`
+            : `文献元数据源自 OpenAlex · 运行于 Cloudflare Workers 边缘节点 · 基线更新 ${catalog?.generatedAt || "—"}`}
         </div>
       </footer>
 

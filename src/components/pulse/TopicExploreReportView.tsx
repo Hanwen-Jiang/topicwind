@@ -45,6 +45,15 @@ import { TextField } from "@/components/ui/text-field";
 import { TrendChart } from "@/components/ui/trend-chart";
 import { VortexCanvas } from "@/components/ui/vortex";
 import { ALL_YEARS, WINDOW_YEARS } from "../../shared/analytics";
+import { useI18n, type Locale } from "../../i18n/context";
+import {
+  QUADRANT_I18N,
+  localizeDomainShort,
+  localizeExclusionReason,
+  localizeFunnelLayerLabel,
+  localizePool,
+  localizeReportTopicTitle,
+} from "../../i18n/catalog";
 import type {
   QuadrantLabel,
   RepresentativePaper,
@@ -79,41 +88,35 @@ type EvidenceView = "topCited" | "latest" | "audit";
 // Vibrant semantic data colors for scatter bubbles & quadrant badges on pure white cards
 const QUAD_META: Record<
   QuadrantLabel,
-  { label: string; short: string; color: string; tone: BadgeTone; pillClass: string }
+  { color: string; tone: BadgeTone; pillClass: string }
 > = {
   breakout: {
-    label: "爆发风口",
-    short: "爆发",
     color: "#e11d48",
     tone: "danger",
     pillClass: "bg-rose-50 text-rose-700",
   },
   emerging: {
-    label: "早期萌芽",
-    short: "萌芽",
     color: "#059669",
     tone: "success",
     pillClass: "bg-emerald-50 text-emerald-700",
   },
   mainstream: {
-    label: "主流大盘",
-    short: "主流",
     color: "#2563eb",
     tone: "info",
     pillClass: "bg-blue-50 text-blue-700",
   },
   cooling: {
-    label: "增速放缓",
-    short: "放缓",
     color: "#64748b",
     tone: "neutral",
     pillClass: "bg-neutral-100 text-neutral-600",
   },
 };
 
-function computeWindVerdict(report: UniversalLensReport, windowKey: WindowKey) {
+function computeWindVerdict(report: UniversalLensReport, windowKey: WindowKey, lang: Locale) {
+  const isEn = lang === "en";
   const mainLayer = report.funnel[1] || report.funnel[0];
   const poolLayer = report.funnel[0];
+  const poolShort = localizePool(report.poolMeta, lang).shortName;
   const years = WINDOW_YEARS[windowKey];
   const firstFull = years[0];
   const lastFull =
@@ -126,28 +129,38 @@ function computeWindVerdict(report: UniversalLensReport, windowKey: WindowKey) {
   const poolCagr = poolLayer.cagrFullYearsPctByWindow[windowKey] ?? 0;
   const ll = report.preprintLeadLag;
 
-  let stageLabel = "稳健深水区";
+  let stageLabel = isEn ? "Established Core" : "稳健深水区";
   let stageTone: BadgeTone = "info";
   if (yoy >= 45 || (cagr >= 25 && shareEnd > shareStart)) {
-    stageLabel = "强风破圈期";
+    stageLabel = isEn ? "Breakout Surge" : "强风破圈期";
     stageTone = "danger";
   } else if (yoy > 10 || (ll.enabled && (ll.preprintSurgeRatio ?? 0) >= 1.2)) {
-    stageLabel = "早鸟上升期";
+    stageLabel = isEn ? "Early Momentum" : "早鸟上升期";
     stageTone = "success";
   } else if (yoy < -5 && shareEnd < shareStart) {
-    stageLabel = "退潮整理期";
+    stageLabel = isEn ? "Consolidating" : "退潮整理期";
     stageTone = "neutral";
   }
 
   const arxivNote = ll.enabled
     ? ll.leadSignal === "strong_lead"
-      ? `arXiv 剪刀差 ${ll.preprintSurgeRatio}x（预印本领先正刊抢跑，未来 6–12 个月录用有望继续放量）。`
+      ? isEn
+        ? `arXiv PSR ${ll.preprintSurgeRatio}x (preprints are surging ahead of flagship acceptance, signaling more room to expand over the next 6–12 months).`
+        : `arXiv 剪刀差 ${ll.preprintSurgeRatio}x（预印本领先正刊抢跑，未来 6–12 个月录用有望继续放量）。`
       : ll.leadSignal === "venue_dominant"
-        ? `arXiv 剪刀差 ${ll.preprintSurgeRatio}x（正刊录用正在集中兑现前期预印本存量）。`
-        : `arXiv 与正式刊会节奏基本同步（PSR ${ll.preprintSurgeRatio ?? "—"}x）。`
-    : "当前未开启 arXiv 预印本时滞对照。";
+        ? isEn
+          ? `arXiv PSR ${ll.preprintSurgeRatio}x (peer-reviewed venue acceptances are actively materializing prior preprint supply).`
+          : `arXiv 剪刀差 ${ll.preprintSurgeRatio}x（正刊录用正在集中兑现前期预印本存量）。`
+        : isEn
+          ? `arXiv and flagship venue trajectories are closely aligned (PSR ${ll.preprintSurgeRatio ?? "—"}x).`
+          : `arXiv 与正式刊会节奏基本同步（PSR ${ll.preprintSurgeRatio ?? "—"}x）。`
+    : isEn
+      ? "arXiv preprint lead-lag comparison is currently off."
+      : "当前未开启 arXiv 预印本时滞对照。";
 
-  const summary = `${firstFull} 至 ${lastFull} 完整年间，该方向在「${report.poolMeta.shortName}」的真实版面份额由 ${shareStart.toFixed(2)}% 演化至 ${shareEnd.toFixed(2)}%，完整年复合增速 ${formatSignedPct(cagr)}（同期底座大盘增速 ${formatSignedPct(poolCagr)}）。${arxivNote}`;
+  const summary = isEn
+    ? `From ${firstFull} to ${lastFull}, real publication share in "${poolShort}" shifted from ${shareStart.toFixed(2)}% to ${shareEnd.toFixed(2)}%, achieving ${formatSignedPct(cagr)} full-year CAGR (vs. ${formatSignedPct(poolCagr)} pool baseline growth). ${arxivNote}`
+    : `${firstFull} 至 ${lastFull} 完整年间，该方向在「${poolShort}」的真实版面份额由 ${shareStart.toFixed(2)}% 演化至 ${shareEnd.toFixed(2)}%，完整年复合增速 ${formatSignedPct(cagr)}（同期底座大盘增速 ${formatSignedPct(poolCagr)}）。${arxivNote}`;
 
   return { stageLabel, stageTone, summary };
 }
@@ -161,6 +174,7 @@ export function TopicExploreReportView({
   onAddExclusionAndRun,
   onOpenLegacyCcfa,
 }: TopicExploreReportViewProps) {
+  const { lang, isEn } = useI18n();
   const [timelineMode, setTimelineMode] = useState<TimelineMode>("share");
   const [subtopicView, setSubtopicView] = useState<SubtopicView>("rising");
   const [venueSort, setVenueSort] = useState<VenueSortMode>("affinity");
@@ -175,10 +189,12 @@ export function TopicExploreReportView({
   const mainLayer = report.funnel[1] || poolLayer;
   const overlayLayer = report.funnel[2];
   const ll = report.preprintLeadLag;
+  const localizedPool = useMemo(() => localizePool(report.poolMeta, lang), [report.poolMeta, lang]);
+  const localizedTopicTitle = useMemo(() => localizeReportTopicTitle(report, lang), [report, lang]);
 
   const { stageLabel, stageTone, summary } = useMemo(
-    () => computeWindVerdict(report, windowKey),
-    [report, windowKey]
+    () => computeWindVerdict(report, windowKey, lang),
+    [report, windowKey, lang]
   );
 
   const mainShareVals = years.map((y) => Number((mainLayer.byYearSharePct[y] || 0).toFixed(3)));
@@ -215,22 +231,22 @@ export function TopicExploreReportView({
 
   const venueTableCols: DataColumn[] = useMemo(
     () => [
-      { key: "rankLabel", label: "排名", type: "tag", width: "74px" },
-      { key: "abbr", label: "刊会简称", type: "title", width: "140px" },
-      { key: "full", label: "刊会全称", type: "text", width: "240px" },
-      { key: "kindTag", label: "类型", type: "tag", width: "86px" },
-      { key: "topicCount", label: "22–25 命中", type: "number", width: "105px" },
-      { key: "poolTotalCount", label: "同期总盘", type: "number", width: "105px" },
+      { key: "rankLabel", label: isEn ? "Rank" : "排名", type: "tag", width: "74px" },
+      { key: "abbr", label: isEn ? "Venue" : "刊会简称", type: "title", width: "140px" },
+      { key: "full", label: isEn ? "Full Name" : "刊会全称", type: "text", width: "240px" },
+      { key: "kindTag", label: isEn ? "Type" : "类型", type: "tag", width: "86px" },
+      { key: "topicCount", label: isEn ? "22–25 Hits" : "22–25 命中", type: "number", width: "105px" },
+      { key: "poolTotalCount", label: isEn ? "Pool Total" : "同期总盘", type: "number", width: "105px" },
       {
         key: "affinityPct",
-        label: "题材浓度",
+        label: isEn ? "Affinity" : "题材浓度",
         type: "number",
         width: "100px",
         format: (v) => `${v.toFixed(2)}%`,
       },
-      { key: "deltaLabel", label: "近2年变化", type: "text", width: "105px" },
+      { key: "deltaLabel", label: isEn ? "2Y Δpp" : "近2年变化", type: "text", width: "105px" },
     ],
-    []
+    [isEn]
   );
 
   const venueTableRows: DataRow[] = useMemo(
@@ -240,14 +256,15 @@ export function TopicExploreReportView({
         rankLabel: `#${idx + 1}`,
         abbr: v.abbr,
         full: v.full,
-        kindTag: v.type === "conference" ? "顶会" : "期刊",
+        kindTag:
+          v.type === "conference" ? (isEn ? "Conf" : "顶会") : isEn ? "Journal" : "期刊",
         topicCount: v.topicCount,
         poolTotalCount: v.poolTotalCount,
         affinityPct: v.affinityPct,
         deltaLabel:
           v.recentAffinityDeltaPp === null ? "—" : formatSignedPp(v.recentAffinityDeltaPp, 2),
       })),
-    [sortedVenues]
+    [sortedVenues, isEn]
   );
 
   const venueTagTones: Record<string, TagTone> = {
@@ -256,6 +273,8 @@ export function TopicExploreReportView({
     "#3": "blue",
     顶会: "violet",
     期刊: "gray",
+    Conf: "violet",
+    Journal: "gray",
   };
 
   const sourcePapers: RepresentativePaper[] =
@@ -300,7 +319,7 @@ export function TopicExploreReportView({
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-800">
-                  {report.poolMeta.shortName}
+                  {localizedPool.shortName}
                 </span>
                 <Badge tone={stageTone} dot>
                   {stageLabel}
@@ -308,13 +327,15 @@ export function TopicExploreReportView({
                 {windowKey === "2022-2026" && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
                     <Info className="h-3 w-3 text-amber-600" />
-                    {report.partialYear}* 在途数据不计入增速排名
+                    {isEn
+                      ? `${report.partialYear}* YTD excluded from growth rankings`
+                      : `${report.partialYear}* 在途数据不计入增速排名`}
                   </span>
                 )}
               </div>
 
               <h1 className="font-editorial text-2xl font-semibold tracking-tight text-neutral-950 sm:text-[28px]">
-                {report.query.topicLabel || report.query.topicQuery}
+                {localizedTopicTitle}
               </h1>
             </div>
 
@@ -326,17 +347,21 @@ export function TopicExploreReportView({
                   icon={<Layers className="h-3.5 w-3.5" />}
                   onClick={onOpenLegacyCcfa}
                 >
-                  打开 R11 脑电深度专刊
+                  {isEn ? "Open R11 EEG Special" : "打开 R11 脑电深度专刊"}
                 </Button>
               )}
               <span className="font-mono-num text-[11px] text-neutral-400">
-                {report.mode === "static_pack" ? "预聚合报告" : report.cacheStatus || "LIVE"} ·{" "}
-                {report.generatedAt}
+                {report.mode === "static_pack"
+                  ? isEn
+                    ? "Pre-aggregated"
+                    : "预聚合报告"
+                  : report.cacheStatus || "LIVE"}{" "}
+                · {report.generatedAt}
               </span>
             </div>
           </div>
 
-          {/* 3 Giant Inline Headline Metrics + 知风判词 with subtle right-edge Monochrome Polar Vortex */}
+          {/* 3 Giant Inline Headline Metrics + Verdict with subtle right-edge Monochrome Polar Vortex */}
           <div className="relative overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50 p-4">
             <div className="pointer-events-none absolute inset-y-0 right-0 w-44 opacity-25">
               <VortexCanvas theme="light" expressionIndex={1} className="h-full w-full" />
@@ -346,7 +371,9 @@ export function TopicExploreReportView({
             <div className="relative z-10 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-center">
               <div className="grid grid-cols-3 gap-2.5 sm:gap-4 md:col-span-5 md:border-r md:border-neutral-200 md:pr-4">
                 <div>
-                  <div className="text-[11px] font-medium text-neutral-500">池内真实版面份额</div>
+                  <div className="text-[11px] font-medium text-neutral-500">
+                    {isEn ? "Pool Share" : "池内真实版面份额"}
+                  </div>
                   <div className="font-mono-num mt-0.5 text-xl font-bold text-neutral-950 sm:text-2xl">
                     {formatPct(mainLayer.shareOfPoolPctByWindow[windowKey], 2)}
                   </div>
@@ -357,12 +384,15 @@ export function TopicExploreReportView({
                         : "text-rose-600"
                     }`}
                   >
-                    25年 {formatSignedPp(mainLayer.shareDeltaLatestPp, 2)}
+                    {isEn ? "'25 " : "25年 "}
+                    {formatSignedPp(mainLayer.shareDeltaLatestPp, 2)}
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-[11px] font-medium text-neutral-500">完整年复合增速</div>
+                  <div className="text-[11px] font-medium text-neutral-500">
+                    {isEn ? "Full-Year CAGR" : "完整年复合增速"}
+                  </div>
                   <div className="font-mono-num mt-0.5 text-xl font-bold text-neutral-950 sm:text-2xl">
                     {formatSignedPct(mainLayer.cagrFullYearsPctByWindow[windowKey])}
                   </div>
@@ -371,13 +401,20 @@ export function TopicExploreReportView({
                       (mainLayer.yoyLatestFullPct ?? 0) >= 0 ? "text-emerald-600" : "text-rose-600"
                     }`}
                   >
-                    25同比 {formatSignedPct(mainLayer.yoyLatestFullPct)}
+                    {isEn ? "'25 YoY " : "25同比 "}
+                    {formatSignedPct(mainLayer.yoyLatestFullPct)}
                   </div>
                 </div>
 
                 <div>
                   <div className="text-[11px] font-medium text-neutral-500">
-                    {ll.enabled ? "命中 / arXiv 前哨" : "近5年命中篇数"}
+                    {ll.enabled
+                      ? isEn
+                        ? "Hits / arXiv"
+                        : "命中 / arXiv 前哨"
+                      : isEn
+                        ? "5Y Topic Hits"
+                        : "近5年命中篇数"}
                   </div>
                   <div className="font-mono-num mt-0.5 text-xl font-bold text-neutral-950 sm:text-2xl">
                     {formatCompact(mainLayer.totalCountByWindow[windowKey])}
@@ -389,7 +426,7 @@ export function TopicExploreReportView({
                   >
                     {ll.enabled
                       ? `PSR ${ll.preprintSurgeRatio ?? "—"}x`
-                      : `底座 ${formatCompact(poolLayer.totalCountByWindow[windowKey])}`}
+                      : `${isEn ? "Pool" : "底座"} ${formatCompact(poolLayer.totalCountByWindow[windowKey])}`}
                   </div>
                 </div>
               </div>
@@ -410,19 +447,21 @@ export function TopicExploreReportView({
                 {timelineMode === "share" && (
                   <span className="inline-flex items-center gap-1.5 font-medium text-teal-800">
                     <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
-                    目标方向占底座真实份额 (%) —— 消除扩招通胀后的渗透率曲线
+                    {isEn
+                      ? "Real share of pool (%) — penetration adjusted for overall venue expansion"
+                      : "目标方向占底座真实份额 (%) —— 消除扩招通胀后的渗透率曲线"}
                   </span>
                 )}
                 {timelineMode === "volume" && (
                   <>
                     <span className="inline-flex items-center gap-1.5 font-medium text-teal-800">
                       <span className="h-2.5 w-2.5 rounded-sm bg-teal-600" />
-                      目标方向命中篇数
+                      {isEn ? "Topic paper count" : "目标方向命中篇数"}
                     </span>
                     {overlayLayer && (
                       <span className="inline-flex items-center gap-1.5 font-medium text-indigo-700">
                         <span className="h-2.5 w-2.5 rounded-sm bg-indigo-600" />
-                        {overlayLayer.label}
+                        {localizeFunnelLayerLabel(overlayLayer, report, lang)}
                       </span>
                     )}
                   </>
@@ -431,11 +470,13 @@ export function TopicExploreReportView({
                   <>
                     <span className="inline-flex items-center gap-1.5 font-medium text-rose-700">
                       <span className="h-2.5 w-2.5 rounded-full bg-rose-600" />
-                      arXiv 预印本 (Base-100)
+                      {isEn ? "arXiv Preprints (Base-100)" : "arXiv 预印本 (Base-100)"}
                     </span>
                     <span className="inline-flex items-center gap-1.5 font-medium text-teal-800">
                       <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
-                      {report.poolMeta.shortName} 正式刊会 (Base-100)
+                      {isEn
+                        ? `${localizedPool.shortName} Venues (Base-100)`
+                        : `${localizedPool.shortName} 正式刊会 (Base-100)`}
                     </span>
                   </>
                 )}
@@ -443,15 +484,15 @@ export function TopicExploreReportView({
 
               <div className="max-w-full min-w-0">
                 <SegmentedControl
-                  aria-label="主趋势图视角切换"
+                  aria-label={isEn ? "Timeline view switcher" : "主趋势图视角切换"}
                   size="sm"
                   variant="tray"
                   value={timelineMode}
                   onChange={setTimelineMode}
                   options={[
-                    { value: "share", label: "版面份额 %" },
-                    { value: "volume", label: "绝对篇数" },
-                    { value: "arxiv", label: "arXiv 前哨对比" },
+                    { value: "share", label: isEn ? "Pool Share %" : "版面份额 %" },
+                    { value: "volume", label: isEn ? "Volume" : "绝对篇数" },
+                    { value: "arxiv", label: isEn ? "arXiv Lead-Lag" : "arXiv 前哨对比" },
                   ]}
                 />
               </div>
@@ -467,7 +508,7 @@ export function TopicExploreReportView({
                 fill={{ opacity: 0.18, fade: 0.94 }}
                 series={[
                   {
-                    label: "池内版面份额",
+                    label: isEn ? "Pool Share" : "池内版面份额",
                     values: mainShareVals,
                     color: "#0d9488",
                   },
@@ -480,17 +521,17 @@ export function TopicExploreReportView({
                 variant="bar"
                 height={236}
                 labels={shortYears}
-                format={(n) => `${formatInt(n)} 篇`}
+                format={(n) => (isEn ? `${formatInt(n)} works` : `${formatInt(n)} 篇`)}
                 series={[
                   {
-                    label: mainLayer.label,
+                    label: localizeFunnelLayerLabel(mainLayer, report, lang),
                     values: mainCountVals,
                     color: "#0d9488",
                   },
                   ...(overlayLayer
                     ? [
                         {
-                          label: overlayLayer.label,
+                          label: localizeFunnelLayerLabel(overlayLayer, report, lang),
                           values: overlayCountVals,
                           color: "#4f46e5",
                         },
@@ -509,12 +550,12 @@ export function TopicExploreReportView({
                   format={(n) => `${Math.round(n)}`}
                   series={[
                     {
-                      label: "arXiv 预印本 (Base-100)",
+                      label: isEn ? "arXiv Preprints (Base-100)" : "arXiv 预印本 (Base-100)",
                       color: "#e11d48",
                       values: years.map((y) => ll.arxivByYearBase100ByWindow[windowKey]?.[y] ?? 0),
                     },
                     {
-                      label: `${report.poolMeta.shortName} (Base-100)`,
+                      label: `${localizedPool.shortName} (Base-100)`,
                       color: "#0d9488",
                       values: years.map((y) => ll.venueByYearBase100ByWindow[windowKey]?.[y] ?? 0),
                     },
@@ -523,11 +564,15 @@ export function TopicExploreReportView({
               ) : (
                 <EmptyState
                   icon={<Radar className="h-5 w-5" />}
-                  title="尚未叠加 arXiv 预印本前哨"
-                  text="开启 arXiv 对比后，可同屏查看预印本是否提前 6–12 个月领先正式顶会放量。"
+                  title={isEn ? "arXiv Lead-Lag Overlay Off" : "尚未叠加 arXiv 预印本前哨"}
+                  text={
+                    isEn
+                      ? "Enable arXiv comparison to measure whether preprints surge 6–12 months before flagship acceptance."
+                      : "开启 arXiv 对比后，可同屏查看预印本是否提前 6–12 个月领先正式顶会放量。"
+                  }
                   action={
                     <Button variant="primary" size="sm" onClick={onEnableArxivAndRun}>
-                      立即开启 arXiv 实时对比
+                      {isEn ? "Enable arXiv Comparison" : "立即开启 arXiv 实时对比"}
                     </Button>
                   }
                 />
@@ -543,7 +588,7 @@ export function TopicExploreReportView({
                     {(mainLayer.byYearSharePct[y] || 0).toFixed(2)}%
                   </div>
                   <div className="font-mono-num text-[10.5px] text-neutral-400">
-                    {formatCompact(mainLayer.byYearCount[y] || 0)} 篇
+                    {formatCompact(mainLayer.byYearCount[y] || 0)} {isEn ? "works" : "篇"}
                   </div>
                 </div>
               ))}
@@ -567,26 +612,32 @@ export function TopicExploreReportView({
                 <Activity className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
                 <div className="min-w-0">
                   <h3 className="text-[15px] font-semibold text-neutral-950">
-                    相关细分方向（共 {report.quadrantTopics.length} 个子课题）
+                    {isEn
+                      ? `Related Subtopics (${report.quadrantTopics.length})`
+                      : `相关细分方向（共 ${report.quadrantTopics.length} 个子课题）`}
                   </h3>
                   <p className="mt-0.5 text-xs text-neutral-500">
                     {subtopicView === "scatter"
-                      ? "横轴 22–25 底座份额 (%)，纵轴去通胀动量 log2，气泡越大篇数越多"
-                      : "切换「飙升榜」与「总量榜」，点击右侧即可下钻独立建镜"}
+                      ? isEn
+                        ? "X: 22–25 pool share (%), Y: deflated log2 momentum, bubble size: paper count"
+                        : "横轴 22–25 底座份额 (%)，纵轴去通胀动量 log2，气泡越大篇数越多"
+                      : isEn
+                        ? "Switch between Rising & Top Volume; click Explore to drill down"
+                        : "切换「飙升榜」与「总量榜」，点击右侧即可下钻独立建镜"}
                   </p>
                 </div>
               </div>
               <div className="max-w-full min-w-0">
                 <SegmentedControl
-                  aria-label="细分方向视图"
+                  aria-label={isEn ? "Subtopic view" : "细分方向视图"}
                   size="sm"
                   variant="tray"
                   value={subtopicView}
                   onChange={setSubtopicView}
                   options={[
-                    { value: "rising", label: "飙升榜" },
-                    { value: "top", label: "总量榜" },
-                    { value: "scatter", label: "四象限图" },
+                    { value: "rising", label: isEn ? "Rising" : "飙升榜" },
+                    { value: "top", label: isEn ? "Top Volume" : "总量榜" },
+                    { value: "scatter", label: isEn ? "Quadrants" : "四象限图" },
                   ]}
                 />
               </div>
@@ -595,26 +646,30 @@ export function TopicExploreReportView({
             {report.quadrantTopics.length === 0 ? (
               <EmptyState
                 bare
-                title="子方向样本偏少"
-                text="当前检索词命中篇数较少，尝试放宽底座池或简化关键词。"
+                title={isEn ? "Limited subtopic sample" : "子方向样本偏少"}
+                text={
+                  isEn
+                    ? "Try a broader venue pool or simpler query keywords to inspect subtopics."
+                    : "当前检索词命中篇数较少，尝试放宽底座池或简化关键词。"
+                }
               />
             ) : subtopicView === "scatter" ? (
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="rounded-md bg-rose-50 px-2 py-0.5 font-semibold text-rose-700">
-                      ↗ 爆发风口
+                      ↗ {isEn ? "Breakout" : "爆发风口"}
                     </span>
                     <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
-                      ↖ 早鸟萌芽
+                      ↖ {isEn ? "Emerging" : "早鸟萌芽"}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="rounded-md bg-blue-50 px-2 py-0.5 font-medium text-blue-700">
-                      ↘ 主流大盘
+                      ↘ {isEn ? "Mainstream" : "主流大盘"}
                     </span>
                     <span className="rounded-md bg-neutral-100 px-2 py-0.5 font-medium text-neutral-600">
-                      ↙ 放缓
+                      ↙ {isEn ? "Cooling" : "放缓"}
                     </span>
                   </div>
                 </div>
@@ -625,17 +680,17 @@ export function TopicExploreReportView({
                       <XAxis
                         type="number"
                         dataKey="shareOfPoolPct"
-                        name="底座份额"
+                        name={isEn ? "Pool Share" : "底座份额"}
                         unit="%"
                         tick={{ fontSize: 11, fill: "#525252" }}
                       />
                       <YAxis
                         type="number"
                         dataKey="momentumLog2"
-                        name="动量"
+                        name={isEn ? "Momentum" : "动量"}
                         tick={{ fontSize: 11, fill: "#525252" }}
                       />
-                      <ZAxis type="number" dataKey="count" range={[80, 680]} name="篇数" />
+                      <ZAxis type="number" dataKey="count" range={[80, 680]} name={isEn ? "Works" : "篇数"} />
                       <ReferenceLine x={medianShare} stroke="#94a3b8" strokeDasharray="4 4" />
                       <ReferenceLine y={0} stroke="#0d9488" strokeWidth={1.2} />
                       <Tooltip
@@ -644,19 +699,26 @@ export function TopicExploreReportView({
                           if (!active || !payload?.length) return null;
                           const item = payload[0].payload as SubTopicQuadrantItem;
                           const qm = QUAD_META[item.quadrant];
+                          const qLabel = QUADRANT_I18N[item.quadrant];
                           return (
                             <div className="max-w-xs rounded-xl border border-neutral-200 bg-white p-3 text-xs shadow-lg">
                               <div className="font-semibold text-neutral-950">{item.name}</div>
                               <div className="mt-1">
                                 <Badge tone={qm.tone} dot>
-                                  {qm.label}
+                                  {isEn ? qLabel.en : qLabel.zh}
                                 </Badge>
                               </div>
                               <div className="mt-2 space-y-0.5 font-mono-num text-neutral-600">
-                                <div>22–25 累计：{formatInt(item.count)} 篇</div>
-                                <div>底座份额：{item.shareOfPoolPct.toFixed(3)}%</div>
                                 <div>
-                                  份额动量：{item.momentumLog2 >= 0 ? "+" : ""}
+                                  {isEn ? "22–25 Total:" : "22–25 累计："} {formatInt(item.count)}{" "}
+                                  {isEn ? "works" : "篇"}
+                                </div>
+                                <div>
+                                  {isEn ? "Pool Share:" : "底座份额："} {item.shareOfPoolPct.toFixed(3)}%
+                                </div>
+                                <div>
+                                  {isEn ? "Momentum:" : "份额动量："}
+                                  {item.momentumLog2 >= 0 ? "+" : ""}
                                   {item.momentumLog2}
                                 </div>
                               </div>
@@ -681,6 +743,7 @@ export function TopicExploreReportView({
               <div className="divide-y divide-neutral-100">
                 {subtopicRows.map((item, idx) => {
                   const qm = QUAD_META[item.quadrant] || QUAD_META.mainstream;
+                  const qLabel = QUADRANT_I18N[item.quadrant] || QUADRANT_I18N.mainstream;
                   const momPos = item.momentumLog2 >= 0;
                   return (
                     <div
@@ -697,9 +760,11 @@ export function TopicExploreReportView({
                             <span
                               className={`rounded-full px-1.5 py-0 text-[10px] font-medium ${qm.pillClass}`}
                             >
-                              {qm.short}
+                              {isEn ? qLabel.enShort : qLabel.zhShort}
                             </span>
-                            <span className="font-mono-num">{formatInt(item.count)} 篇</span>
+                            <span className="font-mono-num">
+                              {formatInt(item.count)} {isEn ? "works" : "篇"}
+                            </span>
                             <span>·</span>
                             <span className="font-mono-num">
                               {item.priorSharePct.toFixed(2)}% → {item.recentSharePct.toFixed(2)}%
@@ -724,7 +789,7 @@ export function TopicExploreReportView({
                           onClick={() => onDrillTopic(item.name)}
                           className="inline-flex items-center gap-0.5 rounded-md border border-neutral-200 bg-white px-2 py-1 text-[11px] font-medium text-neutral-700 transition hover:border-teal-600/50 hover:bg-teal-50 hover:text-teal-800"
                         >
-                          探索
+                          {isEn ? "Explore" : "探索"}
                           <ArrowUpRight className="h-3 w-3" />
                         </button>
                       </div>
@@ -740,19 +805,27 @@ export function TopicExploreReportView({
         <Card className="border-neutral-200 bg-white lg:col-span-6">
           <CardHeader
             icon={<Award className="h-4 w-4 text-amber-600" />}
-            title={`投稿选刊亲和度榜（${report.poolMeta.shortName}）`}
-            description="题材浓度 = 该刊命中篇数 ÷ 该刊同期总发文量，有效屏蔽大型会议扩招干扰"
+            title={
+              isEn
+                ? `Venue Affinity Ranking (${localizedPool.shortName})`
+                : `投稿选刊亲和度榜（${localizedPool.shortName}）`
+            }
+            description={
+              isEn
+                ? "Affinity = topic hits ÷ total venue output, eliminating conference size inflation"
+                : "题材浓度 = 该刊命中篇数 ÷ 该刊同期总发文量，有效屏蔽大型会议扩招干扰"
+            }
             action={
               <div className="max-w-full min-w-0">
                 <SegmentedControl
-                  aria-label="刊会排序指标"
+                  aria-label={isEn ? "Sort venues by" : "刊会排序指标"}
                   size="sm"
                   variant="tray"
                   value={venueSort}
                   onChange={setVenueSort}
                   options={[
-                    { value: "affinity", label: "题材浓度 %" },
-                    { value: "volume", label: "绝对篇数" },
+                    { value: "affinity", label: isEn ? "Affinity %" : "题材浓度 %" },
+                    { value: "volume", label: isEn ? "Volume" : "绝对篇数" },
                   ]}
                 />
               </div>
@@ -762,8 +835,12 @@ export function TopicExploreReportView({
             {sortedVenues.length === 0 ? (
               <EmptyState
                 bare
-                title="暂无细分刊会分布"
-                text="当前底座或检索词在细分刊源上样本不足。"
+                title={isEn ? "No venue breakdown available" : "暂无细分刊会分布"}
+                text={
+                  isEn
+                    ? "Insufficient sample size across individual venues in this pool."
+                    : "当前底座或检索词在细分刊源上样本不足。"
+                }
               />
             ) : (
               <>
@@ -792,18 +869,21 @@ export function TopicExploreReportView({
                               {v.abbr}
                             </span>
                             <span className="truncate text-[11px] text-neutral-400">
-                              {v.domainShort} · {v.full}
+                              {localizeDomainShort(v.domainShort, lang)} · {v.full}
                             </span>
                           </div>
 
                           <div className="font-mono-num flex shrink-0 items-center gap-2">
                             <span className="text-[11px] text-neutral-500">
-                              {v.topicCount}/{formatCompact(v.poolTotalCount)} 篇
+                              {v.topicCount}/{formatCompact(v.poolTotalCount)}
+                              {isEn ? "" : " 篇"}
                             </span>
                             <span className="font-semibold text-teal-700">
                               {venueSort === "affinity"
                                 ? `${v.affinityPct.toFixed(2)}%`
-                                : `${formatInt(v.topicCount)} 篇`}
+                                : isEn
+                                  ? `${formatInt(v.topicCount)} works`
+                                  : `${formatInt(v.topicCount)} 篇`}
                             </span>
                           </div>
                         </div>
@@ -831,8 +911,12 @@ export function TopicExploreReportView({
                       onClick={() => setShowFullVenueTable((s) => !s)}
                     >
                       {showFullVenueTable
-                        ? "收起完整刊会数据表"
-                        : `展开全部 ${sortedVenues.length} 个刊会明细与近2年 Δpp`}
+                        ? isEn
+                          ? "Hide Full Venue Table"
+                          : "收起完整刊会数据表"
+                        : isEn
+                          ? `Show All ${sortedVenues.length} Venues & 2Y Δpp`
+                          : `展开全部 ${sortedVenues.length} 个刊会明细与近2年 Δpp`}
                     </Button>
                   </div>
                 )}
@@ -844,7 +928,7 @@ export function TopicExploreReportView({
 
       {showFullVenueTable && venueTableRows.length > 0 && (
         <DataTable
-          title="刊会亲和度与扩缩招完整明细表"
+          title={isEn ? "Full Venue Affinity & Volume Ledger" : "刊会亲和度与扩缩招完整明细表"}
           icon={<Award className="h-4 w-4 text-amber-600" />}
           columns={venueTableCols}
           rows={venueTableRows}
@@ -858,18 +942,26 @@ export function TopicExploreReportView({
         <Card className="border-neutral-200 bg-white lg:col-span-6">
           <CardHeader
             icon={<Cpu className="h-4 w-4 text-indigo-600" />}
-            title="高频方法范式与评测基准雷达"
-            description={`基于采样 ${report.audit.sampledDocsCount} 篇代表作摘要抽取；点击方法可叠加到检索式重算精确比例`}
+            title={isEn ? "Top Methodologies & Evaluation Benchmarks" : "高频方法范式与评测基准雷达"}
+            description={
+              isEn
+                ? `Extracted from ${report.audit.sampledDocsCount} sampled abstracts; click any method to recompute overlay share`
+                : `基于采样 ${report.audit.sampledDocsCount} 篇代表作摘要抽取；点击方法可叠加到检索式重算精确比例`
+            }
           />
           <CardContent className="space-y-5">
             {report.methodPenetration.length === 0 ? (
               <div className="rounded-xl bg-neutral-50 p-4 text-xs text-neutral-500">
-                摘要内未命中预设方法词，可在顶部「交叉与排除」自定义任意第二交叉词。
+                {isEn
+                  ? 'No preset method terms matched in sampled abstracts. Add a custom overlay via "Overlay & Exclude" above.'
+                  : "摘要内未命中预设方法词，可在顶部「交叉与排除」自定义任意第二交叉词。"}
               </div>
             ) : (
               <div className="space-y-2.5">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
-                  交叉方法共现（点击即可叠加重算）
+                  {isEn
+                    ? "Method Co-occurrence (Click to Apply Overlay)"
+                    : "交叉方法共现（点击即可叠加重算）"}
                 </div>
                 <div className="divide-y divide-neutral-100">
                   {report.methodPenetration.slice(0, 6).map((m) => (
@@ -880,7 +972,7 @@ export function TopicExploreReportView({
                       <div className="flex min-w-0 items-center gap-2">
                         <span className="truncate font-medium text-neutral-900">{m.label}</span>
                         <span className="font-mono-num shrink-0 text-[11px] text-indigo-600">
-                          {m.count} 篇 ({m.shareOfHitsPct}%)
+                          {m.count} {isEn ? "works" : "篇"} ({m.shareOfHitsPct}%)
                         </span>
                       </div>
                       <Button
@@ -888,7 +980,7 @@ export function TopicExploreReportView({
                         size="sm"
                         onClick={() => onApplyOverlayMethod(m.key)}
                       >
-                        叠加重算
+                        {isEn ? "Apply Overlay" : "叠加重算"}
                       </Button>
                     </div>
                   ))}
@@ -899,11 +991,15 @@ export function TopicExploreReportView({
             <div className="border-t border-neutral-100 pt-4">
               <div className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
                 <Database className="h-3.5 w-3.5 text-teal-700" />
-                <span>常用公开评测基准 (Benchmarks)</span>
+                <span>
+                  {isEn ? "Detected Public Benchmarks" : "常用公开评测基准 (Benchmarks)"}
+                </span>
               </div>
               {report.extractedBenchmarks.length === 0 ? (
                 <div className="text-xs text-neutral-400">
-                  当前采样摘要内未检测到常见 Benchmark 缩写
+                  {isEn
+                    ? "No standard benchmark acronyms detected in sampled abstracts"
+                    : "当前采样摘要内未检测到常见 Benchmark 缩写"}
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-2">
@@ -915,7 +1011,7 @@ export function TopicExploreReportView({
                     >
                       <span className="font-semibold text-neutral-900">{b.label}</span>
                       <span className="font-mono-num text-[11px] text-teal-700">
-                        {b.count} 篇
+                        {b.count} {isEn ? "works" : "篇"}
                       </span>
                     </div>
                   ))}
@@ -928,65 +1024,88 @@ export function TopicExploreReportView({
         <Card className="border-neutral-200 bg-white lg:col-span-6">
           <CardHeader
             icon={<Layers className="h-4 w-4 text-teal-700" />}
-            title={`多级漏斗与 2021–2026 逐年账本（${windowKey}）`}
-            description="从底座全集逐层收敛至研究方向及方法交叉，并给出全自然年硬数字"
+            title={
+              isEn
+                ? `Multi-Stage Funnel & 2021–2026 Ledger (${windowKey})`
+                : `多级漏斗与 2021–2026 逐年账本（${windowKey}）`
+            }
+            description={
+              isEn
+                ? "Converging from full pool baseline to topic hits & method overlay with full-year counts"
+                : "从底座全集逐层收敛至研究方向及方法交叉，并给出全自然年硬数字"
+            }
           />
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              {report.funnel.map((layer, idx) => (
-                <div
-                  key={layer.id}
-                  className="rounded-xl border border-neutral-200/80 bg-neutral-50 p-3"
-                >
+              {report.funnel.map((layer, idx) => {
+                const layerName = localizeFunnelLayerLabel(layer, report, lang);
+                return (
                   <div
-                    className="truncate text-[11px] font-medium text-neutral-500"
-                    title={layer.label}
+                    key={layer.id}
+                    className="rounded-xl border border-neutral-200/80 bg-neutral-50 p-3"
                   >
-                    L{idx + 1} · {layer.label}
-                  </div>
-                  <div className="font-mono-num mt-1 text-lg font-bold text-neutral-950">
-                    {formatCompact(layer.totalCountByWindow[windowKey])}
-                  </div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
                     <div
-                      className="h-full rounded-full"
-                      style={{
-                        width:
-                          idx === 0
-                            ? "100%"
-                            : `${Math.max(
-                                12,
-                                Math.min(
-                                  96,
-                                  idx === 1
-                                    ? layer.shareOfPoolPctByWindow[windowKey] * 6
-                                    : layer.shareOfParentPctByWindow[windowKey]
-                                )
-                              )}%`,
-                        backgroundColor: idx === 0 ? "#94a3b8" : idx === 1 ? "#0d9488" : "#4f46e5",
-                      }}
-                    />
+                      className="truncate text-[11px] font-medium text-neutral-500"
+                      title={layerName}
+                    >
+                      L{idx + 1} · {layerName}
+                    </div>
+                    <div className="font-mono-num mt-1 text-lg font-bold text-neutral-950">
+                      {formatCompact(layer.totalCountByWindow[windowKey])}
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width:
+                            idx === 0
+                              ? "100%"
+                              : `${Math.max(
+                                  12,
+                                  Math.min(
+                                    96,
+                                    idx === 1
+                                      ? layer.shareOfPoolPctByWindow[windowKey] * 6
+                                      : layer.shareOfParentPctByWindow[windowKey]
+                                  )
+                                )}%`,
+                          backgroundColor: idx === 0 ? "#94a3b8" : idx === 1 ? "#0d9488" : "#4f46e5",
+                        }}
+                      />
+                    </div>
+                    <div className="font-mono-num mt-1 text-[10.5px] text-neutral-500">
+                      {idx === 0
+                        ? isEn
+                          ? "Pool Baseline"
+                          : "全集分母"
+                        : idx === 1
+                          ? `${isEn ? "Pool Share" : "占底座"} ${formatPct(layer.shareOfPoolPctByWindow[windowKey], 2)}`
+                          : `${isEn ? "Overlay" : "渗透"} ${formatPct(layer.shareOfParentPctByWindow[windowKey], 1)}`}
+                    </div>
                   </div>
-                  <div className="font-mono-num mt-1 text-[10.5px] text-neutral-500">
-                    {idx === 0
-                      ? "全集分母"
-                      : idx === 1
-                        ? `占底座 ${formatPct(layer.shareOfPoolPctByWindow[windowKey], 2)}`
-                        : `渗透 ${formatPct(layer.shareOfParentPctByWindow[windowKey], 1)}`}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="overflow-x-auto rounded-xl border border-neutral-200/80">
               <table className="w-full text-left text-xs">
                 <thead className="bg-neutral-50 text-[11px] text-neutral-500">
                   <tr>
-                    <th className="px-3 py-2 font-medium">年份</th>
-                    <th className="px-3 py-2 font-medium text-right">底座总盘</th>
-                    <th className="px-3 py-2 font-medium text-right">方向命中</th>
-                    <th className="px-3 py-2 font-medium text-right">版面份额</th>
-                    {ll.enabled && <th className="px-3 py-2 font-medium text-right">arXiv 同步</th>}
+                    <th className="px-3 py-2 font-medium">{isEn ? "Year" : "年份"}</th>
+                    <th className="px-3 py-2 font-medium text-right">
+                      {isEn ? "Pool Total" : "底座总盘"}
+                    </th>
+                    <th className="px-3 py-2 font-medium text-right">
+                      {isEn ? "Topic Hits" : "方向命中"}
+                    </th>
+                    <th className="px-3 py-2 font-medium text-right">
+                      {isEn ? "Pool Share" : "版面份额"}
+                    </th>
+                    {ll.enabled && (
+                      <th className="px-3 py-2 font-medium text-right">
+                        {isEn ? "arXiv" : "arXiv 同步"}
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100 font-mono-num">
@@ -995,7 +1114,13 @@ export function TopicExploreReportView({
                     return (
                       <tr key={y} className={isPartial ? "bg-neutral-50" : ""}>
                         <td className="px-3 py-2 font-sans font-medium text-neutral-800">
-                          {isPartial ? `${y}* 在途` : `${y} 年`}
+                          {isPartial
+                            ? isEn
+                              ? `${y}* YTD`
+                              : `${y}* 在途`
+                            : isEn
+                              ? y
+                              : `${y} 年`}
                         </td>
                         <td className="px-3 py-2 text-right text-neutral-500">
                           {formatInt(poolLayer.byYearCount[y] || 0)}
@@ -1026,21 +1151,33 @@ export function TopicExploreReportView({
         <Card className="border-neutral-200 bg-white">
           <CardHeader
             icon={<ShieldCheck className="h-4 w-4 text-emerald-600" />}
-            title="实证代表作与白盒口径审计"
-            description="公开底层 OpenAlex 检索语句与主学科纯度检验，支持排除歧义词并导出 CSV"
+            title={isEn ? "Representative Papers & White-Box Audit" : "实证代表作与白盒口径审计"}
+            description={
+              isEn
+                ? "Inspect the exact OpenAlex query filter and discipline purity, add exclusions, or export CSV"
+                : "公开底层 OpenAlex 检索语句与主学科纯度检验，支持排除歧义词并导出 CSV"
+            }
             action={
               <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
                 <div className="max-w-full min-w-0">
                   <SegmentedControl
-                    aria-label="论文与审计视图"
+                    aria-label={isEn ? "Papers & audit tabs" : "论文与审计视图"}
                     variant="tray"
                     size="sm"
                     value={evidenceView}
                     onChange={setEvidenceView}
                     options={[
-                      { value: "topCited", label: "高引基石", count: report.topCitedPapers.length },
-                      { value: "latest", label: "最新前沿", count: report.latestPapers.length },
-                      { value: "audit", label: "白盒口径审计" },
+                      {
+                        value: "topCited",
+                        label: isEn ? "Top Cited" : "高引基石",
+                        count: report.topCitedPapers.length,
+                      },
+                      {
+                        value: "latest",
+                        label: isEn ? "Latest" : "最新前沿",
+                        count: report.latestPapers.length,
+                      },
+                      { value: "audit", label: isEn ? "White-Box Audit" : "白盒口径审计" },
                     ]}
                   />
                 </div>
@@ -1056,7 +1193,7 @@ export function TopicExploreReportView({
                       )
                     }
                   >
-                    导出 CSV
+                    {isEn ? "Export CSV" : "导出 CSV"}
                   </Button>
                 )}
               </div>
@@ -1067,14 +1204,22 @@ export function TopicExploreReportView({
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-5">
                   <CompactBreakdown
-                    title={`主学科纯度 ${report.audit.primaryDomainPurityPct.toFixed(1)}%`}
+                    title={
+                      isEn
+                        ? `Primary Field Purity ${report.audit.primaryDomainPurityPct.toFixed(1)}%`
+                        : `主学科纯度 ${report.audit.primaryDomainPurityPct.toFixed(1)}%`
+                    }
                     items={report.audit.topPrimaryDomains.map((d) => ({
                       id: d.name,
                       label: d.name,
                       value: d.count,
                     }))}
-                    format={(n) => `${Math.round(n)} 篇`}
-                    totalLabel={`已抽样 ${report.audit.sampledDocsCount} 篇代表作`}
+                    format={(n) => (isEn ? `${Math.round(n)} works` : `${Math.round(n)} 篇`)}
+                    totalLabel={
+                      isEn
+                        ? `Sampled ${report.audit.sampledDocsCount} representative works`
+                        : `已抽样 ${report.audit.sampledDocsCount} 篇代表作`
+                    }
                   />
                 </div>
 
@@ -1082,27 +1227,39 @@ export function TopicExploreReportView({
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-900">
                       <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-                      编译后的 OpenAlex 过滤表达式
+                      {isEn ? "Compiled OpenAlex Filter Expression" : "编译后的 OpenAlex 过滤表达式"}
                     </span>
                     <Badge
                       tone={report.audit.primaryDomainPurityPct >= 70 ? "success" : "warning"}
                       dot
                     >
-                      {report.audit.primaryDomainPurityPct >= 70 ? "口径聚焦" : "建议核对排除词"}
+                      {report.audit.primaryDomainPurityPct >= 70
+                        ? isEn
+                          ? "Focused"
+                          : "口径聚焦"
+                        : isEn
+                          ? "Check Exclusions"
+                          : "建议核对排除词"}
                     </Badge>
                   </div>
 
                   <CodeBlock
                     filename="openalex-filter.txt"
                     wrap
+                    copyLabel={isEn ? "Copy query" : "复制检索式"}
+                    copiedLabel={isEn ? "Copied" : "已复制"}
                     code={report.audit.compiledOpenAlexFilter}
                   />
 
                   <div className="border-t border-neutral-100 pt-3">
                     <div className="mb-2 text-xs font-medium text-neutral-600">
                       {report.audit.suggestedExclusions.length > 0
-                        ? "检测到跨学科潜在歧义词，点击一键排除并重算："
-                        : "未检测到高风险歧义词；如需手动排除，可在顶部展开「交叉与排除」。"}
+                        ? isEn
+                          ? "Potential cross-field homonyms detected — click to exclude & recompute:"
+                          : "检测到跨学科潜在歧义词，点击一键排除并重算："
+                        : isEn
+                          ? 'No high-risk homonyms detected. Add manual exclusions under "Overlay & Exclude" above.'
+                          : "未检测到高风险歧义词；如需手动排除，可在顶部展开「交叉与排除」。"}
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {report.audit.suggestedExclusions.map((ex) => (
@@ -1112,9 +1269,9 @@ export function TopicExploreReportView({
                           size="sm"
                           icon={<Filter className="h-3 w-3" />}
                           onClick={() => onAddExclusionAndRun(ex.term)}
-                          title={ex.reason}
+                          title={localizeExclusionReason(ex.term, ex.reason, lang)}
                         >
-                          排除 -{ex.term}
+                          {isEn ? `Exclude -${ex.term}` : `排除 -${ex.term}`}
                         </Button>
                       ))}
                     </div>
@@ -1126,7 +1283,7 @@ export function TopicExploreReportView({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="w-full sm:w-72">
                     <TextField
-                      aria-label="筛选文献"
+                      aria-label={isEn ? "Filter papers" : "筛选文献"}
                       size="sm"
                       type="search"
                       prefix={<Search className="h-3.5 w-3.5 text-neutral-400" />}
@@ -1134,13 +1291,13 @@ export function TopicExploreReportView({
                       value={paperFilter}
                       onClear={() => setPaperFilter("")}
                       onChange={(e) => setPaperFilter(e.target.value)}
-                      placeholder="筛选标题、刊会或主题..."
+                      placeholder={isEn ? "Filter by title, venue, or topic..." : "筛选标题、刊会或主题..."}
                     />
                   </div>
                   {report.query.overlayMethodId && (
                     <Switch
                       size="sm"
-                      label="仅看交叉命中方法"
+                      label={isEn ? "Method overlay matches only" : "仅看交叉命中方法"}
                       checked={onlyOverlay}
                       onChange={(e) => setOnlyOverlay(e.target.checked)}
                     />
@@ -1150,8 +1307,12 @@ export function TopicExploreReportView({
                 {filteredPapers.length === 0 ? (
                   <EmptyState
                     bare
-                    title="无匹配文献"
-                    text="清空筛选词或关闭方法过滤后可查看全部代表作。"
+                    title={isEn ? "No matching papers" : "无匹配文献"}
+                    text={
+                      isEn
+                        ? "Clear your filter text or turn off the overlay filter to see all papers."
+                        : "清空筛选词或关闭方法过滤后可查看全部代表作。"
+                    }
                   />
                 ) : (
                   <div className="divide-y divide-neutral-100">
@@ -1168,7 +1329,7 @@ export function TopicExploreReportView({
                               </span>
                               {p.isOverlayMatched && (
                                 <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10.5px] font-medium text-indigo-700">
-                                  交叉方法命中
+                                  {isEn ? "Method Overlay Match" : "交叉方法命中"}
                                 </span>
                               )}
                             </div>
@@ -1179,7 +1340,7 @@ export function TopicExploreReportView({
 
                           <div className="flex shrink-0 items-center gap-2">
                             <span className="font-mono-num text-xs text-neutral-500">
-                              被引 {formatInt(p.citations)}
+                              {isEn ? `Cited ${formatInt(p.citations)}` : `被引 ${formatInt(p.citations)}`}
                             </span>
                             <a
                               href={p.doiUrl || p.openAlexUrl}
@@ -1187,7 +1348,7 @@ export function TopicExploreReportView({
                               rel="noreferrer"
                               className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition hover:border-teal-600/40 hover:bg-teal-50 hover:text-teal-800"
                             >
-                              原文 <ExternalLink className="h-3 w-3" />
+                              {isEn ? "Paper" : "原文"} <ExternalLink className="h-3 w-3" />
                             </a>
                           </div>
                         </div>

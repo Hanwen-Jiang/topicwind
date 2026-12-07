@@ -67,6 +67,11 @@ export type ComboboxProps = {
   defaultOpen?: boolean;
   /** Shown when nothing matches */
   emptyText?: string;
+  selectedLabel?: string;
+  moveKeyLabel?: string;
+  pickKeyLabel?: string;
+  toggleKeyLabel?: string;
+  "aria-label"?: string;
   className?: string;
 };
 
@@ -199,6 +204,10 @@ export function Combobox({
   label,
   defaultOpen = false,
   emptyText = "No results",
+  selectedLabel = "selected",
+  moveKeyLabel = "to move",
+  pickKeyLabel = "to pick",
+  toggleKeyLabel = "to toggle",
   className,
 }: ComboboxProps) {
   const uid = "ui-cbxc" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -739,7 +748,6 @@ export function Combobox({
             </div>
           </div>
 
-          {/* The last row of the popover, under a hairline: how many are picked, and the keys */}
           <div className="ui-cbxc__foot" aria-hidden="true">
             <span className="ui-cbxc__count">
               <span className="ui-cbxc__roll">
@@ -747,14 +755,14 @@ export function Combobox({
                   {selected.length.toLocaleString("en-US")}
                 </span>
               </span>
-              {multiple ? " selected" : selected.length ? " selected" : " selected"}
+              {`\u00a0${selectedLabel}`}
             </span>
             <span className="ui-cbxc__keys">
               <kbd>↑</kbd>
               <kbd>↓</kbd>
-              <span>to move</span>
+              <span>{moveKeyLabel}</span>
               <kbd>↵</kbd>
-              <span>to {multiple ? "toggle" : "pick"}</span>
+              <span>{multiple ? toggleKeyLabel : pickKeyLabel}</span>
             </span>
           </div>
         </div>
