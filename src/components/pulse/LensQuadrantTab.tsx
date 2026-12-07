@@ -172,8 +172,27 @@ export function LensQuadrantTab({ report, onDrillTopic }: LensQuadrantTabProps) 
               text="当前检索词命中篇数偏少，尝试放宽底座池或移除过严的限定词。"
             />
           ) : (
-            <div className="h-80 w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-md border border-emerald-200/80 bg-emerald-50/90 px-2 py-0.5 font-semibold text-emerald-800">
+                    ↖ 左上 · 早鸟萌芽（开题优选）
+                  </span>
+                  <span className="rounded-md border border-rose-200/80 bg-rose-50/90 px-2 py-0.5 font-semibold text-rose-800">
+                    ↗ 右上 · 强风爆发风口
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-md border border-blue-200/80 bg-blue-50/90 px-2 py-0.5 font-medium text-blue-800">
+                    ↘ 右下 · 稳健主流大盘
+                  </span>
+                  <span className="rounded-md border border-slate-200/80 bg-slate-50/90 px-2 py-0.5 font-medium text-slate-600">
+                    ↙ 左下 · 降温整理
+                  </span>
+                </div>
+              </div>
+              <div className="h-80 w-full">
+                <ResponsiveContainer width="100%" height="100%">
                 <ScatterChart margin={{ top: 16, right: 24, bottom: 16, left: 6 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis
@@ -230,6 +249,7 @@ export function LensQuadrantTab({ report, onDrillTopic }: LensQuadrantTabProps) 
                   </Scatter>
                 </ScatterChart>
               </ResponsiveContainer>
+              </div>
             </div>
           )}
         </CardContent>

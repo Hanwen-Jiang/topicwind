@@ -1,8 +1,8 @@
-# FieldPulse · 顶会风向标
+# TopicWind · 知风 (`topicwind.com`)
 
-面向全学科科研人员的**跨学科顶会顶刊与前沿学术趋势雷达**（Multi-Discipline Academic Research Trend Radar），基于 **OpenAlex**、**affectUI** 与 **Cloudflare Workers + Static Assets + KV** 零数据库全栈边缘架构构建。
+面向全学科科研人员的**跨学科顶会顶刊与前沿学术趋势雷达**（Multi-Discipline Academic Research Trend Radar），基于 **OpenAlex**、**affectUI / 21st** 与 **Cloudflare Workers + Static Assets + KV** 零数据库全栈边缘架构构建。
 
-> **Live Demo**: https://fieldpulse.root-60a.workers.dev  
+> **Live Site**: https://topicwind.com  
 > **Architecture Spec**: [docs/FIELD_PULSE_DESIGN.md](docs/FIELD_PULSE_DESIGN.md)
 
 ---

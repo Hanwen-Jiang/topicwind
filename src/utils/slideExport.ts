@@ -86,9 +86,9 @@ export function exportSlideCardPng(
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, 124);
 
-  ctx.fillStyle = "#38BDF8";
+  ctx.fillStyle = "#2DD4BF";
   ctx.font = "600 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-  ctx.fillText("FIELDPULSE · 顶会风向标  |  组会趋势汇报卡", 56, 44);
+  ctx.fillText("TOPICWIND · 知风 (topicwind.com)  |  组会趋势汇报卡", 56, 44);
 
   const mainLayer = report.funnel[1] || report.funnel[0];
   const overlayLayer = report.funnel[2];
@@ -303,7 +303,7 @@ export function exportSlideCardPng(
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `FieldPulse-${report.query.poolId}-${windowKey}.png`;
+    a.download = `TopicWind-${report.query.poolId}-${windowKey}.png`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

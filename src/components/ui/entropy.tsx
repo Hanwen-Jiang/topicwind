@@ -1,0 +1,239 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+interface EntropyProps {
+  className?: string;
+  size?: number;
+  theme?: "dark" | "light";
+  showCaptions?: boolean;
+}
+
+class Particle {
+  x: number;
+  y: number;
+  size: number;
+  order: boolean;
+  velocity: { x: number; y: number };
+  originalX: number;
+  originalY: number;
+  influence: number;
+  neighbors: Particle[];
+
+  constructor(x: number, y: number, order: boolean) {
+    this.x = x;
+    this.y = y;
+    this.originalX = x;
+    this.originalY = y;
+    this.size = 2;
+    this.order = order;
+    this.velocity = {
+      x: (Math.random() - 0.5) * 2,
+      y: (Math.random() - 0.5) * 2,
+    };
+    this.influence = 0;
+    this.neighbors = [];
+  }
+
+  update(width: number, height: number) {
+    if (this.order) {
+      const dx = this.originalX - this.x;
+      const dy = this.originalY - this.y;
+      const chaosInfluence = { x: 0, y: 0 };
+      for (const neighbor of this.neighbors) {
+        if (!neighbor.order) {
+          const distance = Math.hypot(this.x - neighbor.x, this.y - neighbor.y);
+          const strength = Math.max(0, 1 - distance / 96);
+          chaosInfluence.x += neighbor.velocity.x * strength;
+          chaosInfluence.y += neighbor.velocity.y * strength;
+          this.influence = Math.max(this.influence, strength);
+        }
+      }
+      this.x += dx * 0.05 * (1 - this.influence) + chaosInfluence.x * this.influence;
+      this.y += dy * 0.05 * (1 - this.influence) + chaosInfluence.y * this.influence;
+      this.influence *= 0.99;
+    } else {
+      this.velocity.x += (Math.random() - 0.5) * 0.45;
+      this.velocity.y += (Math.random() - 0.5) * 0.45;
+      this.velocity.x *= 0.95;
+      this.velocity.y *= 0.95;
+      this.x += this.velocity.x;
+      this.y += this.velocity.y;
+
+      if (this.x < width / 2 || this.x > width) this.velocity.x *= -1;
+      if (this.y < 0 || this.y > height) this.velocity.y *= -1;
+      this.x = Math.max(width / 2, Math.min(width, this.x));
+      this.y = Math.max(0, Math.min(height, this.y));
+    }
+  }
+
+  draw(ctx: CanvasRenderingContext2D, baseRgb: string, accentRgb: string) {
+    const alpha = this.order ? 0.82 - this.influence * 0.45 : 0.85;
+    const rgb = this.order ? baseRgb : accentRgb;
+    ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+export function Entropy({
+  className = "",
+  size,
+  theme = "dark",
+  showCaptions = true,
+}: EntropyProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let width = size || Math.max(240, Math.round(container.clientWidth));
+    let height = size || Math.max(200, Math.round(container.clientHeight));
+    let particles: Particle[] = [];
+
+    const buildParticles = (w: number, h: number) => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cols = Math.max(14, Math.min(26, Math.round(w / 18)));
+      const rows = Math.max(12, Math.min(22, Math.round(h / 16)));
+      const sx = w / cols;
+      const sy = h / rows;
+
+      particles = [];
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          const x = sx * i + sx / 2;
+          const y = sy * j + sy / 2;
+          particles.push(new Particle(x, y, x < w / 2));
+        }
+      }
+    };
+
+    const updateNeighbors = () => {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const nb: Particle[] = [];
+        for (let j = 0; j < particles.length; j++) {
+          if (i === j) continue;
+          const other = particles[j];
+          if (Math.hypot(p.x - other.x, p.y - other.y) < 88) {
+            nb.push(other);
+          }
+        }
+        p.neighbors = nb;
+      }
+    };
+
+    buildParticles(width, height);
+    updateNeighbors();
+
+    let time = 0;
+    let animationId = 0;
+    let inView = true;
+
+    const baseRgb = theme === "dark" ? "226, 232, 240" : "15, 23, 42";
+    const accentRgb = theme === "dark" ? "45, 212, 191" : "13, 148, 136";
+    const dividerColor =
+      theme === "dark" ? "rgba(148, 163, 184, 0.25)" : "rgba(15, 23, 42, 0.16)";
+    const labelColor =
+      theme === "dark" ? "rgba(226, 232, 240, 0.68)" : "rgba(30, 41, 59, 0.72)";
+
+    const animate = () => {
+      if (!inView) {
+        animationId = 0;
+        return;
+      }
+      ctx.clearRect(0, 0, width, height);
+      if (time % 32 === 0) updateNeighbors();
+
+      for (const p of particles) {
+        p.update(width, height);
+        p.draw(ctx, baseRgb, accentRgb);
+        for (const nb of p.neighbors) {
+          const distance = Math.hypot(p.x - nb.x, p.y - nb.y);
+          if (distance < 46) {
+            const alpha = 0.22 * (1 - distance / 46);
+            ctx.strokeStyle = `rgba(${p.order ? baseRgb : accentRgb}, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 0.75;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(nb.x, nb.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      ctx.strokeStyle = dividerColor;
+      ctx.lineWidth = 0.75;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(width / 2, 10);
+      ctx.lineTo(width / 2, height - 10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (showCaptions) {
+        ctx.font = '600 10px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = labelColor;
+        ctx.textAlign = "left";
+        ctx.fillText("ORDER · 经典共识", 12, 20);
+        ctx.textAlign = "right";
+        ctx.fillText("EMERGENCE · 前沿涌现", width - 12, 20);
+      }
+
+      time++;
+      animationId = requestAnimationFrame(animate);
+    };
+
+    const ro = new ResizeObserver(() => {
+      if (size) return;
+      const nextW = Math.max(200, Math.round(container.clientWidth));
+      const nextH = Math.max(160, Math.round(container.clientHeight));
+      if (Math.abs(nextW - width) > 8 || Math.abs(nextH - height) > 8) {
+        width = nextW;
+        height = nextH;
+        buildParticles(width, height);
+        updateNeighbors();
+      }
+    });
+    ro.observe(container);
+
+    const io = new IntersectionObserver(([entry]) => {
+      inView = entry?.isIntersecting ?? true;
+      if (inView && animationId === 0) {
+        animationId = requestAnimationFrame(animate);
+      }
+    });
+    io.observe(container);
+
+    animationId = requestAnimationFrame(animate);
+
+    return () => {
+      if (animationId) cancelAnimationFrame(animationId);
+      ro.disconnect();
+      io.disconnect();
+    };
+  }, [size, theme, showCaptions]);
+
+  return (
+    <div
+      ref={containerRef}
+      className={`relative overflow-hidden ${theme === "dark" ? "bg-[#060D18]" : "bg-[#F3F2EC]"} ${className}`}
+      style={size ? { width: size, height: size } : { width: "100%", height: "100%" }}
+    >
+      <canvas ref={canvasRef} className="block h-full w-full" />
+    </div>
+  );
+}

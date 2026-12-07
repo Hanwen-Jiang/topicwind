@@ -1,49 +1,71 @@
 @import "tailwindcss";
 
 :root {
-  --aui-font: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --aui-font: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --tw-font-editorial: "Newsreader", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --tw-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
   --aui-surface: #ffffff;
-  --aui-ink: rgba(15, 23, 42, 0.92);
-  --aui-muted: rgba(51, 65, 85, 0.65);
-  --aui-subtle: rgba(15, 23, 42, 0.05);
-  --aui-border: rgba(15, 23, 42, 0.08);
-  --aui-border-strong: rgba(15, 23, 42, 0.14);
-  --aui-primary: #0f172a;
+  --aui-ink: rgba(11, 19, 36, 0.94);
+  --aui-muted: rgba(71, 85, 105, 0.78);
+  --aui-subtle: rgba(15, 23, 42, 0.04);
+  --aui-border: rgba(15, 23, 42, 0.09);
+  --aui-border-strong: rgba(15, 23, 42, 0.16);
+  --aui-primary: #0f766e;
   --aui-on-primary: #ffffff;
-  --aui-focus: rgba(37, 99, 235, 0.72);
-  --aui-blue: #2563eb;
+  --aui-focus: rgba(13, 148, 136, 0.72);
+  --aui-blue: #3730a3;
   --aui-teal: #0d9488;
-  --aui-purple: #6366f1;
+  --aui-purple: #4f46e5;
   --aui-amber: #d97706;
   --aui-pink: #e11d48;
   --aui-radius-sm: 6px;
-  --aui-radius: 8px;
-  --aui-radius-lg: 12px;
+  --aui-radius: 10px;
+  --aui-radius-lg: 14px;
 }
 
 @layer base {
   body {
     font-family: var(--aui-font);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #faf9f5;
+    color: #0b1324;
     margin: 0;
     -webkit-font-smoothing: antialiased;
   }
+}
+
+.font-editorial {
+  font-family: var(--tw-font-editorial);
+}
+
+.font-mono-num {
+  font-family: var(--tw-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-.fp-composer-grid {
-  display: grid;
-  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr) auto auto;
-  gap: 10px;
-  align-items: end;
+/* Subtle scholarly coordinate dot backdrop */
+.tw-paper-grid {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(rgba(15, 118, 110, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom right, rgba(240, 253, 250, 0.65), rgba(255, 255, 255, 0.92) 55%, rgba(238, 242, 255, 0.45));
+  background-size: 22px 22px, 100% 100%;
 }
 
-@media (max-width: 900px) {
-  .fp-composer-grid {
+/* 21st-inspired joined academic command bar */
+.tw-command-bar {
+  display: grid;
+  grid-template-columns: minmax(220px, 270px) minmax(0, 1fr) auto;
+  gap: 0;
+  align-items: stretch;
+}
+
+@media (max-width: 960px) {
+  .tw-command-bar {
     grid-template-columns: 1fr;
   }
 }

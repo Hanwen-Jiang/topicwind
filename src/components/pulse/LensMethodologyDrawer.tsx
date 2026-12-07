@@ -24,7 +24,7 @@ export function LensMethodologyDrawer({
         if (!next) onClose();
       }}
       size="lg"
-      title="FieldPulse 方法学与白盒口径说明"
+      title="TopicWind 知风 · 方法学与白盒口径说明"
       description="公开可复现的 OpenAlex 检索条件、去通胀计算公式与数据元信息"
       footer={
         <Button variant="secondary" size="sm" onClick={onClose}>

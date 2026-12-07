@@ -130,7 +130,7 @@ export function LensAuditExplorerTab({
               onClick={() =>
                 exportLensPapersCsv(
                   filteredPapers,
-                  `FieldPulse-${report.query.poolId}-${listMode}.csv`
+                  `TopicWind-${report.query.poolId}-${listMode}.csv`
                 )
               }
             >

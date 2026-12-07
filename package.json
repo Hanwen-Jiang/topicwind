@@ -1,9 +1,9 @@
 {
-  "name": "ccfa-radar",
+  "name": "topicwind",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "CCF-A Pulse: 5-Year Bibliometric Analytics for CCF-A, Deep Learning, EEG, EEG+DL, and Emotion Recognition",
+  "description": "TopicWind · 知风 (topicwind.com): Multi-discipline academic trend radar powered by OpenAlex & Cloudflare Workers",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

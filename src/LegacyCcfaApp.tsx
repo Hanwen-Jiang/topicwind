@@ -55,7 +55,7 @@ export function LegacyCcfaApp({ onBackToFieldPulse }: LegacyCcfaAppProps) {
               className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1 font-semibold text-indigo-900 shadow-xs transition hover:bg-indigo-50"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              返回 FieldPulse 跨学科风向广场
+              返回 TopicWind · 知风 (topicwind.com)
             </button>
           </div>
         </div>

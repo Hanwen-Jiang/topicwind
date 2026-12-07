@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, Search, SlidersHorizontal, Zap } from "lucide-react";
+import { ChevronDown, ChevronUp, Compass, Search, SlidersHorizontal, Wind } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -16,6 +15,8 @@ interface ThreeSlotLensBarProps {
   spec: LensQuerySpec;
   loading: boolean;
   onRunQuery: (nextSpec: LensQuerySpec) => void;
+  showQuickTry?: boolean;
+  onSelectPack?: (packId: string) => void;
 }
 
 interface SuggestItem {
@@ -30,11 +31,22 @@ const POOL_GROUP_LABELS: Record<VenuePoolMeta["group"], string> = {
   global_fields: "OpenAlex 开放全学科域",
 };
 
+const QUICK_TRY_EXAMPLES = [
+  { label: "大模型推理 · RL", packId: "llm-reasoning-rl" },
+  { label: "具身智能 · VLA", packId: "embodied-vla" },
+  { label: "空间单细胞 · CNS", packId: "spatial-single-cell" },
+  { label: "钙钛矿与固态电池", packId: "perovskite-solid-battery" },
+  { label: "AI 蛋白设计", packId: "ai4science-protein" },
+  { label: "生成式 AI × 劳动经济学", packId: "genai-econ-labor" },
+];
+
 export function ThreeSlotLensBar({
   pools,
   spec,
   loading,
   onRunQuery,
+  showQuickTry = false,
+  onSelectPack,
 }: ThreeSlotLensBarProps) {
   const [poolId, setPoolId] = useState(spec.poolId);
   const [topicQuery, setTopicQuery] = useState(spec.topicQuery);
@@ -129,143 +141,175 @@ export function ThreeSlotLensBar({
   };
 
   return (
-    <Card className="mb-6">
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <div className="fp-composer-grid">
-          {/* Slot 1: Base Pool */}
-          <div className="min-w-0">
-            <Combobox
-              label="底座刊会 / 学科域"
-              options={poolOptions}
-              multiple={false}
-              value={poolId ? [poolId] : []}
-              onChange={(vals) => {
-                if (vals[0]) setPoolId(vals[0]);
-              }}
-              placeholder="选择底座池..."
-            />
-          </div>
-
-          {/* Slot 2: Topic Query + Live Autocomplete */}
-          <div className="relative min-w-0">
-            <TextField
-              label="研究方向 / 英文布尔检索式"
-              type="search"
-              size="md"
-              prefix={<Search className="h-3.5 w-3.5 text-slate-400" />}
-              value={topicQuery}
-              clearable
-              onClear={() => setTopicQuery("")}
-              onFocus={() => setShowSuggest(true)}
-              onBlur={() => setTimeout(() => setShowSuggest(false), 180)}
-              onChange={(e) => {
-                setTopicQuery(e.target.value);
-                setShowSuggest(true);
-              }}
-              placeholder='如 organoid OR "spatial transcriptomics" OR embodied AI'
-            />
-            {showSuggest && suggestions.length > 0 && (
-              <div className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-slate-200/90 bg-white p-1.5 shadow-lg">
-                <div className="px-2.5 py-1 text-[11px] font-medium text-slate-400">
-                  OpenAlex 权威话题联想
-                </div>
-                {suggestions.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onMouseDown={() => {
-                      setTopicQuery(`"${s.displayName}"`);
-                      setShowSuggest(false);
-                    }}
-                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-slate-100"
-                  >
-                    <span className="font-medium text-slate-800">{s.displayName}</span>
-                    <span className="tabular-nums text-[11px] text-slate-400">
-                      {s.worksCount.toLocaleString()} 篇
-                    </span>
-                  </button>
-                ))}
+    <div className="mb-6 space-y-2.5">
+      <div className="rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)]">
+        <form onSubmit={handleSubmit}>
+          {/* 21st-style unified joined command bar */}
+          <div className="tw-command-bar p-2">
+            {/* Slot 1: Base Pool */}
+            <div className="min-w-0 px-2 py-1 lg:border-r lg:border-slate-200/80 lg:pr-3">
+              <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-slate-500">
+                <Compass className="h-3 w-3 text-teal-700" />
+                <span>01 · 刊会 / 学科底座</span>
               </div>
-            )}
-          </div>
-
-          {/* Progressive Disclosure Toggle */}
-          <Button
-            type="button"
-            variant="secondary"
-            size="md"
-            icon={<SlidersHorizontal className="h-3.5 w-3.5" />}
-            iconRight={
-              expanded ? (
-                <ChevronUp className="h-3.5 w-3.5" />
-              ) : (
-                <ChevronDown className="h-3.5 w-3.5" />
-              )
-            }
-            onClick={() => setExpanded((v) => !v)}
-          >
-            <span>交叉与纠偏</span>
-            {activeAdvancedCount > 0 && (
-              <Badge tone="info" count={activeAdvancedCount} size="sm" />
-            )}
-          </Button>
-
-          {/* Primary Submit */}
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            loading={loading}
-            disabled={!topicQuery.trim()}
-            icon={<Zap className="h-3.5 w-3.5" />}
-          >
-            实时分析
-          </Button>
-        </div>
-
-        {expanded && (
-          <div className="border-t border-slate-100 pt-3.5">
-            <div className="fp-disclosure-grid">
-              <div className="space-y-2">
-                <Select
-                  label="交叉方法范式（可选）"
-                  size="md"
-                  options={methodOptions}
-                  value={overlayMethodId || "__none__"}
-                  onChange={(val) => setOverlayMethodId(val === "__none__" ? "" : val)}
-                />
-                {overlayMethodId === "custom" && (
-                  <TextField
-                    size="sm"
-                    value={customOverlayQuery}
-                    onChange={(e) => setCustomOverlayQuery(e.target.value)}
-                    placeholder="输入自定义交叉词，如 causal OR Bayesian"
-                  />
-                )}
-              </div>
-
-              <TagInput
-                label="排除干扰词（防假阳性）"
-                optional
-                value={excludeTerms}
-                onChange={setExcludeTerms}
-                max={6}
-                placeholder="输入关键词按回车，如 seizure"
+              <Combobox
+                aria-label="底座刊会 / 学科域"
+                options={poolOptions}
+                multiple={false}
+                value={poolId ? [poolId] : []}
+                onChange={(vals) => {
+                  if (vals[0]) setPoolId(vals[0]);
+                }}
+                placeholder="选择底座池..."
               />
+            </div>
 
-              <div className="pt-1">
-                <Switch
-                  placement="end"
-                  label="叠加 arXiv 前哨对比"
-                  description="同步拉取 arXiv 预印本增长，测算 6–12 个月领先剪刀差"
-                  checked={includeArxiv}
-                  onChange={(e) => setIncludeArxiv(e.target.checked)}
-                />
+            {/* Slot 2: Topic Query + Live Autocomplete */}
+            <div className="relative min-w-0 px-2 py-1 lg:px-3">
+              <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-semibold tracking-wider text-slate-500">
+                <span className="flex items-center gap-1.5">
+                  <Search className="h-3 w-3 text-teal-700" />
+                  <span>02 · 研究方向 / 英文布尔检索式</span>
+                </span>
+                <span className="hidden font-normal text-slate-400 sm:inline">
+                  支持 AND / OR / 引号短语
+                </span>
               </div>
+              <TextField
+                aria-label="研究方向 / 英文布尔检索式"
+                type="search"
+                size="md"
+                value={topicQuery}
+                clearable
+                onClear={() => setTopicQuery("")}
+                onFocus={() => setShowSuggest(true)}
+                onBlur={() => setTimeout(() => setShowSuggest(false), 180)}
+                onChange={(e) => {
+                  setTopicQuery(e.target.value);
+                  setShowSuggest(true);
+                }}
+                placeholder='如 "spatial transcriptomics" OR organoid OR embodied AI'
+              />
+              {showSuggest && suggestions.length > 0 && (
+                <div className="absolute left-2 right-2 top-full z-40 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-slate-200/90 bg-white p-1.5 shadow-xl">
+                  <div className="px-2.5 py-1 text-[11px] font-medium text-slate-400">
+                    OpenAlex 权威主题联想（点击填入）
+                  </div>
+                  {suggestions.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onMouseDown={() => {
+                        setTopicQuery(`"${s.displayName}"`);
+                        setShowSuggest(false);
+                      }}
+                      className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-teal-50/70"
+                    >
+                      <span className="font-medium text-slate-800">{s.displayName}</span>
+                      <span className="font-mono-num text-[11px] text-slate-400">
+                        {s.worksCount.toLocaleString()} 篇
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Slot 3: Advanced Disclosure + Primary Action */}
+            <div className="flex items-end gap-2 px-2 py-1 lg:border-l lg:border-slate-200/80 lg:pl-3">
+              <Button
+                type="button"
+                variant="secondary"
+                size="md"
+                icon={<SlidersHorizontal className="h-3.5 w-3.5" />}
+                iconRight={
+                  expanded ? (
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  )
+                }
+                onClick={() => setExpanded((v) => !v)}
+              >
+                <span>交叉与纠偏</span>
+                {activeAdvancedCount > 0 && (
+                  <Badge tone="info" count={activeAdvancedCount} size="sm" />
+                )}
+              </Button>
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                loading={loading}
+                disabled={!topicQuery.trim()}
+                icon={<Wind className="h-3.5 w-3.5" />}
+              >
+                测风向
+              </Button>
             </div>
           </div>
-        )}
-      </form>
-    </Card>
+
+          {expanded && (
+            <div className="border-t border-slate-100 bg-slate-50/55 px-4 py-3.5 rounded-b-2xl">
+              <div className="fp-disclosure-grid">
+                <div className="space-y-2">
+                  <Select
+                    label="03 · 交叉方法范式（可选）"
+                    size="md"
+                    options={methodOptions}
+                    value={overlayMethodId || "__none__"}
+                    onChange={(val) => setOverlayMethodId(val === "__none__" ? "" : val)}
+                  />
+                  {overlayMethodId === "custom" && (
+                    <TextField
+                      size="sm"
+                      value={customOverlayQuery}
+                      onChange={(e) => setCustomOverlayQuery(e.target.value)}
+                      placeholder="输入自定义交叉词，如 causal OR Bayesian"
+                    />
+                  )}
+                </div>
+
+                <TagInput
+                  label="排除干扰词（防跨学科歧义）"
+                  optional
+                  value={excludeTerms}
+                  onChange={setExcludeTerms}
+                  max={6}
+                  placeholder="输入词按回车，如 seizure"
+                />
+
+                <div className="pt-1">
+                  <Switch
+                    placement="end"
+                    label="叠加 arXiv 前哨时滞"
+                    description="对比预印本增速与正刊录用，识别 6–12 个月早鸟风口"
+                    checked={includeArxiv}
+                    onChange={(e) => setIncludeArxiv(e.target.checked)}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </form>
+      </div>
+
+      {showQuickTry && onSelectPack && (
+        <div className="flex flex-wrap items-center gap-1.5 px-1 text-xs">
+          <span className="font-medium text-slate-400">一键试看：</span>
+          {QUICK_TRY_EXAMPLES.map((item) => (
+            <button
+              key={item.packId}
+              type="button"
+              onClick={() => onSelectPack(item.packId)}
+              className="rounded-full border border-slate-200/90 bg-white/90 px-2.5 py-0.5 text-[11.5px] font-medium text-slate-600 transition-colors hover:border-teal-300 hover:bg-teal-50/70 hover:text-teal-800"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

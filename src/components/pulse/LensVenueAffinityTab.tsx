@@ -27,7 +27,8 @@ export function LensVenueAffinityTab({ report }: LensVenueAffinityTabProps) {
 
   const columns: DataColumn[] = useMemo(
     () => [
-      { key: "abbr", label: "刊会简称", type: "title", width: "160px" },
+      { key: "rankLabel", label: "排名", type: "tag", width: "78px" },
+      { key: "abbr", label: "刊会简称", type: "title", width: "150px" },
       { key: "full", label: "刊会全称", type: "text", width: "260px" },
       { key: "kindTag", label: "类型", type: "tag", width: "90px" },
       { key: "domainShort", label: "领域", type: "text", width: "110px" },
@@ -47,8 +48,9 @@ export function LensVenueAffinityTab({ report }: LensVenueAffinityTabProps) {
 
   const rows: DataRow[] = useMemo(
     () =>
-      sorted.map((v) => ({
+      sorted.map((v, idx) => ({
         id: v.sourceId,
+        rankLabel: `#${idx + 1}`,
         abbr: v.abbr,
         full: v.full,
         kindTag: v.type === "conference" ? "顶会" : "期刊",
@@ -65,6 +67,9 @@ export function LensVenueAffinityTab({ report }: LensVenueAffinityTabProps) {
   );
 
   const tagTones: Record<string, TagTone> = {
+    "#1": "amber",
+    "#2": "green",
+    "#3": "blue",
     顶会: "violet",
     期刊: "blue",
   };
