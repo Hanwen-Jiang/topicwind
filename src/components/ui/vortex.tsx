@@ -1,36 +1,31 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 const EXPRESSIONS = [
   "sin(r*8 - t) * exp(-r*2) * cos(th/2) + sin(th*4 + t)",
   "sin(x*cos(t) - y*sin(t))*8 * (1-max(abs(x), abs(y)))",
   "sin(hypot(x,y)*8 - t) * (1-r) + cos(atan2(y,x)*4 + t)",
-  "sin(r*15 - t*2) * cos(th*8 + noise(r+t)*5) * exp(-r)",
-  "sin(th*2 + r*sin(t*2)) * exp(-r*1.5) * cos(t)",
-  "sin(hypot(x,y)*10) * cos(atan2(y,x)*6 + t) * (1-r)",
-];
-
-const COLOR_THEMES = [
-  { dark: 174, light: 174 }, // Wind Teal
-  { dark: 226, light: 220 }, // Scholarly Indigo
-  { dark: 196, light: 196 }, // Cyan Observatory
-  { dark: 38, light: 36 }, // Warm Amber
 ];
 
 interface VortexCanvasProps {
   className?: string;
   theme?: "dark" | "light";
+  expressionIndex?: number;
+  interactive?: boolean;
+  showFormula?: boolean;
 }
 
-export function VortexCanvas({ className = "", theme = "dark" }: VortexCanvasProps) {
+export function VortexCanvas({
+  className = "",
+  theme = "light",
+  expressionIndex = 0,
+  interactive = false,
+  showFormula = false,
+}: VortexCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [exprIdx, setExprIdx] = useState(0);
-  const [themeIdx, setThemeIdx] = useState(0);
-
-  const currentExpression = EXPRESSIONS[exprIdx];
-  const currentColorTheme = COLOR_THEMES[themeIdx];
+  const currentExpression = EXPRESSIONS[expressionIndex % EXPRESSIONS.length];
 
   const noiseFn = useMemo(() => {
     const permutation = Array.from({ length: 256 }, (_, i) => i).sort(
@@ -61,12 +56,12 @@ export function VortexCanvas({ className = "", theme = "dark" }: VortexCanvasPro
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let width = Math.max(220, Math.round(container.clientWidth));
-    let height = Math.max(180, Math.round(container.clientHeight));
+    let width = Math.max(180, Math.round(container.clientWidth));
+    let height = Math.max(120, Math.round(container.clientHeight));
 
     const updateSize = () => {
-      width = Math.max(220, Math.round(container.clientWidth));
-      height = Math.max(180, Math.round(container.clientHeight));
+      width = Math.max(180, Math.round(container.clientWidth));
+      height = Math.max(120, Math.round(container.clientHeight));
       canvas.width = width;
       canvas.height = height;
     };
@@ -103,11 +98,10 @@ export function VortexCanvas({ className = "", theme = "dark" }: VortexCanvasPro
         frameId = 0;
         return;
       }
-      const t = (Date.now() - startTime) / 1000;
+      const t = ((Date.now() - startTime) / 1000) * 0.72;
       ctx.clearRect(0, 0, width, height);
 
-      const baseHue = isDark ? currentColorTheme.dark : currentColorTheme.light;
-      const fieldSize = Math.min(width, height) * 0.92;
+      const fieldSize = Math.max(width, height) * 1.05;
       const half = fieldSize / 2;
       const cx = width / 2;
       const cy = height / 2;
@@ -126,24 +120,27 @@ export function VortexCanvas({ className = "", theme = "dark" }: VortexCanvasPro
             val = 0;
           }
           const intensity = Math.abs(val);
-          if (intensity < 0.08) continue;
+          if (intensity < 0.09) continue;
 
-          const hue = (baseHue + t * 12 + r * 35) % 360;
-          const light = isDark ? 42 + intensity * 34 : 36 + intensity * 26;
-          const sat = isDark ? 72 + intensity * 18 : 65 + intensity * 20;
-          const alpha = isDark ? intensity * 0.72 : intensity * 0.65;
-
-          ctx.fillStyle =
-            val > 0
-              ? `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`
-              : `hsla(${(hue + 170) % 360}, ${sat}%, ${light}%, ${alpha})`;
+          // Pure achromatic monochrome dithered polar waves (0% saturation)
+          if (isDark) {
+            ctx.fillStyle =
+              val > 0
+                ? `rgba(255, 255, 255, ${(intensity * 0.48).toFixed(3)})`
+                : `rgba(163, 163, 163, ${(intensity * 0.26).toFixed(3)})`;
+          } else {
+            ctx.fillStyle =
+              val > 0
+                ? `rgba(15, 15, 15, ${(intensity * 0.34).toFixed(3)})`
+                : `rgba(115, 115, 115, ${(intensity * 0.22).toFixed(3)})`;
+          }
           ctx.fillRect(cx + px, cy + py, step, step);
         }
       }
       frameId = requestAnimationFrame(draw);
     };
 
-    const ro = new ResizeObserver(updateSize);
+    const ro = new ResizeObserver(() => requestAnimationFrame(updateSize));
     ro.observe(container);
 
     const io = new IntersectionObserver(([entry]) => {
@@ -159,30 +156,25 @@ export function VortexCanvas({ className = "", theme = "dark" }: VortexCanvasPro
       ro.disconnect();
       io.disconnect();
     };
-  }, [currentExpression, currentColorTheme, theme, noiseFn]);
+  }, [currentExpression, theme, noiseFn]);
 
   return (
     <div
       ref={containerRef}
-      onClick={() => {
-        setExprIdx((prev) => (prev + 1) % EXPRESSIONS.length);
-        setThemeIdx((prev) => (prev + 1) % COLOR_THEMES.length);
-      }}
-      title="点击切换数学波动方程"
-      className={`relative h-full w-full cursor-pointer overflow-hidden ${
-        theme === "dark" ? "bg-[#050B14]" : "bg-[#F3F2EC]"
-      } ${className}`}
+      className={`relative h-full w-full overflow-hidden ${interactive ? "" : "pointer-events-none"} ${className}`}
     >
       <canvas ref={canvasRef} className="block h-full w-full" />
-      <div
-        className={`pointer-events-none absolute inset-x-3 bottom-8 truncate rounded-md px-2 py-1 text-center font-mono text-[10px] backdrop-blur-xs ${
-          theme === "dark"
-            ? "bg-slate-950/65 text-teal-200/85"
-            : "bg-white/75 text-slate-700"
-        }`}
-      >
-        f(r,θ,t) = {currentExpression}
-      </div>
+      {showFormula && (
+        <div
+          className={`pointer-events-none absolute inset-x-3 bottom-2 truncate rounded-md px-2 py-1 text-center font-mono text-[10px] ${
+            theme === "dark"
+              ? "bg-neutral-950/70 text-neutral-300"
+              : "bg-white/80 text-neutral-700"
+          }`}
+        >
+          f(r,θ,t) = {currentExpression}
+        </div>
+      )}
     </div>
   );
 }

@@ -5,30 +5,36 @@
   --tw-font-editorial: "Newsreader", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
   --tw-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
+  /* Strict achromatic black-to-white grayscale system */
   --aui-surface: #ffffff;
-  --aui-ink: rgba(11, 19, 36, 0.94);
-  --aui-muted: rgba(71, 85, 105, 0.78);
-  --aui-subtle: rgba(15, 23, 42, 0.04);
-  --aui-border: rgba(15, 23, 42, 0.09);
-  --aui-border-strong: rgba(15, 23, 42, 0.16);
-  --aui-primary: #0f766e;
+  --aui-ink: rgba(10, 10, 10, 0.94);
+  --aui-muted: rgba(82, 82, 82, 0.82);
+  --aui-subtle: rgba(10, 10, 10, 0.04);
+  --aui-border: rgba(10, 10, 10, 0.09);
+  --aui-border-strong: rgba(10, 10, 10, 0.18);
+  --aui-primary: #0a0a0a;
   --aui-on-primary: #ffffff;
-  --aui-focus: rgba(13, 148, 136, 0.72);
-  --aui-blue: #3730a3;
-  --aui-teal: #0d9488;
-  --aui-purple: #4f46e5;
-  --aui-amber: #d97706;
-  --aui-pink: #e11d48;
+  --aui-focus: rgba(23, 23, 23, 0.75);
+  --aui-blue: #171717;
+  --aui-teal: #171717;
+  --aui-purple: #525252;
+  --aui-amber: #404040;
+  --aui-pink: #262626;
   --aui-radius-sm: 6px;
   --aui-radius: 10px;
   --aui-radius-lg: 14px;
 }
 
 @layer base {
+  html,
   body {
+    overscroll-behavior: none;
+    overscroll-behavior-x: none;
+    overscroll-behavior-y: none;
+    overflow-x: clip;
     font-family: var(--aui-font);
-    background-color: #faf9f5;
-    color: #0b1324;
+    background-color: #f7f7f7;
+    color: #0a0a0a;
     margin: 0;
     -webkit-font-smoothing: antialiased;
   }
@@ -47,27 +53,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle scholarly coordinate dot backdrop */
+/* Monochrome architectural dot & paper backdrop */
 .tw-paper-grid {
   background-color: #ffffff;
   background-image:
-    radial-gradient(rgba(15, 118, 110, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom right, rgba(240, 253, 250, 0.65), rgba(255, 255, 255, 0.92) 55%, rgba(238, 242, 255, 0.45));
+    radial-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom right, #ffffff, #f5f5f5);
   background-size: 22px 22px, 100% 100%;
-}
-
-/* 21st-inspired joined academic command bar */
-.tw-command-bar {
-  display: grid;
-  grid-template-columns: minmax(220px, 270px) minmax(0, 1fr) auto;
-  gap: 0;
-  align-items: stretch;
-}
-
-@media (max-width: 960px) {
-  .tw-command-bar {
-    grid-template-columns: 1fr;
-  }
 }
 
 .fp-disclosure-grid {
@@ -83,7 +75,7 @@
   }
 }
 
-/* Thin scrollbars for tables & dialogs */
+/* Thin monochrome scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -94,10 +86,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.55);
+  background: rgba(115, 115, 115, 0.45);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.8);
+  background: rgba(64, 64, 64, 0.75);
 }

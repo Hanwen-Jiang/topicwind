@@ -255,8 +255,8 @@ export function App() {
     return (
       <Suspense
         fallback={
-          <div className="flex min-h-screen items-center justify-center bg-[#FAF9F5] text-sm text-slate-600">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin text-teal-700" />
+          <div className="flex min-h-screen items-center justify-center bg-[#F7F7F7] text-sm text-neutral-600">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin text-neutral-900" />
             正在加载 CCF-A × EEG R11 完整专题...
           </div>
         }
@@ -301,27 +301,27 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] text-slate-900">
-      {/* Clean Trends Masthead */}
-      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#FAF9F5]/90 backdrop-blur-md">
+    <div className="min-h-screen bg-[#F7F7F7] text-neutral-950">
+      {/* Monochrome Sticky Masthead */}
+      <header className="sticky top-0 z-30 border-b border-neutral-200/90 bg-[#F7F7F7]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={goGallery}
-              className="rounded-lg text-left transition-opacity hover:opacity-85 focus:outline-none"
+              className="rounded-lg text-left transition-opacity hover:opacity-80 focus:outline-none"
             >
-              <TopicWindLogo showDomain />
+              <TopicWindLogo />
             </button>
 
-            <nav className="hidden items-center gap-1 border-l border-stone-200/90 pl-4 md:flex">
+            <nav className="hidden items-center gap-1 border-l border-neutral-200 pl-4 md:flex">
               <button
                 type="button"
                 onClick={goGallery}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                   viewMode === "gallery"
-                    ? "bg-teal-700/10 font-semibold text-teal-900"
-                    : "text-slate-600 hover:bg-stone-200/50 hover:text-slate-900"
+                    ? "bg-neutral-900 text-white font-semibold"
+                    : "text-neutral-600 hover:bg-neutral-200/70 hover:text-neutral-950"
                 }`}
               >
                 <Compass className="h-3.5 w-3.5" />
@@ -333,14 +333,14 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-tracks")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
                   >
                     全部赛道 ({cards.length || 16})
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-pools")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
                   >
                     刊会底座 ({pools.length || 15})
                   </button>
@@ -350,21 +350,21 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-timeline")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
                   >
                     趋势主曲线
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-breakdown")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
                   >
                     细分与选刊
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-papers")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
                   >
                     论文与口径
                   </button>
@@ -375,14 +375,14 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setShortcutsOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
+                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
                 >
                   <span>精选速达</span>
-                  <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                  <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
                 </button>
                 {shortcutsOpen && (
-                  <div className="absolute left-0 top-full z-40 mt-1.5 w-64 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
-                    <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="absolute left-0 top-full z-40 mt-1.5 w-64 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
+                    <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400">
                       精选跨学科风向样本
                     </div>
                     {FEATURED_SHORTCUTS.map((sc) => (
@@ -390,10 +390,10 @@ export function App() {
                         key={sc.packId}
                         type="button"
                         onClick={() => loadStaticPack(sc.packId)}
-                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:bg-teal-50 hover:text-teal-900"
+                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-neutral-100 hover:text-neutral-950"
                       >
                         <span className="font-medium">{sc.label}</span>
-                        <span className="text-[10.5px] text-slate-400">{sc.pool}</span>
+                        <span className="text-[10.5px] text-neutral-400">{sc.pool}</span>
                       </button>
                     ))}
                   </div>
@@ -406,7 +406,7 @@ export function App() {
                   setLegacyMode(true);
                   syncUrlParams(viewMode, spec, activeTab, true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-stone-200/50 hover:text-slate-900"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-200/70 hover:text-neutral-950"
               >
                 <Layers className="h-3.5 w-3.5" />
                 <span>R11 专刊</span>
@@ -459,10 +459,8 @@ export function App() {
                 </Button>
               </>
             ) : (
-              <div className="hidden items-center gap-2 text-xs text-slate-500 sm:flex">
-                <Badge tone="neutral" dot>
-                  OpenAlex 实证数据源 · 免费开放访问
-                </Badge>
+              <div className="hidden items-center gap-2 text-xs text-neutral-500 sm:flex">
+                <Badge tone="neutral">topicwind.com · OpenAlex 2.5亿+ 文献</Badge>
               </div>
             )}
           </div>
@@ -475,8 +473,8 @@ export function App() {
           {(errorMsg || loading) && (
             <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
               {errorMsg && (
-                <div className="mb-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                <div className="mb-3 flex items-center gap-2 rounded-xl border border-neutral-900/20 bg-neutral-100 px-4 py-3 text-xs text-neutral-900">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-neutral-900" />
                   <span>{errorMsg}</span>
                 </div>
               )}
@@ -539,8 +537,8 @@ export function App() {
           )}
 
           {errorMsg && (
-            <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+            <div className="mb-5 flex items-center gap-2 rounded-xl border border-neutral-900/20 bg-neutral-100 px-4 py-3 text-xs text-neutral-900">
+              <AlertCircle className="h-4 w-4 shrink-0 text-neutral-900" />
               <span>{errorMsg}</span>
             </div>
           )}
@@ -600,15 +598,15 @@ export function App() {
         </main>
       )}
 
-      <footer className="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-stone-200/80 px-4 py-6 text-xs text-slate-400 sm:px-6 lg:px-8">
+      <footer className="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-neutral-200 px-4 py-6 text-xs text-neutral-500 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-slate-600">TopicWind · 知风</span>
+          <span className="font-semibold text-neutral-900">TopicWind · 知风</span>
           <span>(topicwind.com)</span>
           <span>·</span>
           <span>跨学科科研趋势与顶会风向雷达</span>
         </div>
         <div>
-          文献元数据源自 OpenAlex · 运行于 Cloudflare Workers 全球边缘节点 · 基线更新{" "}
+          文献元数据源自 OpenAlex · 运行于 Cloudflare Workers 边缘节点 · 基线更新{" "}
           {catalog?.generatedAt || "—"}
         </div>
       </footer>

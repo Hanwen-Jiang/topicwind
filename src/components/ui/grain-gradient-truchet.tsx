@@ -248,18 +248,53 @@ void main() {
 }
 `;
 
-export type ShaderPalette = "obsidian-wind" | "paper-breeze" | "truchet-original";
+export type ShaderPalette = "mono-light" | "mono-dark" | "obsidian-wind" | "paper-breeze" | "truchet-original";
 
 const PALETTES: Record<
   ShaderPalette,
   {
     colors: [number, number, number][];
     oklab: number;
+    saturation: number;
     grain: number;
     vignette: number;
     timeScale: number;
   }
 > = {
+  "mono-light": {
+    colors: [
+      [1.0, 1.0, 1.0],
+      [0.91, 0.91, 0.91],
+      [0.79, 0.79, 0.79],
+      [0.96, 0.96, 0.96],
+      [0.96, 0.96, 0.96],
+      [0.96, 0.96, 0.96],
+      [0.96, 0.96, 0.96],
+      [0.96, 0.96, 0.96],
+    ],
+    oklab: 0.0,
+    saturation: 0.0,
+    grain: 0.075,
+    vignette: 0.0,
+    timeScale: 0.38,
+  },
+  "mono-dark": {
+    colors: [
+      [0.03, 0.03, 0.03],
+      [0.11, 0.11, 0.11],
+      [0.21, 0.21, 0.21],
+      [0.07, 0.07, 0.07],
+      [0.07, 0.07, 0.07],
+      [0.07, 0.07, 0.07],
+      [0.07, 0.07, 0.07],
+      [0.07, 0.07, 0.07],
+    ],
+    oklab: 0.0,
+    saturation: 0.0,
+    grain: 0.09,
+    vignette: 0.16,
+    timeScale: 0.42,
+  },
   "obsidian-wind": {
     colors: [
       [0.035, 0.075, 0.14],
@@ -272,6 +307,7 @@ const PALETTES: Record<
       [0.96, 0.65, 0.14],
     ],
     oklab: 1.0,
+    saturation: 1.0,
     grain: 0.085,
     vignette: 0.18,
     timeScale: 0.9,
@@ -288,6 +324,7 @@ const PALETTES: Record<
       [0.99, 0.94, 0.82],
     ],
     oklab: 1.0,
+    saturation: 1.0,
     grain: 0.055,
     vignette: 0.0,
     timeScale: 0.6,
@@ -304,6 +341,7 @@ const PALETTES: Record<
       [1, 0.8392156862745098, 0.4196078431372549],
     ],
     oklab: 0.0,
+    saturation: 1.0,
     grain: 0.095,
     vignette: 0.0,
     timeScale: 1.316,
@@ -337,7 +375,7 @@ const pendingContextReleases = new WeakMap<HTMLCanvasElement, number>();
 
 export function ShaderBackground({
   className,
-  palette = "obsidian-wind",
+  palette = "mono-light",
   timeScale,
 }: {
   className?: string;
@@ -349,7 +387,7 @@ export function ShaderBackground({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const preset = PALETTES[palette] || PALETTES["obsidian-wind"];
+    const preset = PALETTES[palette] || PALETTES["mono-light"];
     const effectiveTimeScale = timeScale ?? preset.timeScale;
 
     const pendingRelease = pendingContextReleases.get(canvas);
@@ -410,7 +448,7 @@ export function ShaderBackground({
       BASE_UNIFORMS.detail,
       BASE_UNIFORMS.contrast,
       BASE_UNIFORMS.brightness,
-      BASE_UNIFORMS.saturation
+      preset.saturation
     );
     glCtx.uniform4f(
       uni.finish,

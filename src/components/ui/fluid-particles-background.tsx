@@ -93,15 +93,15 @@ interface Particle {
   velocity: { x: number; y: number };
   life: number;
   maxLife: number;
-  teal: boolean;
+  primary: boolean;
 }
 
 export const FluidParticlesBackground = ({
   children,
-  particleCount = 380,
+  particleCount = 260,
   noiseIntensity = 0.0035,
-  particleSize = { min: 0.7, max: 2.1 },
-  theme = "dark",
+  particleSize = { min: 0.7, max: 2.0 },
+  theme = "light",
   className,
 }: FluidParticlesBackgroundProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -134,14 +134,14 @@ export const FluidParticlesBackground = ({
       velocity: { x: 0, y: 0 },
       life: Math.random() * 110,
       maxLife: 100 + Math.random() * 60,
-      teal: i % 3 !== 0,
+      primary: i % 3 !== 0,
     }));
 
     let rafId = 0;
     let inView = true;
 
     const trailBg =
-      theme === "dark" ? "rgba(7, 15, 29, 0.14)" : "rgba(250, 249, 245, 0.18)";
+      theme === "dark" ? "rgba(10, 10, 10, 0.2)" : "rgba(247, 247, 247, 0.22)";
 
     const animate = () => {
       if (!inView) {
@@ -174,14 +174,15 @@ export const FluidParticlesBackground = ({
         if (particle.y < 0) particle.y = height;
         if (particle.y > height) particle.y = 0;
 
+        // Strictly black-to-white grayscale particles
         if (theme === "dark") {
-          ctx.fillStyle = particle.teal
-            ? `rgba(45, 212, 191, ${opacity})`
-            : `rgba(148, 163, 184, ${opacity * 0.85})`;
+          ctx.fillStyle = particle.primary
+            ? `rgba(255, 255, 255, ${opacity * 0.75})`
+            : `rgba(163, 163, 163, ${opacity * 0.5})`;
         } else {
-          ctx.fillStyle = particle.teal
-            ? `rgba(13, 148, 136, ${opacity * 0.85})`
-            : `rgba(55, 48, 163, ${opacity * 0.55})`;
+          ctx.fillStyle = particle.primary
+            ? `rgba(15, 15, 15, ${opacity * 0.65})`
+            : `rgba(82, 82, 82, ${opacity * 0.45})`;
         }
 
         ctx.beginPath();
@@ -192,7 +193,7 @@ export const FluidParticlesBackground = ({
       rafId = requestAnimationFrame(animate);
     };
 
-    const ro = new ResizeObserver(resizeCanvas);
+    const ro = new ResizeObserver(() => requestAnimationFrame(resizeCanvas));
     ro.observe(container);
 
     const io = new IntersectionObserver(([entry]) => {
@@ -217,7 +218,7 @@ export const FluidParticlesBackground = ({
       ref={containerRef}
       className={cn(
         "relative h-full w-full overflow-hidden",
-        theme === "dark" ? "bg-[#070F1D]" : "bg-[#FAF9F5]",
+        theme === "dark" ? "bg-[#0A0A0A]" : "bg-[#F7F7F7]",
         className
       )}
     >

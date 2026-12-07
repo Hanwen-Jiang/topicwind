@@ -25,11 +25,11 @@ class Particle {
     this.y = y;
     this.originalX = x;
     this.originalY = y;
-    this.size = 2;
+    this.size = 1.85;
     this.order = order;
     this.velocity = {
-      x: (Math.random() - 0.5) * 2,
-      y: (Math.random() - 0.5) * 2,
+      x: (Math.random() - 0.5) * 1.8,
+      y: (Math.random() - 0.5) * 1.8,
     };
     this.influence = 0;
     this.neighbors = [];
@@ -68,7 +68,7 @@ class Particle {
   }
 
   draw(ctx: CanvasRenderingContext2D, baseRgb: string, accentRgb: string) {
-    const alpha = this.order ? 0.82 - this.influence * 0.45 : 0.85;
+    const alpha = this.order ? 0.85 - this.influence * 0.45 : 0.88;
     const rgb = this.order ? baseRgb : accentRgb;
     ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
     ctx.beginPath();
@@ -81,7 +81,7 @@ export function Entropy({
   className = "",
   size,
   theme = "dark",
-  showCaptions = true,
+  showCaptions = false,
 }: EntropyProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -94,8 +94,8 @@ export function Entropy({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let width = size || Math.max(240, Math.round(container.clientWidth));
-    let height = size || Math.max(200, Math.round(container.clientHeight));
+    let width = size || Math.max(220, Math.round(container.clientWidth));
+    let height = size || Math.max(120, Math.round(container.clientHeight));
     let particles: Particle[] = [];
 
     const buildParticles = (w: number, h: number) => {
@@ -106,8 +106,8 @@ export function Entropy({
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const cols = Math.max(14, Math.min(26, Math.round(w / 18)));
-      const rows = Math.max(12, Math.min(22, Math.round(h / 16)));
+      const cols = Math.max(12, Math.min(28, Math.round(w / 20)));
+      const rows = Math.max(7, Math.min(20, Math.round(h / 18)));
       const sx = w / cols;
       const sy = h / rows;
 
@@ -143,12 +143,13 @@ export function Entropy({
     let animationId = 0;
     let inView = true;
 
-    const baseRgb = theme === "dark" ? "226, 232, 240" : "15, 23, 42";
-    const accentRgb = theme === "dark" ? "45, 212, 191" : "13, 148, 136";
+    // Strictly black-to-white grayscale palette
+    const baseRgb = theme === "dark" ? "255, 255, 255" : "15, 15, 15";
+    const accentRgb = theme === "dark" ? "185, 185, 185" : "95, 95, 95";
     const dividerColor =
-      theme === "dark" ? "rgba(148, 163, 184, 0.25)" : "rgba(15, 23, 42, 0.16)";
+      theme === "dark" ? "rgba(255, 255, 255, 0.18)" : "rgba(0, 0, 0, 0.14)";
     const labelColor =
-      theme === "dark" ? "rgba(226, 232, 240, 0.68)" : "rgba(30, 41, 59, 0.72)";
+      theme === "dark" ? "rgba(255, 255, 255, 0.65)" : "rgba(23, 23, 23, 0.65)";
 
     const animate = () => {
       if (!inView) {
@@ -163,8 +164,8 @@ export function Entropy({
         p.draw(ctx, baseRgb, accentRgb);
         for (const nb of p.neighbors) {
           const distance = Math.hypot(p.x - nb.x, p.y - nb.y);
-          if (distance < 46) {
-            const alpha = 0.22 * (1 - distance / 46);
+          if (distance < 48) {
+            const alpha = 0.22 * (1 - distance / 48);
             ctx.strokeStyle = `rgba(${p.order ? baseRgb : accentRgb}, ${alpha.toFixed(3)})`;
             ctx.lineWidth = 0.75;
             ctx.beginPath();
@@ -179,8 +180,8 @@ export function Entropy({
       ctx.lineWidth = 0.75;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.moveTo(width / 2, 10);
-      ctx.lineTo(width / 2, height - 10);
+      ctx.moveTo(width / 2, 8);
+      ctx.lineTo(width / 2, height - 8);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -199,14 +200,16 @@ export function Entropy({
 
     const ro = new ResizeObserver(() => {
       if (size) return;
-      const nextW = Math.max(200, Math.round(container.clientWidth));
-      const nextH = Math.max(160, Math.round(container.clientHeight));
-      if (Math.abs(nextW - width) > 8 || Math.abs(nextH - height) > 8) {
-        width = nextW;
-        height = nextH;
-        buildParticles(width, height);
-        updateNeighbors();
-      }
+      requestAnimationFrame(() => {
+        const nextW = Math.max(200, Math.round(container.clientWidth));
+        const nextH = Math.max(100, Math.round(container.clientHeight));
+        if (Math.abs(nextW - width) > 8 || Math.abs(nextH - height) > 8) {
+          width = nextW;
+          height = nextH;
+          buildParticles(width, height);
+          updateNeighbors();
+        }
+      });
     });
     ro.observe(container);
 
@@ -230,7 +233,7 @@ export function Entropy({
   return (
     <div
       ref={containerRef}
-      className={`relative overflow-hidden ${theme === "dark" ? "bg-[#060D18]" : "bg-[#F3F2EC]"} ${className}`}
+      className={`relative overflow-hidden ${theme === "dark" ? "bg-[#0A0A0A]" : "bg-[#F5F5F5]"} ${className}`}
       style={size ? { width: size, height: size } : { width: "100%", height: "100%" }}
     >
       <canvas ref={canvasRef} className="block h-full w-full" />
