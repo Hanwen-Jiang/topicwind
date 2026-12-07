@@ -45,6 +45,13 @@ import { TextField } from "@/components/ui/text-field";
 import { TrendChart } from "@/components/ui/trend-chart";
 import { VortexCanvas } from "@/components/ui/vortex";
 import { ALL_YEARS, WINDOW_YEARS } from "../../shared/analytics";
+import { DOMAIN_BY_ID } from "../../shared/domainClassifier";
+import {
+  IMPACT_PRESET_ORDER,
+  IMPACT_WEIGHT_PRESETS,
+  estimateFieldNormalizedFwci,
+  scorePaperWithPreset,
+} from "../../shared/impactScoring";
 import { useI18n, type Locale } from "../../i18n/context";
 import {
   QUADRANT_I18N,
@@ -55,6 +62,8 @@ import {
   localizeReportTopicTitle,
 } from "../../i18n/catalog";
 import type {
+  AcademicDomainId,
+  ImpactWeightPreset,
   QuadrantLabel,
   RepresentativePaper,
   SubTopicQuadrantItem,
@@ -81,8 +90,8 @@ interface TopicExploreReportViewProps {
 
 type TimelineMode = "share" | "volume" | "arxiv";
 type SubtopicView = "rising" | "top" | "scatter";
-type VenueSortMode = "affinity" | "volume";
-type EvidenceView = "topCited" | "latest" | "audit";
+type VenueSortMode = "affinity" | "volume" | "impact";
+type EvidenceView = "impactRank" | "topCited" | "latest" | "audit";
 
 // Vibrant semantic data colors for scatter bubbles & quadrant badges on pure white cards
 const QUAD_META: Record<
@@ -177,7 +186,9 @@ export function TopicExploreReportView({
   const [subtopicView, setSubtopicView] = useState<SubtopicView>("rising");
   const [venueSort, setVenueSort] = useState<VenueSortMode>("affinity");
   const [showFullVenueTable, setShowFullVenueTable] = useState(false);
-  const [evidenceView, setEvidenceView] = useState<EvidenceView>("topCited");
+  const [evidenceView, setEvidenceView] = useState<EvidenceView>("impactRank");
+  const [paperWeightPreset, setPaperWeightPreset] = useState<ImpactWeightPreset>("balanced");
+  const [paperDomainFilter, setPaperDomainFilter] = useState<AcademicDomainId | "all">("all");
   const [paperFilter, setPaperFilter] = useState("");
   const [onlyOverlay, setOnlyOverlay] = useState(false);
 
@@ -217,32 +228,45 @@ export function TopicExploreReportView({
 
   const sortedVenues = useMemo(
     () =>
-      [...report.venueAffinity].sort((a, b) =>
-        venueSort === "affinity" ? b.affinityPct - a.affinityPct : b.topicCount - a.topicCount
-      ),
+      [...report.venueAffinity].sort((a, b) => {
+        if (venueSort === "impact") {
+          return (b.if2Yr ?? 0) - (a.if2Yr ?? 0) || b.affinityPct - a.affinityPct;
+        }
+        return venueSort === "affinity"
+          ? b.affinityPct - a.affinityPct
+          : b.topicCount - a.topicCount;
+      }),
     [report.venueAffinity, venueSort]
   );
   const maxVenueVal = Math.max(
     0.01,
-    ...sortedVenues.map((v) => (venueSort === "affinity" ? v.affinityPct : v.topicCount))
+    ...sortedVenues.map((v) =>
+      venueSort === "impact"
+        ? v.if2Yr ?? 0
+        : venueSort === "affinity"
+          ? v.affinityPct
+          : v.topicCount
+    )
   );
 
   const venueTableCols: DataColumn[] = useMemo(
     () => [
       { key: "rankLabel", label: isEn ? "Rank" : "排名", type: "tag", width: "74px" },
       { key: "abbr", label: isEn ? "Venue" : "刊会简称", type: "title", width: "140px" },
-      { key: "full", label: isEn ? "Full Name" : "刊会全称", type: "text", width: "240px" },
-      { key: "kindTag", label: isEn ? "Type" : "类型", type: "tag", width: "86px" },
-      { key: "topicCount", label: isEn ? "22–25 Hits" : "22–25 命中", type: "number", width: "105px" },
-      { key: "poolTotalCount", label: isEn ? "Pool Total" : "同期总盘", type: "number", width: "105px" },
+      { key: "full", label: isEn ? "Full Name" : "刊会全称", type: "text", width: "220px" },
+      { key: "kindTag", label: isEn ? "Type" : "类型", type: "tag", width: "80px" },
+      { key: "if2YrLabel", label: "2Y-IF", type: "text", width: "80px" },
+      { key: "hIndexLabel", label: "h-index", type: "text", width: "84px" },
+      { key: "topicCount", label: isEn ? "22–25 Hits" : "22–25 命中", type: "number", width: "100px" },
+      { key: "poolTotalCount", label: isEn ? "Pool Total" : "同期总盘", type: "number", width: "100px" },
       {
         key: "affinityPct",
         label: isEn ? "Affinity" : "题材浓度",
         type: "number",
-        width: "100px",
+        width: "96px",
         format: (v) => `${v.toFixed(2)}%`,
       },
-      { key: "deltaLabel", label: isEn ? "2Y Δpp" : "近2年变化", type: "text", width: "105px" },
+      { key: "deltaLabel", label: isEn ? "2Y Δpp" : "近2年变化", type: "text", width: "100px" },
     ],
     [isEn]
   );
@@ -256,6 +280,8 @@ export function TopicExploreReportView({
         full: v.full,
         kindTag:
           v.type === "conference" ? (isEn ? "Conf" : "顶会") : isEn ? "Journal" : "期刊",
+        if2YrLabel: v.if2Yr && v.if2Yr > 0 ? v.if2Yr.toFixed(1) : "—",
+        hIndexLabel: v.hIndex && v.hIndex > 0 ? String(v.hIndex) : "—",
         topicCount: v.topicCount,
         poolTotalCount: v.poolTotalCount,
         affinityPct: v.affinityPct,
@@ -275,12 +301,61 @@ export function TopicExploreReportView({
     Journal: "gray",
   };
 
-  const sourcePapers: RepresentativePaper[] =
-    evidenceView === "latest" ? report.latestPapers : report.topCitedPapers;
+  const dedupAllPapers = useMemo(() => {
+    const map = new Map<string, RepresentativePaper>();
+    for (const p of [...report.topCitedPapers, ...report.latestPapers]) {
+      if (!map.has(p.id)) map.set(p.id, p);
+    }
+    return Array.from(map.values());
+  }, [report.topCitedPapers, report.latestPapers]);
+
+  const fallbackMeanIf = report.impactSummary?.meanVenueIf2Yr || 4.0;
+  const fallbackMeanH = report.impactSummary?.meanVenueHIndex || 120;
+
+  const paperDomainOptions = useMemo(() => {
+    const counts = new Map<AcademicDomainId, number>();
+    for (const p of dedupAllPapers) {
+      const dom = p.classifiedDomain || "ai_ml";
+      counts.set(dom, (counts.get(dom) || 0) + 1);
+    }
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  }, [dedupAllPapers]);
+
+  const sourcePapers: RepresentativePaper[] = useMemo(() => {
+    if (evidenceView === "latest") return report.latestPapers;
+    if (evidenceView === "topCited") return report.topCitedPapers;
+    return [...dedupAllPapers].sort((a, b) => {
+      const sa = scorePaperWithPreset(
+        a,
+        paperWeightPreset,
+        fallbackMeanIf,
+        fallbackMeanH
+      ).impactScore;
+      const sb = scorePaperWithPreset(
+        b,
+        paperWeightPreset,
+        fallbackMeanIf,
+        fallbackMeanH
+      ).impactScore;
+      return sb - sa || b.citations - a.citations;
+    });
+  }, [
+    evidenceView,
+    dedupAllPapers,
+    report.latestPapers,
+    report.topCitedPapers,
+    paperWeightPreset,
+    fallbackMeanIf,
+    fallbackMeanH,
+  ]);
+
   const filteredPapers = useMemo(() => {
     const q = paperFilter.trim().toLowerCase();
     return sourcePapers.filter((p) => {
       if (onlyOverlay && !p.isOverlayMatched) return false;
+      if (paperDomainFilter !== "all" && (p.classifiedDomain || "ai_ml") !== paperDomainFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         p.title.toLowerCase().includes(q) ||
@@ -289,7 +364,7 @@ export function TopicExploreReportView({
         p.primaryTopicName.toLowerCase().includes(q)
       );
     });
-  }, [sourcePapers, paperFilter, onlyOverlay]);
+  }, [sourcePapers, paperFilter, onlyOverlay, paperDomainFilter]);
 
   return (
     <div className="space-y-6 pb-8">
@@ -322,6 +397,23 @@ export function TopicExploreReportView({
                 <Badge tone={stageTone} dot>
                   {stageLabel}
                 </Badge>
+                {report.domainClassification && (
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                      DOMAIN_BY_ID[report.domainClassification.primaryDomain].pillClass
+                    }`}
+                  >
+                    {isEn
+                      ? DOMAIN_BY_ID[report.domainClassification.primaryDomain].shortEn
+                      : DOMAIN_BY_ID[report.domainClassification.primaryDomain].shortZh}
+                    {report.domainClassification.secondaryDomain &&
+                      ` × ${
+                        isEn
+                          ? DOMAIN_BY_ID[report.domainClassification.secondaryDomain].shortEn
+                          : DOMAIN_BY_ID[report.domainClassification.secondaryDomain].shortZh
+                      }`}
+                  </span>
+                )}
                 {windowKey === "2022-2026" && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
                     <Info className="h-3 w-3 text-amber-600" />
@@ -423,7 +515,29 @@ export function TopicExploreReportView({
                 <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-teal-700 text-white">
                   <Wind className="h-3.5 w-3.5" />
                 </span>
-                <p className="text-[13px] leading-relaxed text-neutral-700">{summary}</p>
+                <div className="min-w-0 space-y-2.5">
+                  <p className="text-[13px] leading-relaxed text-neutral-700">{summary}</p>
+                  {report.impactSummary && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span className="font-mono-num rounded-md border border-neutral-200 bg-white px-2 py-0.5 font-semibold text-neutral-900">
+                        {isEn ? "Impact Score" : "综合加权分"}{" "}
+                        {report.impactSummary.compositeScore.toFixed(1)}/100
+                      </span>
+                      <span className="font-mono-num rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-neutral-700">
+                        {isEn ? "Mean 2Y-IF" : "均影响因子"}{" "}
+                        <strong>{report.impactSummary.meanVenueIf2Yr.toFixed(2)}</strong>
+                      </span>
+                      <span className="font-mono-num rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-neutral-700">
+                        {isEn ? "Mean FWCI" : "均归一化FWCI"}{" "}
+                        <strong>{report.impactSummary.meanPaperFwci.toFixed(2)}</strong>
+                      </span>
+                      <span className="font-mono-num rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-neutral-700">
+                        Top 10%{" "}
+                        <strong>{report.impactSummary.top10PctRate.toFixed(0)}%</strong>
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -813,6 +927,7 @@ export function TopicExploreReportView({
                   onChange={setVenueSort}
                   options={[
                     { value: "affinity", label: isEn ? "Affinity %" : "题材浓度 %" },
+                    { value: "impact", label: isEn ? "2Y-IF" : "影响因子" },
                     { value: "volume", label: isEn ? "Volume" : "绝对篇数" },
                   ]}
                 />
@@ -834,7 +949,12 @@ export function TopicExploreReportView({
               <>
                 <div className="space-y-3">
                   {sortedVenues.slice(0, 8).map((v, idx) => {
-                    const rawVal = venueSort === "affinity" ? v.affinityPct : v.topicCount;
+                    const rawVal =
+                      venueSort === "impact"
+                        ? v.if2Yr ?? 0
+                        : venueSort === "affinity"
+                          ? v.affinityPct
+                          : v.topicCount;
                     const barPct = Math.max(6, (rawVal / maxVenueVal) * 100);
                     return (
                       <div key={v.sourceId} className="space-y-1">
@@ -856,6 +976,11 @@ export function TopicExploreReportView({
                             <span className="shrink-0 whitespace-nowrap font-semibold text-neutral-950">
                               {v.abbr}
                             </span>
+                            {v.if2Yr && v.if2Yr > 0 ? (
+                              <span className="font-mono-num shrink-0 rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-700">
+                                IF {v.if2Yr.toFixed(1)}
+                              </span>
+                            ) : null}
                             <span className="truncate text-[11px] text-neutral-400">
                               {localizeDomainShort(v.domainShort, lang)} · {v.full}
                             </span>
@@ -867,11 +992,13 @@ export function TopicExploreReportView({
                               {isEn ? "" : " 篇"}
                             </span>
                             <span className="font-semibold text-teal-700">
-                              {venueSort === "affinity"
-                                ? `${v.affinityPct.toFixed(2)}%`
-                                : isEn
-                                  ? `${formatInt(v.topicCount)} works`
-                                  : `${formatInt(v.topicCount)} 篇`}
+                              {venueSort === "impact"
+                                ? `IF ${(v.if2Yr ?? 0).toFixed(1)}`
+                                : venueSort === "affinity"
+                                  ? `${v.affinityPct.toFixed(2)}%`
+                                  : isEn
+                                    ? `${formatInt(v.topicCount)} works`
+                                    : `${formatInt(v.topicCount)} 篇`}
                             </span>
                           </div>
                         </div>
@@ -1156,6 +1283,11 @@ export function TopicExploreReportView({
                     onChange={setEvidenceView}
                     options={[
                       {
+                        value: "impactRank",
+                        label: isEn ? "Impact Rank" : "加权影响力榜",
+                        count: dedupAllPapers.length,
+                      },
+                      {
                         value: "topCited",
                         label: isEn ? "Top Cited" : "高引基石",
                         count: report.topCitedPapers.length,
@@ -1268,27 +1400,87 @@ export function TopicExploreReportView({
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="w-full sm:w-72">
-                    <TextField
-                      aria-label={isEn ? "Filter papers" : "筛选文献"}
-                      size="sm"
-                      type="search"
-                      prefix={<Search className="h-3.5 w-3.5 text-neutral-400" />}
-                      clearable
-                      value={paperFilter}
-                      onClear={() => setPaperFilter("")}
-                      onChange={(e) => setPaperFilter(e.target.value)}
-                      placeholder={isEn ? "Filter by title, venue, or topic..." : "筛选标题、刊会或主题..."}
-                    />
+                <div className="flex flex-col gap-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="w-full sm:w-72">
+                      <TextField
+                        aria-label={isEn ? "Filter papers" : "筛选文献"}
+                        size="sm"
+                        type="search"
+                        prefix={<Search className="h-3.5 w-3.5 text-neutral-400" />}
+                        clearable
+                        value={paperFilter}
+                        onClear={() => setPaperFilter("")}
+                        onChange={(e) => setPaperFilter(e.target.value)}
+                        placeholder={isEn ? "Filter by title, venue, or topic..." : "筛选标题、刊会或主题..."}
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 max-w-full min-w-0">
+                      {evidenceView === "impactRank" && (
+                        <div className="max-w-full min-w-0 overflow-x-auto">
+                          <SegmentedControl
+                            aria-label={isEn ? "Paper impact weight preset" : "论文权重方案"}
+                            variant="buttons"
+                            size="sm"
+                            value={paperWeightPreset}
+                            onChange={(v) => setPaperWeightPreset(v as ImpactWeightPreset)}
+                            options={IMPACT_PRESET_ORDER.map((id) => ({
+                              value: id,
+                              label: isEn
+                                ? IMPACT_WEIGHT_PRESETS[id].shortEn
+                                : IMPACT_WEIGHT_PRESETS[id].shortZh,
+                            }))}
+                          />
+                        </div>
+                      )}
+                      {report.query.overlayMethodId && (
+                        <Switch
+                          size="sm"
+                          label={isEn ? "Method overlay matches only" : "仅看交叉命中方法"}
+                          checked={onlyOverlay}
+                          onChange={(e) => setOnlyOverlay(e.target.checked)}
+                        />
+                      )}
+                    </div>
                   </div>
-                  {report.query.overlayMethodId && (
-                    <Switch
-                      size="sm"
-                      label={isEn ? "Method overlay matches only" : "仅看交叉命中方法"}
-                      checked={onlyOverlay}
-                      onChange={(e) => setOnlyOverlay(e.target.checked)}
-                    />
+
+                  {paperDomainOptions.length > 1 && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span className="text-[11px] font-medium text-neutral-500">
+                        {isEn ? "Domain:" : "领域筛选："}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setPaperDomainFilter("all")}
+                        className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                          paperDomainFilter === "all"
+                            ? "border-neutral-900 bg-neutral-900 text-white"
+                            : "border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"
+                        }`}
+                      >
+                        {isEn ? `All (${dedupAllPapers.length})` : `全部 (${dedupAllPapers.length})`}
+                      </button>
+                      {paperDomainOptions.map(([domId, cnt]) => {
+                        const dSpec = DOMAIN_BY_ID[domId];
+                        const active = paperDomainFilter === domId;
+                        return (
+                          <button
+                            key={domId}
+                            type="button"
+                            onClick={() => setPaperDomainFilter(domId)}
+                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                              active
+                                ? "border-neutral-900 bg-neutral-900 text-white"
+                                : "border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"
+                            }`}
+                          >
+                            <span className={`h-1.5 w-1.5 rounded-full ${dSpec.barClass}`} />
+                            <span>{isEn ? dSpec.shortEn : dSpec.shortZh}</span>
+                            <span className="font-mono text-[10px] opacity-75">{cnt}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   )}
                 </div>
 
@@ -1304,49 +1496,96 @@ export function TopicExploreReportView({
                   />
                 ) : (
                   <div className="divide-y divide-neutral-100">
-                    {filteredPapers.map((p) => (
-                      <article key={p.id} className="py-3.5 first:pt-1 last:pb-1">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div className="min-w-0 flex-1 space-y-1">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="rounded bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium text-teal-800">
-                                {p.venueAbbr} · {p.year}
-                              </span>
-                              <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[11px] text-neutral-700">
-                                {p.primaryTopicName}
-                              </span>
-                              {p.isOverlayMatched && (
-                                <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10.5px] font-medium text-indigo-700">
-                                  {isEn ? "Method Overlay Match" : "交叉方法命中"}
+                    {filteredPapers.map((p) => {
+                      const liveScored = scorePaperWithPreset(
+                        p,
+                        paperWeightPreset,
+                        fallbackMeanIf,
+                        fallbackMeanH
+                      );
+                      const effFwci =
+                        p.fwci ??
+                        estimateFieldNormalizedFwci(
+                          liveScored.citesPerYear,
+                          p.primaryFieldName
+                        );
+                      const domSpec = DOMAIN_BY_ID[p.classifiedDomain || "ai_ml"];
+                      return (
+                        <article key={p.id} className="py-3.5 first:pt-1 last:pb-1">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-mono-num rounded bg-neutral-900 px-1.5 py-0.5 text-[10.5px] font-semibold text-white">
+                                  {isEn
+                                    ? `Weight ${liveScored.impactWeight.toFixed(1)}×`
+                                    : `权重 ${liveScored.impactWeight.toFixed(1)}×`}
+                                  {" · "}
+                                  {liveScored.impactScore.toFixed(1)}
                                 </span>
-                              )}
+                                <span className="rounded bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium text-teal-800">
+                                  {p.venueAbbr} · {p.year}
+                                </span>
+                                <span
+                                  className={`rounded border px-1.5 py-0.5 text-[10.5px] font-medium ${domSpec.pillClass}`}
+                                >
+                                  {isEn ? domSpec.shortEn : domSpec.shortZh}
+                                </span>
+                                {p.venueIf2Yr && p.venueIf2Yr > 0 ? (
+                                  <span className="font-mono-num rounded bg-neutral-100 px-1.5 py-0.5 text-[10.5px] text-neutral-700">
+                                    2Y-IF {p.venueIf2Yr.toFixed(1)}
+                                  </span>
+                                ) : null}
+                                <span className="font-mono-num rounded bg-neutral-100 px-1.5 py-0.5 text-[10.5px] text-neutral-700">
+                                  FWCI {effFwci.toFixed(1)}
+                                </span>
+                                {p.isTop1Pct ? (
+                                  <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10.5px] font-semibold text-amber-800">
+                                    Top 1%
+                                  </span>
+                                ) : p.isTop10Pct ? (
+                                  <span className="rounded border border-violet-200 bg-violet-50 px-1.5 py-0.5 text-[10.5px] font-medium text-violet-800">
+                                    Top 10%
+                                  </span>
+                                ) : null}
+                                <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[11px] text-neutral-700">
+                                  {p.primaryTopicName}
+                                </span>
+                                {p.isOverlayMatched && (
+                                  <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10.5px] font-medium text-indigo-700">
+                                    {isEn ? "Method Overlay Match" : "交叉方法命中"}
+                                  </span>
+                                )}
+                              </div>
+                              <h4 className="text-[14px] font-semibold leading-snug text-neutral-950">
+                                {p.title}
+                              </h4>
                             </div>
-                            <h4 className="text-[14px] font-semibold leading-snug text-neutral-950">
-                              {p.title}
-                            </h4>
-                          </div>
 
-                          <div className="flex shrink-0 items-center gap-2">
-                            <span className="font-mono-num text-xs text-neutral-500">
-                              {isEn ? `Cited ${formatInt(p.citations)}` : `被引 ${formatInt(p.citations)}`}
-                            </span>
-                            <a
-                              href={p.doiUrl || p.openAlexUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition hover:border-teal-600/40 hover:bg-teal-50 hover:text-teal-800"
-                            >
-                              {isEn ? "Paper" : "原文"} <ExternalLink className="h-3 w-3" />
-                            </a>
+                            <div className="flex shrink-0 items-center gap-2">
+                              <span className="font-mono-num text-xs text-neutral-500">
+                                {isEn ? `Cited ${formatInt(p.citations)}` : `被引 ${formatInt(p.citations)}`}{" "}
+                                <span className="text-[10.5px] text-neutral-400">
+                                  ({liveScored.citesPerYear.toFixed(1)}/yr)
+                                </span>
+                              </span>
+                              <a
+                                href={p.doiUrl || p.openAlexUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition hover:border-teal-600/40 hover:bg-teal-50 hover:text-teal-800"
+                              >
+                                {isEn ? "Paper" : "原文"} <ExternalLink className="h-3 w-3" />
+                              </a>
+                            </div>
                           </div>
-                        </div>
-                        {p.abstractSnippet && (
-                          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-neutral-600">
-                            {p.abstractSnippet}
-                          </p>
-                        )}
-                      </article>
-                    ))}
+                          {p.abstractSnippet && (
+                            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-neutral-600">
+                              {p.abstractSnippet}
+                            </p>
+                          )}
+                        </article>
+                      );
+                    })}
                   </div>
                 )}
               </div>

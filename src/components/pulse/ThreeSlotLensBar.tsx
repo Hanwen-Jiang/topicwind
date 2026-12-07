@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ChevronDown, ChevronUp, Compass, Search, SlidersHorizontal, Wind } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronUp, Compass, Search, SlidersHorizontal, Sparkles, Wind } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
@@ -8,8 +8,9 @@ import { Switch } from "@/components/ui/switch";
 import { TagInput } from "@/components/ui/tag-input";
 import { TextField } from "@/components/ui/text-field";
 import { METHOD_OVERLAY_PRESETS } from "../../shared/analytics";
+import { DOMAIN_BY_ID, classifyAcademicDomain } from "../../shared/domainClassifier";
 import { useI18n } from "../../i18n/context";
-import { METHOD_GROUP_I18N, PACK_EN_MAP, POOL_GROUP_I18N, localizePool } from "../../i18n/catalog";
+import { METHOD_GROUP_I18N, PACK_EN_MAP, POOL_GROUP_I18N, localizePool, localizePoolShortName } from "../../i18n/catalog";
 import type { LensQuerySpec, VenuePoolMeta } from "../../types/lens";
 
 interface ThreeSlotLensBarProps {
@@ -173,6 +174,12 @@ export function ThreeSlotLensBar({
     });
   };
 
+  const liveDomainHint = useMemo(() => {
+    const q = topicQuery.trim();
+    if (q.length < 3) return null;
+    return classifyAcademicDomain({ text: q });
+  }, [topicQuery]);
+
   if (isHero) {
     return (
       <div className="relative z-30 mx-auto w-full max-w-4xl space-y-3.5">
@@ -326,6 +333,45 @@ export function ThreeSlotLensBar({
             )}
           </form>
         </div>
+
+        {liveDomainHint && (
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-600">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 shadow-xs">
+              <Sparkles className="w-3 h-3 text-teal-600 shrink-0" />
+              <span className="text-neutral-500">
+                {isEn ? "Predicted Domain:" : "识别领域："}
+              </span>
+              <span className="font-semibold text-neutral-900">
+                {isEn
+                  ? DOMAIN_BY_ID[liveDomainHint.primaryDomain].labelEn
+                  : DOMAIN_BY_ID[liveDomainHint.primaryDomain].labelZh}
+              </span>
+              <span className="font-mono text-[11px] text-neutral-500">
+                ({Math.round(liveDomainHint.confidence * 100)}%)
+              </span>
+            </span>
+            {liveDomainHint.recommendedPoolId !== poolId && (
+              <button
+                type="button"
+                onClick={() => setPoolId(liveDomainHint.recommendedPoolId)}
+                className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-teal-800 hover:bg-teal-100 transition-colors cursor-pointer"
+              >
+                {isEn
+                  ? `Use Recommended Pool: ${localizePoolShortName(
+                      liveDomainHint.recommendedPoolId,
+                      liveDomainHint.recommendedPoolId,
+                      lang
+                    )}`
+                  : `切换推荐池：${localizePoolShortName(
+                      liveDomainHint.recommendedPoolId,
+                      pools.find((p) => p.id === liveDomainHint.recommendedPoolId)?.shortName ||
+                        liveDomainHint.recommendedPoolId,
+                      lang
+                    )}`}
+              </button>
+            )}
+          </div>
+        )}
 
         {onSelectPack && (
           <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs">

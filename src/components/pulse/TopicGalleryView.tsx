@@ -9,6 +9,8 @@ import { ShaderBackground } from "@/components/ui/grain-gradient-truchet";
 import { SegmentedControl, type SegmentOption } from "@/components/ui/segmented-control";
 import { TrendChart } from "@/components/ui/trend-chart";
 import { VortexCanvas } from "@/components/ui/vortex";
+import { ImpactDomainLeaderboard } from "./ImpactDomainLeaderboard";
+import { DOMAIN_BY_ID } from "../../shared/domainClassifier";
 import { useI18n } from "../../i18n/context";
 import {
   CATEGORY_I18N,
@@ -27,9 +29,10 @@ interface TopicGalleryViewProps {
   heroSearchBar: ReactNode;
   onSelectPack: (packId: string) => void;
   onSelectPoolPreset: (poolId: string) => void;
+  onQuickExplorePool?: (poolId: string, topicQuery: string) => void;
 }
 
-type SortKey = "yoy" | "share" | "volume";
+type SortKey = "yoy" | "impact" | "share" | "volume";
 
 const QUADRANT_BADGE: Record<string, { tone: BadgeTone }> = {
   breakout: { tone: "danger" },
@@ -53,6 +56,7 @@ export function TopicGalleryView({
   heroSearchBar,
   onSelectPack,
   onSelectPoolPreset,
+  onQuickExplorePool,
 }: TopicGalleryViewProps) {
   const { lang, isEn } = useI18n();
   const [cat, setCat] = useState<GalleryCategoryKey>("all");
@@ -98,6 +102,9 @@ export function TopicGalleryView({
     const base =
       cat === "all" ? localizedCards : localizedCards.filter((c) => c.category === cat);
     return [...base].sort((a, b) => {
+      if (sortBy === "impact") {
+        return (b.impactSummary?.compositeScore ?? 0) - (a.impactSummary?.compositeScore ?? 0);
+      }
       if (sortBy === "share") return b.sharePctRecent - a.sharePctRecent;
       if (sortBy === "volume") return b.totalHitsRecent - a.totalHitsRecent;
       return (b.yoyLatestFullPct ?? -999) - (a.yoyLatestFullPct ?? -999);
@@ -418,6 +425,14 @@ export function TopicGalleryView({
           </Card>
         </section>
 
+        {/* Zone C1.5: Scientometric Weighting & 7-Domain Ranked Leaderboard + Live Domain Classifier */}
+        <ImpactDomainLeaderboard
+          cards={cards}
+          pools={pools}
+          onSelectPack={onSelectPack}
+          onQuickExplorePool={onQuickExplorePool}
+        />
+
         {/* Zone C2: Exploding Topics Full-Width Sparkline Discovery Grid */}
         <section id="section-tracks" className="space-y-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
@@ -452,6 +467,7 @@ export function TopicGalleryView({
                   onChange={setSortBy}
                   options={[
                     { value: "yoy", label: isEn ? "YoY ↓" : "增速 ↓" },
+                    { value: "impact", label: isEn ? "Impact ↓" : "影响力 ↓" },
                     { value: "share", label: isEn ? "Share ↓" : "份额 ↓" },
                     { value: "volume", label: isEn ? "Volume ↓" : "篇数 ↓" },
                   ]}
@@ -460,10 +476,11 @@ export function TopicGalleryView({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {filtered.map((card) => {
               const qb = QUADRANT_BADGE[card.quadrantBadge] || QUADRANT_BADGE.mainstream;
               const qLabel = QUADRANT_I18N[card.quadrantBadge] || QUADRANT_I18N.mainstream;
+              const domSpec = DOMAIN_BY_ID[card.classifiedDomain || "ai_ml"];
               const yoyPos = (card.yoyLatestFullPct ?? 0) >= 0;
               return (
                 <div
@@ -480,10 +497,17 @@ export function TopicGalleryView({
                   className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-teal-600/40 hover:shadow-[0_12px_28px_-14px_rgba(13,148,136,0.18)]"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-700">
-                        {card.poolShortName}
-                      </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                        <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-700">
+                          {card.poolShortName}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10.5px] font-medium ${domSpec.pillClass}`}
+                        >
+                          {isEn ? domSpec.shortEn : domSpec.shortZh}
+                        </span>
+                      </div>
                       <Badge tone={qb.tone} dot>
                         {isEn ? qLabel.en : qLabel.zh}
                       </Badge>
@@ -517,8 +541,8 @@ export function TopicGalleryView({
                     </div>
                   </div>
 
-                  <div className="mt-3 flex items-baseline justify-between border-t border-neutral-100 pt-3">
-                    <div className="flex items-baseline gap-2">
+                  <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-neutral-100 pt-3">
+                    <div className="flex flex-wrap items-baseline gap-2">
                       <span className="font-mono-num text-lg font-bold text-neutral-950">
                         {formatPct(card.sharePctRecent, 2)}
                       </span>
@@ -526,6 +550,13 @@ export function TopicGalleryView({
                         {isEn ? "Share" : "份额"} · {formatCompact(card.totalHitsRecent)}{" "}
                         {isEn ? "works" : "篇"}
                       </span>
+                      {card.impactSummary && (
+                        <span className="font-mono-num rounded bg-neutral-100 px-1.5 py-0.5 text-[10.5px] font-medium text-neutral-700">
+                          {isEn ? "Impact" : "影响力"}{" "}
+                          {card.impactSummary.compositeScore.toFixed(1)} · IF{" "}
+                          {card.impactSummary.meanVenueIf2Yr.toFixed(1)}
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-1.5">

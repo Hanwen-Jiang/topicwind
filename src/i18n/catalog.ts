@@ -220,6 +220,24 @@ export const PACK_EN_MAP: Record<
     subtitle: "Opinion dynamics, synthetic media governance & affective polarization across global Social Sciences",
     highlightTag: "Computational Social Sci",
   },
+  "e2e-autonomous-driving": {
+    title: "End-to-End Autonomous Driving & BEV Planning",
+    shortPill: "E2E Driving · BEV",
+    subtitle: "Vision-based end-to-end driving policies, Occupancy Networks & trajectory planning across CS & Eng",
+    highlightTag: "Robotics & Autonomy",
+  },
+  "crispr-gene-editing": {
+    title: "CRISPR & Prime Editing Gene Therapies",
+    shortPill: "CRISPR · Gene Editing",
+    subtitle: "In-vivo base editing, prime editing & CRISPR delivery breakthroughs across Nature, Science & Cell",
+    highlightTag: "CNS Life Sciences",
+  },
+  "glp1-clinical-trials": {
+    title: "GLP-1 Agonists & Cardiometabolic Phase-3 Trials",
+    shortPill: "GLP-1 Trials",
+    subtitle: "Semaglutide, tirzepatide & multi-system clinical outcomes across NEJM, Lancet & JAMA",
+    highlightTag: "Premier Clinical Trials",
+  },
 };
 
 export const DOMAIN_SHORT_EN_MAP: Record<string, string> = {
@@ -328,9 +346,13 @@ export function localizePoolShortName(poolId: string, fallback: string, lang: Lo
 export function localizeCard(card: CuratedPackCardMeta, lang: Locale): CuratedPackCardMeta {
   if (lang === "zh") return card;
   const tr = PACK_EN_MAP[card.packId];
+  const fallbackCat =
+    card.category === ("bio_med" as unknown)
+      ? CATEGORY_I18N.bio_med_neuro.en
+      : card.categoryLabel;
   return {
     ...card,
-    categoryLabel: CATEGORY_I18N[card.category]?.en || card.categoryLabel,
+    categoryLabel: CATEGORY_I18N[card.category]?.en || fallbackCat,
     poolShortName: localizePoolShortName(card.poolId, card.poolShortName, lang),
     title: tr?.title || card.title,
     subtitle: tr?.subtitle || card.subtitle,

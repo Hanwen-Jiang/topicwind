@@ -250,7 +250,7 @@ export function buildCanonicalCacheKey(spec: LensQuerySpec): string {
   const ovNorm = spec.overlayQuery
     ? sanitizeSearchClause(spec.overlayQuery, 160).toLowerCase()
     : spec.overlayMethodId || "";
-  return `v2|pool=${spec.poolId}|q=${qNorm}|ex=${exNorm}|ov=${ovNorm}|arxiv=${spec.includeArxiv ? 1 : 0}`;
+  return `v3|pool=${spec.poolId}|q=${qNorm}|ex=${exNorm}|ov=${ovNorm}|arxiv=${spec.includeArxiv ? 1 : 0}`;
 }
 
 export function extractQueryTokens(topicQuery: string): string[] {

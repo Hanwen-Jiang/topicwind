@@ -12,6 +12,11 @@ import {
   extractQueryTokens,
   reconstructAbstract,
 } from "../src/shared/analytics";
+import { classifyAcademicDomain } from "../src/shared/domainClassifier";
+import {
+  computeTrackImpactMetrics,
+  scorePaperWithPreset,
+} from "../src/shared/impactScoring";
 import type {
   DomainBreakdownRow,
   LensQuerySpec,
@@ -190,7 +195,7 @@ export async function executeLiveLensQuery(
       : [`primary_topic.field.id:${pool.fieldIds.join("|")},has_doi:true`];
 
   const selectFields =
-    "id,doi,display_name,publication_year,cited_by_count,primary_location,abstract_inverted_index,primary_topic";
+    "id,doi,display_name,publication_year,cited_by_count,fwci,citation_normalized_percentile,primary_location,abstract_inverted_index,primary_topic";
 
   interface TaskDef {
     kind: string;
@@ -351,6 +356,45 @@ export async function executeLiveLensQuery(
     const isOverlayMatched =
       overlayPatterns.length > 0 && overlayPatterns.some((pat) => low.includes(pat));
     const doi = w?.doi ? String(w.doi) : null;
+    const year = Number(w?.publication_year || 2025);
+    const citations = Number(w?.cited_by_count || 0);
+    const rawFwci = w?.fwci;
+    const fwci =
+      typeof rawFwci === "number" && Number.isFinite(rawFwci)
+        ? Number(rawFwci.toFixed(2))
+        : null;
+    const cnp = w?.citation_normalized_percentile;
+    const citationPercentile =
+      cnp && typeof cnp.value === "number" && Number.isFinite(cnp.value)
+        ? Number(cnp.value.toFixed(4))
+        : null;
+    const isTop1Pct = Boolean(cnp?.is_in_top_1_percent);
+    const isTop10Pct = Boolean(cnp?.is_in_top_10_percent);
+    const venueIf2Yr = meta?.if2Yr;
+    const domCls = classifyAcademicDomain({
+      text: `${title} ${absTxt}`,
+      poolId: pool.id,
+      venueName: meta?.abbr || String(src?.display_name || ""),
+      openAlexField: String(pt?.field?.display_name || ""),
+      openAlexSubfield: String(pt?.subfield?.display_name || ""),
+      openAlexDomain: String(pt?.domain?.display_name || ""),
+    });
+    const primaryFieldName = String(pt?.field?.display_name || "Multidisciplinary");
+    const scored = scorePaperWithPreset(
+      {
+        citations,
+        year,
+        fwci,
+        citationPercentile,
+        isTop1Pct,
+        isTop10Pct,
+        venueIf2Yr,
+        primaryFieldName,
+      },
+      "balanced",
+      venueIf2Yr ?? 4.0,
+      meta?.hIndex ?? 120
+    );
 
     return {
       id: String(w?.id || "").replace("https://openalex.org/", ""),
@@ -359,8 +403,8 @@ export async function executeLiveLensQuery(
       title,
       abstractSnippet: absTxt,
       matchedTerms,
-      year: Number(w?.publication_year || 2025),
-      citations: Number(w?.cited_by_count || 0),
+      year,
+      citations,
       venueAbbr: meta ? meta.abbr : String(src?.display_name || "Journal/Conf").slice(0, 28),
       domainShort: meta
         ? meta.domainShort
@@ -368,6 +412,15 @@ export async function executeLiveLensQuery(
       primaryTopicName: String(pt?.display_name || "General"),
       primaryFieldName: String(pt?.field?.display_name || "Multidisciplinary"),
       isOverlayMatched,
+      fwci,
+      citationPercentile,
+      isTop1Pct,
+      isTop10Pct,
+      impactScore: scored.impactScore,
+      impactWeight: scored.impactWeight,
+      venueIf2Yr,
+      citesPerYear: scored.citesPerYear,
+      classifiedDomain: domCls.primaryDomain,
     };
   };
 
@@ -459,6 +512,8 @@ export async function executeLiveLensQuery(
         poolTotalCount: denTot,
         affinityPct: affTot,
         recentAffinityDeltaPp: Number((affRec - affPri).toFixed(2)),
+        if2Yr: meta.if2Yr,
+        hIndex: meta.hIndex,
       });
     }
     venueAffinity.sort((a, b) => b.topicCount - a.topicCount);
@@ -482,6 +537,8 @@ export async function executeLiveLensQuery(
         poolTotalCount: Math.max(1, windowPool),
         affinityPct: Number(((totHits / Math.max(1, windowPool)) * 100).toFixed(3)),
         recentAffinityDeltaPp: null,
+        if2Yr: meta?.if2Yr,
+        hIndex: meta?.hIndex,
       });
     }
   }
@@ -538,6 +595,36 @@ export async function executeLiveLensQuery(
     compiledFilter
   );
 
+  const layerTotalWin = layer1?.totalCountByWindow?.["2022-2026"] || 0;
+  const recentSubTotal =
+    (layer1?.byYearCount?.["2024"] || 0) +
+    (layer1?.byYearCount?.["2025"] || 0) +
+    (layer1?.byYearCount?.["2026"] || 0);
+  const recentSharePct =
+    layerTotalWin > 0 ? (recentSubTotal / layerTotalWin) * 100 : 0;
+
+  const domainClassification = classifyAcademicDomain({
+    text: [
+      spec.topicLabel || "",
+      spec.topicQuery || "",
+      ...sampledDocs.slice(0, 8).map((p) => p.title),
+    ].join(" "),
+    poolId: pool.id,
+    venueName: venueAffinity
+      .slice(0, 5)
+      .map((v) => v.abbr)
+      .join(" "),
+    openAlexField: sampledDocs[0]?.primaryFieldName,
+  });
+
+  const impactSummary = computeTrackImpactMetrics({
+    papers: sampledDocs,
+    venueAffinity,
+    yoyGrowthPct: layer1?.yoyLatestFullPct ?? 0,
+    recentSharePct,
+    paperCountWindow: layerTotalWin,
+  });
+
   return {
     schemaVersion: "2.0",
     mode: "live_edge",
@@ -560,5 +647,7 @@ export async function executeLiveLensQuery(
     topCitedPapers,
     latestPapers,
     audit,
+    domainClassification,
+    impactSummary,
   };
 }

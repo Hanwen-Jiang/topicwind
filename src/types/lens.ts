@@ -1,5 +1,49 @@
 export type WindowKey = "2022-2026" | "2021-2025";
 
+export type AcademicDomainId =
+  | "ai_ml"
+  | "cs_sys"
+  | "robotics_eng"
+  | "life_bio"
+  | "med_neuro"
+  | "phys_chem_energy"
+  | "econ_soc";
+
+export type ImpactWeightPreset =
+  | "balanced"
+  | "venue_if"
+  | "cite_fwci"
+  | "yoy_surge";
+
+export interface DomainClassificationResult {
+  primaryDomain: AcademicDomainId;
+  secondaryDomain?: AcademicDomainId | null;
+  confidence: number; // 0..1
+  isInterdisciplinary: boolean;
+  scores: Record<AcademicDomainId, number>;
+  matchedSignals: string[];
+  recommendedPoolId: string;
+}
+
+export interface TrackImpactMetrics {
+  compositeScore: number; // 0..100 under balanced default
+  presetScores: Record<ImpactWeightPreset, number>;
+  meanVenueIf2Yr: number;
+  meanVenueHIndex: number;
+  medianPaperFwci: number;
+  meanPaperFwci: number;
+  meanCitations: number;
+  top10PctRate: number; // 0..100 (%)
+  top1PctRate: number; // 0..100 (%)
+  weightedPaperCount: number;
+  components: {
+    venueImpact: number; // 0..100
+    citationImpact: number; // 0..100
+    fwciQuality: number; // 0..100
+    momentumGrowth: number; // 0..100
+  };
+}
+
 export type QuadrantLabel = "breakout" | "emerging" | "mainstream" | "cooling";
 
 export type PoolGroupKey = "cs_venues" | "cross_flagship" | "global_fields";
@@ -44,6 +88,10 @@ export interface VenueSourceMeta {
   domainShort: string;
   type: "journal" | "conference";
   poolIds?: string[];
+  if2Yr?: number;
+  hIndex?: number;
+  citesPerWork?: number;
+  domainId?: AcademicDomainId;
 }
 
 export interface VenueBaselineCatalog {
@@ -130,6 +178,8 @@ export interface VenueAffinityItem {
   affinityPct: number;
   recentAffinityDeltaPp: number | null;
   byYearTopic?: Record<string, number>;
+  if2Yr?: number;
+  hIndex?: number;
 }
 
 export interface ExtractedTermStat {
@@ -154,6 +204,15 @@ export interface RepresentativePaper {
   primaryTopicName: string;
   primaryFieldName: string;
   isOverlayMatched: boolean;
+  fwci?: number | null;
+  citationPercentile?: number | null;
+  isTop1Pct?: boolean;
+  isTop10Pct?: boolean;
+  impactScore?: number;
+  impactWeight?: number;
+  venueIf2Yr?: number;
+  citesPerYear?: number;
+  classifiedDomain?: AcademicDomainId;
 }
 
 export interface WhiteBoxAuditSummary {
@@ -198,6 +257,9 @@ export interface CuratedPackCardMeta {
   sparkline: number[];
   highlightTag: string;
   hasLegacyEegDeepDive?: boolean;
+  classifiedDomain?: AcademicDomainId;
+  domainConfidence?: number;
+  impactSummary?: TrackImpactMetrics;
 }
 
 export interface UniversalLensReport {
@@ -219,5 +281,7 @@ export interface UniversalLensReport {
   topCitedPapers: RepresentativePaper[];
   latestPapers: RepresentativePaper[];
   audit: WhiteBoxAuditSummary;
+  domainClassification?: DomainClassificationResult;
+  impactSummary?: TrackImpactMetrics;
   hasLegacyEegDeepDive?: boolean;
 }

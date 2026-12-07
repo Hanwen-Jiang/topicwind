@@ -334,10 +334,17 @@ export function App() {
                 <>
                   <button
                     type="button"
+                    onClick={() => scrollToSection("section-ranking")}
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
+                  >
+                    {isEn ? "Rankings" : "加权排行"}
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => scrollToSection("section-tracks")}
                     className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950"
                   >
-                    {isEn ? `Topics (${cards.length || 15})` : `全部赛道 (${cards.length || 15})`}
+                    {isEn ? `Topics (${cards.length || 16})` : `全部赛道 (${cards.length || 16})`}
                   </button>
                   <button
                     type="button"
@@ -558,6 +565,15 @@ export function App() {
               ) : null
             }
             onSelectPack={(packId) => loadStaticPack(packId)}
+            onQuickExplorePool={(poolId, topicQuery) =>
+              runLiveQuery({
+                ...spec,
+                packId: undefined,
+                poolId,
+                topicQuery,
+                topicLabel: topicQuery.replace(/[()"]/g, "").trim().slice(0, 36),
+              })
+            }
             onSelectPoolPreset={(poolId) => {
               setSpec((prev) => ({ ...prev, poolId, packId: undefined }));
               window.scrollTo({ top: 0, behavior: "smooth" });

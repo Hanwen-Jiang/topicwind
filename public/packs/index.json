@@ -24,7 +24,32 @@
       869
     ],
     "highlightTag": "AI 核心热潮",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "ai_ml",
+    "domainConfidence": 0.908,
+    "impactSummary": {
+      "compositeScore": 90.8,
+      "presetScores": {
+        "balanced": 90.8,
+        "venue_if": 91.3,
+        "cite_fwci": 90.6,
+        "yoy_surge": 90.4
+      },
+      "meanVenueIf2Yr": 29.96,
+      "meanVenueHIndex": 593,
+      "medianPaperFwci": 91.2,
+      "meanPaperFwci": 172.35,
+      "meanCitations": 2924,
+      "top10PctRate": 92.0,
+      "top1PctRate": 92.0,
+      "weightedPaperCount": 8584,
+      "components": {
+        "venueImpact": 92.1,
+        "citationImpact": 89.1,
+        "fwciQuality": 91.6,
+        "momentumGrowth": 89.5
+      }
+    }
   },
   {
     "packId": "ai-agents",
@@ -54,7 +79,32 @@
       1068
     ],
     "highlightTag": "跨领域 Agent 爆发",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "ai_ml",
+    "domainConfidence": 0.858,
+    "impactSummary": {
+      "compositeScore": 76.2,
+      "presetScores": {
+        "balanced": 76.2,
+        "venue_if": 78.2,
+        "cite_fwci": 72.1,
+        "yoy_surge": 77.3
+      },
+      "meanVenueIf2Yr": 22.31,
+      "meanVenueHIndex": 457,
+      "medianPaperFwci": 24.8,
+      "meanPaperFwci": 61.81,
+      "meanCitations": 751,
+      "top10PctRate": 62.9,
+      "top1PctRate": 51.4,
+      "weightedPaperCount": 12517,
+      "components": {
+        "venueImpact": 83.9,
+        "citationImpact": 74.9,
+        "fwciQuality": 63.7,
+        "momentumGrowth": 81.3
+      }
+    }
   },
   {
     "packId": "embodied-vla",
@@ -83,7 +133,32 @@
       304
     ],
     "highlightTag": "机器人×大模型前沿",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "robotics_eng",
+    "domainConfidence": 0.548,
+    "impactSummary": {
+      "compositeScore": 92.1,
+      "presetScores": {
+        "balanced": 92.1,
+        "venue_if": 93.0,
+        "cite_fwci": 91.0,
+        "yoy_surge": 92.4
+      },
+      "meanVenueIf2Yr": 35.08,
+      "meanVenueHIndex": 671,
+      "medianPaperFwci": 42.42,
+      "meanPaperFwci": 61.29,
+      "meanCitations": 542,
+      "top10PctRate": 96.0,
+      "top1PctRate": 94.0,
+      "weightedPaperCount": 2981,
+      "components": {
+        "venueImpact": 94.5,
+        "citationImpact": 86.8,
+        "fwciQuality": 93.8,
+        "momentumGrowth": 92.6
+      }
+    }
   },
   {
     "packId": "3d-gaussian-video",
@@ -110,7 +185,32 @@
       787
     ],
     "highlightTag": "CV/图形范式替换",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "ai_ml",
+    "domainConfidence": 0.853,
+    "impactSummary": {
+      "compositeScore": 81.1,
+      "presetScores": {
+        "balanced": 81.1,
+        "venue_if": 84.2,
+        "cite_fwci": 76.1,
+        "yoy_surge": 81.2
+      },
+      "meanVenueIf2Yr": 35.27,
+      "meanVenueHIndex": 650,
+      "medianPaperFwci": 51.74,
+      "meanPaperFwci": 71.47,
+      "meanCitations": 1331,
+      "top10PctRate": 62.0,
+      "top1PctRate": 60.0,
+      "weightedPaperCount": 6503,
+      "components": {
+        "venueImpact": 92.2,
+        "citationImpact": 78.6,
+        "fwciQuality": 66.6,
+        "momentumGrowth": 83.7
+      }
+    }
   },
   {
     "packId": "llm-serving-sys",
@@ -137,7 +237,32 @@
       113
     ],
     "highlightTag": "MLSys 系统硬核向",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "cs_sys",
+    "domainConfidence": 0.614,
+    "impactSummary": {
+      "compositeScore": 66.0,
+      "presetScores": {
+        "balanced": 66.0,
+        "venue_if": 65.8,
+        "cite_fwci": 59.7,
+        "yoy_surge": 77.3
+      },
+      "meanVenueIf2Yr": 9.46,
+      "meanVenueHIndex": 198,
+      "medianPaperFwci": 8.32,
+      "meanPaperFwci": 14.44,
+      "meanCitations": 139,
+      "top10PctRate": 60.0,
+      "top1PctRate": 44.0,
+      "weightedPaperCount": 930,
+      "components": {
+        "venueImpact": 66.1,
+        "citationImpact": 58.7,
+        "fwciQuality": 53.5,
+        "momentumGrowth": 99.0
+      }
+    }
   },
   {
     "packId": "llm-security-safety",
@@ -164,7 +289,32 @@
       393
     ],
     "highlightTag": "安全×AI 强交叉",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "cs_sys",
+    "domainConfidence": 0.647,
+    "impactSummary": {
+      "compositeScore": 75.7,
+      "presetScores": {
+        "balanced": 75.7,
+        "venue_if": 78.5,
+        "cite_fwci": 69.1,
+        "yoy_surge": 78.9
+      },
+      "meanVenueIf2Yr": 25.18,
+      "meanVenueHIndex": 490,
+      "medianPaperFwci": 27.88,
+      "meanPaperFwci": 44.34,
+      "meanCitations": 521,
+      "top10PctRate": 55.7,
+      "top1PctRate": 52.9,
+      "weightedPaperCount": 3242,
+      "components": {
+        "venueImpact": 86.3,
+        "citationImpact": 71.2,
+        "fwciQuality": 58.2,
+        "momentumGrowth": 87.4
+      }
+    }
   },
   {
     "packId": "rag-graph-data",
@@ -191,7 +341,32 @@
       230
     ],
     "highlightTag": "NLP/IR 工业热点",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "ai_ml",
+    "domainConfidence": 0.803,
+    "impactSummary": {
+      "compositeScore": 79.7,
+      "presetScores": {
+        "balanced": 79.7,
+        "venue_if": 80.8,
+        "cite_fwci": 76.6,
+        "yoy_surge": 82.6
+      },
+      "meanVenueIf2Yr": 20.19,
+      "meanVenueHIndex": 335,
+      "medianPaperFwci": 18.04,
+      "meanPaperFwci": 25.29,
+      "meanCitations": 280,
+      "top10PctRate": 78.0,
+      "top1PctRate": 62.0,
+      "weightedPaperCount": 2079,
+      "components": {
+        "venueImpact": 83.3,
+        "citationImpact": 74.6,
+        "fwciQuality": 74.6,
+        "momentumGrowth": 88.4
+      }
+    }
   },
   {
     "packId": "bci-neural-decoding",
@@ -220,7 +395,32 @@
       15
     ],
     "highlightTag": "神经科学×AI 标杆",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "med_neuro",
+    "domainConfidence": 0.918,
+    "impactSummary": {
+      "compositeScore": 57.5,
+      "presetScores": {
+        "balanced": 57.5,
+        "venue_if": 62.7,
+        "cite_fwci": 50.9,
+        "yoy_surge": 54.9
+      },
+      "meanVenueIf2Yr": 13.07,
+      "meanVenueHIndex": 684,
+      "medianPaperFwci": 2.52,
+      "meanPaperFwci": 4.86,
+      "meanCitations": 81,
+      "top10PctRate": 43.8,
+      "top1PctRate": 18.8,
+      "weightedPaperCount": 220,
+      "components": {
+        "venueImpact": 75.5,
+        "citationImpact": 53.2,
+        "fwciQuality": 39.2,
+        "momentumGrowth": 53.2
+      }
+    }
   },
   {
     "packId": "spatial-single-cell",
@@ -247,7 +447,32 @@
       461
     ],
     "highlightTag": "CNS 生科顶刊主力",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "life_bio",
+    "domainConfidence": 0.816,
+    "impactSummary": {
+      "compositeScore": 72.3,
+      "presetScores": {
+        "balanced": 72.3,
+        "venue_if": 76.5,
+        "cite_fwci": 69.3,
+        "yoy_surge": 66.0
+      },
+      "meanVenueIf2Yr": 20.09,
+      "meanVenueHIndex": 975,
+      "medianPaperFwci": 21.23,
+      "meanPaperFwci": 25.88,
+      "meanCitations": 747,
+      "top10PctRate": 60.0,
+      "top1PctRate": 60.0,
+      "weightedPaperCount": 5565,
+      "components": {
+        "venueImpact": 86.9,
+        "citationImpact": 72.4,
+        "fwciQuality": 61.1,
+        "momentumGrowth": 56.7
+      }
+    }
   },
   {
     "packId": "med-foundation-imaging",
@@ -274,7 +499,32 @@
       148
     ],
     "highlightTag": "医工交叉高增长",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "med_neuro",
+    "domainConfidence": 0.412,
+    "impactSummary": {
+      "compositeScore": 70.9,
+      "presetScores": {
+        "balanced": 70.9,
+        "venue_if": 73.9,
+        "cite_fwci": 67.6,
+        "yoy_surge": 68.2
+      },
+      "meanVenueIf2Yr": 18.19,
+      "meanVenueHIndex": 323,
+      "medianPaperFwci": 13.74,
+      "meanPaperFwci": 32.62,
+      "meanCitations": 481,
+      "top10PctRate": 64.0,
+      "top1PctRate": 60.0,
+      "weightedPaperCount": 1494,
+      "components": {
+        "venueImpact": 81.4,
+        "citationImpact": 69.9,
+        "fwciQuality": 60.5,
+        "momentumGrowth": 65.1
+      }
+    }
   },
   {
     "packId": "ai4science-protein",
@@ -301,7 +551,32 @@
       59
     ],
     "highlightTag": "AI4Science 皇冠赛道",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "life_bio",
+    "domainConfidence": 0.601,
+    "impactSummary": {
+      "compositeScore": 70.6,
+      "presetScores": {
+        "balanced": 70.6,
+        "venue_if": 74.7,
+        "cite_fwci": 68.3,
+        "yoy_surge": 63.4
+      },
+      "meanVenueIf2Yr": 17.92,
+      "meanVenueHIndex": 1161,
+      "medianPaperFwci": 9.8,
+      "meanPaperFwci": 52.29,
+      "meanCitations": 1479,
+      "top10PctRate": 64.0,
+      "top1PctRate": 48.0,
+      "weightedPaperCount": 729,
+      "components": {
+        "venueImpact": 84.8,
+        "citationImpact": 72.3,
+        "fwciQuality": 60.1,
+        "momentumGrowth": 52.3
+      }
+    }
   },
   {
     "packId": "perovskite-solid-battery",
@@ -328,7 +603,32 @@
       796
     ],
     "highlightTag": "物理化学能源主线",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "phys_chem_energy",
+    "domainConfidence": 0.983,
+    "impactSummary": {
+      "compositeScore": 73.1,
+      "presetScores": {
+        "balanced": 73.1,
+        "venue_if": 77.9,
+        "cite_fwci": 68.3,
+        "yoy_surge": 68.8
+      },
+      "meanVenueIf2Yr": 23.48,
+      "meanVenueHIndex": 718,
+      "medianPaperFwci": 26.74,
+      "meanPaperFwci": 24.72,
+      "meanCitations": 401,
+      "top10PctRate": 60.0,
+      "top1PctRate": 60.0,
+      "weightedPaperCount": 8295,
+      "components": {
+        "venueImpact": 89.3,
+        "citationImpact": 68.5,
+        "fwciQuality": 60.9,
+        "momentumGrowth": 63.4
+      }
+    }
   },
   {
     "packId": "quantum-error-computing",
@@ -355,7 +655,32 @@
       1450
     ],
     "highlightTag": "全库·数理前沿",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "phys_chem_energy",
+    "domainConfidence": 0.966,
+    "impactSummary": {
+      "compositeScore": 73.8,
+      "presetScores": {
+        "balanced": 73.8,
+        "venue_if": 76.2,
+        "cite_fwci": 69.1,
+        "yoy_surge": 75.2
+      },
+      "meanVenueIf2Yr": 15.55,
+      "meanVenueHIndex": 1083,
+      "medianPaperFwci": 28.1,
+      "meanPaperFwci": 43.22,
+      "meanCitations": 679,
+      "top10PctRate": 60.0,
+      "top1PctRate": 60.0,
+      "weightedPaperCount": 20307,
+      "components": {
+        "venueImpact": 82.6,
+        "citationImpact": 70.6,
+        "fwciQuality": 61.2,
+        "momentumGrowth": 79.6
+      }
+    }
   },
   {
     "packId": "genai-econ-labor",
@@ -382,7 +707,32 @@
       2
     ],
     "highlightTag": "顶刊经管热议",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "econ_soc",
+    "domainConfidence": 0.724,
+    "impactSummary": {
+      "compositeScore": 79.6,
+      "presetScores": {
+        "balanced": 79.6,
+        "venue_if": 80.2,
+        "cite_fwci": 78.6,
+        "yoy_surge": 80.4
+      },
+      "meanVenueIf2Yr": 17.45,
+      "meanVenueHIndex": 568,
+      "medianPaperFwci": 14.75,
+      "meanPaperFwci": 78.41,
+      "meanCitations": 317,
+      "top10PctRate": 100.0,
+      "top1PctRate": 58.3,
+      "weightedPaperCount": 37,
+      "components": {
+        "venueImpact": 81.0,
+        "citationImpact": 74.4,
+        "fwciQuality": 81.5,
+        "momentumGrowth": 81.6
+      }
+    }
   },
   {
     "packId": "misinfo-social-behavior",
@@ -409,6 +759,85 @@
       12924
     ],
     "highlightTag": "全库·社科量化",
-    "hasLegacyEegDeepDive": false
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "econ_soc",
+    "domainConfidence": 0.712,
+    "impactSummary": {
+      "compositeScore": 74.5,
+      "presetScores": {
+        "balanced": 74.5,
+        "venue_if": 77.9,
+        "cite_fwci": 69.8,
+        "yoy_surge": 73.3
+      },
+      "meanVenueIf2Yr": 21.23,
+      "meanVenueHIndex": 0,
+      "medianPaperFwci": 50.54,
+      "meanPaperFwci": 53.21,
+      "meanCitations": 639,
+      "top10PctRate": 60.0,
+      "top1PctRate": 60.0,
+      "weightedPaperCount": 132959,
+      "components": {
+        "venueImpact": 86.5,
+        "citationImpact": 71.1,
+        "fwciQuality": 61.7,
+        "momentumGrowth": 73.3
+      }
+    }
+  },
+  {
+    "packId": "e2e-autonomous-driving",
+    "category": "cs_ai",
+    "categoryLabel": "机器人与自动驾驶",
+    "poolId": "field-cs-eng",
+    "poolShortName": "全库·计算机与工程",
+    "title": "端到端自动驾驶与 BEV 决策 (End-to-End Autonomous Driving)",
+    "subtitle": "端到端驾驶策略、Occupancy Network 与多传感器轨迹规划走势",
+    "topicQuery": "(\"end-to-end autonomous driving\" OR \"end-to-end driving\" OR \"occupancy network\" OR \"vision-based autonomous driving\" OR \"BEV perception\")",
+    "excludeTerms": [
+      "survey"
+    ],
+    "overlayMethodId": "multimodal-fusion",
+    "includeArxiv": true,
+    "totalHitsRecent": 1339,
+    "sharePctRecent": 0.02,
+    "cagrFullYearsPct": 78.3,
+    "yoyLatestFullPct": 86.0,
+    "quadrantBadge": "breakout",
+    "sparkline": [
+      66,
+      61,
+      100,
+      186,
+      346
+    ],
+    "highlightTag": "机器人与工程焦点",
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "robotics_eng",
+    "domainConfidence": 0.588,
+    "impactSummary": {
+      "compositeScore": 76.8,
+      "presetScores": {
+        "balanced": 76.8,
+        "venue_if": 82.0,
+        "cite_fwci": 69.1,
+        "yoy_surge": 76.9
+      },
+      "meanVenueIf2Yr": 35.26,
+      "meanVenueHIndex": 697,
+      "medianPaperFwci": 21.13,
+      "meanPaperFwci": 33.43,
+      "meanCitations": 315,
+      "top10PctRate": 60.0,
+      "top1PctRate": 60.0,
+      "weightedPaperCount": 3949,
+      "components": {
+        "venueImpact": 94.3,
+        "citationImpact": 67.3,
+        "fwciQuality": 60.2,
+        "momentumGrowth": 79.8
+      }
+    }
   }
 ]

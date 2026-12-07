@@ -112,6 +112,28 @@ export function LensMethodologyDrawer({
           </ul>
         </div>
 
+        <div className="space-y-1.5">
+          <div className="text-xs font-semibold text-slate-900">
+            {isEn
+              ? "4. Scientometric Impact Weighting & 7-Domain Classifier"
+              : "4. 论文影响力白盒加权公式与七大学科分类器"}
+          </div>
+          <ul className="list-disc space-y-1 pl-4 text-xs text-slate-600">
+            <li>
+              <strong>{isEn ? "Paper & Track Impact Weighting:" : "论文与赛道多维加权："}</strong>
+              {isEn
+                ? "Normalizes OpenAlex Venue 2-Year Impact Factor (2yr_mean_citedness), venue h-index, age-adjusted citation rate (cites/yr), field-normalized FWCI / Top 10% rate, and recent momentum into a 0–100 score (multiplier 1.0x–15.0x) across 4 presets (Balanced 0.35/0.25/0.25/0.15, Venue 2Y-IF, Citations & FWCI, and Momentum Surge)."
+                : "将 OpenAlex 期刊/顶会两年影响因子 (2Y-IF)、h-index、发表年限归一化年均引用率 (cites/yr)、学科归一化 FWCI / Top 10% 占比与近年动能压缩至 0–100 分（单篇权重 1.0x–15.0x），支持均衡、IF优先、高引FWCI、爆发增速四套方案即时重算。"}
+            </li>
+            <li>
+              <strong>{isEn ? "7-Domain Academic Classifier:" : "七大学科智能分类器："}</strong>
+              {isEn
+                ? "Fuses OpenAlex primary_topic taxonomy, venue tier priors, and bilingual keyword lexicons to classify any query or paper into 7 domains (AI/ML, Systems/Security, Robotics/Eng, Life/Bio, Clinical Med/Neuro, Physics/Chem/Energy, Econ/Social) with interdisciplinary confidence scores."
+                : "综合 OpenAlex 学科树、刊会先验与中英双语特征词库，将任意课题或单篇论文自动划归七大学科并给出跨学科置信分布与推荐底座。"}
+            </li>
+          </ul>
+        </div>
+
         <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
           <Badge tone="neutral">
             {report.mode === "static_pack"
