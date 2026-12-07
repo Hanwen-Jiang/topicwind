@@ -1,0 +1,145 @@
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { createRequire } from "node:module";
+import * as esbuild from "esbuild";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const PACKS_DIR = path.join(ROOT, "public", "packs");
+const BASELINE_PATH = path.join(ROOT, "public", "catalog", "venue_pools_baseline.json");
+
+// Bundle TS modules cleanly in memory so static packs match frontend/worker math identically
+const entrySource = `
+  export * from "./src/shared/analytics.ts";
+  export * from "./src/shared/impactScoring.ts";
+`;
+const bundled = esbuild.buildSync({
+  stdin: {
+    contents: entrySource,
+    resolveDir: ROOT,
+    loader: "ts",
+  },
+  bundle: true,
+  write: false,
+  format: "cjs",
+  platform: "node",
+});
+
+const mod = { exports: {} };
+const require = createRequire(import.meta.url);
+vm.runInNewContext(bundled.outputFiles[0].text, { module: mod, exports: mod.exports, require });
+const { buildFunnelLayer, buildPreprintLeadLag, computeTrackImpactMetrics } = mod.exports;
+
+const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, "utf-8"));
+const arxivYearTotal = baseline.arxivYearCounts || {};
+
+const packFiles = fs
+  .readdirSync(PACKS_DIR)
+  .filter((f) => f.endsWith(".json") && f !== "index.json")
+  .sort();
+
+const updatedPacks = new Map();
+
+for (const file of packFiles) {
+  const filePath = path.join(PACKS_DIR, file);
+  const pack = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+  const poolYearTotal = pack.funnel?.[0]?.byYearCount || pack.poolMeta?.totalByYear || {};
+
+  const layer0 = buildFunnelLayer(
+    0,
+    pack.funnel[0].id,
+    pack.funnel[0].label,
+    pack.funnel[0].color,
+    poolYearTotal,
+    poolYearTotal
+  );
+  const l1Raw = pack.funnel[1];
+  const layer1 = buildFunnelLayer(
+    1,
+    l1Raw.id,
+    l1Raw.label,
+    l1Raw.color,
+    l1Raw.byYearCount,
+    poolYearTotal,
+    layer0.totalCountByWindow
+  );
+  const newFunnel = [layer0, layer1];
+  if (pack.funnel[2]) {
+    const l2Raw = pack.funnel[2];
+    newFunnel.push(
+      buildFunnelLayer(
+        2,
+        l2Raw.id,
+        l2Raw.label,
+        l2Raw.color,
+        l2Raw.byYearCount,
+        poolYearTotal,
+        layer1.totalCountByWindow
+      )
+    );
+  }
+  pack.funnel = newFunnel;
+
+  pack.preprintLeadLag = buildPreprintLeadLag(
+    Boolean(pack.preprintLeadLag?.enabled),
+    pack.preprintLeadLag?.arxivByYearCount || {},
+    arxivYearTotal,
+    l1Raw.byYearCount
+  );
+
+  // Refresh default 5Y timeConfig metadata on static pack
+  pack.timeConfig = {
+    granularity: "year",
+    bucketSize: 1,
+    startYear: 2022,
+    endYear: 2026,
+    startMonth: "2022-01",
+    endMonth: "2026-12",
+  };
+
+  // Recompute impactSummary with 2026*-inclusive yoyLatestFullPct
+  const dedupMap = new Map();
+  for (const p of [...(pack.topCitedPapers || []), ...(pack.latestPapers || [])]) {
+    if (p?.id && !dedupMap.has(p.id)) dedupMap.set(p.id, p);
+  }
+  const sampledDocs = Array.from(dedupMap.values());
+  const layerTotalWin = layer1.totalCountByWindow["2022-2026"] || 0;
+  const recentSubTotal =
+    (layer1.byYearCount["2024"] || 0) +
+    (layer1.byYearCount["2025"] || 0) +
+    (layer1.byYearCount["2026"] || 0);
+  const recentSharePct = layerTotalWin > 0 ? (recentSubTotal / layerTotalWin) * 100 : 0;
+
+  if (sampledDocs.length > 0) {
+    pack.impactSummary = computeTrackImpactMetrics({
+      papers: sampledDocs,
+      venueAffinity: pack.venueAffinity || [],
+      yoyGrowthPct: layer1.yoyLatestFullPct ?? 0,
+      recentSharePct,
+      paperCountWindow: layerTotalWin,
+    });
+  }
+
+  fs.writeFileSync(filePath, JSON.stringify(pack), "utf-8");
+  updatedPacks.set(pack.query?.packId || file.replace(/\.json$/, ""), pack);
+}
+
+const indexPath = path.join(PACKS_DIR, "index.json");
+const indexCards = JSON.parse(fs.readFileSync(indexPath, "utf-8"));
+const nextIndex = indexCards.map((card) => {
+  const pack = updatedPacks.get(card.packId);
+  if (!pack) return card;
+  const l1 = pack.funnel[1];
+  return {
+    ...card,
+    totalHitsRecent: l1.totalCountByWindow["2022-2026"],
+    sharePctRecent: l1.shareOfPoolPctByWindow["2022-2026"],
+    cagrFullYearsPct: l1.cagrFullYearsPctByWindow["2022-2026"],
+    yoyLatestFullPct: l1.yoyLatestFullPct,
+    sparkline: ["2022", "2023", "2024", "2025", "2026"].map((y) => l1.byYearCount[y] || 0),
+    impactSummary: pack.impactSummary || card.impactSummary,
+  };
+});
+
+fs.writeFileSync(indexPath, JSON.stringify(nextIndex, null, 2) + "\n", "utf-8");
+console.log(`Updated ${packFiles.length} static packs and ${nextIndex.length} index cards for 2022-2026* inclusive metrics.`);

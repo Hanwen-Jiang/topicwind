@@ -7,6 +7,9 @@ import type {
   QuadrantLabel,
   RepresentativePaper,
   SubTopicQuadrantItem,
+  TimeAxisConfig,
+  TimeBucketMeta,
+  UniversalLensReport,
   VenuePoolMeta,
   WhiteBoxAuditSummary,
   WindowKey,
@@ -14,7 +17,20 @@ import type {
 
 export const ALL_YEARS = ["2021", "2022", "2023", "2024", "2025", "2026"] as const;
 export const PARTIAL_YEAR = "2026";
+export const MIN_START_YEAR = 1500;
+export const DEFAULT_START_YEAR = 2022;
+export const DEFAULT_END_YEAR = 2026;
+export const CURRENT_MONTH_KEY = "2026-12";
 export const ARXIV_SOURCE_ID = "S4306400194";
+
+export const DEFAULT_TIME_CONFIG: TimeAxisConfig = {
+  granularity: "year",
+  bucketSize: 1,
+  startYear: DEFAULT_START_YEAR,
+  endYear: DEFAULT_END_YEAR,
+  startMonth: "2022-01",
+  endMonth: CURRENT_MONTH_KEY,
+};
 
 export const WINDOW_YEARS: Record<WindowKey, string[]> = {
   "2022-2026": ["2022", "2023", "2024", "2025", "2026"],
@@ -22,7 +38,7 @@ export const WINDOW_YEARS: Record<WindowKey, string[]> = {
 };
 
 export const WINDOW_FULL_YEARS: Record<WindowKey, string[]> = {
-  "2022-2026": ["2022", "2023", "2024", "2025"],
+  "2022-2026": ["2022", "2023", "2024", "2025", "2026"],
   "2021-2025": ["2021", "2022", "2023", "2024", "2025"],
 };
 
@@ -241,6 +257,501 @@ export function compileOpenAlexSearch(
   return expr;
 }
 
+export function normalizeMonthKey(
+  raw: string | undefined,
+  fallbackYear = DEFAULT_END_YEAR,
+  fallbackMonth = CURRENT_MONTH_KEY
+): string {
+  const m = /^(\d{4})-(\d{1,2})$/.exec((raw || "").trim());
+  if (!m) {
+    const fb = /^(\d{4})-(\d{2})$/.test(fallbackMonth)
+      ? fallbackMonth
+      : `${String(Math.max(MIN_START_YEAR, Math.min(DEFAULT_END_YEAR, fallbackYear))).padStart(4, "0")}-01`;
+    return fb;
+  }
+  const yr = Math.max(MIN_START_YEAR, Math.min(DEFAULT_END_YEAR, Number(m[1])));
+  let mo = Math.max(1, Math.min(12, Number(m[2])));
+  if (yr === DEFAULT_END_YEAR) {
+    const maxCurMo = Number(CURRENT_MONTH_KEY.slice(5, 7));
+    mo = Math.min(maxCurMo, mo);
+  }
+  return `${String(yr).padStart(4, "0")}-${String(mo).padStart(2, "0")}`;
+}
+
+export function normalizeTimeAxisConfig(
+  raw?: Partial<TimeAxisConfig>,
+  legacyWindow?: WindowKey
+): TimeAxisConfig {
+  const granularity = raw?.granularity === "month" ? "month" : "year";
+  const hasExplicitYears =
+    raw?.startYear !== undefined ||
+    raw?.endYear !== undefined ||
+    Boolean(raw?.startMonth) ||
+    Boolean(raw?.endMonth);
+
+  const fallbackStart =
+    !hasExplicitYears && legacyWindow === "2021-2025" ? 2021 : DEFAULT_START_YEAR;
+  const fallbackEnd =
+    !hasExplicitYears && legacyWindow === "2021-2025" ? 2025 : DEFAULT_END_YEAR;
+
+  if (granularity === "month") {
+    let rawEndYear = raw?.endYear ?? fallbackEnd;
+    rawEndYear = Number.isFinite(rawEndYear)
+      ? Math.max(MIN_START_YEAR, Math.min(DEFAULT_END_YEAR, Math.round(rawEndYear)))
+      : fallbackEnd;
+    let rawStartYear = raw?.startYear ?? fallbackStart;
+    rawStartYear = Number.isFinite(rawStartYear)
+      ? Math.max(MIN_START_YEAR, Math.min(rawEndYear, Math.round(rawStartYear)))
+      : Math.min(fallbackStart, rawEndYear);
+
+    const defEndMonth =
+      rawEndYear >= DEFAULT_END_YEAR
+        ? CURRENT_MONTH_KEY
+        : `${String(rawEndYear).padStart(4, "0")}-12`;
+    const endMonth = normalizeMonthKey(raw?.endMonth, rawEndYear, defEndMonth);
+    const defStartMonth = `${String(rawStartYear).padStart(4, "0")}-01`;
+    let startMonth = normalizeMonthKey(raw?.startMonth, rawStartYear, defStartMonth);
+    if (startMonth > endMonth) {
+      startMonth = endMonth;
+    }
+    return {
+      granularity: "month",
+      bucketSize: 1,
+      startYear: Number(startMonth.slice(0, 4)),
+      endYear: Number(endMonth.slice(0, 4)),
+      startMonth,
+      endMonth,
+    };
+  }
+
+  let endYear = raw?.endYear ?? (raw?.endMonth ? Number(raw.endMonth.slice(0, 4)) : fallbackEnd);
+  endYear = Number.isFinite(endYear)
+    ? Math.max(MIN_START_YEAR, Math.min(DEFAULT_END_YEAR, Math.round(endYear)))
+    : fallbackEnd;
+
+  let startYear =
+    raw?.startYear ?? (raw?.startMonth ? Number(raw.startMonth.slice(0, 4)) : fallbackStart);
+  startYear = Number.isFinite(startYear)
+    ? Math.max(MIN_START_YEAR, Math.min(endYear, Math.round(startYear)))
+    : Math.min(fallbackStart, endYear);
+
+  const bucketSize = Number.isFinite(raw?.bucketSize)
+    ? Math.max(1, Math.min(100, Math.round(raw!.bucketSize!)))
+    : 1;
+
+  return {
+    granularity: "year",
+    bucketSize,
+    startYear,
+    endYear,
+    startMonth: `${String(startYear).padStart(4, "0")}-01`,
+    endMonth:
+      endYear >= DEFAULT_END_YEAR ? CURRENT_MONTH_KEY : `${String(endYear).padStart(4, "0")}-12`,
+  };
+}
+
+export function enumerateYears(startYear: number, endYear: number): string[] {
+  const lo = Math.max(MIN_START_YEAR, Math.round(startYear));
+  const hi = Math.max(lo, Math.min(DEFAULT_END_YEAR, Math.round(endYear)));
+  const out: string[] = [];
+  for (let y = lo; y <= hi && out.length < 600; y++) {
+    out.push(String(y));
+  }
+  return out;
+}
+
+export function enumerateMonths(startMonth: string, endMonth: string): string[] {
+  const s = normalizeMonthKey(startMonth, DEFAULT_START_YEAR, "2022-01");
+  const e = normalizeMonthKey(endMonth, DEFAULT_END_YEAR, CURRENT_MONTH_KEY);
+  let y = Number(s.slice(0, 4));
+  let m = Number(s.slice(5, 7));
+  const endY = Number(e.slice(0, 4));
+  const endM = Number(e.slice(5, 7));
+  const out: string[] = [];
+  while ((y < endY || (y === endY && m <= endM)) && out.length < 2400) {
+    out.push(`${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}`);
+    m += 1;
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
+  }
+  return out;
+}
+
+export function lastDayOfMonth(ym: string): string {
+  const y = Number(ym.slice(0, 4));
+  const m = Number(ym.slice(5, 7));
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(last).padStart(2, "0")}`;
+}
+
+export function buildTimeBuckets(
+  rawConfig?: Partial<TimeAxisConfig>,
+  partialYear = PARTIAL_YEAR,
+  currentMonth = CURRENT_MONTH_KEY
+): TimeBucketMeta[] {
+  const cfg = normalizeTimeAxisConfig(rawConfig);
+  if (cfg.granularity === "month") {
+    const months = enumerateMonths(
+      cfg.startMonth || `${cfg.startYear}-01`,
+      cfg.endMonth || CURRENT_MONTH_KEY
+    );
+    return months.map((ym) => {
+      const y = Number(ym.slice(0, 4));
+      const m = Number(ym.slice(5, 7));
+      const isPartial = ym >= currentMonth || y > Number(partialYear);
+      return {
+        key: ym,
+        label: isPartial ? `${ym}*` : ym,
+        tooltipLabelZh: isPartial ? `${ym}*（当月未完全收盘）` : ym,
+        tooltipLabelEn: isPartial ? `${ym}* (Unclosed MTD)` : ym,
+        isPartial,
+        spanYears: 1 / 12,
+        midpointYear: y + (m - 0.5) / 12,
+        rawKeys: [ym],
+      };
+    });
+  }
+
+  if (cfg.bucketSize <= 1) {
+    const yrs = enumerateYears(cfg.startYear, cfg.endYear);
+    return yrs.map((y) => {
+      const isPartial = y === partialYear;
+      return {
+        key: y,
+        label: isPartial ? `${y}*` : y,
+        tooltipLabelZh: isPartial ? `${y}*（未完全收盘）` : `${y} 年`,
+        tooltipLabelEn: isPartial ? `${y}* (Unclosed YTD)` : y,
+        isPartial,
+        spanYears: 1,
+        midpointYear: Number(y) + 0.5,
+        rawKeys: [y],
+      };
+    });
+  }
+
+  // Right-aligned x-year buckets from endYear back to startYear
+  const spans: [number, number][] = [];
+  let curEnd = cfg.endYear;
+  while (curEnd >= cfg.startYear) {
+    const curStart = Math.max(cfg.startYear, curEnd - cfg.bucketSize + 1);
+    spans.push([curStart, curEnd]);
+    curEnd = curStart - 1;
+  }
+  spans.reverse();
+
+  return spans.map(([bStart, bEnd]) => {
+    const rawKeys = enumerateYears(bStart, bEnd);
+    const isPartial = rawKeys.includes(partialYear);
+    const sameCentury = Math.floor(bStart / 100) === Math.floor(bEnd / 100);
+    const label =
+      bStart === bEnd
+        ? `${bStart}${isPartial ? "*" : ""}`
+        : sameCentury && spans.length > 6
+          ? `${bStart}–${String(bEnd).slice(2)}${isPartial ? "*" : ""}`
+          : `${bStart}–${bEnd}${isPartial ? "*" : ""}`;
+    return {
+      key: bStart === bEnd ? String(bStart) : `${bStart}-${bEnd}`,
+      label,
+      tooltipLabelZh:
+        bStart === bEnd
+          ? `${bStart}${isPartial ? "*（未完全收盘）" : " 年"}`
+          : `${bStart}–${bEnd}${isPartial ? "*（含未完全收盘）" : " 年"}`,
+      tooltipLabelEn:
+        bStart === bEnd
+          ? `${bStart}${isPartial ? "* (Unclosed YTD)" : ""}`
+          : `${bStart}–${bEnd}${isPartial ? "* (incl. unclosed YTD)" : ""}`,
+      isPartial,
+      spanYears: rawKeys.length,
+      midpointYear: (bStart + bEnd + 1) / 2,
+      rawKeys,
+    };
+  });
+}
+
+export interface BucketedLayerStats {
+  id: string;
+  layerIndex: number;
+  color: string;
+  counts: number[];
+  sharesPct: number[];
+  base100: number[];
+  totalCount: number;
+  shareOfPoolPct: number;
+  shareOfParentPct: number;
+  cagrPct: number | null;
+  latestGrowthPct: number | null;
+  shareDeltaLatestPp: number | null;
+}
+
+export interface BucketedTimelineResult {
+  config: TimeAxisConfig;
+  buckets: TimeBucketMeta[];
+  hasPartialBucket: boolean;
+  hasMonthlyData: boolean;
+  rangeLabel: string;
+  rangeLabelWithStar: string;
+  latestTransitionLabel: string;
+  granularityLabelZh: string;
+  granularityLabelEn: string;
+  pool: BucketedLayerStats;
+  main: BucketedLayerStats;
+  overlay?: BucketedLayerStats;
+  arxiv: {
+    enabled: boolean;
+    counts: number[];
+    poolCounts: number[];
+    sharesPct: number[];
+    base100: number[];
+    venueBase100: number[];
+    totalCount: number;
+    sharePct: number;
+    latestGrowthPct: number | null;
+    venueLatestGrowthPct: number | null;
+    preprintSurgeRatio: number | null;
+    leadSignal: PreprintLeadLagMetrics["leadSignal"];
+  };
+}
+
+function aggregateLayerOverBuckets(
+  layer: Pick<FunnelLayerSeries, "id" | "layerIndex" | "color" | "byYearCount">,
+  rawMonthMap: Record<string, number> | undefined,
+  buckets: TimeBucketMeta[],
+  poolCounts: number[],
+  parentCounts: number[] | undefined,
+  useMonthly: boolean
+): BucketedLayerStats {
+  const counts = buckets.map((b) =>
+    b.rawKeys.reduce(
+      (sum, k) => sum + ((useMonthly ? rawMonthMap?.[k] : layer.byYearCount?.[k]) || 0),
+      0
+    )
+  );
+  const sharesPct = counts.map((c, i) => {
+    const den = poolCounts[i] || 0;
+    return den > 0 ? Number(((c / den) * 100).toFixed(3)) : 0;
+  });
+
+  const firstPosIdx = counts.findIndex((c) => c > 0);
+  const baseVal = firstPosIdx >= 0 ? counts[firstPosIdx] : 0;
+  const base100 = counts.map((c) =>
+    baseVal > 0 ? Number(((c / baseVal) * 100).toFixed(1)) : 0
+  );
+
+  const totalCount = counts.reduce((a, b) => a + b, 0);
+  const poolTotal = poolCounts.reduce((a, b) => a + b, 0);
+  const parentTotal = parentCounts ? parentCounts.reduce((a, b) => a + b, 0) : poolTotal;
+
+  const shareOfPoolPct = poolTotal > 0 ? Number(((totalCount / poolTotal) * 100).toFixed(2)) : 0;
+  const shareOfParentPct =
+    parentTotal > 0 ? Number(((totalCount / parentTotal) * 100).toFixed(2)) : 0;
+
+  const lastIdx = buckets.length - 1;
+  const latestGrowthPct =
+    lastIdx >= 1 ? computeFullPct(counts[lastIdx - 1], counts[lastIdx]) : null;
+  const shareDeltaLatestPp =
+    lastIdx >= 1 ? Number((sharesPct[lastIdx] - sharesPct[lastIdx - 1]).toFixed(3)) : null;
+
+  let cagrPct: number | null = null;
+  if (lastIdx >= 1 && counts[lastIdx] > 0) {
+    const startIdx = counts[0] > 0 ? 0 : counts.findIndex((c, idx) => idx < lastIdx && c > 0);
+    if (startIdx >= 0 && startIdx < lastIdx) {
+      const rate0 = counts[startIdx] / Math.max(1e-6, buckets[startIdx].spanYears);
+      const rateLast = counts[lastIdx] / Math.max(1e-6, buckets[lastIdx].spanYears);
+      const dt = buckets[lastIdx].midpointYear - buckets[startIdx].midpointYear;
+      cagrPct = computeCagr(rate0, rateLast, dt);
+    }
+  }
+
+  return {
+    id: layer.id,
+    layerIndex: layer.layerIndex,
+    color: layer.color,
+    counts,
+    sharesPct,
+    base100,
+    totalCount,
+    shareOfPoolPct,
+    shareOfParentPct,
+    cagrPct,
+    latestGrowthPct,
+    shareDeltaLatestPp,
+  };
+}
+
+export function computeBucketedTimeline(
+  report: UniversalLensReport,
+  rawConfig?: Partial<TimeAxisConfig>
+): BucketedTimelineResult {
+  const config = normalizeTimeAxisConfig(rawConfig || report.timeConfig, report.query.windowKey);
+  const buckets = buildTimeBuckets(config, report.partialYear, CURRENT_MONTH_KEY);
+  const hasPartialBucket = buckets.some((b) => b.isPartial);
+  const hasMonthlyData = config.granularity === "month" && Boolean(report.monthlySeries);
+  const useMonthly = hasMonthlyData;
+
+  const poolLayer = report.funnel[0];
+  const mainLayer = report.funnel[1] || poolLayer;
+  const overlayLayer = report.funnel[2];
+
+  const poolCounts = buckets.map((b) =>
+    b.rawKeys.reduce(
+      (sum, k) =>
+        sum + ((useMonthly ? report.monthlySeries?.poolByMonth?.[k] : poolLayer?.byYearCount?.[k]) || 0),
+      0
+    )
+  );
+
+  const pool = aggregateLayerOverBuckets(
+    poolLayer,
+    report.monthlySeries?.poolByMonth,
+    buckets,
+    poolCounts,
+    undefined,
+    useMonthly
+  );
+  const main = aggregateLayerOverBuckets(
+    mainLayer,
+    report.monthlySeries?.topicByMonth,
+    buckets,
+    poolCounts,
+    poolCounts,
+    useMonthly
+  );
+  const overlay = overlayLayer
+    ? aggregateLayerOverBuckets(
+        overlayLayer,
+        report.monthlySeries?.overlayByMonth,
+        buckets,
+        poolCounts,
+        main.counts,
+        useMonthly
+      )
+    : undefined;
+
+  const ll = report.preprintLeadLag;
+  let arxivCounts = buckets.map(() => 0);
+  let arxivPoolCounts = buckets.map(() => 0);
+  let arxivSharesPct = buckets.map(() => 0);
+  let arxivBase100 = buckets.map(() => 0);
+  let venueBase100 = main.base100;
+  let arxivTotal = 0;
+  let arxivSharePct = 0;
+  let arxivLatestGrowthPct: number | null = null;
+  let venueLatestGrowthPct: number | null = main.latestGrowthPct;
+  let preprintSurgeRatio: number | null = null;
+  let leadSignal: PreprintLeadLagMetrics["leadSignal"] = "aligned";
+
+  if (ll.enabled) {
+    arxivCounts = buckets.map((b) =>
+      b.rawKeys.reduce(
+        (sum, k) =>
+          sum + ((useMonthly ? report.monthlySeries?.arxivByMonth?.[k] : ll.arxivByYearCount?.[k]) || 0),
+        0
+      )
+    );
+    arxivPoolCounts = buckets.map((b) =>
+      b.rawKeys.reduce((sum, k) => {
+        if (useMonthly) {
+          return sum + (report.monthlySeries?.arxivPoolByMonth?.[k] || 0);
+        }
+        if (ll.arxivPoolByYear?.[k] !== undefined) {
+          return sum + (ll.arxivPoolByYear[k] || 0);
+        }
+        const c = ll.arxivByYearCount?.[k] || 0;
+        const sh = ll.arxivByYearSharePct?.[k] || 0;
+        return sum + (sh > 0 && c > 0 ? Math.round((c / sh) * 100) : 0);
+      }, 0)
+    );
+    arxivSharesPct = arxivCounts.map((c, i) => {
+      const den = arxivPoolCounts[i] || 0;
+      return den > 0 ? Number(((c / den) * 100).toFixed(3)) : 0;
+    });
+    const firstAx = arxivCounts.findIndex((c) => c > 0);
+    const axBaseVal = firstAx >= 0 ? arxivCounts[firstAx] : 0;
+    arxivBase100 = arxivCounts.map((c) =>
+      axBaseVal > 0 ? Number(((c / axBaseVal) * 100).toFixed(1)) : 0
+    );
+    arxivTotal = arxivCounts.reduce((a, b) => a + b, 0);
+    const axPoolTot = arxivPoolCounts.reduce((a, b) => a + b, 0);
+    arxivSharePct = axPoolTot > 0 ? Number(((arxivTotal / axPoolTot) * 100).toFixed(3)) : 0;
+    const lastIdx = buckets.length - 1;
+    arxivLatestGrowthPct =
+      lastIdx >= 1 ? computeFullPct(arxivCounts[lastIdx - 1], arxivCounts[lastIdx]) : null;
+    if (arxivLatestGrowthPct !== null && venueLatestGrowthPct !== null) {
+      const num = Math.max(0.1, arxivLatestGrowthPct / 100 + 1);
+      const den = Math.max(0.1, venueLatestGrowthPct / 100 + 1);
+      preprintSurgeRatio = Number((num / den).toFixed(2));
+      if (preprintSurgeRatio >= 1.25 && arxivLatestGrowthPct > 5) leadSignal = "strong_lead";
+      else if (preprintSurgeRatio <= 0.8) leadSignal = "venue_dominant";
+    }
+  }
+
+  const rangeLabel =
+    config.granularity === "month"
+      ? `${config.startMonth}–${config.endMonth}`
+      : config.startYear === config.endYear
+        ? String(config.startYear)
+        : `${config.startYear}–${config.endYear}`;
+  const rangeLabelWithStar = hasPartialBucket ? `${rangeLabel}*` : rangeLabel;
+
+  const shortArrowEnd = (b: TimeBucketMeta) => {
+    if (config.granularity === "month") {
+      return `${b.key.slice(2)}${b.isPartial ? "*" : ""}`;
+    }
+    if (config.bucketSize === 1) {
+      return `${b.key.slice(-2)}${b.isPartial ? "*" : ""}`;
+    }
+    return b.label;
+  };
+  const latestTransitionLabel =
+    buckets.length >= 2
+      ? `${shortArrowEnd(buckets[buckets.length - 2])}→${shortArrowEnd(buckets[buckets.length - 1])}`
+      : buckets[0]?.label || "";
+
+  const granularityLabelZh =
+    config.granularity === "month"
+      ? "按月 (1M)"
+      : config.bucketSize === 1
+        ? "按年 (1Y)"
+        : `${config.bucketSize}年粒度`;
+  const granularityLabelEn =
+    config.granularity === "month"
+      ? "Monthly (1M)"
+      : config.bucketSize === 1
+        ? "Annual (1Y)"
+        : `${config.bucketSize}-Year`;
+
+  return {
+    config,
+    buckets,
+    hasPartialBucket,
+    hasMonthlyData,
+    rangeLabel,
+    rangeLabelWithStar,
+    latestTransitionLabel,
+    granularityLabelZh,
+    granularityLabelEn,
+    pool,
+    main,
+    overlay,
+    arxiv: {
+      enabled: ll.enabled,
+      counts: arxivCounts,
+      poolCounts: arxivPoolCounts,
+      sharesPct: arxivSharesPct,
+      base100: arxivBase100,
+      venueBase100,
+      totalCount: arxivTotal,
+      sharePct: arxivSharePct,
+      latestGrowthPct: arxivLatestGrowthPct,
+      venueLatestGrowthPct,
+      preprintSurgeRatio,
+      leadSignal,
+    },
+  };
+}
+
 export function buildCanonicalCacheKey(spec: LensQuerySpec): string {
   const qNorm = sanitizeSearchClause(spec.topicQuery, 160).toLowerCase();
   const exNorm = normalizeExcludeTerms(spec.excludeTerms)
@@ -250,7 +761,12 @@ export function buildCanonicalCacheKey(spec: LensQuerySpec): string {
   const ovNorm = spec.overlayQuery
     ? sanitizeSearchClause(spec.overlayQuery, 160).toLowerCase()
     : spec.overlayMethodId || "";
-  return `v3|pool=${spec.poolId}|q=${qNorm}|ex=${exNorm}|ov=${ovNorm}|arxiv=${spec.includeArxiv ? 1 : 0}`;
+  const cfg = normalizeTimeAxisConfig(spec, spec.windowKey);
+  const timeKey =
+    cfg.granularity === "month"
+      ? `m:${cfg.startMonth}-${cfg.endMonth}`
+      : `y:${cfg.startYear}-${cfg.endYear}`;
+  return `v4|pool=${spec.poolId}|q=${qNorm}|ex=${exNorm}|ov=${ovNorm}|arxiv=${spec.includeArxiv ? 1 : 0}|t=${timeKey}`;
 }
 
 export function extractQueryTokens(topicQuery: string): string[] {
@@ -310,10 +826,12 @@ export function buildFunnelLayer(
   color: string,
   byYearCount: Record<string, number>,
   poolYearTotal: Record<string, number>,
-  parentByWindow?: Record<WindowKey, number>
+  parentByWindow?: Record<WindowKey, number>,
+  yearsList: readonly string[] = ALL_YEARS
 ): FunnelLayerSeries {
+  const effectiveYears = yearsList.length > 0 ? yearsList : ALL_YEARS;
   const byYearSharePct: Record<string, number> = {};
-  for (const y of ALL_YEARS) {
+  for (const y of effectiveYears) {
     const c = byYearCount[y] || 0;
     const denom = poolYearTotal[y] || 0;
     byYearSharePct[y] = denom > 0 ? Number(((c / denom) * 100).toFixed(3)) : 0;
@@ -339,13 +857,15 @@ export function buildFunnelLayer(
     const parentSum = parentByWindow ? parentByWindow[wk] : poolSum;
     shareOfParentPctByWindow[wk] = parentSum > 0 ? Number(((sum / parentSum) * 100).toFixed(2)) : 0;
 
-    const firstY = fullYrs[0];
+    const firstYIdx =
+      (byYearCount[fullYrs[0]] || 0) > 0
+        ? 0
+        : fullYrs.findIndex((y, i) => i < fullYrs.length - 1 && (byYearCount[y] || 0) > 0);
+    const firstY = firstYIdx >= 0 ? fullYrs[firstYIdx] : fullYrs[0];
     const lastY = fullYrs[fullYrs.length - 1];
-    cagrFullYearsPctByWindow[wk] = computeCagr(
-      byYearCount[firstY],
-      byYearCount[lastY],
-      fullYrs.length - 1
-    );
+    const span = firstYIdx >= 0 ? fullYrs.length - 1 - firstYIdx : 0;
+    cagrFullYearsPctByWindow[wk] =
+      span > 0 ? computeCagr(byYearCount[firstY], byYearCount[lastY], span) : null;
 
     const baseVal = byYearCount[firstY] || 0;
     const b100: Record<string, number> = {};
@@ -355,10 +875,12 @@ export function buildFunnelLayer(
     byYearBase100ByWindow[wk] = b100;
   }
 
-  const yoyLatestFullPct = computeFullPct(byYearCount["2024"], byYearCount["2025"]);
-  const shareDeltaLatestPp = Number(
-    ((byYearSharePct["2025"] || 0) - (byYearSharePct["2024"] || 0)).toFixed(3)
-  );
+  const lastY = effectiveYears[effectiveYears.length - 1] || PARTIAL_YEAR;
+  const prevY = effectiveYears.length >= 2 ? effectiveYears[effectiveYears.length - 2] : undefined;
+  const yoyLatestFullPct = prevY ? computeFullPct(byYearCount[prevY], byYearCount[lastY]) : null;
+  const shareDeltaLatestPp = prevY
+    ? Number(((byYearSharePct[lastY] || 0) - (byYearSharePct[prevY] || 0)).toFixed(3))
+    : null;
 
   return {
     layerIndex,
@@ -380,10 +902,12 @@ export function buildFunnelLayer(
 export function buildQuadrantItems(
   recentTopics: { id: string; name: string; count: number }[],
   priorTopicsMap: Record<string, number>,
-  poolYearTotal: Record<string, number>
+  poolYearTotal: Record<string, number>,
+  priorYears: string[] = ["2022", "2023"],
+  recentYears: string[] = ["2024", "2025", "2026"]
 ): SubTopicQuadrantItem[] {
-  const priorTotal = (poolYearTotal["2022"] || 0) + (poolYearTotal["2023"] || 0);
-  const recentTotal = (poolYearTotal["2024"] || 0) + (poolYearTotal["2025"] || 0);
+  const priorTotal = priorYears.reduce((acc, y) => acc + (poolYearTotal[y] || 0), 0);
+  const recentTotal = recentYears.reduce((acc, y) => acc + (poolYearTotal[y] || 0), 0);
   const windowTotal = Math.max(1, priorTotal + recentTotal);
 
   const raw = recentTopics.slice(0, 15).map((t) => {
@@ -430,7 +954,8 @@ export function buildPreprintLeadLag(
   enabled: boolean,
   arxivByYearCount: Record<string, number>,
   arxivYearTotal: Record<string, number>,
-  venueByYearCount: Record<string, number>
+  venueByYearCount: Record<string, number>,
+  yearsList: readonly string[] = ALL_YEARS
 ): PreprintLeadLagMetrics {
   const emptyWindow = { "2022-2026": 0, "2021-2025": 0 } as Record<WindowKey, number>;
   const emptyB100 = { "2022-2026": {}, "2021-2025": {} } as Record<WindowKey, Record<string, number>>;
@@ -441,6 +966,7 @@ export function buildPreprintLeadLag(
       arxivTotalByWindow: emptyWindow,
       arxivSharePctByWindow: emptyWindow,
       arxivByYearCount: {},
+      arxivPoolByYear: {},
       arxivByYearSharePct: {},
       arxivByYearBase100ByWindow: emptyB100,
       venueByYearBase100ByWindow: emptyB100,
@@ -451,10 +977,13 @@ export function buildPreprintLeadLag(
     };
   }
 
+  const effectiveYears = yearsList.length > 0 ? yearsList : ALL_YEARS;
   const arxivByYearSharePct: Record<string, number> = {};
-  for (const y of ALL_YEARS) {
+  const arxivPoolByYear: Record<string, number> = {};
+  for (const y of effectiveYears) {
     const c = arxivByYearCount[y] || 0;
     const denom = arxivYearTotal[y] || 0;
+    arxivPoolByYear[y] = denom;
     arxivByYearSharePct[y] = denom > 0 ? Number(((c / denom) * 100).toFixed(3)) : 0;
   }
 
@@ -474,9 +1003,16 @@ export function buildPreprintLeadLag(
     arxivTotalByWindow[wk] = aSum;
     arxivSharePctByWindow[wk] = aDenom > 0 ? Number(((aSum / aDenom) * 100).toFixed(3)) : 0;
 
-    const firstY = yrs[0];
-    const aBase = arxivByYearCount[firstY] || 0;
-    const vBase = venueByYearCount[firstY] || 0;
+    const firstAxIdx =
+      (arxivByYearCount[yrs[0]] || 0) > 0
+        ? 0
+        : yrs.findIndex((y) => (arxivByYearCount[y] || 0) > 0);
+    const firstVnIdx =
+      (venueByYearCount[yrs[0]] || 0) > 0
+        ? 0
+        : yrs.findIndex((y) => (venueByYearCount[y] || 0) > 0);
+    const aBase = firstAxIdx >= 0 ? arxivByYearCount[yrs[firstAxIdx]] || 0 : 0;
+    const vBase = firstVnIdx >= 0 ? venueByYearCount[yrs[firstVnIdx]] || 0 : 0;
     const aB100: Record<string, number> = {};
     const vB100: Record<string, number> = {};
     for (const y of yrs) {
@@ -487,8 +1023,10 @@ export function buildPreprintLeadLag(
     venueByYearBase100ByWindow[wk] = vB100;
   }
 
-  const arxivG = computeFullPct(arxivByYearCount["2024"], arxivByYearCount["2025"]);
-  const venueG = computeFullPct(venueByYearCount["2024"], venueByYearCount["2025"]);
+  const lastY = effectiveYears[effectiveYears.length - 1] || PARTIAL_YEAR;
+  const prevY = effectiveYears.length >= 2 ? effectiveYears[effectiveYears.length - 2] : undefined;
+  const arxivG = prevY ? computeFullPct(arxivByYearCount[prevY], arxivByYearCount[lastY]) : null;
+  const venueG = prevY ? computeFullPct(venueByYearCount[prevY], venueByYearCount[lastY]) : null;
 
   let psr: number | null = null;
   let leadSignal: PreprintLeadLagMetrics["leadSignal"] = "aligned";
@@ -505,6 +1043,7 @@ export function buildPreprintLeadLag(
     arxivTotalByWindow,
     arxivSharePctByWindow,
     arxivByYearCount,
+    arxivPoolByYear,
     arxivByYearSharePct,
     arxivByYearBase100ByWindow,
     venueByYearBase100ByWindow,

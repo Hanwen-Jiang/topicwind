@@ -88,10 +88,10 @@ export function LensMethodologyDrawer({
             <li>
               <strong>{isEn ? "Quadrant Momentum (log2):" : "四象限动量（Momentum log2）："}</strong>
               {isEn
-                ? "Full-year ratio between recent and prior 2-year windows: "
-                : "严格采用完整自然年对比 "}
+                ? "Compares recent half (including " + report.partialYear + "*) vs. prior half normalized by pool output: "
+                : "采用所选统计窗前半程与后半程（含 " + report.partialYear + "* 在途年）按底座总盘归一化后的占比对比 "}
               <code className="rounded bg-neutral-100 px-1 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">
-                log2((Share_2024_2025 + ε) / (Share_2022_2023 + ε))
+                log2((Share_recent + ε) / (Share_prior + ε))
               </code>
               {isEn ? "." : "。"}
             </li>
@@ -104,10 +104,20 @@ export function LensMethodologyDrawer({
                 : " 追踪全部曾发布于 arXiv 的文献（含后续正式见刊版本）。"}
             </li>
             <li>
-              <strong>{isEn ? "Partial-Year Guard:" : "未完结年份保护："}</strong>
+              <strong>{isEn ? "Unclosed Period Marker (*):" : "未完全收盘标识（*）："}</strong>
               {isEn
-                ? `Current calendar year (${report.partialYear}*) is marked YTD only and excluded from CAGR and YoY growth rankings.`
-                : `当前自然年（${report.partialYear}）仅做在途观测，不参与 CAGR 与完整年同比排名。`}
+                ? `Current calendar year (${report.partialYear}*) and current month (MTD) are marked with * to denote ongoing indexing and ARE fully included across trajectories, shares, CAGR, YoY/period growth, and rankings.`
+                : `当前自然年（${report.partialYear}*）及当月数据以星号 * 标示「未完全收盘 / 在途累计」，并完整计入主曲线、份额、复合增速、同比与全站榜单。`}
+            </li>
+            <li>
+              <strong>
+                {isEn
+                  ? "Multi-Granularity & Unlimited Lookback:"
+                  : "多颗粒度切分与历史无限追溯："}
+              </strong>
+              {isEn
+                ? "Defaults to the last 5 years (2022–2026*, Annual 1Y). Supports Monthly (1M via OpenAlex publication_date_precision:day|month calibrated to exact annual totals), Annual (1Y), x-Year bucket aggregation (2Y/3Y/5Y/10Y/custom xY), and unlimited backward historical lookback with dynamic OpenAlex pool denominators."
+                : "默认框选近五年（2022–2026*，按年 1Y）；支持切换按月（1M，基于 OpenAlex 日/月级精度分布并对齐完整年总量校准）、按年（1Y）与任意 x 年（2/3/5/10/自定义 x 年）分组，同时支持向历史任意起始年份/月份无限追溯并动态拉取对应年代底座分母。"}
             </li>
           </ul>
         </div>

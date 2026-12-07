@@ -44,7 +44,11 @@ import { Switch } from "@/components/ui/switch";
 import { TextField } from "@/components/ui/text-field";
 import { TrendChart } from "@/components/ui/trend-chart";
 import { VortexCanvas } from "@/components/ui/vortex";
-import { ALL_YEARS, WINDOW_YEARS } from "../../shared/analytics";
+import {
+  computeBucketedTimeline,
+  normalizeTimeAxisConfig,
+  type BucketedTimelineResult,
+} from "../../shared/analytics";
 import { DOMAIN_BY_ID } from "../../shared/domainClassifier";
 import {
   IMPACT_PRESET_ORDER,
@@ -68,6 +72,7 @@ import type {
   QuadrantLabel,
   RepresentativePaper,
   SubTopicQuadrantItem,
+  TimeAxisConfig,
   UniversalLensReport,
   WindowKey,
 } from "../../types/lens";
@@ -79,10 +84,14 @@ import {
   formatSignedPp,
 } from "../../utils/format";
 import { exportLensPapersCsv } from "../../utils/slideExport";
+import { TimeGranularityBar } from "./TimeGranularityBar";
 
 interface TopicExploreReportViewProps {
   report: UniversalLensReport;
   windowKey: WindowKey;
+  timeConfig?: TimeAxisConfig;
+  onTimeConfigChange?: (next: TimeAxisConfig) => void;
+  loading?: boolean;
   onDrillTopic: (topicName: string) => void;
   onEnableArxivAndRun: () => void;
   onApplyOverlayMethod: (methodId: string) => void;
@@ -121,21 +130,27 @@ const QUAD_META: Record<
   },
 };
 
-function computeWindVerdict(report: UniversalLensReport, windowKey: WindowKey, lang: Locale) {
+function computeWindVerdict(
+  report: UniversalLensReport,
+  timeline: BucketedTimelineResult,
+  lang: Locale
+) {
   const isEn = lang === "en";
-  const mainLayer = report.funnel[1] || report.funnel[0];
-  const poolLayer = report.funnel[0];
   const poolShort = localizePool(report.poolMeta, lang).shortName;
-  const years = WINDOW_YEARS[windowKey];
-  const firstFull = years[0];
-  const lastFull =
-    years.filter((y) => y !== report.partialYear).slice(-1)[0] || years[years.length - 1];
+  const firstBucket = timeline.buckets[0];
+  const lastBucket = timeline.buckets[timeline.buckets.length - 1];
+  const firstLabel = isEn
+    ? firstBucket?.tooltipLabelEn || firstBucket?.label || "—"
+    : firstBucket?.tooltipLabelZh || firstBucket?.label || "—";
+  const lastLabel = isEn
+    ? lastBucket?.tooltipLabelEn || lastBucket?.label || "—"
+    : lastBucket?.tooltipLabelZh || lastBucket?.label || "—";
 
-  const shareStart = mainLayer.byYearSharePct[firstFull] || 0;
-  const shareEnd = mainLayer.byYearSharePct[lastFull] || 0;
-  const yoy = mainLayer.yoyLatestFullPct ?? 0;
-  const cagr = mainLayer.cagrFullYearsPctByWindow[windowKey] ?? 0;
-  const poolCagr = poolLayer.cagrFullYearsPctByWindow[windowKey] ?? 0;
+  const shareStart = timeline.main.sharesPct[0] || 0;
+  const shareEnd = timeline.main.sharesPct[timeline.main.sharesPct.length - 1] || 0;
+  const yoy = timeline.main.latestGrowthPct ?? 0;
+  const cagr = timeline.main.cagrPct ?? 0;
+  const poolCagr = timeline.pool.cagrPct ?? 0;
   const ll = report.preprintLeadLag;
 
   let stageLabel = isEn ? "Established Core" : "稳健深水区";
@@ -167,9 +182,16 @@ function computeWindVerdict(report: UniversalLensReport, windowKey: WindowKey, l
       ? "arXiv preprint lead-lag comparison is currently off."
       : "当前未开启 arXiv 预印本时滞对照。";
 
+  const granTag = isEn ? timeline.granularityLabelEn : timeline.granularityLabelZh;
+  const partialFootnote = timeline.hasPartialBucket
+    ? isEn
+      ? ` (* marks unclosed ${report.partialYear} YTD/MTD, included in window.)`
+      : `（* 代表 ${report.partialYear} 未完全收盘统计期，已纳入计算。）`
+    : "";
+
   const summary = isEn
-    ? `From ${firstFull} to ${lastFull}, real publication share in "${poolShort}" shifted from ${shareStart.toFixed(2)}% to ${shareEnd.toFixed(2)}%, achieving ${formatSignedPct(cagr)} full-year CAGR (vs. ${formatSignedPct(poolCagr)} pool baseline growth). ${arxivNote}`
-    : `${firstFull} 至 ${lastFull} 完整年间，该方向在「${poolShort}」的真实版面份额由 ${shareStart.toFixed(2)}% 演化至 ${shareEnd.toFixed(2)}%，完整年复合增速 ${formatSignedPct(cagr)}（同期底座大盘增速 ${formatSignedPct(poolCagr)}）。${arxivNote}`;
+    ? `Across ${firstLabel} to ${lastLabel} (${granTag}), real publication share in "${poolShort}" shifted from ${shareStart.toFixed(2)}% to ${shareEnd.toFixed(2)}%, achieving ${formatSignedPct(cagr)} annualized CAGR (vs. ${formatSignedPct(poolCagr)} pool baseline growth). ${arxivNote}${partialFootnote}`
+    : `在 ${firstLabel} 至 ${lastLabel}（${granTag}）区间内，该方向在「${poolShort}」的真实版面份额由 ${shareStart.toFixed(2)}% 演化至 ${shareEnd.toFixed(2)}%，年化复合增速 ${formatSignedPct(cagr)}（同期底座大盘增速 ${formatSignedPct(poolCagr)}）。${arxivNote}${partialFootnote}`;
 
   return { stageLabel, stageTone, summary };
 }
@@ -177,6 +199,9 @@ function computeWindVerdict(report: UniversalLensReport, windowKey: WindowKey, l
 export function TopicExploreReportView({
   report,
   windowKey,
+  timeConfig,
+  onTimeConfigChange,
+  loading = false,
   onDrillTopic,
   onEnableArxivAndRun,
   onApplyOverlayMethod,
@@ -194,8 +219,15 @@ export function TopicExploreReportView({
   const [paperFilter, setPaperFilter] = useState("");
   const [onlyOverlay, setOnlyOverlay] = useState(false);
 
-  const years = WINDOW_YEARS[windowKey];
-  const shortYears = years.map((y) => (y === report.partialYear ? `${y}*` : y));
+  const effectiveTimeConfig = useMemo(
+    () => timeConfig ?? normalizeTimeAxisConfig(report.timeConfig, windowKey),
+    [timeConfig, report.timeConfig, windowKey]
+  );
+  const timeline = useMemo(
+    () => computeBucketedTimeline(report, effectiveTimeConfig),
+    [report, effectiveTimeConfig]
+  );
+  const bucketLabels = useMemo(() => timeline.buckets.map((b) => b.label), [timeline.buckets]);
   const poolLayer = report.funnel[0];
   const mainLayer = report.funnel[1] || poolLayer;
   const overlayLayer = report.funnel[2];
@@ -204,15 +236,13 @@ export function TopicExploreReportView({
   const localizedTopicTitle = useMemo(() => localizeReportTopicTitle(report, lang), [report, lang]);
 
   const { stageLabel, stageTone, summary } = useMemo(
-    () => computeWindVerdict(report, windowKey, lang),
-    [report, windowKey, lang]
+    () => computeWindVerdict(report, timeline, lang),
+    [report, timeline, lang]
   );
 
-  const mainShareVals = years.map((y) => Number((mainLayer.byYearSharePct[y] || 0).toFixed(3)));
-  const mainCountVals = years.map((y) => mainLayer.byYearCount[y] || 0);
-  const overlayCountVals = overlayLayer
-    ? years.map((y) => overlayLayer.byYearCount[y] || 0)
-    : [];
+  const mainShareVals = timeline.main.sharesPct.map((v) => Number(v.toFixed(3)));
+  const mainCountVals = timeline.main.counts;
+  const overlayCountVals = timeline.overlay ? timeline.overlay.counts : [];
 
   const subtopicRows = useMemo(() => {
     const items = [...report.quadrantTopics];
@@ -259,7 +289,7 @@ export function TopicExploreReportView({
       { key: "kindTag", label: isEn ? "Type" : "类型", type: "tag", width: "80px" },
       { key: "if2YrLabel", label: "2Y-IF", type: "text", width: "80px" },
       { key: "hIndexLabel", label: "h-index", type: "text", width: "84px" },
-      { key: "topicCount", label: isEn ? "22–25 Hits" : "22–25 命中", type: "number", width: "100px" },
+      { key: "topicCount", label: isEn ? "Topic Hits" : "区间命中", type: "number", width: "100px" },
       { key: "poolTotalCount", label: isEn ? "Pool Total" : "同期总盘", type: "number", width: "100px" },
       {
         key: "affinityPct",
@@ -268,7 +298,7 @@ export function TopicExploreReportView({
         width: "96px",
         format: (v) => `${v.toFixed(2)}%`,
       },
-      { key: "deltaLabel", label: isEn ? "2Y Δpp" : "近2年变化", type: "text", width: "100px" },
+      { key: "deltaLabel", label: isEn ? "Share Δpp" : "近期份额变化", type: "text", width: "110px" },
     ],
     [isEn]
   );
@@ -373,10 +403,10 @@ export function TopicExploreReportView({
       {/* BLOCK 1 (ABOVE THE FOLD): Hero Trajectory Card with Subtle Dynamic Paper Grain + Fluid + Polar Vortex */}
       <section
         id="section-timeline"
-        className="relative z-10 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_2px_16px_-8px_rgba(0,0,0,0.08)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-[0_6px_28px_-10px_rgba(0,0,0,0.75)]"
+        className="relative z-10 rounded-2xl border border-neutral-200 bg-white shadow-[0_2px_16px_-8px_rgba(0,0,0,0.08)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-[0_6px_28px_-10px_rgba(0,0,0,0.75)]"
       >
         {/* Subtle Dynamic Paper Grain + Simplex Fluid streamlines seamlessly integrated behind header */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-36 opacity-55">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-36 overflow-hidden rounded-t-2xl opacity-55">
           <ShaderBackground palette={isDark ? "breeze-dark" : "breeze-light"} timeScale={0.28} className="h-full w-full" />
           <div className="absolute inset-0 opacity-45">
             <FluidParticlesBackground
@@ -416,12 +446,12 @@ export function TopicExploreReportView({
                       }`}
                   </span>
                 )}
-                {windowKey === "2022-2026" && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300">
-                    <Info className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+                {timeline.hasPartialBucket && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300">
+                    <Info className="h-3 w-3 text-teal-600 dark:text-teal-400" />
                     {isEn
-                      ? `${report.partialYear}* YTD excluded from growth rankings`
-                      : `${report.partialYear}* 在途数据不计入增速排名`}
+                      ? `${report.partialYear}* YTD/MTD included (* = unclosed period)`
+                      : `已计入 ${report.partialYear}* 在途数据（* = 未完全收盘）`}
                   </span>
                 )}
               </div>
@@ -443,6 +473,15 @@ export function TopicExploreReportView({
             </div>
           </div>
 
+          {onTimeConfigChange && (
+            <TimeGranularityBar
+              config={effectiveTimeConfig}
+              onChange={onTimeConfigChange}
+              loading={loading}
+              partialYear={report.partialYear}
+            />
+          )}
+
           {/* 3 Giant Inline Headline Metrics + Verdict with subtle right-edge Dynamic Polar Vortex */}
           <div className="relative overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900">
             <div className="pointer-events-none absolute inset-y-0 right-0 w-44 opacity-25">
@@ -457,34 +496,34 @@ export function TopicExploreReportView({
                     {isEn ? "Pool Share" : "池内真实版面份额"}
                   </div>
                   <div className="font-mono-num mt-0.5 text-xl font-bold text-neutral-950 sm:text-2xl dark:text-white">
-                    {formatPct(mainLayer.shareOfPoolPctByWindow[windowKey], 2)}
+                    {formatPct(timeline.main.shareOfPoolPct, 2)}
                   </div>
                   <div
                     className={`font-mono-num text-[11px] font-medium ${
-                      (mainLayer.shareDeltaLatestPp ?? 0) >= 0
+                      (timeline.main.shareDeltaLatestPp ?? 0) >= 0
                         ? "text-emerald-600 dark:text-emerald-400"
                         : "text-rose-600 dark:text-rose-400"
                     }`}
                   >
-                    {isEn ? "'25 " : "25年 "}
-                    {formatSignedPp(mainLayer.shareDeltaLatestPp, 2)}
+                    {timeline.latestTransitionLabel}{" "}
+                    {formatSignedPp(timeline.main.shareDeltaLatestPp, 2)}
                   </div>
                 </div>
 
                 <div>
                   <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-                    {isEn ? "Full-Year CAGR" : "完整年复合增速"}
+                    {isEn ? "Annualized CAGR" : "年化复合增速"}
                   </div>
                   <div className="font-mono-num mt-0.5 text-xl font-bold text-neutral-950 sm:text-2xl dark:text-white">
-                    {formatSignedPct(mainLayer.cagrFullYearsPctByWindow[windowKey])}
+                    {formatSignedPct(timeline.main.cagrPct)}
                   </div>
                   <div
                     className={`font-mono-num text-[11px] font-medium ${
-                      (mainLayer.yoyLatestFullPct ?? 0) >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
+                      (timeline.main.latestGrowthPct ?? 0) >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
                     }`}
                   >
-                    {isEn ? "'25 YoY " : "25同比 "}
-                    {formatSignedPct(mainLayer.yoyLatestFullPct)}
+                    {timeline.latestTransitionLabel} {isEn ? "Growth" : "增速"}{" "}
+                    {formatSignedPct(timeline.main.latestGrowthPct)}
                   </div>
                 </div>
 
@@ -495,11 +534,11 @@ export function TopicExploreReportView({
                         ? "Hits / arXiv"
                         : "命中 / arXiv 前哨"
                       : isEn
-                        ? "5Y Topic Hits"
-                        : "近5年命中篇数"}
+                        ? `${timeline.rangeLabelWithStar} Hits`
+                        : `${timeline.rangeLabelWithStar} 命中`}
                   </div>
                   <div className="font-mono-num mt-0.5 text-xl font-bold text-neutral-950 sm:text-2xl dark:text-white">
-                    {formatCompact(mainLayer.totalCountByWindow[windowKey])}
+                    {formatCompact(timeline.main.totalCount)}
                   </div>
                   <div
                     className={`font-mono-num text-[11px] font-medium ${
@@ -507,8 +546,8 @@ export function TopicExploreReportView({
                     }`}
                   >
                     {ll.enabled
-                      ? `PSR ${ll.preprintSurgeRatio ?? "—"}x`
-                      : `${isEn ? "Pool" : "底座"} ${formatCompact(poolLayer.totalCountByWindow[windowKey])}`}
+                      ? `PSR ${timeline.arxiv.preprintSurgeRatio ?? "—"}x`
+                      : `${isEn ? "Pool" : "底座"} ${formatCompact(timeline.pool.totalCount)}`}
                   </div>
                 </div>
               </div>
@@ -546,6 +585,17 @@ export function TopicExploreReportView({
 
           {/* Interactive Timeline Toolbar & Master Chart */}
           <div className="space-y-3">
+            {timeline.config.granularity === "month" && !timeline.hasMonthlyData && !loading && (
+              <div className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
+                <Info className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
+                <span>
+                  {isEn
+                    ? "Monthly series unavailable for this offline snapshot — live deployments fetch OpenAlex monthly distributions automatically."
+                    : "当前离线快照暂未包含按月明细；部署至线上 Cloudflare Worker 后将自动拉取 OpenAlex 月度序列。"}
+                </span>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 flex-wrap items-center gap-4 text-xs text-neutral-600 dark:text-neutral-400">
                 {timelineMode === "share" && (
@@ -572,11 +622,11 @@ export function TopicExploreReportView({
                 )}
                 {timelineMode === "arxiv" && (
                   <>
-                    <span className="inline-flex items-center gap-1.5 font-medium text-rose-700">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-rose-700 dark:text-rose-300">
                       <span className="h-2.5 w-2.5 rounded-full bg-rose-600" />
                       {isEn ? "arXiv Preprints (Base-100)" : "arXiv 预印本 (Base-100)"}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-medium text-teal-800">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-teal-800 dark:text-teal-300">
                       <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
                       {isEn
                         ? `${localizedPool.shortName} Venues (Base-100)`
@@ -606,7 +656,7 @@ export function TopicExploreReportView({
               <TrendChart
                 variant="area"
                 height={236}
-                labels={shortYears}
+                labels={bucketLabels}
                 format={(n) => `${n.toFixed(2)}%`}
                 axisFormat={(n) => `${n.toFixed(1)}%`}
                 fill={{ opacity: 0.18, fade: 0.94 }}
@@ -624,7 +674,7 @@ export function TopicExploreReportView({
               <TrendChart
                 variant="bar"
                 height={236}
-                labels={shortYears}
+                labels={bucketLabels}
                 format={(n) => (isEn ? `${formatInt(n)} works` : `${formatInt(n)} 篇`)}
                 series={[
                   {
@@ -650,18 +700,18 @@ export function TopicExploreReportView({
                 <TrendChart
                   variant="line"
                   height={236}
-                  labels={shortYears}
+                  labels={bucketLabels}
                   format={(n) => `${Math.round(n)}`}
                   series={[
                     {
                       label: isEn ? "arXiv Preprints (Base-100)" : "arXiv 预印本 (Base-100)",
                       color: "#e11d48",
-                      values: years.map((y) => ll.arxivByYearBase100ByWindow[windowKey]?.[y] ?? 0),
+                      values: timeline.arxiv.base100,
                     },
                     {
                       label: `${localizedPool.shortName} (Base-100)`,
                       color: "#0d9488",
-                      values: years.map((y) => ll.venueByYearBase100ByWindow[windowKey]?.[y] ?? 0),
+                      values: timeline.arxiv.venueBase100,
                     },
                   ]}
                 />
@@ -682,17 +732,39 @@ export function TopicExploreReportView({
                 />
               ))}
 
-            <div className="grid grid-cols-5 gap-1.5 border-t border-neutral-100 pt-3 text-center text-xs sm:gap-2 dark:border-neutral-800">
-              {years.map((y) => (
-                <div key={y} className="rounded-lg bg-neutral-50 px-1.5 py-1.5 sm:px-2 dark:bg-neutral-900">
-                  <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-                    {y === report.partialYear ? `${y}*` : y}
+            <div
+              className={`grid gap-1.5 border-t border-neutral-100 pt-3 text-center text-xs sm:gap-2 dark:border-neutral-800 ${
+                timeline.buckets.length > 6 ? "max-h-48 overflow-y-auto pr-1 " : ""
+              }${
+                ({
+                  1: "grid-cols-1",
+                  2: "grid-cols-2",
+                  3: "grid-cols-3",
+                  4: "grid-cols-2 sm:grid-cols-4",
+                  5: "grid-cols-2 sm:grid-cols-5",
+                  6: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6",
+                } as Record<number, string>)[timeline.buckets.length] ??
+                "grid-cols-2 sm:grid-cols-4 lg:grid-cols-6"
+              }`}
+            >
+              {timeline.buckets.map((b, idx) => (
+                <div
+                  key={b.key}
+                  title={isEn ? b.tooltipLabelEn : b.tooltipLabelZh}
+                  className={`rounded-lg px-1.5 py-1.5 sm:px-2 ${
+                    b.isPartial
+                      ? "border border-teal-200/70 bg-neutral-50 dark:border-teal-500/30 dark:bg-neutral-900"
+                      : "bg-neutral-50 dark:bg-neutral-900"
+                  }`}
+                >
+                  <div className="truncate text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                    {b.label}
                   </div>
                   <div className="font-mono-num font-semibold text-teal-700 dark:text-teal-400">
-                    {(mainLayer.byYearSharePct[y] || 0).toFixed(2)}%
+                    {(timeline.main.sharesPct[idx] || 0).toFixed(2)}%
                   </div>
                   <div className="font-mono-num text-[10.5px] text-neutral-400 dark:text-neutral-500">
-                    {formatCompact(mainLayer.byYearCount[y] || 0)} {isEn ? "works" : "篇"}
+                    {formatCompact(timeline.main.counts[idx] || 0)} {isEn ? "works" : "篇"}
                   </div>
                 </div>
               ))}
@@ -723,8 +795,8 @@ export function TopicExploreReportView({
                   <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
                     {subtopicView === "scatter"
                       ? isEn
-                        ? "X: 22–25 pool share (%), Y: deflated log2 momentum, bubble size: paper count"
-                        : "横轴 22–25 底座份额 (%)，纵轴去通胀动量 log2，气泡越大篇数越多"
+                        ? "X: Window pool share (%), Y: deflated log2 momentum, bubble size: paper count"
+                        : "横轴窗口底座份额 (%)，纵轴去通胀动量 log2，气泡越大篇数越多"
                       : isEn
                         ? "Switch between Rising & Top Volume; click Explore to drill down"
                         : "切换「飙升榜」与「总量榜」，点击右侧即可下钻独立建镜"}
@@ -814,7 +886,7 @@ export function TopicExploreReportView({
                               </div>
                               <div className="mt-2 space-y-0.5 font-mono-num text-neutral-600 dark:text-neutral-300">
                                 <div>
-                                  {isEn ? "22–25 Total:" : "22–25 累计："} {formatInt(item.count)}{" "}
+                                  {isEn ? "Window Total:" : "统计期累计："} {formatInt(item.count)}{" "}
                                   {isEn ? "works" : "篇"}
                                 </div>
                                 <div>
@@ -1143,19 +1215,25 @@ export function TopicExploreReportView({
             icon={<Layers className="h-4 w-4 text-teal-700 dark:text-teal-400" />}
             title={
               isEn
-                ? `Multi-Stage Funnel & 2021–2026 Ledger (${windowKey})`
-                : `多级漏斗与 2021–2026 逐年账本（${windowKey}）`
+                ? `Multi-Stage Funnel & Period Ledger (${timeline.rangeLabelWithStar} · ${timeline.granularityLabelEn})`
+                : `多级漏斗与分期账本（${timeline.rangeLabelWithStar} · ${timeline.granularityLabelZh}）`
             }
             description={
               isEn
-                ? "Converging from full pool baseline to topic hits & method overlay with full-year counts"
-                : "从底座全集逐层收敛至研究方向及方法交叉，并给出全自然年硬数字"
+                ? "Converging from full pool baseline to topic hits & method overlay across selected buckets"
+                : "从底座全集逐层收敛至研究方向及方法交叉，按当前时间粒度统计"
             }
           />
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {report.funnel.map((layer, idx) => {
                 const layerName = localizeFunnelLayerLabel(layer, report, lang);
+                const tLayer =
+                  idx === 0 ? timeline.pool : idx === 1 ? timeline.main : timeline.overlay;
+                const layerTotal = tLayer?.totalCount ?? layer.totalCountByWindow[windowKey];
+                const shareOfPool = tLayer?.shareOfPoolPct ?? layer.shareOfPoolPctByWindow[windowKey];
+                const shareOfParent =
+                  tLayer?.shareOfParentPct ?? layer.shareOfParentPctByWindow[windowKey];
                 return (
                   <div
                     key={layer.id}
@@ -1168,7 +1246,7 @@ export function TopicExploreReportView({
                       L{idx + 1} · {layerName}
                     </div>
                     <div className="font-mono-num mt-1 text-lg font-bold text-neutral-950 dark:text-white">
-                      {formatCompact(layer.totalCountByWindow[windowKey])}
+                      {formatCompact(layerTotal)}
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
                       <div
@@ -1181,9 +1259,7 @@ export function TopicExploreReportView({
                                   12,
                                   Math.min(
                                     96,
-                                    idx === 1
-                                      ? layer.shareOfPoolPctByWindow[windowKey] * 6
-                                      : layer.shareOfParentPctByWindow[windowKey]
+                                    idx === 1 ? shareOfPool * 6 : shareOfParent
                                   )
                                 )}%`,
                           backgroundColor: idx === 0 ? "#94a3b8" : idx === 1 ? "#0d9488" : "#4f46e5",
@@ -1196,19 +1272,31 @@ export function TopicExploreReportView({
                           ? "Pool Baseline"
                           : "全集分母"
                         : idx === 1
-                          ? `${isEn ? "Pool Share" : "占底座"} ${formatPct(layer.shareOfPoolPctByWindow[windowKey], 2)}`
-                          : `${isEn ? "Overlay" : "渗透"} ${formatPct(layer.shareOfParentPctByWindow[windowKey], 1)}`}
+                          ? `${isEn ? "Pool Share" : "占底座"} ${formatPct(shareOfPool, 2)}`
+                          : `${isEn ? "Overlay" : "渗透"} ${formatPct(shareOfParent, 1)}`}
                     </div>
                   </div>
                 );
               })}
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-neutral-200/80 dark:border-neutral-800">
+            <div className="max-h-80 overflow-auto rounded-xl border border-neutral-200/80 dark:border-neutral-800">
               <table className="w-full text-left text-xs">
-                <thead className="bg-neutral-50 text-[11px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">
+                <thead className="sticky top-0 z-10 bg-neutral-50 text-[11px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">
                   <tr>
-                    <th className="px-3 py-2 font-medium">{isEn ? "Year" : "年份"}</th>
+                    <th className="px-3 py-2 font-medium">
+                      {timeline.config.granularity === "month"
+                        ? isEn
+                          ? "Month"
+                          : "月份"
+                        : timeline.config.bucketSize > 1
+                          ? isEn
+                            ? "Period"
+                            : "时段"
+                          : isEn
+                            ? "Year"
+                            : "年份"}
+                    </th>
                     <th className="px-3 py-2 font-medium text-right">
                       {isEn ? "Pool Total" : "底座总盘"}
                     </th>
@@ -1226,36 +1314,41 @@ export function TopicExploreReportView({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100 font-mono-num dark:divide-neutral-800">
-                  {ALL_YEARS.map((y) => {
-                    const isPartial = y === report.partialYear;
-                    return (
-                      <tr key={y} className={isPartial ? "bg-neutral-50 dark:bg-neutral-900/60" : ""}>
-                        <td className="px-3 py-2 font-sans font-medium text-neutral-800 dark:text-neutral-200">
-                          {isPartial
-                            ? isEn
-                              ? `${y}* YTD`
-                              : `${y}* 在途`
-                            : isEn
-                              ? y
-                              : `${y} 年`}
+                  {timeline.buckets.map((b, idx) => (
+                    <tr
+                      key={b.key}
+                      className={b.isPartial ? "bg-neutral-50 dark:bg-neutral-900/60" : ""}
+                    >
+                      <td
+                        className="px-3 py-2 font-sans font-medium text-neutral-800 dark:text-neutral-200"
+                        title={isEn ? b.tooltipLabelEn : b.tooltipLabelZh}
+                      >
+                        {b.isPartial
+                          ? isEn
+                            ? `${b.label} (${timeline.config.granularity === "month" ? "MTD" : "YTD"})`
+                            : `${b.label} 在途`
+                          : timeline.config.granularity === "year" &&
+                              timeline.config.bucketSize === 1 &&
+                              !isEn
+                            ? `${b.label} 年`
+                            : b.label}
+                      </td>
+                      <td className="px-3 py-2 text-right text-neutral-500 dark:text-neutral-400">
+                        {formatInt(timeline.pool.counts[idx] || 0)}
+                      </td>
+                      <td className="px-3 py-2 text-right font-semibold text-neutral-950 dark:text-neutral-50">
+                        {formatInt(timeline.main.counts[idx] || 0)}
+                      </td>
+                      <td className="px-3 py-2 text-right font-semibold text-teal-700 dark:text-teal-400">
+                        {(timeline.main.sharesPct[idx] || 0).toFixed(2)}%
+                      </td>
+                      {ll.enabled && (
+                        <td className="px-3 py-2 text-right text-rose-600 dark:text-rose-400">
+                          {formatInt(timeline.arxiv.counts[idx] || 0)}
                         </td>
-                        <td className="px-3 py-2 text-right text-neutral-500 dark:text-neutral-400">
-                          {formatInt(poolLayer.byYearCount[y] || 0)}
-                        </td>
-                        <td className="px-3 py-2 text-right font-semibold text-neutral-950 dark:text-neutral-50">
-                          {formatInt(mainLayer.byYearCount[y] || 0)}
-                        </td>
-                        <td className="px-3 py-2 text-right font-semibold text-teal-700 dark:text-teal-400">
-                          {(mainLayer.byYearSharePct[y] || 0).toFixed(2)}%
-                        </td>
-                        {ll.enabled && (
-                          <td className="px-3 py-2 text-right text-rose-600 dark:text-rose-400">
-                            {formatInt(ll.arxivByYearCount[y] || 0)}
-                          </td>
-                        )}
-                      </tr>
-                    );
-                  })}
+                      )}
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

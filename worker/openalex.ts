@@ -1,6 +1,7 @@
 import {
   ALL_YEARS,
   ARXIV_SOURCE_ID,
+  CURRENT_MONTH_KEY,
   METHOD_OVERLAY_PRESETS,
   PARTIAL_YEAR,
   WINDOW_YEARS,
@@ -8,8 +9,12 @@ import {
   buildPreprintLeadLag,
   buildQuadrantItems,
   compileOpenAlexSearch,
+  enumerateMonths,
+  enumerateYears,
   extractMethodsBenchmarksAndAudit,
   extractQueryTokens,
+  lastDayOfMonth,
+  normalizeTimeAxisConfig,
   reconstructAbstract,
 } from "../src/shared/analytics";
 import { classifyAcademicDomain } from "../src/shared/domainClassifier";
@@ -20,6 +25,7 @@ import {
 import type {
   DomainBreakdownRow,
   LensQuerySpec,
+  MonthlyRawSeries,
   RepresentativePaper,
   UniversalLensReport,
   VenueAffinityItem,
@@ -166,6 +172,128 @@ export async function suggestOpenAlexTopics(query: string, env: Env): Promise<an
   }));
 }
 
+async function fetchYearGroups(filterExpr: string, env: Env): Promise<Record<string, number>> {
+  const counts: Record<string, number> = {};
+  let cursor = "*";
+  for (let page = 0; page < 3; page++) {
+    const data = await oaFetchJson(
+      `works?filter=${encodeFilter(filterExpr)}&group_by=publication_year&per_page=200&cursor=${encodeURIComponent(cursor)}`,
+      env
+    );
+    const groups = data?.group_by || [];
+    for (const g of groups) {
+      const y = String(g.key || "");
+      if (/^\d{4}$/.test(y)) {
+        counts[y] = (counts[y] || 0) + Number(g.count || 0);
+      }
+    }
+    const nextCursor = data?.meta?.next_cursor;
+    if (!nextCursor || groups.length < 200) break;
+    cursor = String(nextCursor);
+  }
+  return counts;
+}
+
+async function resolveMonthlyCounts(
+  filterBases: string[],
+  exactYearTotals: Record<string, number>,
+  startMonth: string,
+  endMonth: string,
+  maxTotalSamplePages: number,
+  env: Env
+): Promise<Record<string, number>> {
+  const months = enumerateMonths(startMonth, endMonth);
+  const out: Record<string, number> = Object.fromEntries(months.map((ym) => [ym, 0]));
+  if (months.length === 0) return out;
+
+  const touchedYears = Array.from(new Set(months.map((ym) => ym.slice(0, 4)))).sort();
+  const sumYearTotals = touchedYears.reduce((acc, y) => acc + (exactYearTotals[y] || 0), 0);
+  if (sumYearTotals <= 0) return out;
+
+  const startDate = `${startMonth}-01`;
+  const endDate = lastDayOfMonth(endMonth);
+  const perFilterBudget = Math.max(2, Math.floor(maxTotalSamplePages / Math.max(1, filterBases.length)));
+  const rawMonth: Record<string, number> = {};
+  let usedSampling = false;
+
+  for (const baseFilter of filterBases) {
+    const dateFilter = `${baseFilter},from_publication_date:${startDate},to_publication_date:${endDate},publication_date_precision:day|month`;
+    const p1 = await oaFetchJson(
+      `works?filter=${encodeFilter(dateFilter)}&select=id,publication_date&per_page=100&page=1`,
+      env
+    );
+    const datedTotal = Number(p1?.meta?.count || 0);
+    const ingestWorks = (list: any[]) => {
+      for (const w of list || []) {
+        const pd = String(w?.publication_date || "").slice(0, 7);
+        if (pd in out) {
+          rawMonth[pd] = (rawMonth[pd] || 0) + 1;
+        }
+      }
+    };
+
+    if (datedTotal > 0 && datedTotal <= perFilterBudget * 100) {
+      ingestWorks(p1?.results || []);
+      const totalPages = Math.min(perFilterBudget, Math.ceil(datedTotal / 100));
+      if (totalPages > 1) {
+        const extraPages = Array.from({ length: totalPages - 1 }, (_, i) => i + 2);
+        const pages = await mapLimit(extraPages, 3, (pg) =>
+          oaFetchJson(
+            `works?filter=${encodeFilter(dateFilter)}&select=id,publication_date&per_page=100&page=${pg}`,
+            env
+          )
+        );
+        for (const pg of pages) ingestWorks(pg?.results || []);
+      }
+    } else if (datedTotal > perFilterBudget * 100) {
+      usedSampling = true;
+      const sampleCount = Math.min(10000, perFilterBudget * 100);
+      const samplePages = Array.from({ length: perFilterBudget }, (_, i) => i + 1);
+      const pages = await mapLimit(samplePages, 3, (pg) =>
+        oaFetchJson(
+          `works?filter=${encodeFilter(dateFilter)}&sample=${sampleCount}&seed=42&select=id,publication_date&per_page=100&page=${pg}`,
+          env
+        )
+      );
+      for (const pg of pages) ingestWorks(pg?.results || []);
+    }
+  }
+
+  // Annual-preserving integer calibration so monthly sums align accurately with exact annual totals
+  const maxCurMoNum = Number(CURRENT_MONTH_KEY.slice(5, 7));
+  for (const y of touchedYears) {
+    const ymList = months.filter((ym) => ym.startsWith(`${y}-`));
+    const yearTotal = exactYearTotals[y] || 0;
+    if (yearTotal <= 0 || ymList.length === 0) continue;
+
+    const fullMonthsInYear = y === PARTIAL_YEAR ? maxCurMoNum : 12;
+    const targetTotal = Math.round(yearTotal * (ymList.length / Math.max(1, fullMonthsInYear)));
+    if (targetTotal <= 0) continue;
+
+    const rawSum = ymList.reduce((acc, ym) => acc + (rawMonth[ym] || 0), 0);
+    const weights = ymList.map((ym) => {
+      if (rawSum === 0) return 1;
+      const v = rawMonth[ym] || 0;
+      return usedSampling && rawSum < 18 ? v + 0.5 / ymList.length : v;
+    });
+    const wSum = weights.reduce((a, b) => a + b, 0) || 1;
+    const exactFloats = weights.map((w) => (targetTotal * w) / wSum);
+    const ints = exactFloats.map((v) => Math.floor(v));
+    let remainder = targetTotal - ints.reduce((a, b) => a + b, 0);
+    const remainders = exactFloats
+      .map((v, idx) => ({ idx, frac: v - Math.floor(v) }))
+      .sort((a, b) => b.frac - a.frac);
+    for (let k = 0; k < remainder && k < remainders.length; k++) {
+      ints[remainders[k].idx] += 1;
+    }
+    ymList.forEach((ym, idx) => {
+      out[ym] = ints[idx];
+    });
+  }
+
+  return out;
+}
+
 export async function executeLiveLensQuery(
   spec: LensQuerySpec,
   baseline: VenueBaselineCatalog,
@@ -175,6 +303,29 @@ export async function executeLiveLensQuery(
   if (!pool) {
     throw new Error(`未知的底座池 ID: ${spec.poolId}`);
   }
+
+  const timeCfg = normalizeTimeAxisConfig(spec, spec.windowKey);
+  const queriedYears = enumerateYears(timeCfg.startYear, timeCfg.endYear);
+  const allTargetYears = Array.from(new Set([...ALL_YEARS, ...queriedYears])).sort();
+  const qYearRange = `${timeCfg.startYear}-${timeCfg.endYear}`;
+  const fullYearRange =
+    timeCfg.startYear < 2021
+      ? `${timeCfg.startYear}-${Math.max(2026, timeCfg.endYear)}`
+      : "2021-2026";
+  const needsHistoricalPoolDenom = timeCfg.startYear < 2021 || timeCfg.endYear > 2026;
+
+  // Split queriedYears cleanly into prior half and recent half (always including 2026* when selected!)
+  const splitMid = Math.floor((timeCfg.startYear + timeCfg.endYear - 1) / 2);
+  const priorYears =
+    timeCfg.startYear === timeCfg.endYear
+      ? [String(timeCfg.startYear - 1)]
+      : enumerateYears(timeCfg.startYear, splitMid);
+  const recentYears =
+    timeCfg.startYear === timeCfg.endYear
+      ? [String(timeCfg.endYear)]
+      : enumerateYears(splitMid + 1, timeCfg.endYear);
+  const priorRange = `${priorYears[0]}-${priorYears[priorYears.length - 1]}`;
+  const recentRange = `${recentYears[0]}-${recentYears[recentYears.length - 1]}`;
 
   const overlayPreset = spec.overlayMethodId
     ? METHOD_OVERLAY_PRESETS.find((m) => m.id === spec.overlayMethodId)
@@ -191,7 +342,7 @@ export async function executeLiveLensQuery(
 
   const poolFilters: string[] =
     pool.kind === "venue_curated"
-      ? chunkList(pool.uniqueSourceIds, 55).map((b) => `primary_location.source.id:${b.join("|")}`)
+      ? chunkList(pool.uniqueSourceIds, 100).map((b) => `primary_location.source.id:${b.join("|")}`)
       : [`primary_topic.field.id:${pool.fieldIds.join("|")},has_doi:true`];
 
   const selectFields =
@@ -199,7 +350,7 @@ export async function executeLiveLensQuery(
 
   interface TaskDef {
     kind: string;
-    path: string;
+    run: () => Promise<any>;
   }
 
   const tasks: TaskDef[] = [];
@@ -207,45 +358,112 @@ export async function executeLiveLensQuery(
     const pf = poolFilters[idx];
     tasks.push({
       kind: "topic_year",
-      path: `works?filter=${encodeFilter(`${pf},publication_year:2021-2026,title_and_abstract.search:${searchMain}`)}&group_by=publication_year`,
+      run: () =>
+        fetchYearGroups(
+          `${pf},publication_year:${fullYearRange},title_and_abstract.search:${searchMain}`,
+          env
+        ),
     });
+
+    if (needsHistoricalPoolDenom) {
+      tasks.push({
+        kind: "pool_base_year",
+        run: () => fetchYearGroups(`${pf},publication_year:${fullYearRange}`, env),
+      });
+    }
+
     if (pool.kind === "openalex_field") {
       tasks.push({
         kind: "src_rec",
-        path: `works?filter=${encodeFilter(`${pf},publication_year:2022-2025,title_and_abstract.search:${searchMain}`)}&group_by=primary_location.source.id&per_page=40`,
+        run: () =>
+          oaFetchJson(
+            `works?filter=${encodeFilter(`${pf},publication_year:${qYearRange},title_and_abstract.search:${searchMain}`)}&group_by=primary_location.source.id&per_page=40`,
+            env
+          ),
       });
     } else {
       tasks.push({
         kind: "src_rec",
-        path: `works?filter=${encodeFilter(`${pf},publication_year:2024-2025,title_and_abstract.search:${searchMain}`)}&group_by=primary_location.source.id&per_page=100`,
+        run: () =>
+          oaFetchJson(
+            `works?filter=${encodeFilter(`${pf},publication_year:${recentRange},title_and_abstract.search:${searchMain}`)}&group_by=primary_location.source.id&per_page=100`,
+            env
+          ),
       });
       tasks.push({
         kind: "src_pri",
-        path: `works?filter=${encodeFilter(`${pf},publication_year:2022-2023,title_and_abstract.search:${searchMain}`)}&group_by=primary_location.source.id&per_page=100`,
+        run: () =>
+          oaFetchJson(
+            `works?filter=${encodeFilter(`${pf},publication_year:${priorRange},title_and_abstract.search:${searchMain}`)}&group_by=primary_location.source.id&per_page=100`,
+            env
+          ),
       });
+      if (needsHistoricalPoolDenom) {
+        tasks.push({
+          kind: "pool_src_rec",
+          run: () =>
+            oaFetchJson(
+              `works?filter=${encodeFilter(`${pf},publication_year:${recentRange}`)}&group_by=primary_location.source.id&per_page=100`,
+              env
+            ),
+        });
+        tasks.push({
+          kind: "pool_src_pri",
+          run: () =>
+            oaFetchJson(
+              `works?filter=${encodeFilter(`${pf},publication_year:${priorRange}`)}&group_by=primary_location.source.id&per_page=100`,
+              env
+            ),
+        });
+      }
     }
+
     tasks.push({
       kind: "topic_rec",
-      path: `works?filter=${encodeFilter(`${pf},publication_year:2024-2025,title_and_abstract.search:${searchMain}`)}&group_by=primary_topic.id&per_page=20`,
+      run: () =>
+        oaFetchJson(
+          `works?filter=${encodeFilter(`${pf},publication_year:${recentRange},title_and_abstract.search:${searchMain}`)}&group_by=primary_topic.id&per_page=20`,
+          env
+        ),
     });
     tasks.push({
       kind: "topic_pri",
-      path: `works?filter=${encodeFilter(`${pf},publication_year:2022-2023,title_and_abstract.search:${searchMain}`)}&group_by=primary_topic.id&per_page=40`,
+      run: () =>
+        oaFetchJson(
+          `works?filter=${encodeFilter(`${pf},publication_year:${priorRange},title_and_abstract.search:${searchMain}`)}&group_by=primary_topic.id&per_page=40`,
+          env
+        ),
     });
+
     if (searchOverlay) {
       tasks.push({
         kind: "overlay_year",
-        path: `works?filter=${encodeFilter(`${pf},publication_year:2021-2026,title_and_abstract.search:${searchOverlay}`)}&group_by=publication_year`,
+        run: () =>
+          fetchYearGroups(
+            `${pf},publication_year:${fullYearRange},title_and_abstract.search:${searchOverlay}`,
+            env
+          ),
       });
     }
+
     tasks.push({
       kind: "works_top",
-      path: `works?filter=${encodeFilter(`${pf},publication_year:2021-2026,title_and_abstract.search:${searchMain}`)}&select=${selectFields}&sort=cited_by_count:desc&per-page=35`,
+      run: () =>
+        oaFetchJson(
+          `works?filter=${encodeFilter(`${pf},publication_year:${qYearRange},title_and_abstract.search:${searchMain}`)}&select=${selectFields}&sort=cited_by_count:desc&per_page=35`,
+          env
+        ),
     });
+
     if (idx === 0) {
+      const latestWinRange = `${Math.max(timeCfg.startYear, timeCfg.endYear - 1)}-${timeCfg.endYear}`;
       tasks.push({
         kind: "works_lat",
-        path: `works?filter=${encodeFilter(`${pf},publication_year:2025-2026,title_and_abstract.search:${searchMain}`)}&select=${selectFields}&sort=publication_year:desc,cited_by_count:desc&per-page=25`,
+        run: () =>
+          oaFetchJson(
+            `works?filter=${encodeFilter(`${pf},publication_year:${latestWinRange},title_and_abstract.search:${searchMain}`)}&select=${selectFields}&sort=publication_date:desc,cited_by_count:desc&per_page=25`,
+            env
+          ),
       });
     }
   }
@@ -253,60 +471,98 @@ export async function executeLiveLensQuery(
   if (spec.includeArxiv) {
     tasks.push({
       kind: "arxiv_year",
-      path: `works?filter=${encodeFilter(`locations.source.id:${ARXIV_SOURCE_ID},publication_year:2021-2026,title_and_abstract.search:${searchMain}`)}&group_by=publication_year`,
+      run: () =>
+        fetchYearGroups(
+          `locations.source.id:${ARXIV_SOURCE_ID},publication_year:${fullYearRange},title_and_abstract.search:${searchMain}`,
+          env
+        ),
     });
+    if (needsHistoricalPoolDenom) {
+      tasks.push({
+        kind: "arxiv_base_year",
+        run: () =>
+          fetchYearGroups(
+            `locations.source.id:${ARXIV_SOURCE_ID},publication_year:${fullYearRange}`,
+            env
+          ),
+      });
+    }
   }
 
-  const maxConcurrent = Math.max(2, Math.min(8, Number(env.MAX_CONCURRENT_OA || "3")));
+  const maxConcurrent = Math.max(2, Math.min(8, Number(env.MAX_CONCURRENT_OA || "4")));
   const responses = await mapLimit(tasks, maxConcurrent, async (t) => ({
     kind: t.kind,
-    data: await oaFetchJson(t.path, env),
+    data: await t.run(),
   }));
 
-  const topicByYear: Record<string, number> = { "2021": 0, "2022": 0, "2023": 0, "2024": 0, "2025": 0, "2026": 0 };
-  const overlayByYear: Record<string, number> = { "2021": 0, "2022": 0, "2023": 0, "2024": 0, "2025": 0, "2026": 0 };
-  const arxivByYear: Record<string, number> = { "2021": 0, "2022": 0, "2023": 0, "2024": 0, "2025": 0, "2026": 0 };
+  const poolYearTotal: Record<string, number> = { ...pool.totalByYear };
+  const arxivYearTotal: Record<string, number> = { ...baseline.arxivYearCounts };
+  const topicByYear: Record<string, number> = Object.fromEntries(allTargetYears.map((y) => [y, 0]));
+  const overlayByYear: Record<string, number> = Object.fromEntries(allTargetYears.map((y) => [y, 0]));
+  const arxivByYear: Record<string, number> = Object.fromEntries(allTargetYears.map((y) => [y, 0]));
   const srcRecent: Record<string, number> = {};
   const srcRecentNames: Record<string, string> = {};
   const srcPrior: Record<string, number> = {};
+  const poolSrcRec: Record<string, number> = {};
+  const poolSrcPri: Record<string, number> = {};
   const topicRecMap: Record<string, { id: string; name: string; count: number }> = {};
   const topicPriMap: Record<string, number> = {};
   const rawTopWorks: any[] = [];
   const rawLatWorks: any[] = [];
 
   for (const r of responses) {
-    const groups = r.data?.group_by || [];
     if (r.kind === "topic_year") {
-      for (const g of groups) {
-        const y = String(g.key);
-        if (y in topicByYear) topicByYear[y] += Number(g.count || 0);
+      for (const [y, cnt] of Object.entries(r.data as Record<string, number>)) {
+        topicByYear[y] = (topicByYear[y] || 0) + Number(cnt || 0);
       }
     } else if (r.kind === "overlay_year") {
-      for (const g of groups) {
-        const y = String(g.key);
-        if (y in overlayByYear) overlayByYear[y] += Number(g.count || 0);
+      for (const [y, cnt] of Object.entries(r.data as Record<string, number>)) {
+        overlayByYear[y] = (overlayByYear[y] || 0) + Number(cnt || 0);
       }
     } else if (r.kind === "arxiv_year") {
-      for (const g of groups) {
-        const y = String(g.key);
-        if (y in arxivByYear) arxivByYear[y] += Number(g.count || 0);
+      for (const [y, cnt] of Object.entries(r.data as Record<string, number>)) {
+        arxivByYear[y] = (arxivByYear[y] || 0) + Number(cnt || 0);
+      }
+    } else if (r.kind === "pool_base_year") {
+      for (const [y, cnt] of Object.entries(r.data as Record<string, number>)) {
+        if (!(y in pool.totalByYear)) {
+          poolYearTotal[y] = (poolYearTotal[y] || 0) + Number(cnt || 0);
+        }
+      }
+    } else if (r.kind === "arxiv_base_year") {
+      for (const [y, cnt] of Object.entries(r.data as Record<string, number>)) {
+        if (!(y in baseline.arxivYearCounts)) {
+          arxivYearTotal[y] = (arxivYearTotal[y] || 0) + Number(cnt || 0);
+        }
       }
     } else if (r.kind === "src_rec") {
-      for (const g of groups) {
+      for (const g of r.data?.group_by || []) {
         const sid = String(g.key || "").replace("https://openalex.org/", "");
         if (!sid) continue;
         srcRecent[sid] = (srcRecent[sid] || 0) + Number(g.count || 0);
         if (g.key_display_name) srcRecentNames[sid] = String(g.key_display_name);
       }
     } else if (r.kind === "src_pri") {
-      for (const g of groups) {
+      for (const g of r.data?.group_by || []) {
         const sid = String(g.key || "").replace("https://openalex.org/", "");
         if (!sid) continue;
         srcPrior[sid] = (srcPrior[sid] || 0) + Number(g.count || 0);
         if (g.key_display_name && !srcRecentNames[sid]) srcRecentNames[sid] = String(g.key_display_name);
       }
+    } else if (r.kind === "pool_src_rec") {
+      for (const g of r.data?.group_by || []) {
+        const sid = String(g.key || "").replace("https://openalex.org/", "");
+        if (!sid) continue;
+        poolSrcRec[sid] = (poolSrcRec[sid] || 0) + Number(g.count || 0);
+      }
+    } else if (r.kind === "pool_src_pri") {
+      for (const g of r.data?.group_by || []) {
+        const sid = String(g.key || "").replace("https://openalex.org/", "");
+        if (!sid) continue;
+        poolSrcPri[sid] = (poolSrcPri[sid] || 0) + Number(g.count || 0);
+      }
     } else if (r.kind === "topic_rec") {
-      for (const g of groups) {
+      for (const g of r.data?.group_by || []) {
         const tid = String(g.key || "").replace("https://openalex.org/", "");
         if (!tid) continue;
         if (!topicRecMap[tid]) {
@@ -319,7 +575,7 @@ export async function executeLiveLensQuery(
         topicRecMap[tid].count += Number(g.count || 0);
       }
     } else if (r.kind === "topic_pri") {
-      for (const g of groups) {
+      for (const g of r.data?.group_by || []) {
         const tid = String(g.key || "").replace("https://openalex.org/", "");
         if (!tid) continue;
         topicPriMap[tid] = (topicPriMap[tid] || 0) + Number(g.count || 0);
@@ -334,7 +590,13 @@ export async function executeLiveLensQuery(
   const recentTopics = Object.values(topicRecMap)
     .sort((a, b) => b.count - a.count)
     .slice(0, 15);
-  const quadrantTopics = buildQuadrantItems(recentTopics, topicPriMap, pool.totalByYear);
+  const quadrantTopics = buildQuadrantItems(
+    recentTopics,
+    topicPriMap,
+    poolYearTotal,
+    priorYears,
+    recentYears
+  );
 
   const tokens = extractQueryTokens(spec.topicQuery);
   const overlayPatterns = overlayPreset
@@ -451,8 +713,17 @@ export async function executeLiveLensQuery(
     (a, b) => b.year - a.year || b.citations - a.citations
   );
 
-  // Build Funnel Layers
-  const layer0 = buildFunnelLayer(0, "pool", pool.shortName, "#334155", pool.totalByYear, pool.totalByYear);
+  // Build Funnel Layers across all queried years + canonical baseline years
+  const layer0 = buildFunnelLayer(
+    0,
+    "pool",
+    pool.shortName,
+    "#334155",
+    poolYearTotal,
+    poolYearTotal,
+    undefined,
+    allTargetYears
+  );
   const topicLabel = (spec.topicLabel || spec.topicQuery).replace(/[()"]/g, "").trim().slice(0, 28);
   const layer1 = buildFunnelLayer(
     1,
@@ -460,8 +731,9 @@ export async function executeLiveLensQuery(
     topicLabel,
     "#0D9488",
     topicByYear,
-    pool.totalByYear,
-    layer0.totalCountByWindow
+    poolYearTotal,
+    layer0.totalCountByWindow,
+    allTargetYears
   );
   const funnel = [layer0, layer1];
   if (searchOverlay) {
@@ -472,18 +744,15 @@ export async function executeLiveLensQuery(
         `交叉 · ${effectiveOverlayLabel || "Overlay"}`,
         "#4F46E5",
         overlayByYear,
-        pool.totalByYear,
-        layer1.totalCountByWindow
+        poolYearTotal,
+        layer1.totalCountByWindow,
+        allTargetYears
       )
     );
   }
 
-  // Build Venue Affinity
-  const windowPool =
-    (pool.totalByYear["2022"] || 0) +
-    (pool.totalByYear["2023"] || 0) +
-    (pool.totalByYear["2024"] || 0) +
-    (pool.totalByYear["2025"] || 0);
+  // Build Venue Affinity across [priorYears + recentYears] including 2026*
+  const windowPool = queriedYears.reduce((acc, y) => acc + (poolYearTotal[y] || 0), 0);
 
   const venueAffinity: VenueAffinityItem[] = [];
   const allSids = Array.from(new Set([...Object.keys(srcRecent), ...Object.keys(srcPrior)]));
@@ -496,8 +765,12 @@ export async function executeLiveLensQuery(
       const totHits = rc + pc;
       if (totHits <= 0) continue;
       const sy = baseline.sourceYearCounts[sid] || {};
-      const denPri = (sy["2022"] || 0) + (sy["2023"] || 0);
-      const denRec = (sy["2024"] || 0) + (sy["2025"] || 0);
+      const denPri = needsHistoricalPoolDenom
+        ? poolSrcPri[sid] || 0
+        : priorYears.reduce((acc, y) => acc + (sy[y] || 0), 0);
+      const denRec = needsHistoricalPoolDenom
+        ? poolSrcRec[sid] || 0
+        : recentYears.reduce((acc, y) => acc + (sy[y] || 0), 0);
       const denTot = Math.max(1, denPri + denRec);
       const affTot = Number(((totHits / denTot) * 100).toFixed(2));
       const affRec = denRec > 0 ? (rc / denRec) * 100 : 0;
@@ -543,7 +816,7 @@ export async function executeLiveLensQuery(
     }
   }
 
-  // Build CCF Domains breakdown if applicable
+  // Build CCF Domains breakdown if applicable (inclusive of 2026*)
   const domainsBreakdown: DomainBreakdownRow[] = [];
   if (pool.hasDomainsBreakdown) {
     const domHits: Record<string, number> = {};
@@ -556,18 +829,18 @@ export async function executeLiveLensQuery(
     for (const [dk, name, short] of DOMAIN_ORDER) {
       const dy = baseline.domainYearCounts[dk] || {};
       const sumW = (yrs: string[]) => yrs.reduce((acc, y) => acc + (dy[y] || 0), 0);
-      const p22_25 = sumW(["2022", "2023", "2024", "2025"]);
+      const den22_26 = sumW(WINDOW_YEARS["2022-2026"]);
       const tc = domHits[dk] || 0;
       domainsBreakdown.push({
         domainKey: dk,
         name,
         short,
         poolTotalByWindow: {
-          "2022-2026": sumW(WINDOW_YEARS["2022-2026"]),
+          "2022-2026": den22_26,
           "2021-2025": sumW(WINDOW_YEARS["2021-2025"]),
         },
         topicCount: tc,
-        penetrationPct: p22_25 > 0 ? Number(((tc / p22_25) * 100).toFixed(2)) : 0,
+        penetrationPct: den22_26 > 0 ? Number(((tc / den22_26) * 100).toFixed(2)) : 0,
         overlayCount: 0,
       });
     }
@@ -577,9 +850,67 @@ export async function executeLiveLensQuery(
   const preprintLeadLag = buildPreprintLeadLag(
     spec.includeArxiv,
     arxivByYear,
-    baseline.arxivYearCounts,
-    topicByYear
+    arxivYearTotal,
+    topicByYear,
+    allTargetYears
   );
+
+  // Batch 2 (Monthly Granularity): only when granularity === "month"
+  let monthlySeries: MonthlyRawSeries | undefined;
+  if (timeCfg.granularity === "month" && timeCfg.startMonth && timeCfg.endMonth) {
+    const startM = timeCfg.startMonth;
+    const endM = timeCfg.endMonth;
+    const [poolByMonth, topicByMonth, overlayByMonth, arxivByMonth, arxivPoolByMonth] =
+      await Promise.all([
+        resolveMonthlyCounts(poolFilters, poolYearTotal, startM, endM, 4, env),
+        resolveMonthlyCounts(
+          poolFilters.map((pf) => `${pf},title_and_abstract.search:${searchMain}`),
+          topicByYear,
+          startM,
+          endM,
+          4,
+          env
+        ),
+        searchOverlay
+          ? resolveMonthlyCounts(
+              poolFilters.map((pf) => `${pf},title_and_abstract.search:${searchOverlay}`),
+              overlayByYear,
+              startM,
+              endM,
+              2,
+              env
+            )
+          : Promise.resolve(undefined),
+        spec.includeArxiv
+          ? resolveMonthlyCounts(
+              [`locations.source.id:${ARXIV_SOURCE_ID},title_and_abstract.search:${searchMain}`],
+              arxivByYear,
+              startM,
+              endM,
+              3,
+              env
+            )
+          : Promise.resolve(undefined),
+        spec.includeArxiv
+          ? resolveMonthlyCounts(
+              [`locations.source.id:${ARXIV_SOURCE_ID}`],
+              arxivYearTotal,
+              startM,
+              endM,
+              2,
+              env
+            )
+          : Promise.resolve(undefined),
+      ]);
+
+    monthlySeries = {
+      poolByMonth,
+      topicByMonth,
+      ...(overlayByMonth ? { overlayByMonth } : {}),
+      ...(arxivByMonth ? { arxivByMonth } : {}),
+      ...(arxivPoolByMonth ? { arxivPoolByMonth } : {}),
+    };
+  }
 
   // Deduplicate topCited + latest for method/benchmark/audit sampling
   const sampledMap = new Map<string, RepresentativePaper>();
@@ -587,7 +918,7 @@ export async function executeLiveLensQuery(
     sampledMap.set(p.id, p);
   }
   const sampledDocs = Array.from(sampledMap.values());
-  const compiledFilter = `${poolFilters[0]},title_and_abstract.search:${searchMain}`;
+  const compiledFilter = `${poolFilters[0]},publication_year:${qYearRange},title_and_abstract.search:${searchMain}`;
   const { methodPenetration, extractedBenchmarks, audit } = extractMethodsBenchmarksAndAudit(
     sampledDocs,
     spec,
@@ -595,11 +926,11 @@ export async function executeLiveLensQuery(
     compiledFilter
   );
 
-  const layerTotalWin = layer1?.totalCountByWindow?.["2022-2026"] || 0;
-  const recentSubTotal =
-    (layer1?.byYearCount?.["2024"] || 0) +
-    (layer1?.byYearCount?.["2025"] || 0) +
-    (layer1?.byYearCount?.["2026"] || 0);
+  const layerTotalWin =
+    queriedYears.reduce((acc, y) => acc + (topicByYear[y] || 0), 0) ||
+    layer1?.totalCountByWindow?.["2022-2026"] ||
+    0;
+  const recentSubTotal = recentYears.reduce((acc, y) => acc + (topicByYear[y] || 0), 0);
   const recentSharePct =
     layerTotalWin > 0 ? (recentSubTotal / layerTotalWin) * 100 : 0;
 
@@ -633,10 +964,18 @@ export async function executeLiveLensQuery(
     query: {
       ...spec,
       overlayQuery: effectiveOverlayQuery,
+      granularity: timeCfg.granularity,
+      bucketSize: timeCfg.bucketSize,
+      startYear: timeCfg.startYear,
+      endYear: timeCfg.endYear,
+      startMonth: timeCfg.startMonth,
+      endMonth: timeCfg.endMonth,
     },
     poolMeta: pool,
-    years: [...ALL_YEARS],
+    years: allTargetYears,
     partialYear: PARTIAL_YEAR,
+    timeConfig: timeCfg,
+    ...(monthlySeries ? { monthlySeries } : {}),
     funnel,
     domainsBreakdown,
     quadrantTopics,

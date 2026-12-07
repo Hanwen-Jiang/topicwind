@@ -282,8 +282,9 @@ export function TrendChart({
 
   // Bars: one group per label, a bar per series side by side
   const slot = 100 / Math.max(1, count);
-  const group = slot * (count > 24 ? 0.72 : count > 12 ? 0.62 : 0.5);
+  const group = slot * (count > 24 ? 0.78 : count > 12 ? 0.65 : 0.5);
   const each = group / Math.max(1, series.length);
+  const gapPx = count > 40 ? 0.5 : count > 20 ? 1 : 2;
   // A bar is never wider than 28px – one or two days don't turn into blocks; the group stays centered in its slot
   const barW = `min(${each}%, 28px)`;
 
@@ -315,7 +316,14 @@ export function TrendChart({
     if (next !== nudge) setNudge(next);
   });
 
-  const axisPoints = [0, Math.round(count / 2 - 0.5), count - 1].filter((v, i, a) => v >= 0 && a.indexOf(v) === i);
+  const allShort = labels.every((l) => (l || "").length <= 7);
+  const rawAxisPoints =
+    count <= 6 && allShort
+      ? Array.from({ length: count }, (_, i) => i)
+      : count <= 12 && labels.every((l) => (l || "").length <= 8)
+        ? [0, Math.round((count - 1) / 3), Math.round(((count - 1) * 2) / 3), count - 1]
+        : [0, Math.round(count / 2 - 0.5), count - 1];
+  const axisPoints = rawAxisPoints.filter((v, i, a) => v >= 0 && v < count && a.indexOf(v) === i);
   const head = (tooltipLabels ?? labels)[cur] ?? labels[cur] ?? "";
   const open = active !== null || undefined;
 
@@ -380,8 +388,8 @@ export function TrendChart({
                       data-neg={v > geo.zero || undefined}
                       data-dim={(active !== null && active !== i) || undefined}
                       style={{
-                        left: `calc(${(i + 0.5) * slot}% + ${k - series.length / 2} * ${barW} + 1px)`,
-                        width: `calc(${barW} - 2px)`,
+                        left: `calc(${(i + 0.5) * slot}% + ${k - series.length / 2} * ${barW} + ${gapPx / 2}px)`,
+                        width: `max(1.5px, calc(${barW} - ${gapPx}px))`,
                         top: `${Math.min(v, geo.zero)}%`,
                         height: `${Math.abs(geo.zero - v)}%`,
                         background: colors[k],

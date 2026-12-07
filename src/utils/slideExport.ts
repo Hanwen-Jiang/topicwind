@@ -1,5 +1,10 @@
-import type { RepresentativePaper, UniversalLensReport, WindowKey } from "../types/lens";
-import { WINDOW_YEARS } from "../shared/analytics";
+import type {
+  RepresentativePaper,
+  TimeAxisConfig,
+  UniversalLensReport,
+  WindowKey,
+} from "../types/lens";
+import { computeBucketedTimeline } from "../shared/analytics";
 import type { Locale } from "../i18n/context";
 import { localizeDomainShort, localizePoolShortName, localizeReportTopicTitle } from "../i18n/catalog";
 import { downloadTextFile, formatCompact, formatPct, formatSignedPct } from "./format";
@@ -66,7 +71,7 @@ function drawRoundedRect(
 
 export function exportSlideCardPng(
   report: UniversalLensReport,
-  windowKey: WindowKey,
+  timeInput: Partial<TimeAxisConfig> | WindowKey,
   shareUrl: string,
   lang: Locale = "zh",
   theme: "light" | "dark" = "light"
@@ -87,6 +92,17 @@ export function exportSlideCardPng(
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
+
+  const rawCfg =
+    typeof timeInput === "string"
+      ? timeInput === "2021-2025"
+        ? { granularity: "year" as const, bucketSize: 1, startYear: 2021, endYear: 2025 }
+        : { granularity: "year" as const, bucketSize: 1, startYear: 2022, endYear: 2026 }
+      : timeInput;
+
+  const timeline = computeBucketedTimeline(report, rawCfg);
+  const { buckets, main, pool, overlay, arxiv } = timeline;
+  const granLabel = isEn ? timeline.granularityLabelEn : timeline.granularityLabelZh;
 
   const poolShort = localizePoolShortName(report.poolMeta.id, report.poolMeta.shortName, lang);
   const localizedTopicTitle = localizeReportTopicTitle(report, lang);
@@ -112,8 +128,6 @@ export function exportSlideCardPng(
     44
   );
 
-  const mainLayer = report.funnel[1] || report.funnel[0];
-  const overlayLayer = report.funnel[2];
   const titleText =
     localizedTopicTitle || `${poolShort} · ${report.query.topicQuery.slice(0, 48)}`;
 
@@ -126,8 +140,8 @@ export function exportSlideCardPng(
   ctx.textAlign = "right";
   ctx.fillText(
     isEn
-      ? `Window ${windowKey}  ·  Pool: ${poolShort}`
-      : `统计窗 ${windowKey}  ·  底座：${poolShort}`,
+      ? `${timeline.rangeLabelWithStar} (${granLabel})  ·  Pool: ${poolShort}`
+      : `${timeline.rangeLabelWithStar}（${granLabel}）  ·  底座：${poolShort}`,
     width - 56,
     92
   );
@@ -136,55 +150,57 @@ export function exportSlideCardPng(
   // 4 KPI cards
   const kpis = [
     {
-      label: isEn ? `Topic Hits (${windowKey})` : `领域命中 (${windowKey})`,
-      val: formatCompact(mainLayer.totalCountByWindow[windowKey]),
+      label: isEn ? `Topic Hits (${timeline.rangeLabelWithStar})` : `领域命中 (${timeline.rangeLabelWithStar})`,
+      val: formatCompact(main.totalCount),
       sub: isEn
-        ? `Pool Share ${formatPct(mainLayer.shareOfPoolPctByWindow[windowKey], 2)}`
-        : `占底座总盘 ${formatPct(mainLayer.shareOfPoolPctByWindow[windowKey], 2)}`,
+        ? `Pool Share ${formatPct(main.shareOfPoolPct, 2)}`
+        : `占底座总盘 ${formatPct(main.shareOfPoolPct, 2)}`,
       accent: "#0D9488",
     },
     {
-      label: isEn ? "2024→2025 Full-Year YoY" : "2024→2025 完整年同比",
-      val: formatSignedPct(mainLayer.yoyLatestFullPct),
+      label: isEn
+        ? `${timeline.latestTransitionLabel || "Period"} Growth`
+        : `${timeline.latestTransitionLabel || "最新"} 环比/同比增速`,
+      val: formatSignedPct(main.latestGrowthPct),
       sub: isEn
-        ? `Full-Year CAGR ${formatSignedPct(mainLayer.cagrFullYearsPctByWindow[windowKey])}`
-        : `完整年 CAGR ${formatSignedPct(mainLayer.cagrFullYearsPctByWindow[windowKey])}`,
+        ? `Annualized CAGR ${formatSignedPct(main.cagrPct)}`
+        : `年化复合增速 CAGR ${formatSignedPct(main.cagrPct)}`,
       accent: "#4F46E5",
     },
     {
-      label: overlayLayer
+      label: overlay
         ? isEn
           ? "Method Overlay"
           : "方法交叉渗透"
         : isEn
           ? "Primary Field Purity"
           : "学科聚焦纯度",
-      val: overlayLayer
-        ? formatCompact(overlayLayer.totalCountByWindow[windowKey])
+      val: overlay
+        ? formatCompact(overlay.totalCount)
         : `${report.audit.primaryDomainPurityPct.toFixed(0)}%`,
-      sub: overlayLayer
+      sub: overlay
         ? isEn
-          ? `Of Topic ${formatPct(overlayLayer.shareOfParentPctByWindow[windowKey])}`
-          : `占本领域 ${formatPct(overlayLayer.shareOfParentPctByWindow[windowKey])}`
+          ? `Of Topic ${formatPct(overlay.shareOfParentPct)}`
+          : `占本领域 ${formatPct(overlay.shareOfParentPct)}`
         : report.audit.topPrimaryDomains[0]?.name ||
           (isEn ? "Field Alignment" : "主学科吻合度"),
       accent: "#0284C7",
     },
     {
-      label: report.preprintLeadLag.enabled
+      label: arxiv.enabled
         ? isEn
           ? "arXiv Surge Ratio"
           : "arXiv 前哨剪刀差"
         : isEn
           ? "Pool Baseline Size"
           : "底座样本规模",
-      val: report.preprintLeadLag.enabled
-        ? `${report.preprintLeadLag.preprintSurgeRatio ?? "—"}x`
-        : formatCompact(report.funnel[0].totalCountByWindow[windowKey]),
-      sub: report.preprintLeadLag.enabled
+      val: arxiv.enabled
+        ? `${arxiv.preprintSurgeRatio ?? "—"}x`
+        : formatCompact(pool.totalCount),
+      sub: arxiv.enabled
         ? isEn
-          ? `arXiv ${formatCompact(report.preprintLeadLag.arxivTotalByWindow[windowKey])} works`
-          : `arXiv ${formatCompact(report.preprintLeadLag.arxivTotalByWindow[windowKey])} 篇`
+          ? `arXiv ${formatCompact(arxiv.totalCount)} works`
+          : `arXiv ${formatCompact(arxiv.totalCount)} 篇`
         : isEn
           ? `${report.poolMeta.venueCount} venues / fields`
           : `${report.poolMeta.venueCount} 个刊会/域`,
@@ -220,7 +236,7 @@ export function exportSlideCardPng(
     ctx.fillText(k.sub.slice(0, 34), x + 40, y + 112);
   });
 
-  // Left box: Trend Chart (Years)
+  // Left box: Trend Chart (Dynamic Buckets)
   drawRoundedRect(ctx, 56, 314, 728, 490, 18);
   ctx.fillStyle = cardBg;
   ctx.fill();
@@ -231,14 +247,13 @@ export function exportSlideCardPng(
   ctx.font = "700 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
   ctx.fillText(
     isEn
-      ? "Annual Publication Volume & Pool Share Trajectory"
-      : "逐年发文与底座份额趋势（实线为完整自然年）",
+      ? `Publication Volume & Pool Share (* = Unclosed Period)`
+      : `发文量与底座份额轨迹（* 代表未完全收盘在途时段）`,
     84,
     358
   );
 
-  const yrs = WINDOW_YEARS[windowKey];
-  const counts = yrs.map((y) => mainLayer.byYearCount[y] || 0);
+  const counts = main.counts;
   const maxCount = Math.max(1, ...counts);
   const chartX = 110;
   const chartY = 410;
@@ -256,32 +271,37 @@ export function exportSlideCardPng(
     ctx.stroke();
   }
 
-  // Bars + labels
-  const barW = 64;
-  yrs.forEach((y, idx) => {
-    const cx = chartX + ((idx + 0.5) * chartW) / yrs.length;
+  // Adaptive Bars + Labels
+  const nBuckets = Math.max(1, buckets.length);
+  const barW = Math.max(3, Math.min(64, Math.floor((chartW / nBuckets) * 0.62)));
+  const labelStep = nBuckets <= 8 ? 1 : Math.ceil(nBuckets / 6);
+
+  buckets.forEach((b, idx) => {
+    const cx = chartX + ((idx + 0.5) * chartW) / nBuckets;
     const h = (counts[idx] / maxCount) * (chartH - 30);
     const by = chartY + chartH - h;
-    ctx.fillStyle = y === report.partialYear ? "rgba(13, 148, 136, 0.38)" : "#0D9488";
-    drawRoundedRect(ctx, cx - barW / 2, by, barW, Math.max(4, h), 8);
+    ctx.fillStyle = b.isPartial ? "rgba(13, 148, 136, 0.55)" : "#0D9488";
+    drawRoundedRect(ctx, cx - barW / 2, by, barW, Math.max(4, h), Math.min(8, barW / 2));
     ctx.fill();
 
-    ctx.fillStyle = inkPrimary;
-    ctx.textAlign = "center";
-    ctx.font = "600 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-    ctx.fillText(formatCompact(counts[idx]), cx, by - 10);
+    const showLabel = idx % labelStep === 0 || idx === nBuckets - 1;
+    if (showLabel) {
+      if (nBuckets <= 14) {
+        ctx.fillStyle = inkPrimary;
+        ctx.textAlign = "center";
+        ctx.font = "600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText(formatCompact(counts[idx]), cx, by - 10);
+      }
 
-    ctx.fillStyle = inkSecondary;
-    ctx.font = "600 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-    ctx.fillText(
-      y === report.partialYear ? (isEn ? `${y} YTD` : `${y} 至今`) : y,
-      cx,
-      chartY + chartH + 28
-    );
+      ctx.fillStyle = inkSecondary;
+      ctx.textAlign = "center";
+      ctx.font = "600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText(b.label, cx, chartY + chartH + 28);
 
-    ctx.fillStyle = "#0284C7";
-    ctx.font = "500 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-    ctx.fillText(`${(mainLayer.byYearSharePct[y] || 0).toFixed(2)}%`, cx, chartY + chartH + 52);
+      ctx.fillStyle = "#0284C7";
+      ctx.font = "500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText(`${(main.sharesPct[idx] || 0).toFixed(2)}%`, cx, chartY + chartH + 52);
+    }
   });
   ctx.textAlign = "left";
 
@@ -378,12 +398,13 @@ export function exportSlideCardPng(
   ctx.textAlign = "right";
   ctx.fillText(shareUrl.slice(0, 58), width - 56, 858);
 
+  const fileSuffix = `${timeline.rangeLabel}_${timeline.config.granularity}${timeline.config.bucketSize > 1 ? timeline.config.bucketSize : ""}`;
   canvas.toBlob((blob) => {
     if (!blob) return;
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `TopicWind-${report.query.poolId}-${windowKey}.png`;
+    a.download = `TopicWind-${report.query.poolId}-${fileSuffix}.png`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

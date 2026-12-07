@@ -165,8 +165,8 @@ export function ImpactDomainLeaderboard({
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-neutral-600 max-w-3xl leading-relaxed dark:text-neutral-400">
               {isEn
-                ? "Fuses OpenAlex 2-Year Venue Impact Factor (2Y-IF), h-index, age-normalized citation velocity, field-weighted FWCI / Top 10% rate, and YoY growth into a transparent 0–100 score."
-                : "融合 OpenAlex 期刊/顶会两年影响因子 (2Y-IF)、h-index、年均引用速率、学科归一化 FWCI / Top 10% 高引占比与完整自然年增速，透明合成 0–100 加权指数。"}
+                ? "Fuses OpenAlex 2-Year Venue Impact Factor (2Y-IF), h-index, age-normalized citation velocity, field-weighted FWCI / Top 10% rate, and 25→26* YoY growth (* unclosed YTD included) into a transparent 0–100 score."
+                : "融合 OpenAlex 期刊/顶会两年影响因子 (2Y-IF)、h-index、年均引用速率、学科归一化 FWCI / Top 10% 高引占比与 25→26* 同比增速（2026* 未完全收盘已计入），透明合成 0–100 加权指数。"}
             </p>
           </div>
 
@@ -517,7 +517,7 @@ export function ImpactDomainLeaderboard({
                               : "text-neutral-500 dark:text-neutral-400"
                           }`}
                         >
-                          YoY {formatSignedPct(raw.yoyLatestFullPct)}
+                          25→26* {formatSignedPct(raw.yoyLatestFullPct)}
                         </div>
                       </div>
                       <ArrowUpRight className="w-4 h-4 text-neutral-400 dark:text-neutral-500 shrink-0" />

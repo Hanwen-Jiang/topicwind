@@ -7,11 +7,17 @@ import { Select, type SelectOption } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { TagInput } from "@/components/ui/tag-input";
 import { TextField } from "@/components/ui/text-field";
-import { METHOD_OVERLAY_PRESETS } from "../../shared/analytics";
+import {
+  DEFAULT_END_YEAR,
+  DEFAULT_START_YEAR,
+  METHOD_OVERLAY_PRESETS,
+  normalizeTimeAxisConfig,
+} from "../../shared/analytics";
 import { DOMAIN_BY_ID, classifyAcademicDomain } from "../../shared/domainClassifier";
 import { useI18n } from "../../i18n/context";
 import { METHOD_GROUP_I18N, PACK_EN_MAP, POOL_GROUP_I18N, localizePool, localizePoolShortName } from "../../i18n/catalog";
-import type { LensQuerySpec, VenuePoolMeta } from "../../types/lens";
+import type { LensQuerySpec, TimeAxisConfig, VenuePoolMeta } from "../../types/lens";
+import { TimeGranularityBar } from "./TimeGranularityBar";
 
 interface ThreeSlotLensBarProps {
   variant?: "hero" | "explore";
@@ -28,12 +34,6 @@ interface SuggestItem {
   displayName: string;
   worksCount: number;
 }
-
-const POOL_GROUP_LABELS: Record<VenuePoolMeta["group"], string> = {
-  cs_venues: "计算机顶会与顶刊",
-  cross_flagship: "跨学科旗舰顶刊",
-  global_fields: "OpenAlex 开放全学科域",
-};
 
 const QUICK_TRY_EXAMPLES = [
   { packId: "llm-reasoning-rl", labelZh: "大模型推理与 RL" },
@@ -67,6 +67,9 @@ export function ThreeSlotLensBar({
     spec.overlayMethodId === "custom" ? spec.overlayQuery || "" : ""
   );
   const [includeArxiv, setIncludeArxiv] = useState(spec.includeArxiv);
+  const [timeCfg, setTimeCfg] = useState<TimeAxisConfig>(() =>
+    normalizeTimeAxisConfig(spec, spec.windowKey)
+  );
   const [expanded, setExpanded] = useState(false);
 
   const [suggestions, setSuggestions] = useState<SuggestItem[]>([]);
@@ -87,6 +90,7 @@ export function ThreeSlotLensBar({
       setOverlayMethodId("");
     }
     setIncludeArxiv(spec.includeArxiv);
+    setTimeCfg(normalizeTimeAxisConfig(spec, spec.windowKey));
   }, [spec, isHero]);
 
   useEffect(() => {
@@ -151,8 +155,17 @@ export function ThreeSlotLensBar({
     [isEn]
   );
 
+  const isCustomTime =
+    timeCfg.granularity !== "year" ||
+    timeCfg.bucketSize !== 1 ||
+    timeCfg.startYear !== DEFAULT_START_YEAR ||
+    timeCfg.endYear !== DEFAULT_END_YEAR;
+
   const activeAdvancedCount =
-    (overlayMethodId ? 1 : 0) + (excludeTerms.length > 0 ? 1 : 0) + (includeArxiv ? 1 : 0);
+    (overlayMethodId ? 1 : 0) +
+    (excludeTerms.length > 0 ? 1 : 0) +
+    (includeArxiv ? 1 : 0) +
+    (isCustomTime ? 1 : 0);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -170,7 +183,14 @@ export function ThreeSlotLensBar({
           ? customOverlayQuery.trim() || undefined
           : preset?.query,
       includeArxiv,
-      windowKey: spec.windowKey,
+      windowKey:
+        timeCfg.startYear === 2021 && timeCfg.endYear === 2025 ? "2021-2025" : "2022-2026",
+      granularity: timeCfg.granularity,
+      bucketSize: timeCfg.bucketSize,
+      startYear: timeCfg.startYear,
+      endYear: timeCfg.endYear,
+      startMonth: timeCfg.startMonth,
+      endMonth: timeCfg.endMonth,
     });
   };
 
@@ -328,6 +348,14 @@ export function ThreeSlotLensBar({
                       onChange={(e) => setIncludeArxiv(e.target.checked)}
                     />
                   </div>
+                </div>
+                <div className="mt-3">
+                  <TimeGranularityBar
+                    compact
+                    config={timeCfg}
+                    onChange={setTimeCfg}
+                    loading={loading}
+                  />
                 </div>
               </div>
             )}
@@ -539,21 +567,29 @@ export function ThreeSlotLensBar({
               />
 
               <div className="pt-1">
-                <Switch
-                  placement="end"
-                  label={isEn ? "Compare arXiv Lead-Lag" : "叠加 arXiv 前哨时滞"}
-                  description={
-                    isEn
-                      ? "Benchmark preprints vs. peer-reviewed venue acceptance pace"
-                      : "同步对比预印本与正式刊会节奏"
-                  }
-                  checked={includeArxiv}
-                  onChange={(e) => setIncludeArxiv(e.target.checked)}
+                  <Switch
+                    placement="end"
+                    label={isEn ? "Compare arXiv Lead-Lag" : "叠加 arXiv 前哨时滞"}
+                    description={
+                      isEn
+                        ? "Benchmark preprints vs. peer-reviewed venue acceptance pace"
+                        : "同步对比预印本与正式刊会节奏"
+                    }
+                    checked={includeArxiv}
+                    onChange={(e) => setIncludeArxiv(e.target.checked)}
+                  />
+                </div>
+              </div>
+              <div className="mt-3">
+                <TimeGranularityBar
+                  compact
+                  config={timeCfg}
+                  onChange={setTimeCfg}
+                  loading={loading}
                 />
               </div>
             </div>
-          </div>
-        )}
+          )}
       </form>
     </div>
   );

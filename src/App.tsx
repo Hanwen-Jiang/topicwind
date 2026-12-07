@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
   BookOpen,
+  Calendar,
   ChevronDown,
   Compass,
   Download,
@@ -12,15 +13,21 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ThinkingLoader } from "@/components/ui/thinking-loader";
 import { Toaster, toast } from "@/components/ui/toaster";
 import { LensMethodologyDrawer } from "./components/pulse/LensMethodologyDrawer";
 import { ThreeSlotLensBar } from "./components/pulse/ThreeSlotLensBar";
+import { TimeGranularityBar } from "./components/pulse/TimeGranularityBar";
 import { TopicExploreReportView } from "./components/pulse/TopicExploreReportView";
 import { TopicGalleryView } from "./components/pulse/TopicGalleryView";
 import { TopicWindLogo } from "./components/pulse/TopicWindLogo";
-import { METHOD_OVERLAY_PRESETS } from "./shared/analytics";
+import {
+  DEFAULT_TIME_CONFIG,
+  METHOD_OVERLAY_PRESETS,
+  enumerateMonths,
+  enumerateYears,
+  normalizeTimeAxisConfig,
+} from "./shared/analytics";
 import { useI18n } from "./i18n/context";
 import { localizePoolShortName } from "./i18n/catalog";
 import { useTheme } from "./theme/context";
@@ -28,6 +35,7 @@ import type {
   CuratedPackCardMeta,
   LensQuerySpec,
   LensTabKey,
+  TimeAxisConfig,
   UniversalLensReport,
   VenueBaselineCatalog,
   WindowKey,
@@ -43,6 +51,7 @@ const DEFAULT_SPEC: LensQuerySpec = {
   overlayMethodId: undefined,
   includeArxiv: true,
   windowKey: "2022-2026",
+  ...DEFAULT_TIME_CONFIG,
 };
 
 const FEATURED_SHORTCUTS = [
@@ -65,12 +74,14 @@ export function App() {
   const [viewMode, setViewMode] = useState<"gallery" | "report">("gallery");
   const [activeTab, setActiveTab] = useState<LensTabKey>("overview");
   const [windowKey, setWindowKey] = useState<WindowKey>("2022-2026");
+  const [timeConfig, setTimeConfig] = useState<TimeAxisConfig>(DEFAULT_TIME_CONFIG);
   const [spec, setSpec] = useState<LensQuerySpec>(DEFAULT_SPEC);
   const [report, setReport] = useState<UniversalLensReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [methodologyOpen, setMethodologyOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [timePopoverOpen, setTimePopoverOpen] = useState(false);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -78,13 +89,21 @@ export function App() {
       if (!target?.closest("[data-shortcuts-root]")) {
         setShortcutsOpen(false);
       }
+      if (!target?.closest("[data-time-popover-root]")) {
+        setTimePopoverOpen(false);
+      }
     };
     document.addEventListener("mousedown", onDocClick);
     return () => document.removeEventListener("mousedown", onDocClick);
   }, []);
 
   const syncUrlParams = useCallback(
-    (nextView: "gallery" | "report", nextSpec: LensQuerySpec, nextTab: LensTabKey) => {
+    (
+      nextView: "gallery" | "report",
+      nextSpec: LensQuerySpec,
+      nextTab: LensTabKey,
+      nextTime?: TimeAxisConfig
+    ) => {
       const url = new URL(window.location.href);
       const currentUrlLang = url.searchParams.get("lang");
       url.search = "";
@@ -111,18 +130,44 @@ export function App() {
           url.searchParams.set("arxiv", nextSpec.includeArxiv ? "1" : "0");
         }
         url.searchParams.set("w", nextSpec.windowKey);
+        const cfg = normalizeTimeAxisConfig(nextTime ?? timeConfig, nextSpec.windowKey);
+        if (
+          cfg.granularity !== "year" ||
+          cfg.bucketSize !== 1 ||
+          cfg.startYear !== 2022 ||
+          cfg.endYear !== 2026
+        ) {
+          url.searchParams.set("g", cfg.granularity);
+          url.searchParams.set("step", String(cfg.bucketSize));
+          url.searchParams.set(
+            "from",
+            cfg.granularity === "month"
+              ? cfg.startMonth || `${cfg.startYear}-01`
+              : String(cfg.startYear)
+          );
+          url.searchParams.set(
+            "to",
+            cfg.granularity === "month" ? cfg.endMonth || "2026-12" : String(cfg.endYear)
+          );
+        }
         url.searchParams.set("tab", nextTab);
       }
       window.history.replaceState({}, "", url.toString());
     },
-    [lang]
+    [lang, timeConfig]
   );
 
   const loadStaticPack = useCallback(
-    async (packId: string, preferredWindow?: WindowKey, preferredTab?: LensTabKey) => {
+    async (
+      packId: string,
+      preferredWindow?: WindowKey,
+      preferredTab?: LensTabKey,
+      preferredTime?: TimeAxisConfig
+    ) => {
       setLoading(true);
       setErrorMsg(null);
       setShortcutsOpen(false);
+      setTimePopoverOpen(false);
       try {
         const resp = await fetch(`/packs/${encodeURIComponent(packId)}.json`);
         if (!resp.ok) {
@@ -133,18 +178,22 @@ export function App() {
         const data = (await resp.json()) as UniversalLensReport;
         const wk = preferredWindow || "2022-2026";
         const tb = preferredTab || "overview";
-        const nextSpec: LensQuerySpec = { ...data.query, windowKey: wk };
+        const cfg = normalizeTimeAxisConfig(preferredTime, wk);
+        const nextSpec: LensQuerySpec = { ...data.query, ...cfg, windowKey: wk };
         setReport(data);
         setSpec(nextSpec);
         setWindowKey(wk);
+        setTimeConfig(cfg);
         setActiveTab(tb);
         setViewMode("report");
-        syncUrlParams("report", nextSpec, tb);
+        syncUrlParams("report", nextSpec, tb, cfg);
         window.scrollTo({ top: 0, behavior: "smooth" });
+        return { data, nextSpec, cfg, tb };
       } catch (err) {
         const msg = err instanceof Error ? err.message : isEn ? "Failed to load topic pack" : "加载预设赛道失败";
         setErrorMsg(msg);
         toast.error(isEn ? "Load failed" : "加载失败", { description: msg });
+        return null;
       } finally {
         setLoading(false);
       }
@@ -153,13 +202,33 @@ export function App() {
   );
 
   const runLiveQuery = useCallback(
-    async (nextSpec: LensQuerySpec, preferredTab?: LensTabKey) => {
+    async (
+      nextSpec: LensQuerySpec,
+      preferredTab?: LensTabKey,
+      options?: {
+        preservePackId?: boolean;
+        silentFallback?: boolean;
+        timeOverride?: TimeAxisConfig;
+      }
+    ) => {
+      const activeTime = normalizeTimeAxisConfig(
+        options?.timeOverride ?? nextSpec,
+        nextSpec.windowKey
+      );
       setLoading(true);
       setErrorMsg(null);
-      const cleanSpec: LensQuerySpec = { ...nextSpec, packId: undefined };
+      const cleanSpec: LensQuerySpec = {
+        ...nextSpec,
+        packId: options?.preservePackId ? nextSpec.packId : undefined,
+        ...activeTime,
+      };
       setSpec(cleanSpec);
+      setTimeConfig(activeTime);
       try {
         const params = new URLSearchParams();
+        if (cleanSpec.packId) {
+          params.set("pack", cleanSpec.packId);
+        }
         params.set("pool", cleanSpec.poolId);
         params.set("q", cleanSpec.topicQuery);
         if (cleanSpec.excludeTerms.length > 0) {
@@ -173,11 +242,33 @@ export function App() {
         }
         params.set("arxiv", cleanSpec.includeArxiv ? "1" : "0");
         params.set("w", cleanSpec.windowKey);
+        params.set("g", activeTime.granularity);
+        params.set("step", String(activeTime.bucketSize));
+        params.set(
+          "from",
+          activeTime.granularity === "month"
+            ? activeTime.startMonth || `${activeTime.startYear}-01`
+            : String(activeTime.startYear)
+        );
+        params.set(
+          "to",
+          activeTime.granularity === "month"
+            ? activeTime.endMonth || "2026-12"
+            : String(activeTime.endYear)
+        );
         if (cleanSpec.topicLabel) {
           params.set("label", cleanSpec.topicLabel);
         }
 
         const resp = await fetch(`/api/lens?${params.toString()}`);
+        const contentType = resp.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+          throw new Error(
+            isEn
+              ? "Live edge API unavailable in static preview (available on Cloudflare Workers)"
+              : "当前本地静态预览未挂载 Cloudflare Worker 实时接口，已保留当前本地快照"
+          );
+        }
         const payload = (await resp.json()) as UniversalLensReport & { error?: string };
         if (!resp.ok) {
           throw new Error(
@@ -185,14 +276,18 @@ export function App() {
               (isEn ? `Edge query failed (HTTP ${resp.status})` : `实时边缘查询失败 (HTTP ${resp.status})`)
           );
         }
+        const finalReport: UniversalLensReport =
+          cleanSpec.packId && !payload.query.packId
+            ? { ...payload, query: { ...payload.query, packId: cleanSpec.packId } }
+            : payload;
         const tb = preferredTab || activeTab || "overview";
-        setReport(payload);
+        setReport(finalReport);
         setWindowKey(cleanSpec.windowKey);
         setActiveTab(tb);
         setViewMode("report");
-        syncUrlParams("report", cleanSpec, tb);
+        syncUrlParams("report", cleanSpec, tb, activeTime);
         toast.success(isEn ? "Live trend updated" : "实时风向已更新", {
-          description: `${localizePoolShortName(payload.poolMeta.id, payload.poolMeta.shortName, lang)} · ${payload.cacheStatus || "LIVE"}`,
+          description: `${localizePoolShortName(finalReport.poolMeta.id, finalReport.poolMeta.shortName, lang)} · ${finalReport.cacheStatus || "LIVE"}`,
         });
       } catch (err) {
         const msg =
@@ -201,13 +296,79 @@ export function App() {
             : isEn
               ? "Live query unavailable (switch curated packs or deploy on Cloudflare Workers)"
               : "实时查询暂不可用（纯静态模式下请切换预设赛道或部署到 Cloudflare）";
-        setErrorMsg(msg);
-        toast.error(isEn ? "Aggregation interrupted" : "聚合中断", { description: msg });
+        if (options?.silentFallback) {
+          toast.info(isEn ? "Using cached snapshot" : "已保留当前快照渲染", {
+            description: msg,
+          });
+        } else {
+          setErrorMsg(msg);
+          toast.error(isEn ? "Aggregation interrupted" : "聚合中断", { description: msg });
+        }
       } finally {
         setLoading(false);
       }
     },
     [activeTab, isEn, lang, syncUrlParams]
+  );
+
+  const handleTimeConfigChange = useCallback(
+    (rawNext: TimeAxisConfig) => {
+      const next = normalizeTimeAxisConfig(rawNext, windowKey);
+      const nextWindowKey: WindowKey =
+        next.startYear === 2021 && next.endYear === 2025 ? "2021-2025" : "2022-2026";
+      const nextSpec: LensQuerySpec = {
+        ...spec,
+        ...next,
+        windowKey: nextWindowKey,
+      };
+      setTimeConfig(next);
+      setWindowKey(nextWindowKey);
+      setSpec(nextSpec);
+
+      const mainLayer = report?.funnel[1] || report?.funnel[0];
+      const poolLayer = report?.funnel[0];
+      const reqYears = enumerateYears(next.startYear, next.endYear);
+      const hasAllYears = Boolean(
+        report &&
+          mainLayer &&
+          poolLayer &&
+          reqYears.every(
+            (y) =>
+              Object.prototype.hasOwnProperty.call(poolLayer.byYearCount, y) &&
+              Object.prototype.hasOwnProperty.call(mainLayer.byYearCount, y)
+          )
+      );
+      const reqMonths =
+        next.granularity === "month"
+          ? enumerateMonths(
+              next.startMonth || `${next.startYear}-01`,
+              next.endMonth || "2026-12"
+            )
+          : [];
+      const hasAllMonths =
+        next.granularity !== "month" ||
+        Boolean(
+          report?.monthlySeries &&
+            reqMonths.every((m) =>
+              Object.prototype.hasOwnProperty.call(report.monthlySeries!.poolByMonth, m)
+            )
+        );
+
+      if (report && hasAllYears && hasAllMonths) {
+        syncUrlParams("report", nextSpec, activeTab, next);
+        return;
+      }
+
+      if (report) {
+        syncUrlParams("report", nextSpec, activeTab, next);
+        void runLiveQuery(nextSpec, activeTab, {
+          preservePackId: Boolean(nextSpec.packId),
+          silentFallback: true,
+          timeOverride: next,
+        });
+      }
+    },
+    [activeTab, report, runLiveQuery, spec, syncUrlParams, windowKey]
   );
 
   useEffect(() => {
@@ -229,10 +390,44 @@ export function App() {
         const sp = new URLSearchParams(window.location.search);
         const packParam = sp.get("pack");
         const qParam = sp.get("q");
-        const wk = sp.get("w") === "2021-2025" ? "2021-2025" : "2022-2026";
+        const wk: WindowKey = sp.get("w") === "2021-2025" ? "2021-2025" : "2022-2026";
         const tb = (sp.get("tab") as LensTabKey) || "overview";
+
+        const gParam = sp.get("g") === "month" ? "month" : "year";
+        const stepParam = Number(sp.get("step") || "1");
+        const fromParam = sp.get("from") || "";
+        const toParam = sp.get("to") || "";
+        let initTimeRaw: Partial<TimeAxisConfig> | undefined;
+        if (fromParam || toParam || sp.has("g") || sp.has("step")) {
+          const parsedFromYear = Number(fromParam.slice(0, 4));
+          const parsedToYear = Number(toParam.slice(0, 4));
+          initTimeRaw = {
+            granularity: gParam,
+            bucketSize: Number.isFinite(stepParam) && stepParam >= 1 ? stepParam : 1,
+            startYear: Number.isFinite(parsedFromYear) ? parsedFromYear : 2022,
+            endYear: Number.isFinite(parsedToYear) ? parsedToYear : 2026,
+            startMonth: fromParam.includes("-") ? fromParam : undefined,
+            endMonth: toParam.includes("-") ? toParam : undefined,
+          };
+        }
+        const initTime = normalizeTimeAxisConfig(initTimeRaw, wk);
+
         if (packParam) {
-          await loadStaticPack(packParam, wk, tb);
+          const loaded = await loadStaticPack(packParam, wk, tb, initTime);
+          if (
+            loaded &&
+            (initTime.startYear < 2021 || initTime.granularity === "month")
+          ) {
+            void runLiveQuery(
+              { ...loaded.nextSpec, ...initTime, packId: packParam },
+              tb,
+              {
+                preservePackId: true,
+                silentFallback: true,
+                timeOverride: initTime,
+              }
+            );
+          }
         } else if (qParam) {
           const ex = (sp.get("ex") || "")
             .split(",")
@@ -249,8 +444,10 @@ export function App() {
               overlayQuery: ovId === "custom" ? sp.get("oq") || undefined : preset?.query,
               includeArxiv: sp.get("arxiv") !== "0",
               windowKey: wk,
+              ...initTime,
             },
-            tb
+            tb,
+            { timeOverride: initTime }
           );
         }
       } catch (err) {
@@ -290,7 +487,7 @@ export function App() {
     if (!report) return;
     exportSlideCardPng(
       report,
-      windowKey,
+      timeConfig,
       window.location.href,
       lang,
       isDark ? "dark" : "light"
@@ -307,8 +504,10 @@ export function App() {
 
   const goGallery = () => {
     setViewMode("gallery");
+    setTimePopoverOpen(false);
+    setTimeConfig(DEFAULT_TIME_CONFIG);
     setSpec(DEFAULT_SPEC);
-    syncUrlParams("gallery", DEFAULT_SPEC, "overview");
+    syncUrlParams("gallery", DEFAULT_SPEC, "overview", DEFAULT_TIME_CONFIG);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -426,23 +625,44 @@ export function App() {
           <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
             {viewMode === "report" && report ? (
               <>
-                <div className="max-w-full min-w-0">
-                  <SegmentedControl
-                    aria-label={isEn ? "Time window" : "统计时间窗"}
-                    size="sm"
-                    variant="tray"
-                    value={windowKey}
-                    onChange={(wk) => {
-                      setWindowKey(wk);
-                      const next = { ...spec, windowKey: wk };
-                      setSpec(next);
-                      syncUrlParams("report", next, activeTab);
-                    }}
-                    options={[
-                      { value: "2022-2026", label: "2022–2026" },
-                      { value: "2021-2025", label: "2021–2025" },
-                    ]}
-                  />
+                <div className="relative" data-time-popover-root>
+                  <button
+                    type="button"
+                    onClick={() => setTimePopoverOpen((v) => !v)}
+                    aria-expanded={timePopoverOpen}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-800 shadow-2xs transition hover:border-teal-600/40 hover:text-teal-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-teal-500/40 dark:hover:text-teal-300"
+                  >
+                    <Calendar className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+                    <span className="font-mono-num">
+                      {timeConfig.startYear}–{timeConfig.endYear}
+                      {timeConfig.endYear >= 2026 ? "*" : ""}
+                    </span>
+                    <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10.5px] font-semibold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                      {timeConfig.granularity === "month"
+                        ? isEn
+                          ? "1M"
+                          : "按月"
+                        : timeConfig.bucketSize === 1
+                          ? isEn
+                            ? "1Y"
+                            : "1年"
+                          : isEn
+                            ? `${timeConfig.bucketSize}Y`
+                            : `${timeConfig.bucketSize}年`}
+                    </span>
+                    <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
+                  </button>
+                  {timePopoverOpen && (
+                    <div className="fixed inset-x-3 top-14 z-50 rounded-2xl border border-neutral-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(92vw,540px)] dark:border-neutral-800 dark:bg-neutral-950">
+                      <TimeGranularityBar
+                        compact
+                        config={timeConfig}
+                        onChange={(next) => handleTimeConfigChange(next)}
+                        loading={loading}
+                        partialYear={report.partialYear}
+                      />
+                    </div>
+                  )}
                 </div>
                 <Button
                   variant="ghost"
@@ -671,6 +891,9 @@ export function App() {
           <TopicExploreReportView
             report={report}
             windowKey={windowKey}
+            timeConfig={timeConfig}
+            onTimeConfigChange={handleTimeConfigChange}
+            loading={loading}
             onDrillTopic={(topicName) =>
               runLiveQuery(
                 {
@@ -679,11 +902,16 @@ export function App() {
                   topicQuery: `"${topicName}"`,
                   topicLabel: topicName,
                 },
-                "overview"
+                "overview",
+                { timeOverride: timeConfig }
               )
             }
             onEnableArxivAndRun={() =>
-              runLiveQuery({ ...spec, packId: undefined, includeArxiv: true }, "leadlag")
+              runLiveQuery(
+                { ...spec, packId: undefined, includeArxiv: true },
+                "leadlag",
+                { timeOverride: timeConfig }
+              )
             }
             onApplyOverlayMethod={(methodId) => {
               const preset = METHOD_OVERLAY_PRESETS.find((m) => m.id === methodId);
@@ -694,12 +922,17 @@ export function App() {
                   overlayMethodId: methodId,
                   overlayQuery: preset?.query,
                 },
-                "overview"
+                "overview",
+                { timeOverride: timeConfig }
               );
             }}
             onAddExclusionAndRun={(term) => {
               const nextEx = Array.from(new Set([...spec.excludeTerms, term])).slice(0, 6);
-              runLiveQuery({ ...spec, packId: undefined, excludeTerms: nextEx }, "audit");
+              runLiveQuery(
+                { ...spec, packId: undefined, excludeTerms: nextEx },
+                "audit",
+                { timeOverride: timeConfig }
+              );
             }}
           />
         </main>

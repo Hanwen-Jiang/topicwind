@@ -49,7 +49,7 @@ const SPOTLIGHT_PILLS: Record<string, { zh: string; en: string }> = {
   "perovskite-solid-battery": { zh: "钙钛矿与固态电池", en: "Perovskite & Batteries" },
 };
 
-const SPARK_YEARS = ["2021", "2022", "2023", "2024", "2025"];
+const SPARK_YEARS = ["2022", "2023", "2024", "2025", "2026*"];
 
 export function TopicGalleryView({
   cards,
@@ -240,7 +240,7 @@ export function TopicGalleryView({
                       {isEn ? "Spotlight Pulse" : "焦点趋势透视"}
                     </span>
                     <span className="text-xs text-neutral-400 dark:text-neutral-500">
-                      {isEn ? "2021–2025 Annual Trajectory" : "2021–2025 真实年度轨迹"}
+                      {isEn ? "2022–2026* 5Y Trajectory (* Unclosed YTD)" : "2022–2026* 近5年年度轨迹（* 未完全收盘）"}
                     </span>
                   </div>
                   {spotlightOptions.length > 1 && (
@@ -301,7 +301,7 @@ export function TopicGalleryView({
                     </div>
                     <div>
                       <div className="text-[11px] text-neutral-400 dark:text-neutral-500">
-                        {isEn ? "24→25 YoY" : "24→25 同比"}
+                        {isEn ? "25→26* YoY" : "25→26* 同比"}
                       </div>
                       <div
                         className={`font-mono-num text-xl font-bold ${
@@ -360,8 +360,8 @@ export function TopicGalleryView({
               title={isEn ? "Rising Now Leaderboard" : "全学科风速飙升榜"}
               description={
                 isEn
-                  ? "Ranked by full-year YoY growth (2024→2025). Click any track to inspect."
-                  : "按完整自然年（2024→2025）同比增速实时排序，点击即入简报"
+                  ? "Ranked by 2025→2026* YoY growth (* = unclosed YTD included). Click any track to inspect."
+                  : "按 2025→2026* 同比增速实时排序（2026* 未完全收盘已计入），点击即入简报"
               }
             />
             <CardContent>
@@ -448,8 +448,8 @@ export function TopicGalleryView({
               </h2>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 {isEn
-                  ? "Spanning CS flagships, CNS journals, BioMed, Physical Sciences & Econ—showing 5Y curves and deflated pool share."
-                  : "横跨 CS 顶会、CNS、临床生医、物理化学与经管社科；每张卡直观呈现 5 年曲线形态与去通胀真实份额"}
+                  ? "Spanning CS flagships, CNS journals, BioMed, Physical Sciences & Econ—showing 5Y (2022–2026*) curves (* unclosed YTD) and deflated pool share."
+                  : "横跨 CS 顶会、CNS、临床生医、物理化学与经管社科；每张卡直观呈现 2022–2026* 曲线（* 未完全收盘）与去通胀真实份额"}
               </p>
             </div>
 

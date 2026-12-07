@@ -1,5 +1,35 @@
 export type WindowKey = "2022-2026" | "2021-2025";
 
+export type TimeGranularity = "month" | "year";
+
+export interface TimeAxisConfig {
+  granularity: TimeGranularity; // "month" | "year"
+  bucketSize: number; // 1 for month; 1..100 for year (1 = annual, x = x-year buckets)
+  startYear: number; // default 2022 (5Y: 2022..2026*), min 1500
+  endYear: number; // default 2026
+  startMonth?: string; // "YYYY-MM", default `${startYear}-01`
+  endMonth?: string; // "YYYY-MM", default "2026-12" when endYear === 2026 else `${endYear}-12`
+}
+
+export interface TimeBucketMeta {
+  key: string; // e.g. "2026", "2025-2026", "2026-12"
+  label: string; // e.g. "2026*", "2025–26*", "2026-12*"
+  tooltipLabelZh: string;
+  tooltipLabelEn: string;
+  isPartial: boolean;
+  spanYears: number; // 1 for single year, bucket width for xY, 1/12 for month
+  midpointYear: number; // numeric year midpoint for annualized CAGR
+  rawKeys: string[]; // underlying year keys or month key
+}
+
+export interface MonthlyRawSeries {
+  poolByMonth: Record<string, number>;
+  topicByMonth: Record<string, number>;
+  overlayByMonth?: Record<string, number>;
+  arxivByMonth?: Record<string, number>;
+  arxivPoolByMonth?: Record<string, number>;
+}
+
 export type AcademicDomainId =
   | "ai_ml"
   | "cs_sys"
@@ -124,6 +154,12 @@ export interface LensQuerySpec {
   overlayQuery?: string;
   includeArxiv: boolean;
   windowKey: WindowKey;
+  granularity?: TimeGranularity;
+  bucketSize?: number;
+  startYear?: number;
+  endYear?: number;
+  startMonth?: string;
+  endMonth?: string;
 }
 
 export interface FunnelLayerSeries {
@@ -158,6 +194,7 @@ export interface PreprintLeadLagMetrics {
   arxivTotalByWindow: Record<WindowKey, number>;
   arxivSharePctByWindow: Record<WindowKey, number>;
   arxivByYearCount: Record<string, number>;
+  arxivPoolByYear?: Record<string, number>;
   arxivByYearSharePct: Record<string, number>;
   arxivByYearBase100ByWindow: Record<WindowKey, Record<string, number>>;
   venueByYearBase100ByWindow: Record<WindowKey, Record<string, number>>;
@@ -271,6 +308,8 @@ export interface UniversalLensReport {
   poolMeta: VenuePoolMeta;
   years: string[];
   partialYear: string;
+  timeConfig?: TimeAxisConfig;
+  monthlySeries?: MonthlyRawSeries;
   funnel: FunnelLayerSeries[];
   domainsBreakdown: DomainBreakdownRow[];
   quadrantTopics: SubTopicQuadrantItem[];

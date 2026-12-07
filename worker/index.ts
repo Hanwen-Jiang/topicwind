@@ -2,6 +2,7 @@ import baselineJson from "./baseline_data.json";
 import {
   buildCanonicalCacheKey,
   normalizeExcludeTerms,
+  normalizeTimeAxisConfig,
   sanitizeSearchClause,
 } from "../src/shared/analytics";
 import type { LensQuerySpec, VenueBaselineCatalog } from "../src/types/lens";
@@ -140,8 +141,33 @@ export default {
       const includeArxiv = searchParams.get("arxiv") !== "0";
       const windowKey = searchParams.get("w") === "2021-2025" ? "2021-2025" : "2022-2026";
       const topicLabel = (searchParams.get("label") || "").trim() || undefined;
+      const packId = (searchParams.get("pack") || "").trim() || undefined;
+
+      const rawG = (searchParams.get("g") || "").trim().toLowerCase();
+      const granularity = rawG === "m" || rawG === "month" ? "month" : "year";
+      const rawStep = Number(searchParams.get("step") || "1");
+      const fromParam = (searchParams.get("from") || "").trim();
+      const toParam = (searchParams.get("to") || "").trim();
+
+      const fromIsMonth = /^\d{4}-\d{1,2}$/.test(fromParam);
+      const toIsMonth = /^\d{4}-\d{1,2}$/.test(toParam);
+      const parsedFromYear = /^\d{4}$/.test(fromParam) ? Number(fromParam) : fromIsMonth ? Number(fromParam.slice(0, 4)) : undefined;
+      const parsedToYear = /^\d{4}$/.test(toParam) ? Number(toParam) : toIsMonth ? Number(toParam.slice(0, 4)) : undefined;
+
+      const timeCfg = normalizeTimeAxisConfig(
+        {
+          granularity,
+          bucketSize: Number.isFinite(rawStep) ? rawStep : 1,
+          startYear: parsedFromYear,
+          endYear: parsedToYear,
+          startMonth: fromIsMonth ? fromParam : undefined,
+          endMonth: toIsMonth ? toParam : undefined,
+        },
+        windowKey
+      );
 
       const spec: LensQuerySpec = {
+        packId,
         poolId,
         topicQuery,
         topicLabel,
@@ -150,6 +176,12 @@ export default {
         overlayQuery,
         includeArxiv,
         windowKey,
+        granularity: timeCfg.granularity,
+        bucketSize: timeCfg.bucketSize,
+        startYear: timeCfg.startYear,
+        endYear: timeCfg.endYear,
+        startMonth: timeCfg.startMonth,
+        endMonth: timeCfg.endMonth,
       };
 
       const canonical = buildCanonicalCacheKey(spec);
@@ -158,10 +190,21 @@ export default {
       const cacheReq = new Request(cacheUrl, { method: "GET" });
       const cache = (caches as unknown as { default: Cache }).default;
 
+      const applyReqMeta = (obj: Record<string, unknown>) => {
+        if (obj.query && typeof obj.query === "object") {
+          (obj.query as Record<string, unknown>).bucketSize = timeCfg.bucketSize;
+          if (packId) (obj.query as Record<string, unknown>).packId = packId;
+        }
+        if (obj.timeConfig && typeof obj.timeConfig === "object") {
+          (obj.timeConfig as Record<string, unknown>).bucketSize = timeCfg.bucketSize;
+        }
+        return obj;
+      };
+
       // 1. L1 Edge Cache API
       const l1Hit = await cache.match(cacheReq);
       if (l1Hit) {
-        const cloned = await l1Hit.json() as Record<string, unknown>;
+        const cloned = applyReqMeta((await l1Hit.json()) as Record<string, unknown>);
         cloned.cacheStatus = "HIT_L1";
         return jsonResponse(cloned, 200, { "X-Cache": "HIT_L1" });
       }
@@ -172,7 +215,7 @@ export default {
         try {
           const kvText = await env.LENS_CACHE.get(kvKey);
           if (kvText) {
-            const parsed = JSON.parse(kvText) as Record<string, unknown>;
+            const parsed = applyReqMeta(JSON.parse(kvText) as Record<string, unknown>);
             parsed.cacheStatus = "HIT_L2";
             const l1Ttl = Number(env.CACHE_L1_TTL_SECONDS || "86400");
             const resp = jsonResponse(parsed, 200, {
