@@ -17,6 +17,7 @@
     "yoyLatestFullPct": 38.2,
     "quadrantBadge": "breakout",
     "sparkline": [
+      10,
       12,
       78,
       299,
@@ -25,8 +26,8 @@
     ],
     "highlightTag": "AI 核心热潮",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "ai_ml",
-    "domainConfidence": 0.908,
+    "classifiedDomain": "cs_ai",
+    "domainConfidence": 0.99,
     "impactSummary": {
       "compositeScore": 87.9,
       "presetScores": {
@@ -48,8 +49,26 @@
         "citationImpact": 89.1,
         "fwciQuality": 91.6,
         "momentumGrowth": 70
+      },
+      "rawCompositeScore": 87.9,
+      "rawPresetScores": {
+        "balanced": 87.9,
+        "venue_if": 89.3,
+        "cite_fwci": 89.6,
+        "yoy_surge": 81.6
+      },
+      "halfLifeMeta": {
+        "domainId": "cs_ai",
+        "citedHalfLifeYears": 3.2,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1,
+        "decayLambda": 0.2166,
+        "applied": false
       }
-    }
+    },
+    "realmId": "cs-ai",
+    "convergenceTags": [],
+    "preprintServer": "arxiv"
   },
   {
     "packId": "ai-agents",
@@ -72,6 +91,7 @@
     "yoyLatestFullPct": 98.9,
     "quadrantBadge": "breakout",
     "sparkline": [
+      232,
       229,
       362,
       541,
@@ -80,8 +100,8 @@
     ],
     "highlightTag": "跨领域 Agent 爆发",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "ai_ml",
-    "domainConfidence": 0.858,
+    "classifiedDomain": "cs_ai",
+    "domainConfidence": 0.99,
     "impactSummary": {
       "compositeScore": 76.2,
       "presetScores": {
@@ -103,8 +123,26 @@
         "citationImpact": 74.9,
         "fwciQuality": 63.7,
         "momentumGrowth": 81.5
+      },
+      "rawCompositeScore": 76.2,
+      "rawPresetScores": {
+        "balanced": 76.2,
+        "venue_if": 78.3,
+        "cite_fwci": 72.1,
+        "yoy_surge": 77.4
+      },
+      "halfLifeMeta": {
+        "domainId": "cs_ai",
+        "citedHalfLifeYears": 3.2,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1,
+        "decayLambda": 0.2166,
+        "applied": false
       }
-    }
+    },
+    "realmId": "cs-ai",
+    "convergenceTags": [],
+    "preprintServer": "arxiv"
   },
   {
     "packId": "embodied-vla",
@@ -126,6 +164,7 @@
     "yoyLatestFullPct": 23.4,
     "quadrantBadge": "breakout",
     "sparkline": [
+      35,
       26,
       50,
       88,
@@ -134,8 +173,8 @@
     ],
     "highlightTag": "机器人×大模型前沿",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "robotics_eng",
-    "domainConfidence": 0.548,
+    "classifiedDomain": "cs_ai",
+    "domainConfidence": 0.75,
     "impactSummary": {
       "compositeScore": 87.9,
       "presetScores": {
@@ -157,8 +196,28 @@
         "citationImpact": 86.8,
         "fwciQuality": 93.8,
         "momentumGrowth": 64.2
+      },
+      "rawCompositeScore": 87.9,
+      "rawPresetScores": {
+        "balanced": 87.9,
+        "venue_if": 90.2,
+        "cite_fwci": 89.6,
+        "yoy_surge": 79.6
+      },
+      "halfLifeMeta": {
+        "domainId": "cs_ai",
+        "citedHalfLifeYears": 3.2,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1,
+        "decayLambda": 0.2166,
+        "applied": false
       }
-    }
+    },
+    "realmId": "cs-ai",
+    "convergenceTags": [
+      "physical-ai"
+    ],
+    "preprintServer": "arxiv"
   },
   {
     "packId": "3d-gaussian-video",
@@ -178,6 +237,7 @@
     "yoyLatestFullPct": -28,
     "quadrantBadge": "breakout",
     "sparkline": [
+      122,
       135,
       329,
       330,
@@ -186,8 +246,8 @@
     ],
     "highlightTag": "CV/图形范式替换",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "ai_ml",
-    "domainConfidence": 0.853,
+    "classifiedDomain": "cs_ai",
+    "domainConfidence": 0.99,
     "impactSummary": {
       "compositeScore": 72,
       "presetScores": {
@@ -209,8 +269,26 @@
         "citationImpact": 78.6,
         "fwciQuality": 66.6,
         "momentumGrowth": 23.1
+      },
+      "rawCompositeScore": 72,
+      "rawPresetScores": {
+        "balanced": 72,
+        "venue_if": 78.1,
+        "cite_fwci": 73.1,
+        "yoy_surge": 53.9
+      },
+      "halfLifeMeta": {
+        "domainId": "cs_ai",
+        "citedHalfLifeYears": 3.2,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1,
+        "decayLambda": 0.2166,
+        "applied": false
       }
-    }
+    },
+    "realmId": "cs-ai",
+    "convergenceTags": [],
+    "preprintServer": "arxiv"
   },
   {
     "packId": "llm-serving-sys",
@@ -230,6 +308,7 @@
     "yoyLatestFullPct": 102.7,
     "quadrantBadge": "breakout",
     "sparkline": [
+      9,
       10,
       13,
       22,
@@ -238,8 +317,8 @@
     ],
     "highlightTag": "MLSys 系统硬核向",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "cs_sys",
-    "domainConfidence": 0.614,
+    "classifiedDomain": "cs_ai",
+    "domainConfidence": 0.89,
     "impactSummary": {
       "compositeScore": 63.5,
       "presetScores": {
@@ -261,8 +340,26 @@
         "citationImpact": 58.7,
         "fwciQuality": 53.5,
         "momentumGrowth": 82
+      },
+      "rawCompositeScore": 63.5,
+      "rawPresetScores": {
+        "balanced": 63.5,
+        "venue_if": 64.1,
+        "cite_fwci": 58.9,
+        "yoy_surge": 69.6
+      },
+      "halfLifeMeta": {
+        "domainId": "cs_ai",
+        "citedHalfLifeYears": 3.2,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1,
+        "decayLambda": 0.2166,
+        "applied": false
       }
-    }
+    },
+    "realmId": "cs-ai",
+    "convergenceTags": [],
+    "preprintServer": "arxiv"
   },
   {
     "packId": "llm-security-safety",
@@ -282,6 +379,7 @@
     "yoyLatestFullPct": 41.7,
     "quadrantBadge": "breakout",
     "sparkline": [
+      8,
       17,
       37,
       151,
@@ -290,8 +388,8 @@
     ],
     "highlightTag": "安全×AI 强交叉",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "cs_sys",
-    "domainConfidence": 0.647,
+    "classifiedDomain": "cs_ai",
+    "domainConfidence": 0.99,
     "impactSummary": {
       "compositeScore": 73.2,
       "presetScores": {
@@ -313,8 +411,26 @@
         "citationImpact": 71.2,
         "fwciQuality": 58.2,
         "momentumGrowth": 71.1
+      },
+      "rawCompositeScore": 73.2,
+      "rawPresetScores": {
+        "balanced": 73.2,
+        "venue_if": 76.9,
+        "cite_fwci": 68.3,
+        "yoy_surge": 71.6
+      },
+      "halfLifeMeta": {
+        "domainId": "cs_ai",
+        "citedHalfLifeYears": 3.2,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1,
+        "decayLambda": 0.2166,
+        "applied": false
       }
-    }
+    },
+    "realmId": "cs-ai",
+    "convergenceTags": [],
+    "preprintServer": "arxiv"
   },
   {
     "packId": "rag-graph-data",
@@ -334,6 +450,7 @@
     "yoyLatestFullPct": 42.2,
     "quadrantBadge": "breakout",
     "sparkline": [
+      6,
       17,
       39,
       84,
@@ -342,8 +459,8 @@
     ],
     "highlightTag": "NLP/IR 工业热点",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "ai_ml",
-    "domainConfidence": 0.803,
+    "classifiedDomain": "cs_ai",
+    "domainConfidence": 0.99,
     "impactSummary": {
       "compositeScore": 77.1,
       "presetScores": {
@@ -365,8 +482,26 @@
         "citationImpact": 74.6,
         "fwciQuality": 74.6,
         "momentumGrowth": 71.2
+      },
+      "rawCompositeScore": 77.1,
+      "rawPresetScores": {
+        "balanced": 77.1,
+        "venue_if": 79,
+        "cite_fwci": 75.7,
+        "yoy_surge": 74.8
+      },
+      "halfLifeMeta": {
+        "domainId": "cs_ai",
+        "citedHalfLifeYears": 3.2,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1,
+        "decayLambda": 0.2166,
+        "applied": false
       }
-    }
+    },
+    "realmId": "cs-ai",
+    "convergenceTags": [],
+    "preprintServer": "arxiv"
   },
   {
     "packId": "bci-neural-decoding",
@@ -388,6 +523,7 @@
     "yoyLatestFullPct": 120,
     "quadrantBadge": "breakout",
     "sparkline": [
+      13,
       12,
       22,
       13,
@@ -397,14 +533,14 @@
     "highlightTag": "神经科学×AI 标杆",
     "hasLegacyEegDeepDive": false,
     "classifiedDomain": "med_neuro",
-    "domainConfidence": 0.918,
+    "domainConfidence": 0.92,
     "impactSummary": {
-      "compositeScore": 61.2,
+      "compositeScore": 62.5,
       "presetScores": {
-        "balanced": 61.2,
-        "venue_if": 65.1,
-        "cite_fwci": 52.2,
-        "yoy_surge": 65.9
+        "balanced": 62.5,
+        "venue_if": 66.9,
+        "cite_fwci": 53.1,
+        "yoy_surge": 66.6
       },
       "meanVenueIf2Yr": 13.07,
       "meanVenueHIndex": 684,
@@ -413,14 +549,34 @@
       "meanCitations": 81,
       "top10PctRate": 43.8,
       "top1PctRate": 18.8,
-      "weightedPaperCount": 220,
+      "weightedPaperCount": 229,
       "components": {
-        "venueImpact": 75.5,
-        "citationImpact": 53.2,
+        "venueImpact": 78.4,
+        "citationImpact": 54.4,
         "fwciQuality": 39.2,
         "momentumGrowth": 77.7
+      },
+      "rawCompositeScore": 61.2,
+      "rawPresetScores": {
+        "balanced": 61.2,
+        "venue_if": 65.1,
+        "cite_fwci": 52.2,
+        "yoy_surge": 65.9
+      },
+      "halfLifeMeta": {
+        "domainId": "med_neuro",
+        "citedHalfLifeYears": 4.4,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.17,
+        "decayLambda": 0.1575,
+        "applied": true
       }
-    }
+    },
+    "preprintServer": "medrxiv",
+    "realmId": "med-neuro",
+    "convergenceTags": [
+      "neuro-bci"
+    ]
   },
   {
     "packId": "spatial-single-cell",
@@ -440,6 +596,7 @@
     "yoyLatestFullPct": 15.4,
     "quadrantBadge": "breakout",
     "sparkline": [
+      247,
       279,
       312,
       391,
@@ -448,15 +605,15 @@
     ],
     "highlightTag": "CNS 生科顶刊主力",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "life_bio",
-    "domainConfidence": 0.816,
+    "classifiedDomain": "life_agri",
+    "domainConfidence": 0.8,
     "impactSummary": {
-      "compositeScore": 72,
+      "compositeScore": 73.5,
       "presetScores": {
-        "balanced": 72,
-        "venue_if": 76.4,
-        "cite_fwci": 69.2,
-        "yoy_surge": 65.2
+        "balanced": 73.5,
+        "venue_if": 78.5,
+        "cite_fwci": 70,
+        "yoy_surge": 66
       },
       "meanVenueIf2Yr": 20.09,
       "meanVenueHIndex": 975,
@@ -465,14 +622,34 @@
       "meanCitations": 747,
       "top10PctRate": 60,
       "top1PctRate": 60,
-      "weightedPaperCount": 5565,
+      "weightedPaperCount": 5800,
       "components": {
-        "venueImpact": 86.9,
-        "citationImpact": 72.4,
+        "venueImpact": 90.5,
+        "citationImpact": 73.2,
         "fwciQuality": 61.1,
         "momentumGrowth": 54.9
+      },
+      "rawCompositeScore": 72,
+      "rawPresetScores": {
+        "balanced": 72,
+        "venue_if": 76.4,
+        "cite_fwci": 69.2,
+        "yoy_surge": 65.2
+      },
+      "halfLifeMeta": {
+        "domainId": "life_agri",
+        "citedHalfLifeYears": 4.6,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.2,
+        "decayLambda": 0.1507,
+        "applied": true
       }
-    }
+    },
+    "realmId": "life-agri",
+    "convergenceTags": [
+      "synbio-longevity"
+    ],
+    "preprintServer": "biorxiv"
   },
   {
     "packId": "med-foundation-imaging",
@@ -492,6 +669,7 @@
     "yoyLatestFullPct": -18.2,
     "quadrantBadge": "breakout",
     "sparkline": [
+      51,
       90,
       86,
       107,
@@ -500,8 +678,8 @@
     ],
     "highlightTag": "医工交叉高增长",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "med_neuro",
-    "domainConfidence": 0.412,
+    "classifiedDomain": "cs_ai",
+    "domainConfidence": 0.74,
     "impactSummary": {
       "compositeScore": 64.1,
       "presetScores": {
@@ -523,8 +701,28 @@
         "citationImpact": 69.9,
         "fwciQuality": 60.5,
         "momentumGrowth": 20
+      },
+      "rawCompositeScore": 64.1,
+      "rawPresetScores": {
+        "balanced": 64.1,
+        "venue_if": 69.4,
+        "cite_fwci": 65.4,
+        "yoy_surge": 47.9
+      },
+      "halfLifeMeta": {
+        "domainId": "cs_ai",
+        "citedHalfLifeYears": 3.2,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1,
+        "decayLambda": 0.2166,
+        "applied": false
       }
-    }
+    },
+    "realmId": "cs-ai",
+    "convergenceTags": [
+      "synbio-longevity"
+    ],
+    "preprintServer": "medrxiv"
   },
   {
     "packId": "ai4science-protein",
@@ -544,6 +742,7 @@
     "yoyLatestFullPct": 30.5,
     "quadrantBadge": "emerging",
     "sparkline": [
+      28,
       26,
       44,
       53,
@@ -552,15 +751,15 @@
     ],
     "highlightTag": "AI4Science 皇冠赛道",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "life_bio",
-    "domainConfidence": 0.601,
+    "classifiedDomain": "life_agri",
+    "domainConfidence": 0.8,
     "impactSummary": {
-      "compositeScore": 72.3,
+      "compositeScore": 73.8,
       "presetScores": {
-        "balanced": 72.3,
-        "venue_if": 75.9,
-        "cite_fwci": 68.9,
-        "yoy_surge": 68.5
+        "balanced": 73.8,
+        "venue_if": 78,
+        "cite_fwci": 69.8,
+        "yoy_surge": 69.4
       },
       "meanVenueIf2Yr": 17.92,
       "meanVenueHIndex": 1161,
@@ -569,14 +768,34 @@
       "meanCitations": 1479,
       "top10PctRate": 64,
       "top1PctRate": 48,
-      "weightedPaperCount": 729,
+      "weightedPaperCount": 759,
       "components": {
-        "venueImpact": 84.8,
-        "citationImpact": 72.3,
+        "venueImpact": 88.3,
+        "citationImpact": 73.3,
         "fwciQuality": 60.1,
         "momentumGrowth": 63.8
+      },
+      "rawCompositeScore": 72.3,
+      "rawPresetScores": {
+        "balanced": 72.3,
+        "venue_if": 75.9,
+        "cite_fwci": 68.9,
+        "yoy_surge": 68.5
+      },
+      "halfLifeMeta": {
+        "domainId": "life_agri",
+        "citedHalfLifeYears": 4.6,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.2,
+        "decayLambda": 0.1507,
+        "applied": true
       }
-    }
+    },
+    "realmId": "life-agri",
+    "convergenceTags": [
+      "ai4science"
+    ],
+    "preprintServer": "biorxiv"
   },
   {
     "packId": "perovskite-solid-battery",
@@ -596,6 +815,7 @@
     "yoyLatestFullPct": -4.4,
     "quadrantBadge": "breakout",
     "sparkline": [
+      248,
       313,
       471,
       617,
@@ -604,15 +824,15 @@
     ],
     "highlightTag": "物理化学能源主线",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "phys_chem_energy",
-    "domainConfidence": 0.983,
+    "classifiedDomain": "eng_mat_energy",
+    "domainConfidence": 0.86,
     "impactSummary": {
-      "compositeScore": 66.8,
+      "compositeScore": 69.4,
       "presetScores": {
-        "balanced": 66.8,
-        "venue_if": 73.7,
-        "cite_fwci": 66.2,
-        "yoy_surge": 50
+        "balanced": 69.4,
+        "venue_if": 77.3,
+        "cite_fwci": 67.8,
+        "yoy_surge": 51.5
       },
       "meanVenueIf2Yr": 23.48,
       "meanVenueHIndex": 718,
@@ -621,14 +841,34 @@
       "meanCitations": 401,
       "top10PctRate": 60,
       "top1PctRate": 60,
-      "weightedPaperCount": 8295,
+      "weightedPaperCount": 8893,
       "components": {
-        "venueImpact": 89.3,
-        "citationImpact": 68.5,
+        "venueImpact": 95.4,
+        "citationImpact": 70.1,
         "fwciQuality": 60.9,
         "momentumGrowth": 21.6
+      },
+      "rawCompositeScore": 66.8,
+      "rawPresetScores": {
+        "balanced": 66.8,
+        "venue_if": 73.7,
+        "cite_fwci": 66.2,
+        "yoy_surge": 50
+      },
+      "halfLifeMeta": {
+        "domainId": "eng_mat_energy",
+        "citedHalfLifeYears": 6.8,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.46,
+        "decayLambda": 0.1019,
+        "applied": true
       }
-    }
+    },
+    "realmId": "eng-mat-energy",
+    "convergenceTags": [
+      "climate-carbon"
+    ],
+    "preprintServer": "chemrxiv"
   },
   {
     "packId": "quantum-error-computing",
@@ -648,6 +888,7 @@
     "yoyLatestFullPct": 182.1,
     "quadrantBadge": "breakout",
     "sparkline": [
+      393,
       465,
       553,
       785,
@@ -656,15 +897,15 @@
     ],
     "highlightTag": "全库·数理前沿",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "phys_chem_energy",
-    "domainConfidence": 0.966,
+    "classifiedDomain": "phys_earth",
+    "domainConfidence": 0.99,
     "impactSummary": {
-      "compositeScore": 75.2,
+      "compositeScore": 77.5,
       "presetScores": {
-        "balanced": 75.2,
-        "venue_if": 77.1,
-        "cite_fwci": 69.6,
-        "yoy_surge": 79.4
+        "balanced": 77.5,
+        "venue_if": 80.6,
+        "cite_fwci": 70.9,
+        "yoy_surge": 80.7
       },
       "meanVenueIf2Yr": 15.55,
       "meanVenueHIndex": 1083,
@@ -673,14 +914,34 @@
       "meanCitations": 679,
       "top10PctRate": 60,
       "top1PctRate": 60,
-      "weightedPaperCount": 20307,
+      "weightedPaperCount": 21699,
       "components": {
-        "venueImpact": 82.6,
-        "citationImpact": 70.6,
+        "venueImpact": 88.6,
+        "citationImpact": 71.6,
         "fwciQuality": 61.2,
         "momentumGrowth": 88.9
+      },
+      "rawCompositeScore": 75.2,
+      "rawPresetScores": {
+        "balanced": 75.2,
+        "venue_if": 77.1,
+        "cite_fwci": 69.6,
+        "yoy_surge": 79.4
+      },
+      "halfLifeMeta": {
+        "domainId": "phys_earth",
+        "citedHalfLifeYears": 5.8,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.35,
+        "decayLambda": 0.1195,
+        "applied": true
       }
-    }
+    },
+    "realmId": "phys-earth",
+    "convergenceTags": [
+      "quantum-matter"
+    ],
+    "preprintServer": "arxiv"
   },
   {
     "packId": "genai-econ-labor",
@@ -702,21 +963,22 @@
     "sparkline": [
       0,
       0,
+      0,
       1,
       2,
       9
     ],
     "highlightTag": "顶刊经管热议",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "econ_soc",
-    "domainConfidence": 0.724,
+    "classifiedDomain": "econ_law_soc",
+    "domainConfidence": 0.76,
     "impactSummary": {
-      "compositeScore": 81.9,
+      "compositeScore": 85.7,
       "presetScores": {
-        "balanced": 81.9,
-        "venue_if": 81.7,
-        "cite_fwci": 79.4,
-        "yoy_surge": 87.3
+        "balanced": 85.7,
+        "venue_if": 86.6,
+        "cite_fwci": 82.3,
+        "yoy_surge": 89.5
       },
       "meanVenueIf2Yr": 17.45,
       "meanVenueHIndex": 568,
@@ -725,14 +987,34 @@
       "meanCitations": 317,
       "top10PctRate": 100,
       "top1PctRate": 58.3,
-      "weightedPaperCount": 37,
+      "weightedPaperCount": 39,
       "components": {
-        "venueImpact": 81,
-        "citationImpact": 74.4,
+        "venueImpact": 88.7,
+        "citationImpact": 79,
         "fwciQuality": 81.5,
         "momentumGrowth": 96.9
+      },
+      "rawCompositeScore": 81.9,
+      "rawPresetScores": {
+        "balanced": 81.9,
+        "venue_if": 81.7,
+        "cite_fwci": 79.4,
+        "yoy_surge": 87.3
+      },
+      "halfLifeMeta": {
+        "domainId": "econ_law_soc",
+        "citedHalfLifeYears": 8.8,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.66,
+        "decayLambda": 0.0788,
+        "applied": true
       }
-    }
+    },
+    "realmId": "econ-soc-law",
+    "convergenceTags": [
+      "compsoc-governance"
+    ],
+    "preprintServer": "ssrn"
   },
   {
     "packId": "misinfo-social-behavior",
@@ -752,6 +1034,7 @@
     "yoyLatestFullPct": 30.1,
     "quadrantBadge": "breakout",
     "sparkline": [
+      4542,
       5224,
       6174,
       8011,
@@ -760,15 +1043,15 @@
     ],
     "highlightTag": "全库·社科量化",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "econ_soc",
-    "domainConfidence": 0.712,
+    "classifiedDomain": "econ_law_soc",
+    "domainConfidence": 0.99,
     "impactSummary": {
-      "compositeScore": 73.2,
+      "compositeScore": 78.3,
       "presetScores": {
-        "balanced": 73.2,
-        "venue_if": 77.1,
-        "cite_fwci": 69.3,
-        "yoy_surge": 69.5
+        "balanced": 78.3,
+        "venue_if": 84.7,
+        "cite_fwci": 72,
+        "yoy_surge": 72.4
       },
       "meanVenueIf2Yr": 21.23,
       "meanVenueHIndex": 0,
@@ -777,14 +1060,34 @@
       "meanCitations": 639,
       "top10PctRate": 60,
       "top1PctRate": 60,
-      "weightedPaperCount": 132959,
+      "weightedPaperCount": 148201,
       "components": {
-        "venueImpact": 86.5,
-        "citationImpact": 71.1,
+        "venueImpact": 100,
+        "citationImpact": 72.7,
         "fwciQuality": 61.7,
         "momentumGrowth": 64.8
+      },
+      "rawCompositeScore": 73.2,
+      "rawPresetScores": {
+        "balanced": 73.2,
+        "venue_if": 77.1,
+        "cite_fwci": 69.3,
+        "yoy_surge": 69.5
+      },
+      "halfLifeMeta": {
+        "domainId": "econ_law_soc",
+        "citedHalfLifeYears": 8.8,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.66,
+        "decayLambda": 0.0788,
+        "applied": true
       }
-    }
+    },
+    "realmId": "econ-soc-law",
+    "convergenceTags": [
+      "compsoc-governance"
+    ],
+    "preprintServer": "ssrn"
   },
   {
     "packId": "e2e-autonomous-driving",
@@ -806,6 +1109,7 @@
     "yoyLatestFullPct": 86.7,
     "quadrantBadge": "breakout",
     "sparkline": [
+      66,
       61,
       100,
       186,
@@ -814,8 +1118,8 @@
     ],
     "highlightTag": "机器人与工程焦点",
     "hasLegacyEegDeepDive": false,
-    "classifiedDomain": "robotics_eng",
-    "domainConfidence": 0.588,
+    "classifiedDomain": "cs_ai",
+    "domainConfidence": 0.72,
     "impactSummary": {
       "compositeScore": 76.9,
       "presetScores": {
@@ -837,6 +1141,890 @@
         "citationImpact": 67.3,
         "fwciQuality": 60.2,
         "momentumGrowth": 79.9
+      },
+      "rawCompositeScore": 76.9,
+      "rawPresetScores": {
+        "balanced": 76.9,
+        "venue_if": 82,
+        "cite_fwci": 69.1,
+        "yoy_surge": 77
+      },
+      "halfLifeMeta": {
+        "domainId": "cs_ai",
+        "citedHalfLifeYears": 3.2,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1,
+        "decayLambda": 0.2166,
+        "applied": false
+      }
+    },
+    "realmId": "cs-ai",
+    "convergenceTags": [
+      "physical-ai"
+    ],
+    "preprintServer": "arxiv"
+  },
+  {
+    "packId": "math-formal-verification",
+    "category": "math-systems",
+    "categoryLabel": "I · 数学与形式",
+    "realmId": "math-systems",
+    "convergenceTags": [
+      "ai4science"
+    ],
+    "preprintServer": "arxiv",
+    "poolId": "field-math-formal",
+    "poolShortName": "全库·数学与统计",
+    "title": "Lean 4 形式化验证与自动定理证明",
+    "subtitle": "交互式定理证明、神经符号推理与高维代数几何形式化边界（长半衰期 11.0y）",
+    "topicQuery": "\"formal verification\" OR \"Lean 4\" OR \"theorem proving\" OR \"proof assistant\"",
+    "excludeTerms": [],
+    "includeArxiv": true,
+    "totalHitsRecent": 6482,
+    "sharePctRecent": 0.52,
+    "cagrFullYearsPct": 187.8,
+    "yoyLatestFullPct": 3762,
+    "quadrantBadge": "breakout",
+    "sparkline": [
+      67,
+      89,
+      64,
+      69,
+      158,
+      6102
+    ],
+    "highlightTag": "长半衰期前沿 (11.0y)",
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "math_formal",
+    "domainConfidence": 0.86,
+    "impactSummary": {
+      "compositeScore": 44.1,
+      "presetScores": {
+        "balanced": 44.1,
+        "venue_if": 39.3,
+        "cite_fwci": 39.3,
+        "yoy_surge": 63.9
+      },
+      "meanVenueIf2Yr": 0.5,
+      "meanVenueHIndex": 309,
+      "medianPaperFwci": 1.86,
+      "meanPaperFwci": 10.1,
+      "meanCitations": 19,
+      "top10PctRate": 26.7,
+      "top1PctRate": 10,
+      "weightedPaperCount": 12561,
+      "components": {
+        "venueImpact": 29.8,
+        "citationImpact": 39,
+        "fwciQuality": 35.5,
+        "momentumGrowth": 100
+      },
+      "rawCompositeScore": 41.7,
+      "rawPresetScores": {
+        "balanced": 41.7,
+        "venue_if": 36.8,
+        "cite_fwci": 36.8,
+        "yoy_surge": 62.5
+      },
+      "halfLifeMeta": {
+        "domainId": "math_formal",
+        "citedHalfLifeYears": 11,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.85,
+        "decayLambda": 0.063,
+        "applied": true
+      }
+    }
+  },
+  {
+    "packId": "math-optimal-transport",
+    "category": "math-systems",
+    "categoryLabel": "I · 数学与形式",
+    "realmId": "math-systems",
+    "convergenceTags": [
+      "ai4science"
+    ],
+    "preprintServer": "arxiv",
+    "poolId": "math-stats-flagship",
+    "poolShortName": "纯数与统计顶刊",
+    "title": "随机最优传输与 Wasserstein 统计理论",
+    "subtitle": "薛定谔桥、流匹配理论基础、极小极大速率与高维测度传输",
+    "topicQuery": "\"optimal transport\" OR \"Wasserstein\" OR \"Schrodinger bridge\"",
+    "excludeTerms": [],
+    "includeArxiv": true,
+    "totalHitsRecent": 63,
+    "sharePctRecent": 2.18,
+    "cagrFullYearsPct": 18.9,
+    "yoyLatestFullPct": 12.5,
+    "quadrantBadge": "breakout",
+    "sparkline": [
+      15,
+      9,
+      6,
+      14,
+      16,
+      18
+    ],
+    "highlightTag": "数理统计基石",
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "math_formal",
+    "domainConfidence": 0.99,
+    "impactSummary": {
+      "compositeScore": 64.1,
+      "presetScores": {
+        "balanced": 64.1,
+        "venue_if": 68.3,
+        "cite_fwci": 60.6,
+        "yoy_surge": 60.3
+      },
+      "meanVenueIf2Yr": 7.41,
+      "meanVenueHIndex": 336,
+      "medianPaperFwci": 4.78,
+      "meanPaperFwci": 6.45,
+      "meanCitations": 35,
+      "top10PctRate": 72.5,
+      "top1PctRate": 27.5,
+      "weightedPaperCount": 169,
+      "components": {
+        "venueImpact": 77,
+        "citationImpact": 53.6,
+        "fwciQuality": 62.3,
+        "momentumGrowth": 54.3
+      },
+      "rawCompositeScore": 58.4,
+      "rawPresetScores": {
+        "balanced": 58.4,
+        "venue_if": 60.8,
+        "cite_fwci": 56.5,
+        "yoy_surge": 57.1
+      },
+      "halfLifeMeta": {
+        "domainId": "math_formal",
+        "citedHalfLifeYears": 11,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.85,
+        "decayLambda": 0.063,
+        "applied": true
+      }
+    }
+  },
+  {
+    "packId": "phys-altermagnetism",
+    "category": "phys-earth",
+    "categoryLabel": "III · 物理化学地球",
+    "realmId": "phys-earth",
+    "convergenceTags": [
+      "quantum-matter"
+    ],
+    "preprintServer": "arxiv",
+    "poolId": "field-phys-math",
+    "poolShortName": "全库·数理与天文",
+    "title": "交错磁性、莫尔平带与拓扑量子物态",
+    "subtitle": "零净磁化自旋劈裂、转角双层异质结与分数量子反常霍尔相变",
+    "topicQuery": "\"altermagnetism\" OR \"altermagnet\" OR \"moire superconductor\" OR \"fractional Chern\"",
+    "excludeTerms": [],
+    "includeArxiv": true,
+    "totalHitsRecent": 2373,
+    "sharePctRecent": 0.12,
+    "cagrFullYearsPct": 185,
+    "yoyLatestFullPct": 141.6,
+    "quadrantBadge": "breakout",
+    "sparkline": [
+      18,
+      22,
+      65,
+      233,
+      601,
+      1452
+    ],
+    "highlightTag": "凝聚态物理破圈",
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "phys_earth",
+    "domainConfidence": 0.99,
+    "impactSummary": {
+      "compositeScore": 69.8,
+      "presetScores": {
+        "balanced": 69.8,
+        "venue_if": 67.9,
+        "cite_fwci": 69.1,
+        "yoy_surge": 75.5
+      },
+      "meanVenueIf2Yr": 6.02,
+      "meanVenueHIndex": 573,
+      "medianPaperFwci": 23.67,
+      "meanPaperFwci": 23.51,
+      "meanCitations": 299,
+      "top10PctRate": 66.7,
+      "top1PctRate": 58.3,
+      "weightedPaperCount": 6779,
+      "components": {
+        "venueImpact": 64.1,
+        "citationImpact": 71.7,
+        "fwciQuality": 66.3,
+        "momentumGrowth": 85.9
+      },
+      "rawCompositeScore": 67.5,
+      "rawPresetScores": {
+        "balanced": 67.5,
+        "venue_if": 64.7,
+        "cite_fwci": 67.4,
+        "yoy_surge": 74.1
+      },
+      "halfLifeMeta": {
+        "domainId": "phys_earth",
+        "citedHalfLifeYears": 5.8,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.35,
+        "decayLambda": 0.1195,
+        "applied": true
+      }
+    }
+  },
+  {
+    "packId": "earth-climate-tipping",
+    "category": "phys-earth",
+    "categoryLabel": "III · 物理化学地球",
+    "realmId": "phys-earth",
+    "convergenceTags": [
+      "climate-carbon"
+    ],
+    "preprintServer": "arxiv",
+    "poolId": "earth-climate-flagship",
+    "poolShortName": "地球与气候顶刊",
+    "title": "地球气候临界点与直接大气碳捕集",
+    "subtitle": "AMOC 经向翻转环流预警、极端复合热浪、冰盖反馈与亿吨级固碳除去",
+    "topicQuery": "\"tipping point\" OR \"extreme heat\" OR \"AMOC\" OR \"direct air capture\"",
+    "excludeTerms": [],
+    "includeArxiv": true,
+    "totalHitsRecent": 343,
+    "sharePctRecent": 1.6,
+    "cagrFullYearsPct": 12.1,
+    "yoyLatestFullPct": -1.2,
+    "quadrantBadge": "breakout",
+    "sparkline": [
+      46,
+      52,
+      61,
+      65,
+      83,
+      82
+    ],
+    "highlightTag": "行星尺度风险观测",
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "phys_earth",
+    "domainConfidence": 0.79,
+    "impactSummary": {
+      "compositeScore": 52.1,
+      "presetScores": {
+        "balanced": 52.1,
+        "venue_if": 57.9,
+        "cite_fwci": 50.6,
+        "yoy_surge": 40.1
+      },
+      "meanVenueIf2Yr": 7.63,
+      "meanVenueHIndex": 389,
+      "medianPaperFwci": 4.33,
+      "meanPaperFwci": 5.26,
+      "meanCitations": 58,
+      "top10PctRate": 58.3,
+      "top1PctRate": 23.3,
+      "weightedPaperCount": 797,
+      "components": {
+        "venueImpact": 70.7,
+        "citationImpact": 48.8,
+        "fwciQuality": 48.8,
+        "momentumGrowth": 19.7
+      },
+      "rawCompositeScore": 49.6,
+      "rawPresetScores": {
+        "balanced": 49.6,
+        "venue_if": 54.5,
+        "cite_fwci": 48.9,
+        "yoy_surge": 38.6
+      },
+      "halfLifeMeta": {
+        "domainId": "phys_earth",
+        "citedHalfLifeYears": 5.8,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.35,
+        "decayLambda": 0.1195,
+        "applied": true
+      }
+    }
+  },
+  {
+    "packId": "eng-chiplet-3dic",
+    "category": "eng-mat-energy",
+    "categoryLabel": "IV · 工程材料能源",
+    "realmId": "eng-mat-energy",
+    "convergenceTags": [
+      "physical-ai"
+    ],
+    "preprintServer": "arxiv",
+    "poolId": "eng-mfg-ic-flagship",
+    "poolShortName": "芯片/制造/光子顶刊",
+    "title": "先进芯粒集成与 CFET 半导体器件",
+    "subtitle": "UCIe 芯粒高速互连、混合铜键合封装、背面供电与纳米片 CFET 架构",
+    "topicQuery": "\"chiplet\" OR \"heterogeneous integration\" OR \"3D IC\" OR \"CFET\"",
+    "excludeTerms": [],
+    "includeArxiv": true,
+    "totalHitsRecent": 120,
+    "sharePctRecent": 0.43,
+    "cagrFullYearsPct": 28.5,
+    "yoyLatestFullPct": -30.2,
+    "quadrantBadge": "breakout",
+    "sparkline": [
+      7,
+      11,
+      19,
+      17,
+      43,
+      30
+    ],
+    "highlightTag": "后摩尔时代封装",
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "eng_mat_energy",
+    "domainConfidence": 0.99,
+    "impactSummary": {
+      "compositeScore": 44.9,
+      "presetScores": {
+        "balanced": 44.9,
+        "venue_if": 51.2,
+        "cite_fwci": 40.7,
+        "yoy_surge": 35.9
+      },
+      "meanVenueIf2Yr": 5.91,
+      "meanVenueHIndex": 306,
+      "medianPaperFwci": 1.38,
+      "meanPaperFwci": 2.23,
+      "meanCitations": 24,
+      "top10PctRate": 30,
+      "top1PctRate": 1.7,
+      "weightedPaperCount": 257,
+      "components": {
+        "venueImpact": 65.8,
+        "citationImpact": 40.3,
+        "fwciQuality": 33.9,
+        "momentumGrowth": 22.1
+      },
+      "rawCompositeScore": 41.8,
+      "rawPresetScores": {
+        "balanced": 41.8,
+        "venue_if": 47,
+        "cite_fwci": 38.5,
+        "yoy_surge": 34.1
+      },
+      "halfLifeMeta": {
+        "domainId": "eng_mat_energy",
+        "citedHalfLifeYears": 6.8,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.46,
+        "decayLambda": 0.1019,
+        "applied": true
+      }
+    }
+  },
+  {
+    "packId": "life-gene-editing",
+    "category": "life-agri",
+    "categoryLabel": "V · 生命农林生态",
+    "realmId": "life-agri",
+    "convergenceTags": [
+      "synbio-longevity"
+    ],
+    "preprintServer": "biorxiv",
+    "poolId": "cns-flagship",
+    "poolShortName": "CNS 综合顶刊",
+    "title": "CRISPR 精准先导编辑与表观遗传调控",
+    "subtitle": "可编程桥连重组酶、无痕大片段基因插入与体内 LNP 精准递送",
+    "topicQuery": "\"CRISPR\" OR \"prime editing\" OR \"base editing\" OR \"epigenome editing\"",
+    "excludeTerms": [],
+    "includeArxiv": true,
+    "totalHitsRecent": 2097,
+    "sharePctRecent": 1.71,
+    "cagrFullYearsPct": 4.9,
+    "yoyLatestFullPct": -5.5,
+    "quadrantBadge": "mainstream",
+    "sparkline": [
+      337,
+      380,
+      356,
+      414,
+      487,
+      460
+    ],
+    "highlightTag": "可编程生命工程",
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "life_agri",
+    "domainConfidence": 0.89,
+    "impactSummary": {
+      "compositeScore": 66,
+      "presetScores": {
+        "balanced": 66,
+        "venue_if": 73.4,
+        "cite_fwci": 65.1,
+        "yoy_surge": 48.6
+      },
+      "meanVenueIf2Yr": 19.79,
+      "meanVenueHIndex": 1075,
+      "medianPaperFwci": 14.97,
+      "meanPaperFwci": 17.25,
+      "meanCitations": 267,
+      "top10PctRate": 61.7,
+      "top1PctRate": 58.3,
+      "weightedPaperCount": 6039,
+      "components": {
+        "venueImpact": 90.1,
+        "citationImpact": 66.4,
+        "fwciQuality": 60.1,
+        "momentumGrowth": 19.1
+      },
+      "rawCompositeScore": 64.5,
+      "rawPresetScores": {
+        "balanced": 64.5,
+        "venue_if": 71.4,
+        "cite_fwci": 64,
+        "yoy_surge": 47.7
+      },
+      "halfLifeMeta": {
+        "domainId": "life_agri",
+        "citedHalfLifeYears": 4.6,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.2,
+        "decayLambda": 0.1507,
+        "applied": true
+      }
+    }
+  },
+  {
+    "packId": "agri-crop-resilience",
+    "category": "life-agri",
+    "categoryLabel": "V · 生命农林生态",
+    "realmId": "life-agri",
+    "convergenceTags": [
+      "climate-carbon"
+    ],
+    "preprintServer": "biorxiv",
+    "poolId": "agri-eco-flagship",
+    "poolShortName": "农林与生态顶刊",
+    "title": "耐旱韧性作物育种与土壤微生态",
+    "subtitle": "泛基因组抗逆性状设计、生物固氮共生与再生农业土壤碳微生态",
+    "topicQuery": "\"drought tolerance\" OR \"crop resilience\" OR \"soil microbiome\"",
+    "excludeTerms": [],
+    "includeArxiv": true,
+    "totalHitsRecent": 297,
+    "sharePctRecent": 1.81,
+    "cagrFullYearsPct": -1.3,
+    "yoyLatestFullPct": -25,
+    "quadrantBadge": "mainstream",
+    "sparkline": [
+      47,
+      60,
+      49,
+      55,
+      76,
+      57
+    ],
+    "highlightTag": "全球粮食韧性底座",
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "life_agri",
+    "domainConfidence": 0.99,
+    "impactSummary": {
+      "compositeScore": 57.5,
+      "presetScores": {
+        "balanced": 57.5,
+        "venue_if": 63.7,
+        "cite_fwci": 56.8,
+        "yoy_surge": 43.2
+      },
+      "meanVenueIf2Yr": 11.14,
+      "meanVenueHIndex": 421,
+      "medianPaperFwci": 5.67,
+      "meanPaperFwci": 8.34,
+      "meanCitations": 85,
+      "top10PctRate": 63.3,
+      "top1PctRate": 36.7,
+      "weightedPaperCount": 742,
+      "components": {
+        "venueImpact": 77.1,
+        "citationImpact": 54.2,
+        "fwciQuality": 56.6,
+        "momentumGrowth": 18.6
+      },
+      "rawCompositeScore": 55.9,
+      "rawPresetScores": {
+        "balanced": 55.9,
+        "venue_if": 61.5,
+        "cite_fwci": 55.7,
+        "yoy_surge": 42.3
+      },
+      "halfLifeMeta": {
+        "domainId": "life_agri",
+        "citedHalfLifeYears": 4.6,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.2,
+        "decayLambda": 0.1507,
+        "applied": true
+      }
+    }
+  },
+  {
+    "packId": "med-cell-therapy",
+    "category": "med-neuro",
+    "categoryLabel": "VI · 医药与神经",
+    "realmId": "med-neuro",
+    "convergenceTags": [
+      "synbio-longevity"
+    ],
+    "preprintServer": "medrxiv",
+    "poolId": "biomed-neuro",
+    "poolShortName": "医学与脑科学顶刊",
+    "title": "CAR-T 细胞免疫疗法、ADC 与肿瘤疫苗",
+    "subtitle": "体内原位 CAR 工程对抗自免疾病、新一代抗体偶联药物与个体化 mRNA",
+    "topicQuery": "\"CAR-T\" OR \"antibody-drug conjugate\" OR \"mRNA cancer vaccine\"",
+    "excludeTerms": [],
+    "includeArxiv": true,
+    "totalHitsRecent": 324,
+    "sharePctRecent": 0.78,
+    "cagrFullYearsPct": 16.3,
+    "yoyLatestFullPct": 24.6,
+    "quadrantBadge": "breakout",
+    "sparkline": [
+      32,
+      47,
+      48,
+      74,
+      69,
+      86
+    ],
+    "highlightTag": "临床肿瘤与免疫前沿",
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "med_neuro",
+    "domainConfidence": 0.99,
+    "impactSummary": {
+      "compositeScore": 76.9,
+      "presetScores": {
+        "balanced": 76.9,
+        "venue_if": 82.6,
+        "cite_fwci": 72.3,
+        "yoy_surge": 70.4
+      },
+      "meanVenueIf2Yr": 26.68,
+      "meanVenueHIndex": 1079,
+      "medianPaperFwci": 25.12,
+      "meanPaperFwci": 31.65,
+      "meanCitations": 323,
+      "top10PctRate": 68.3,
+      "top1PctRate": 61.7,
+      "weightedPaperCount": 983,
+      "components": {
+        "venueImpact": 95.5,
+        "citationImpact": 69.5,
+        "fwciQuality": 67.9,
+        "momentumGrowth": 60.6
+      },
+      "rawCompositeScore": 75.7,
+      "rawPresetScores": {
+        "balanced": 75.7,
+        "venue_if": 81.1,
+        "cite_fwci": 71.5,
+        "yoy_surge": 69.7
+      },
+      "halfLifeMeta": {
+        "domainId": "med_neuro",
+        "citedHalfLifeYears": 4.4,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.17,
+        "decayLambda": 0.1575,
+        "applied": true
+      }
+    }
+  },
+  {
+    "packId": "law-ai-governance",
+    "category": "econ-soc-law",
+    "categoryLabel": "VII · 经济法政社管",
+    "realmId": "econ-soc-law",
+    "convergenceTags": [
+      "compsoc-governance"
+    ],
+    "preprintServer": "ssrn",
+    "poolId": "law-policy-flagship",
+    "poolShortName": "法政与治理顶刊",
+    "title": "人工智能监管、算法问责与平台反垄断",
+    "subtitle": "EU AI Act 算力阈值治理、训练数据版权合理使用诉讼与开源模型责任界定（8.8y）",
+    "topicQuery": "\"artificial intelligence\" OR \"algorithmic accountability\" OR \"antitrust\" OR \"AI regulation\"",
+    "excludeTerms": [],
+    "includeArxiv": true,
+    "totalHitsRecent": 118,
+    "sharePctRecent": 2.37,
+    "cagrFullYearsPct": 29.2,
+    "yoyLatestFullPct": 44.4,
+    "quadrantBadge": "mainstream",
+    "sparkline": [
+      11,
+      14,
+      22,
+      16,
+      27,
+      39
+    ],
+    "highlightTag": "长半衰期法政治理 (8.8y)",
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "econ_law_soc",
+    "domainConfidence": 0.91,
+    "impactSummary": {
+      "compositeScore": 74.2,
+      "presetScores": {
+        "balanced": 74.2,
+        "venue_if": 77.2,
+        "cite_fwci": 71.8,
+        "yoy_surge": 71.7
+      },
+      "meanVenueIf2Yr": 10.53,
+      "meanVenueHIndex": 482,
+      "medianPaperFwci": 11.08,
+      "meanPaperFwci": 30.59,
+      "meanCitations": 120,
+      "top10PctRate": 80,
+      "top1PctRate": 56.7,
+      "weightedPaperCount": 352,
+      "components": {
+        "venueImpact": 83.2,
+        "citationImpact": 65.5,
+        "fwciQuality": 74.5,
+        "momentumGrowth": 67.3
+      },
+      "rawCompositeScore": 69.5,
+      "rawPresetScores": {
+        "balanced": 69.5,
+        "venue_if": 71,
+        "cite_fwci": 68.5,
+        "yoy_surge": 68.9
+      },
+      "halfLifeMeta": {
+        "domainId": "econ_law_soc",
+        "citedHalfLifeYears": 8.8,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.66,
+        "decayLambda": 0.0788,
+        "applied": true
+      }
+    }
+  },
+  {
+    "packId": "econ-causal-policy",
+    "category": "econ-soc-law",
+    "categoryLabel": "VII · 经济法政社管",
+    "realmId": "econ-soc-law",
+    "convergenceTags": [
+      "compsoc-governance"
+    ],
+    "preprintServer": "ssrn",
+    "poolId": "econ-mgmt-soc",
+    "poolShortName": "经管与社科顶刊",
+    "title": "现代双重差分与机器学习因果推断",
+    "subtitle": "交错处理异质性估计量、合成双重差分 (SDID) 与双机器学习政策评估",
+    "topicQuery": "\"difference-in-differences\" OR \"synthetic control\" OR \"causal inference\"",
+    "excludeTerms": [],
+    "includeArxiv": true,
+    "totalHitsRecent": 163,
+    "sharePctRecent": 2.25,
+    "cagrFullYearsPct": 13.2,
+    "yoyLatestFullPct": 70.4,
+    "quadrantBadge": "breakout",
+    "sparkline": [
+      17,
+      28,
+      34,
+      28,
+      27,
+      46
+    ],
+    "highlightTag": "计量经济学新标准",
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "econ_law_soc",
+    "domainConfidence": 0.91,
+    "impactSummary": {
+      "compositeScore": 72.5,
+      "presetScores": {
+        "balanced": 72.5,
+        "venue_if": 77.1,
+        "cite_fwci": 66.9,
+        "yoy_surge": 71.4
+      },
+      "meanVenueIf2Yr": 13.55,
+      "meanVenueHIndex": 513,
+      "medianPaperFwci": 7.59,
+      "meanPaperFwci": 13.89,
+      "meanCitations": 89,
+      "top10PctRate": 74.6,
+      "top1PctRate": 45.8,
+      "weightedPaperCount": 471,
+      "components": {
+        "venueImpact": 87,
+        "citationImpact": 59.9,
+        "fwciQuality": 66,
+        "momentumGrowth": 70.6
+      },
+      "rawCompositeScore": 68,
+      "rawPresetScores": {
+        "balanced": 68,
+        "venue_if": 71,
+        "cite_fwci": 63.7,
+        "yoy_surge": 68.7
+      },
+      "halfLifeMeta": {
+        "domainId": "econ_law_soc",
+        "citedHalfLifeYears": 8.8,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 1.66,
+        "decayLambda": 0.0788,
+        "applied": true
+      }
+    }
+  },
+  {
+    "packId": "hum-digital-heritage",
+    "category": "humanities-arts",
+    "categoryLabel": "VIII · 文史哲艺术",
+    "realmId": "humanities-arts",
+    "convergenceTags": [
+      "compsoc-governance"
+    ],
+    "preprintServer": "ssrn",
+    "poolId": "humanities-arts-flagship",
+    "poolShortName": "文史哲与艺术顶刊",
+    "title": "数字人文计算、文本远读与文化遗产",
+    "subtitle": "跨世纪文学计量风格学、古籍多模态识别抢救与计算文化演化分析（13.5y）",
+    "topicQuery": "\"digital humanities\" OR \"cultural heritage\" OR \"computational\" OR \"archive\"",
+    "excludeTerms": [],
+    "includeArxiv": true,
+    "totalHitsRecent": 486,
+    "sharePctRecent": 7.27,
+    "cagrFullYearsPct": 5.4,
+    "yoyLatestFullPct": 32.7,
+    "quadrantBadge": "breakout",
+    "sparkline": [
+      101,
+      112,
+      62,
+      70,
+      104,
+      138
+    ],
+    "highlightTag": "长半衰期人文基石 (13.5y)",
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "humanities_arts",
+    "domainConfidence": 0.9,
+    "impactSummary": {
+      "compositeScore": 48.2,
+      "presetScores": {
+        "balanced": 48.2,
+        "venue_if": 46.8,
+        "cite_fwci": 47.7,
+        "yoy_surge": 53.5
+      },
+      "meanVenueIf2Yr": 1.37,
+      "meanVenueHIndex": 113,
+      "medianPaperFwci": 7.58,
+      "meanPaperFwci": 21.4,
+      "meanCitations": 26,
+      "top10PctRate": 55,
+      "top1PctRate": 48.3,
+      "weightedPaperCount": 1028,
+      "components": {
+        "venueImpact": 42.9,
+        "citationImpact": 42,
+        "fwciQuality": 53.4,
+        "momentumGrowth": 62
+      },
+      "rawCompositeScore": 43.7,
+      "rawPresetScores": {
+        "balanced": 43.7,
+        "venue_if": 41,
+        "cite_fwci": 44.3,
+        "yoy_surge": 50.9
+      },
+      "halfLifeMeta": {
+        "domainId": "humanities_arts",
+        "citedHalfLifeYears": 13.5,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 2.05,
+        "decayLambda": 0.0513,
+        "applied": true
+      }
+    }
+  },
+  {
+    "packId": "hum-archaeogenetics",
+    "category": "humanities-arts",
+    "categoryLabel": "VIII · 文史哲艺术",
+    "realmId": "humanities-arts",
+    "convergenceTags": [
+      "compsoc-governance"
+    ],
+    "preprintServer": "biorxiv",
+    "poolId": "field-humanities-arts",
+    "poolShortName": "全库·人文与艺术",
+    "title": "古基因组考古与全球环境史料重构",
+    "subtitle": "古 DNA 人类迁徙图谱与古代气候变迁文献档案的跨界实证整合",
+    "topicQuery": "\"ancient DNA\" OR \"archaeogenetics\" OR \"environmental history\" OR \"archaeology\"",
+    "excludeTerms": [],
+    "includeArxiv": true,
+    "totalHitsRecent": 44603,
+    "sharePctRecent": 2.46,
+    "cagrFullYearsPct": 10.7,
+    "yoyLatestFullPct": 14.3,
+    "quadrantBadge": "breakout",
+    "sparkline": [
+      12185,
+      7533,
+      7913,
+      7985,
+      9878,
+      11294
+    ],
+    "highlightTag": "史学与生科跨界融合",
+    "hasLegacyEegDeepDive": false,
+    "classifiedDomain": "humanities_arts",
+    "domainConfidence": 0.85,
+    "impactSummary": {
+      "compositeScore": 44.5,
+      "presetScores": {
+        "balanced": 44.5,
+        "venue_if": 40.3,
+        "cite_fwci": 48.5,
+        "yoy_surge": 47.9
+      },
+      "meanVenueIf2Yr": 0.43,
+      "meanVenueHIndex": 377,
+      "medianPaperFwci": 4.82,
+      "meanPaperFwci": 35.23,
+      "meanCitations": 64,
+      "top10PctRate": 50,
+      "top1PctRate": 43.3,
+      "weightedPaperCount": 97562,
+      "components": {
+        "venueImpact": 31.1,
+        "citationImpact": 52.2,
+        "fwciQuality": 50.7,
+        "momentumGrowth": 52.7
+      },
+      "rawCompositeScore": 41.7,
+      "rawPresetScores": {
+        "balanced": 41.7,
+        "venue_if": 37.1,
+        "cite_fwci": 45.7,
+        "yoy_surge": 46.2
+      },
+      "halfLifeMeta": {
+        "domainId": "humanities_arts",
+        "citedHalfLifeYears": 13.5,
+        "baselineHalfLifeYears": 3.2,
+        "calibrationMultiplier": 2.05,
+        "decayLambda": 0.0513,
+        "applied": true
       }
     }
   }
