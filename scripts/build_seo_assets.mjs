@@ -85,7 +85,7 @@ const POOL_EN_MAP = catalogMod.POOL_EN_MAP;
 
 const REALM_SEO_OVERRIDES = {
   "math-systems": {
-    seoTitleZh: "I · 数学与形式系统顶刊趋势 — 纯粹数学 / 概率统计 / Lean 4 | TopicWind · 知风",
+    seoTitleZh: "I · 数学与形式系统顶刊趋势 (纯数/统计/Lean 4) | TopicWind · 知风",
     seoTitleEn: "I · Math & Formal Systems Research Trends | TopicWind",
     descZh:
       "追踪 Annals of Mathematics、Inventiones、JAMS、Acta Mathematica 与概率统计 SIAM 顶刊动态，联动 arXiv 前哨预警与 11 年引用半衰期公平校准。",
@@ -123,8 +123,8 @@ const REALM_SEO_OVERRIDES = {
     ],
   },
   "cs-ai": {
-    seoTitleZh: "II · 计算机与 AI 顶会趋势 (CCF-A / NeurIPS / ICLR / CVPR / OSDI) | TopicWind · 知风",
-    seoTitleEn: "II · Computing & AI Trends (CCF-A, NeurIPS, ICLR, CVPR) | TopicWind",
+    seoTitleZh: "II · 计算机与 AI 顶会趋势 (CCF-A/NeurIPS) | TopicWind · 知风",
+    seoTitleEn: "II · Computing & AI Trends (CCF-A/NeurIPS) | TopicWind",
     descZh:
       "实时测算 CCF-A 95 刊会与 AI 核心顶会（NeurIPS/ICLR/ICML/CVPR/ACL/OSDI）真实版面份额，捕捉推理模型、AI 智能体、vLLM 系统与 arXiv 剪刀差。",
     descEn:
@@ -164,8 +164,8 @@ const REALM_SEO_OVERRIDES = {
     ],
   },
   "phys-earth": {
-    seoTitleZh: "III · 物理、化学与地球气候顶刊趋势 (PRL / JACS / Nature Climate Change) | TopicWind · 知风",
-    seoTitleEn: "III · Physics, Chemistry & Earth Trends (PRL, JACS, Nat Geosci) | TopicWind",
+    seoTitleZh: "III · 物理化学与地球气候顶刊趋势 (PRL/JACS) | TopicWind · 知风",
+    seoTitleEn: "III · Physics, Chem & Earth Trends (PRL/JACS) | TopicWind",
     descZh:
       "覆盖物理学、分子化学与地球气候 72 本旗舰顶刊（PRL、JACS、Angewandte、Nature Geoscience、GRL），追踪交错磁性、电催化与气候临界点（arXiv + ChemRxiv）。",
     descEn:
@@ -201,8 +201,8 @@ const REALM_SEO_OVERRIDES = {
     ],
   },
   "eng-mat-energy": {
-    seoTitleZh: "IV · 工程、半导体、材料与新能源顶刊趋势 (IEDM / Joule / Adv Mater) | TopicWind · 知风",
-    seoTitleEn: "IV · Engineering, Semiconductors, Materials & Energy Trends | TopicWind",
+    seoTitleZh: "IV · 工程半导体与新能源顶刊趋势 (JSSC/Joule) | TopicWind · 知风",
+    seoTitleEn: "IV · Eng, Semiconductors & Energy Trends | TopicWind",
     descZh:
       "汇聚微电子芯片、具身机器人、先进材料与清洁能源 68 本旗舰顶刊（Nat Electron、JSSC、Science Robotics、Adv Mater、Joule），洞察芯粒 CFET 与固态电池走势。",
     descEn:
@@ -239,8 +239,8 @@ const REALM_SEO_OVERRIDES = {
     ],
   },
   "life-agri": {
-    seoTitleZh: "V · 生命、农林与生态顶刊趋势 (CNS / Nature Biotechnology / Plant Cell) | TopicWind · 知风",
-    seoTitleEn: "V · Life Sciences, Agriculture & Ecology Trends (bioRxiv) | TopicWind",
+    seoTitleZh: "V · 生命农林与生态顶刊趋势 (CNS/bioRxiv) | TopicWind · 知风",
+    seoTitleEn: "V · Life Sciences & Agri Trends (bioRxiv) | TopicWind",
     descZh:
       "聚合 CNS 综合顶刊与 58 本生命农林生态旗舰刊（Nat Biotech、Nat Genet、Nat Plants、Nat Food），直连 bioRxiv 前哨追踪 CRISPR 基因编辑、蛋白质设计与耐旱育种。",
     descEn:
@@ -275,8 +275,8 @@ const REALM_SEO_OVERRIDES = {
     ],
   },
   "med-neuro": {
-    seoTitleZh: "VI · 医药、临床试验与脑科学顶刊趋势 (NEJM / Lancet / JAMA / Neuron) | TopicWind · 知风",
-    seoTitleEn: "VI · Medicine, Clinical Trials & Neuroscience Trends (medRxiv) | TopicWind",
+    seoTitleZh: "VI · 医药临床与脑科学顶刊趋势 (NEJM/Neuron) | TopicWind · 知风",
+    seoTitleEn: "VI · Medicine & Neuroscience Trends (medRxiv) | TopicWind",
     descZh:
       "追踪 68 本医学临床、肿瘤免疫与神经科学旗舰刊（NEJM、Lancet、JAMA、Nat Med、Neuron），结合 medRxiv/bioRxiv 前哨分析 GLP-1、CAR-T 细胞疗法与高通量脑机接口。",
     descEn:
@@ -313,8 +313,8 @@ const REALM_SEO_OVERRIDES = {
     ],
   },
   "econ-soc-law": {
-    seoTitleZh: "VII · 经济、社科、法政与商管顶刊趋势 (AER / UTD24 / 哈佛法学评论) | TopicWind · 知风",
-    seoTitleEn: "VII · Economics, Business (UTD24), Law & Social Trends (SSRN) | TopicWind",
+    seoTitleZh: "VII · 经济法政与商管顶刊趋势 (AER/UTD24) | TopicWind · 知风",
+    seoTitleEn: "VII · Econ, Business (UTD24) & Law Trends | TopicWind",
     descZh:
       "覆盖 Econ Top5、Finance Top3、UTD24 商管与美欧顶刊法学评论（AER、QJE、Mgmt Sci、MISQ、HLR、APSR），引入 SSRN 工作论文与 8.8 年引用半衰期校准。",
     descEn:
@@ -352,8 +352,8 @@ const REALM_SEO_OVERRIDES = {
     ],
   },
   "humanities-arts": {
-    seoTitleZh: "VIII · 人文、历史、哲学与艺术设计顶刊趋势 (AHCI / PMLA / 古基因组) | TopicWind · 知风",
-    seoTitleEn: "VIII · Humanities, Philosophy, History & Arts Trends (AHCI) | TopicWind",
+    seoTitleZh: "VIII · 人文历史与哲学顶刊趋势 (AHCI/数字人文) | TopicWind · 知风",
+    seoTitleEn: "VIII · Humanities, History & Arts Trends (AHCI) | TopicWind",
     descZh:
       "涵盖哲学、历史考古、文学语言学与数字人文 54 本 AHCI 权威期刊（Philos Rev、Mind、AHR、PMLA、DSH），基于 13.5 年长半衰期校正公平测度人文研究浪潮。",
     descEn:
@@ -388,8 +388,8 @@ const REALM_SEO_OVERRIDES = {
     ],
   },
   convergence: {
-    seoTitleZh: "IX · 跨界收敛标签矩阵 — AI4Science / 脑机 / 气候能源 / 具身 / 数字治理 | TopicWind · 知风",
-    seoTitleEn: "IX · Cross-Realm Convergence Matrix (AI4Science, BCI, Quantum, Climate) | TopicWind",
+    seoTitleZh: "IX · 跨界收敛矩阵 (AI4Science/脑机/气候) | TopicWind · 知风",
+    seoTitleEn: "IX · Cross-Realm Convergence Matrix Trends | TopicWind",
     descZh:
       "跳出单一学科墙垣，聚焦 AI4Science、脑机接口、量子纠错、气候碳中和、合成生物长寿、具身智能与算法治理七大跨学科收敛前沿矩阵。",
     descEn:

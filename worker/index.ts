@@ -143,6 +143,11 @@ function applyEdgeSeoHtmlRewriter(response: Response, seo: ResolvedSeoMeta): Res
       element(el) {
         el.setInnerContent(seo.jsonLdSafe, { html: true });
       },
+    })
+    .on("div#root", {
+      element(el) {
+        el.setInnerContent(seo.ssrBodyHtml, { html: true });
+      },
     });
 
   return rewriter.transform(response);
