@@ -930,8 +930,8 @@ export function TopicGalleryView({
               </div>
               <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
                 {isEn
-                  ? `Hierarchy: Global Corpus ⊃ 8 MECE Realm Corpora ⊃ Realm Flagship Catalogs (${totalFlagshipVenues} venues) ⊃ Subfield Pools. Click any level to set as search denominator.`
-                  : `集合包含树：全球总库 ⊃ 八大总域全库（26个一级学科互斥全覆盖） ⊃ 域旗舰顶刊全集（${totalFlagshipVenues} 刊） ⊃ 细分方向顶刊池。`}
+                  ? `Hierarchy: Global Corpus ⊃ 8 MECE Realms ⊃ Realm Flagship Catalogs (${totalFlagshipVenues} venues) ⊃ Subfield Pools. Click any level to set as search denominator.`
+                  : `集合包含树：全球全学科总库 ⊃ 八大知识总域（26个一级学科互斥全覆盖） ⊃ 域旗舰顶刊全集（${totalFlagshipVenues} 刊） ⊃ 细分方向顶刊池。`}
               </p>
             </div>
 
@@ -1184,7 +1184,7 @@ export function TopicGalleryView({
                             onClick={() => onSelectPoolPreset(globalPool.id)}
                             className="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-xs font-semibold text-teal-700 transition hover:border-teal-500 hover:bg-teal-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-teal-300 cursor-pointer"
                           >
-                            {isEn ? "Use Corpus →" : "设为全库底座 →"}
+                            {isEn ? "Use Realm →" : "设为总域底座 →"}
                           </button>
                         </div>
                       </div>

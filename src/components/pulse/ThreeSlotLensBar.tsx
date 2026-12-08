@@ -158,7 +158,7 @@ export function ThreeSlotLensBar({
 
     const groupName = isEn
       ? "Global Root ⊃ 8 Realms ⊃ Flagships ⊃ Subfields"
-      : "全学科总库 ⊃ 八大总域全库 ⊃ 域顶刊全集 ⊃ 细分顶刊";
+      : "全球全学科总库 ⊃ 八大知识总域 ⊃ 域顶刊全集 ⊃ 细分顶刊";
 
     return visibleTreePools.map((raw) => {
       const p = localizePool(raw, lang);

@@ -34,8 +34,8 @@ export const POOL_EN_MAP: Record<
 
   // Realm I: Math & Formal Systems
   "field-math-formal": {
-    shortName: "I · Global: Math & Formal Systems",
-    name: "I · OpenAlex Global Corpus: Mathematics, Statistics & Decision Sciences (Fields 26, 18)",
+    shortName: "I · Math & Formal Systems",
+    name: "I · OpenAlex Corpus: Mathematics, Statistics & Decision Sciences (Fields 26, 18)",
     disciplineTag: "Math & Stats (F26,18)",
     description:
       "Mutually exclusive OpenAlex corpus covering Mathematics (26) and Decision Sciences (18) worldwide.",
@@ -71,11 +71,11 @@ export const POOL_EN_MAP: Record<
 
   // Realm II: Computing & Intelligence
   "field-cs-eng": {
-    shortName: "II · Global: Computing & Intelligence",
-    name: "II · OpenAlex Global Corpus: Computer Science (Field 17)",
+    shortName: "II · Computing & Intelligence",
+    name: "II · OpenAlex Corpus: Computer Science (Field 17)",
     disciplineTag: "Computer Science (F17)",
     description:
-      "Dedicated OpenAlex Computer Science (17) global baseline isolated cleanly from traditional engineering (22).",
+      "Dedicated OpenAlex Computer Science (17) baseline isolated cleanly from traditional engineering (22).",
   },
   "ccf-a": {
     shortName: "CS Flagships (CCF-A Full 95)",
@@ -122,8 +122,8 @@ export const POOL_EN_MAP: Record<
 
   // Realm III: Physical, Chemical & Earth Sciences
   "field-phys-earth": {
-    shortName: "III · Global: Phys, Chem & Earth",
-    name: "III · OpenAlex Global Corpus: Physics, Chemistry & Earth Sciences (Fields 31, 16, 19)",
+    shortName: "III · Phys, Chem & Earth",
+    name: "III · OpenAlex Corpus: Physics, Chemistry & Earth Sciences (Fields 31, 16, 19)",
     disciplineTag: "Phys / Chem / Earth",
     description:
       "Mutually exclusive basic natural sciences corpus combining Physics & Astronomy (31), Chemistry (16), and Earth & Planetary Sciences (19).",
@@ -159,8 +159,8 @@ export const POOL_EN_MAP: Record<
 
   // Realm IV: Engineering, Materials & Energy Systems
   "field-eng-traditional": {
-    shortName: "IV · Global: Eng, Mat & Energy",
-    name: "IV · OpenAlex Global Corpus: Engineering, Materials, Energy & ChemEng (Fields 22, 25, 21, 15)",
+    shortName: "IV · Eng, Materials & Energy",
+    name: "IV · OpenAlex Corpus: Engineering, Materials, Energy & ChemEng (Fields 22, 25, 21, 15)",
     disciplineTag: "Eng / Mat / Energy",
     description:
       "Mutually exclusive engineering & industrial corpus spanning Engineering (22), Materials (25), Energy (21), and Chemical Engineering (15).",
@@ -203,8 +203,8 @@ export const POOL_EN_MAP: Record<
 
   // Realm V: Life Sciences, Agriculture & Ecology
   "field-agri-ecology": {
-    shortName: "V · Global: Life, Agri & Ecology",
-    name: "V · OpenAlex Global Corpus: Life Sciences, Agriculture & Ecology (Fields 13, 11, 23, 24, 34)",
+    shortName: "V · Life, Agri & Ecology",
+    name: "V · OpenAlex Corpus: Life Sciences, Agriculture & Ecology (Fields 13, 11, 23, 24, 34)",
     disciplineTag: "Life / Agri / Eco",
     description:
       "Mutually exclusive non-clinical biological corpus spanning Mol Biol (13), Agriculture (11), Ecology/Env (23), Microbiology (24), and Vet (34).",
@@ -240,8 +240,8 @@ export const POOL_EN_MAP: Record<
 
   // Realm VI: Medicine, Clinical Health & Neuroscience
   "field-med-life": {
-    shortName: "VI · Global: Medicine & Neuro",
-    name: "VI · OpenAlex Global Corpus: Medicine, Pharma & Brain Sciences (Fields 27, 30, 28, 32, 29, 35, 36)",
+    shortName: "VI · Medicine & Brain",
+    name: "VI · OpenAlex Corpus: Medicine, Pharma & Brain Sciences (Fields 27, 30, 28, 32, 29, 35, 36)",
     disciplineTag: "Med / Pharma / Brain",
     description:
       "Mutually exclusive clinical & brain sciences corpus spanning Medicine (27), Pharma (30), Neuro (28), Psychology (32), Nursing/Health (29,35,36).",
@@ -284,8 +284,8 @@ export const POOL_EN_MAP: Record<
 
   // Realm VII: Economics, Management, Law & Social Sciences
   "field-econ-soc-hum": {
-    shortName: "VII · Global: Econ, Law & Social",
-    name: "VII · OpenAlex Global Corpus: Economics, Management, Law & Social Sciences (Fields 20, 14, 33)",
+    shortName: "VII · Econ, Law & Social",
+    name: "VII · OpenAlex Corpus: Economics, Management, Law & Social Sciences (Fields 20, 14, 33)",
     disciplineTag: "Econ / Law / Social",
     description:
       "Mutually exclusive social & economic corpus covering Economics (20), Business/Mgmt (14), and Law/Politics/Sociology (33), excluding Humanities (12).",
@@ -328,8 +328,8 @@ export const POOL_EN_MAP: Record<
 
   // Realm VIII: Humanities, History, Philosophy & Arts
   "field-humanities-arts": {
-    shortName: "VIII · Global: Humanities & Arts",
-    name: "VIII · OpenAlex Global Corpus: Arts, Humanities, History & Philosophy (Field 12)",
+    shortName: "VIII · Humanities & Arts",
+    name: "VIII · OpenAlex Corpus: Arts, Humanities, History & Philosophy (Field 12)",
     disciplineTag: "Humanities (F12)",
     description:
       "Dedicated OpenAlex Arts & Humanities (12) corpus calibrated for long citation half-life (13.5y) across historical & textual scholarship.",
@@ -768,10 +768,18 @@ export const METHOD_GROUP_I18N: Record<
 
 const POOL_ZH_SHORT_OVERRIDE: Record<string, string> = {};
 
+function stripLegacyFieldPrefix(poolId: string, label: string): string {
+  if (poolId === "field-all-global") return label;
+  return label.replace(/^全库[·：:]\s*/, "");
+}
+
 export function localizePool(pool: VenuePoolMeta, lang: Locale): VenuePoolMeta {
   if (lang === "zh") {
-    const zhShort = POOL_ZH_SHORT_OVERRIDE[pool.id];
-    return zhShort ? { ...pool, shortName: zhShort } : pool;
+    const cleaned = stripLegacyFieldPrefix(
+      pool.id,
+      POOL_ZH_SHORT_OVERRIDE[pool.id] || pool.shortName
+    );
+    return cleaned !== pool.shortName ? { ...pool, shortName: cleaned } : pool;
   }
   const tr = POOL_EN_MAP[pool.id];
   if (!tr) return pool;
@@ -789,7 +797,12 @@ export function localizePoolShortName(
   fallback: string,
   lang: Locale
 ): string {
-  if (lang === "zh") return POOL_ZH_SHORT_OVERRIDE[poolId] || fallback;
+  if (lang === "zh") {
+    return stripLegacyFieldPrefix(
+      poolId,
+      POOL_ZH_SHORT_OVERRIDE[poolId] || fallback
+    );
+  }
   return POOL_EN_MAP[poolId]?.shortName || fallback;
 }
 
@@ -797,7 +810,15 @@ export function localizeCard(
   card: CuratedPackCardMeta,
   lang: Locale
 ): CuratedPackCardMeta {
-  if (lang === "zh") return card;
+  if (lang === "zh") {
+    const cleanedPoolShort = stripLegacyFieldPrefix(
+      card.poolId,
+      card.poolShortName
+    );
+    return cleanedPoolShort !== card.poolShortName
+      ? { ...card, poolShortName: cleanedPoolShort }
+      : card;
+  }
   const tr = PACK_EN_MAP[card.packId];
   const realm =
     card.realmId && card.realmId in REALM_BY_ID
