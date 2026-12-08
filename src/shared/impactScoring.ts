@@ -1,9 +1,13 @@
 import type {
+  AcademicDomainId,
+  AnyAcademicDomainId,
+  HalfLifeCalibrationMeta,
   ImpactWeightPreset,
   RepresentativePaper,
   TrackImpactMetrics,
   VenueAffinityItem,
 } from "../types/lens";
+import { normalizeAcademicDomainId } from "./domainClassifier";
 
 export interface ImpactPresetSpec {
   id: ImpactWeightPreset;
@@ -21,7 +25,10 @@ export interface ImpactPresetSpec {
   descriptionEn: string;
 }
 
-export const IMPACT_WEIGHT_PRESETS: Record<ImpactWeightPreset, ImpactPresetSpec> = {
+export const IMPACT_WEIGHT_PRESETS: Record<
+  ImpactWeightPreset,
+  ImpactPresetSpec
+> = {
   balanced: {
     id: "balanced",
     labelZh: "均衡学术权重 (默认)",
@@ -29,8 +36,10 @@ export const IMPACT_WEIGHT_PRESETS: Record<ImpactWeightPreset, ImpactPresetSpec>
     shortZh: "均衡综合",
     shortEn: "Balanced",
     weights: { venue: 0.35, cite: 0.25, fwci: 0.25, momentum: 0.15 },
-    descriptionZh: "0.35×期刊IF + 0.25×年均引用 + 0.25×FWCI/Top10% + 0.15×近两年动能",
-    descriptionEn: "0.35×Venue 2Y-IF + 0.25×Cite Rate + 0.25×FWCI/Top10% + 0.15×Momentum",
+    descriptionZh:
+      "0.35×半衰期校准IF + 0.25×年均引用 + 0.25×FWCI/Top10% + 0.15×近两年动能",
+    descriptionEn:
+      "0.35×Half-Life Venue IF + 0.25×Cite Rate + 0.25×FWCI/Top10% + 0.15×Momentum",
   },
   venue_if: {
     id: "venue_if",
@@ -39,8 +48,10 @@ export const IMPACT_WEIGHT_PRESETS: Record<ImpactWeightPreset, ImpactPresetSpec>
     shortZh: "顶刊/IF优先",
     shortEn: "Venue 2Y-IF",
     weights: { venue: 0.55, cite: 0.15, fwci: 0.2, momentum: 0.1 },
-    descriptionZh: "0.55×期刊/顶会2Y-IF + 0.20×FWCI + 0.15×引用 + 0.10×动能",
-    descriptionEn: "0.55×Venue 2Y-IF + 0.20×FWCI + 0.15×Cite Rate + 0.10×Momentum",
+    descriptionZh:
+      "0.55×半衰期校准2Y-IF + 0.20×FWCI + 0.15×引用 + 0.10×动能",
+    descriptionEn:
+      "0.55×Calibrated Venue 2Y-IF + 0.20×FWCI + 0.15×Cite Rate + 0.10×Momentum",
   },
   cite_fwci: {
     id: "cite_fwci",
@@ -49,8 +60,10 @@ export const IMPACT_WEIGHT_PRESETS: Record<ImpactWeightPreset, ImpactPresetSpec>
     shortZh: "高引与FWCI",
     shortEn: "Cite & FWCI",
     weights: { venue: 0.15, cite: 0.4, fwci: 0.4, momentum: 0.05 },
-    descriptionZh: "0.40×引用速率 + 0.40×学科归一化FWCI + 0.15×期刊IF + 0.05×动能",
-    descriptionEn: "0.40×Cite Rate + 0.40×Field-Weighted FWCI + 0.15×Venue IF + 0.05×Momentum",
+    descriptionZh:
+      "0.40×引用速率 + 0.40×学科归一化FWCI + 0.15×期刊IF + 0.05×动能",
+    descriptionEn:
+      "0.40×Cite Rate + 0.40×Field-Weighted FWCI + 0.15×Venue IF + 0.05×Momentum",
   },
   yoy_surge: {
     id: "yoy_surge",
@@ -59,8 +72,10 @@ export const IMPACT_WEIGHT_PRESETS: Record<ImpactWeightPreset, ImpactPresetSpec>
     shortZh: "增速动能优先",
     shortEn: "Momentum Surge",
     weights: { venue: 0.2, cite: 0.15, fwci: 0.2, momentum: 0.45 },
-    descriptionZh: "0.45×YoY增速与近两年占比 + 0.20×期刊IF + 0.20×FWCI + 0.15×引用",
-    descriptionEn: "0.45×YoY Surge + 0.20×Venue IF + 0.20×FWCI + 0.15×Cite Rate",
+    descriptionZh:
+      "0.45×YoY增速与近两年占比 + 0.20×期刊IF + 0.20×FWCI + 0.15×引用",
+    descriptionEn:
+      "0.45×YoY Surge + 0.20×Venue IF + 0.20×FWCI + 0.15×Cite Rate",
   },
 };
 
@@ -71,16 +86,85 @@ export const IMPACT_PRESET_ORDER: ImpactWeightPreset[] = [
   "yoy_surge",
 ];
 
+export interface DisciplineHalfLifeConfig {
+  domainId: AcademicDomainId;
+  citedHalfLifeYears: number;
+  baselineHalfLifeYears: number;
+  calibrationMultiplier: number; // sqrt(max(1, H_d / 3.2))
+  decayLambda: number; // ln(2) / H_d
+}
+
+export const BASELINE_HALF_LIFE_YEARS = 3.2;
+
+function buildProfile(
+  domainId: AcademicDomainId,
+  citedHalfLifeYears: number
+): DisciplineHalfLifeConfig {
+  const ratio = Math.max(1, citedHalfLifeYears / BASELINE_HALF_LIFE_YEARS);
+  return {
+    domainId,
+    citedHalfLifeYears,
+    baselineHalfLifeYears: BASELINE_HALF_LIFE_YEARS,
+    calibrationMultiplier: Number(Math.sqrt(ratio).toFixed(2)),
+    decayLambda: Number((Math.LN2 / citedHalfLifeYears).toFixed(4)),
+  };
+}
+
+export const DISCIPLINE_HALF_LIFE_PROFILES: Record<
+  AcademicDomainId,
+  DisciplineHalfLifeConfig
+> = {
+  math_formal: buildProfile("math_formal", 11.0), // 1.85x
+  cs_ai: buildProfile("cs_ai", 3.2), // 1.00x
+  phys_earth: buildProfile("phys_earth", 5.8), // 1.35x
+  eng_mat_energy: buildProfile("eng_mat_energy", 6.8), // 1.46x
+  life_agri: buildProfile("life_agri", 4.6), // 1.20x
+  med_neuro: buildProfile("med_neuro", 4.4), // 1.17x
+  econ_law_soc: buildProfile("econ_law_soc", 8.8), // 1.66x
+  humanities_arts: buildProfile("humanities_arts", 13.5), // 2.05x
+};
+
+export function resolveHalfLifeProfile(
+  domainId?: AnyAcademicDomainId | string | null,
+  applyCalibration = true
+): HalfLifeCalibrationMeta {
+  const normalized = normalizeAcademicDomainId(domainId);
+  const spec = DISCIPLINE_HALF_LIFE_PROFILES[normalized];
+  if (!applyCalibration) {
+    return {
+      domainId: normalized,
+      citedHalfLifeYears: spec.citedHalfLifeYears,
+      baselineHalfLifeYears: spec.baselineHalfLifeYears,
+      calibrationMultiplier: 1.0,
+      decayLambda: Number((Math.LN2 / spec.baselineHalfLifeYears).toFixed(4)),
+      applied: false,
+    };
+  }
+  return {
+    ...spec,
+    applied: spec.calibrationMultiplier > 1.001,
+  };
+}
+
 function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
 }
 
 /**
  * Normalize venue 2-year Impact Factor (OpenAlex 2yr_mean_citedness) and h-index onto 0..100.
+ * When domainId is supplied, scales 2Y-IF by gamma_d = sqrt(max(1, H_d / 3.2)).
  */
-export function computeVenueSubScore(if2Yr = 0, hIndex = 0): number {
-  const safeIf = Math.max(0, Number.isFinite(if2Yr) ? if2Yr : 0);
-  const safeH = Math.max(0, Number.isFinite(hIndex) ? hIndex : 0);
+export function computeVenueSubScore(
+  if2Yr = 0,
+  hIndex = 0,
+  domainId?: AnyAcademicDomainId | string | null
+): number {
+  const gamma = domainId ? resolveHalfLifeProfile(domainId, true).calibrationMultiplier : 1.0;
+  const safeIf = Math.max(0, (Number.isFinite(if2Yr) ? if2Yr : 0) * gamma);
+  const safeH = Math.max(
+    0,
+    (Number.isFinite(hIndex) ? hIndex : 0) * Math.pow(gamma, 0.35)
+  );
   const ifScore = 100 * Math.min(1, Math.log1p(safeIf) / Math.log1p(35));
   if (safeH <= 0) return Number(clamp(ifScore, 0, 100).toFixed(2));
   const hScore = 100 * Math.min(1, Math.log1p(safeH) / Math.log1p(1200));
@@ -90,13 +174,29 @@ export function computeVenueSubScore(if2Yr = 0, hIndex = 0): number {
 export function computeCitationSubScore(
   citations: number,
   year: number,
-  refYear = 2026
+  refYear = 2026,
+  domainId?: AnyAcademicDomainId | string | null
 ): { citeSub: number; citesPerYear: number } {
+  const meta = domainId ? resolveHalfLifeProfile(domainId, true) : null;
+  const gamma = meta?.calibrationMultiplier ?? 1.0;
+  const lambda = meta?.decayLambda ?? Math.LN2 / BASELINE_HALF_LIFE_YEARS;
+
   const safeCites = Math.max(0, Number.isFinite(citations) ? citations : 0);
-  const age = Math.max(0.75, refYear - (Number.isFinite(year) ? year : refYear) + 0.5);
+  const age = Math.max(
+    0.75,
+    refYear - (Number.isFinite(year) ? year : refYear) + 0.5
+  );
   const citesPerYear = safeCites / age;
-  const rawScore = 100 * Math.min(1, Math.log1p(safeCites) / Math.log1p(1500));
-  const velScore = 100 * Math.min(1, Math.log1p(citesPerYear) / Math.log1p(350));
+  const halfLifeBoost =
+    gamma > 1.001
+      ? 1 + (gamma - 1) * (0.45 + 0.35 * Math.exp(-lambda * Math.max(0, age - 1)))
+      : 1.0;
+
+  const rawScore =
+    100 * Math.min(1, Math.log1p(safeCites * halfLifeBoost) / Math.log1p(1500));
+  const velScore =
+    100 *
+    Math.min(1, Math.log1p(citesPerYear * halfLifeBoost) / Math.log1p(350));
   return {
     citeSub: Number(clamp(0.45 * rawScore + 0.55 * velScore, 0, 100).toFixed(2)),
     citesPerYear: Number(citesPerYear.toFixed(1)),
@@ -105,7 +205,8 @@ export function computeCitationSubScore(
 
 export function estimateFieldNormalizedFwci(
   citesPerYear: number,
-  primaryFieldName?: string
+  primaryFieldName?: string,
+  domainId?: AnyAcademicDomainId | string | null
 ): number {
   const f = (primaryFieldName || "").toLowerCase();
   let baseline = 4.5;
@@ -132,15 +233,29 @@ export function estimateFieldNormalizedFwci(
     baseline = 4.0;
   } else if (f.includes("engineering")) {
     baseline = 3.8;
+  } else if (f.includes("agricultural") || f.includes("earth")) {
+    baseline = 3.4;
   } else if (
     f.includes("economics") ||
     f.includes("business") ||
     f.includes("social") ||
     f.includes("psychology")
   ) {
-    baseline = 2.8;
+    baseline = 2.6;
+  } else if (f.includes("mathematics") || f.includes("decision")) {
+    baseline = 1.8;
+  } else if (
+    f.includes("humanities") ||
+    f.includes("history") ||
+    f.includes("philosophy") ||
+    f.includes("arts") ||
+    f.includes("law")
+  ) {
+    baseline = 1.4;
   }
-  return Number((Math.max(0, citesPerYear) / baseline).toFixed(2));
+  const gamma = domainId ? resolveHalfLifeProfile(domainId, true).calibrationMultiplier : 1.0;
+  const effBaseline = baseline / Math.pow(gamma, 0.35);
+  return Number((Math.max(0, citesPerYear) / Math.max(0.6, effBaseline)).toFixed(2));
 }
 
 export function computeFwciSubScore(
@@ -149,12 +264,13 @@ export function computeFwciSubScore(
   isTop1Pct: boolean | undefined,
   isTop10Pct: boolean | undefined,
   citesPerYear: number,
-  primaryFieldName?: string
+  primaryFieldName?: string,
+  domainId?: AnyAcademicDomainId | string | null
 ): number {
   const effFwci =
     fwci != null && Number.isFinite(fwci)
       ? Math.max(0, fwci)
-      : estimateFieldNormalizedFwci(citesPerYear, primaryFieldName);
+      : estimateFieldNormalizedFwci(citesPerYear, primaryFieldName, domainId);
   const fwciBase = 100 * Math.min(1, Math.log1p(effFwci) / Math.log1p(45));
   let score = fwciBase;
   if (citationPercentile != null && Number.isFinite(citationPercentile)) {
@@ -168,9 +284,18 @@ export function computeFwciSubScore(
   return Number(clamp(score, 0, 100).toFixed(2));
 }
 
-export function computePaperRecencySubScore(year: number, refYear = 2026): number {
+export function computePaperRecencySubScore(
+  year: number,
+  refYear = 2026,
+  domainId?: AnyAcademicDomainId | string | null
+): number {
   const age = Math.max(0, refYear - (Number.isFinite(year) ? year : refYear));
-  return Number(clamp(100 * Math.exp(-0.28 * age), 0, 100).toFixed(2));
+  const meta = domainId ? resolveHalfLifeProfile(domainId, true) : null;
+  const decayRate =
+    meta && meta.calibrationMultiplier > 1.01
+      ? Math.min(0.28, meta.decayLambda * 1.25)
+      : 0.28;
+  return Number(clamp(100 * Math.exp(-decayRate * age), 0, 100).toFixed(2));
 }
 
 export interface ScoredPaperResult {
@@ -196,22 +321,26 @@ export function scorePaperWithPreset(
     | "isTop10Pct"
     | "venueIf2Yr"
     | "primaryFieldName"
+    | "classifiedDomain"
   >,
   preset: ImpactWeightPreset = "balanced",
   fallbackVenueIf = 4.0,
   fallbackVenueH = 120,
-  refYear = 2026
+  refYear = 2026,
+  domainId?: AnyAcademicDomainId | string | null
 ): ScoredPaperResult {
+  const effDomain = domainId ?? paper.classifiedDomain;
   const w = IMPACT_WEIGHT_PRESETS[preset].weights;
   const venueIf =
     paper.venueIf2Yr != null && Number.isFinite(paper.venueIf2Yr)
       ? paper.venueIf2Yr
       : fallbackVenueIf;
-  const venueSub = computeVenueSubScore(venueIf, fallbackVenueH);
+  const venueSub = computeVenueSubScore(venueIf, fallbackVenueH, effDomain);
   const { citeSub, citesPerYear } = computeCitationSubScore(
     paper.citations,
     paper.year,
-    refYear
+    refYear,
+    effDomain
   );
   const fwciSub = computeFwciSubScore(
     paper.fwci,
@@ -219,9 +348,10 @@ export function scorePaperWithPreset(
     paper.isTop1Pct,
     paper.isTop10Pct,
     citesPerYear,
-    paper.primaryFieldName
+    paper.primaryFieldName,
+    effDomain
   );
-  const recencySub = computePaperRecencySubScore(paper.year, refYear);
+  const recencySub = computePaperRecencySubScore(paper.year, refYear, effDomain);
 
   const score = clamp(
     w.venue * venueSub +
@@ -241,19 +371,19 @@ export function scorePaperWithPreset(
   };
 }
 
-export function computeTrackImpactMetrics(params: {
-  papers: RepresentativePaper[];
-  venueAffinity: VenueAffinityItem[];
-  yoyGrowthPct: number;
-  recentSharePct: number;
-  paperCountWindow: number;
-  refYear?: number;
-}): TrackImpactMetrics {
-  const refYear = params.refYear ?? 2026;
-  const papers = params.papers || [];
-  const venues = params.venueAffinity || [];
+function computeTrackCore(
+  params: {
+    papers: RepresentativePaper[];
+    venueAffinity: VenueAffinityItem[];
+    yoyGrowthPct: number;
+    recentSharePct: number;
+    paperCountWindow: number;
+    refYear: number;
+  },
+  calibrationDomainId?: AnyAcademicDomainId | string | null
+) {
+  const { refYear, papers, venueAffinity: venues } = params;
 
-  // Weighted venue stats by topicCount
   let vWeightSum = 0;
   let vIfSum = 0;
   let vHSum = 0;
@@ -266,7 +396,7 @@ export function computeTrackImpactMetrics(params: {
       vWeightSum += wt;
       vIfSum += wt * if2;
       vHSum += wt * hIdx;
-      vSubSum += wt * computeVenueSubScore(if2, hIdx);
+      vSubSum += wt * computeVenueSubScore(if2, hIdx, calibrationDomainId);
     }
   }
 
@@ -274,23 +404,26 @@ export function computeTrackImpactMetrics(params: {
   let meanVenueHIndex = vWeightSum > 0 ? vHSum / vWeightSum : 0;
   let venueImpact = vWeightSum > 0 ? vSubSum / vWeightSum : 0;
 
-  // Fallback to paper venueIf2Yr if venue table had no IF metadata
   const paperIfs = papers
     .map((p) => p.venueIf2Yr)
     .filter((x): x is number => x != null && Number.isFinite(x) && x > 0);
   if (meanVenueIf2Yr <= 0 && paperIfs.length > 0) {
     meanVenueIf2Yr = paperIfs.reduce((a, b) => a + b, 0) / paperIfs.length;
-    venueImpact = computeVenueSubScore(meanVenueIf2Yr, meanVenueHIndex);
+    venueImpact = computeVenueSubScore(
+      meanVenueIf2Yr,
+      meanVenueHIndex,
+      calibrationDomainId
+    );
   }
 
-  // Paper citation & FWCI aggregates
   const scoredPapers = papers.map((p) =>
     scorePaperWithPreset(
       p,
       "balanced",
       meanVenueIf2Yr || 4.0,
       meanVenueHIndex || 120,
-      refYear
+      refYear,
+      calibrationDomainId
     )
   );
 
@@ -303,8 +436,12 @@ export function computeTrackImpactMetrics(params: {
     citeSubs.length > 0
       ? citeSubs.reduce((a, b) => a + b, 0) / citeSubs.length
       : 0;
+  const gamma = calibrationDomainId
+    ? resolveHalfLifeProfile(calibrationDomainId, true).calibrationMultiplier
+    : 1.0;
   const meanCiteSub =
-    100 * Math.min(1, Math.log1p(meanCitations) / Math.log1p(400));
+    100 *
+    Math.min(1, Math.log1p(meanCitations * Math.pow(gamma, 0.4)) / Math.log1p(400));
   const citationImpact = clamp(
     0.65 * topCiteAvg + 0.35 * meanCiteSub,
     0,
@@ -319,7 +456,8 @@ export function computeTrackImpactMetrics(params: {
             0.2,
             estimateFieldNormalizedFwci(
               scoredPapers[idx].citesPerYear,
-              p.primaryFieldName
+              p.primaryFieldName,
+              calibrationDomainId
             )
           )
     )
@@ -361,7 +499,6 @@ export function computeTrackImpactMetrics(params: {
     100
   );
 
-  // Momentum growth sub-score (0..100)
   const yoyPos = Math.max(0, params.yoyGrowthPct || 0);
   const yoyNorm = 100 * Math.min(1, Math.log1p(yoyPos) / Math.log1p(450));
   const recNorm =
@@ -408,5 +545,38 @@ export function computeTrackImpactMetrics(params: {
     top1PctRate: Number(top1PctRate.toFixed(1)),
     weightedPaperCount,
     components,
+  };
+}
+
+export function computeTrackImpactMetrics(params: {
+  papers: RepresentativePaper[];
+  venueAffinity: VenueAffinityItem[];
+  yoyGrowthPct: number;
+  recentSharePct: number;
+  paperCountWindow: number;
+  refYear?: number;
+  domainId?: AnyAcademicDomainId | string | null;
+}): TrackImpactMetrics {
+  const refYear = params.refYear ?? 2026;
+  const halfLifeMeta = resolveHalfLifeProfile(params.domainId, true);
+  const coreParams = {
+    papers: params.papers || [],
+    venueAffinity: params.venueAffinity || [],
+    yoyGrowthPct: params.yoyGrowthPct,
+    recentSharePct: params.recentSharePct,
+    paperCountWindow: params.paperCountWindow,
+    refYear,
+  };
+
+  const calibrated = computeTrackCore(coreParams, halfLifeMeta.domainId);
+  const raw = halfLifeMeta.applied
+    ? computeTrackCore(coreParams, "cs_ai")
+    : calibrated;
+
+  return {
+    ...calibrated,
+    rawCompositeScore: raw.compositeScore,
+    rawPresetScores: raw.presetScores,
+    halfLifeMeta,
   };
 }

@@ -1,74 +1,145 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { ArrowUpRight, Compass, Flame, TrendingUp } from "lucide-react";
-import { Badge, type BadgeTone } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import React, { useMemo, useState } from "react";
+import {
+  ArrowUpRight,
+  Clock,
+  Compass,
+  Database,
+  Flame,
+  Layers,
+  Radar,
+  Search,
+  Sparkles,
+  TrendingUp,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Entropy } from "@/components/ui/entropy";
 import { FluidParticlesBackground } from "@/components/ui/fluid-particles-background";
 import { ShaderBackground } from "@/components/ui/grain-gradient-truchet";
-import { SegmentedControl, type SegmentOption } from "@/components/ui/segmented-control";
-import { TrendChart } from "@/components/ui/trend-chart";
 import { VortexCanvas } from "@/components/ui/vortex";
-import { ImpactDomainLeaderboard } from "./ImpactDomainLeaderboard";
-import { DOMAIN_BY_ID } from "../../shared/domainClassifier";
 import { useI18n } from "../../i18n/context";
 import { useTheme } from "../../theme/context";
 import {
-  CATEGORY_I18N,
-  PACK_EN_MAP,
   POOL_GROUP_I18N,
-  QUADRANT_I18N,
   localizeCard,
+  localizeConvergenceTag,
   localizePool,
 } from "../../i18n/catalog";
-import type { CuratedPackCardMeta, GalleryCategoryKey, VenuePoolMeta } from "../../types/lens";
-import { formatCompact, formatPct, formatSignedPct } from "../../utils/format";
+import { resolveDomainSpec } from "../../shared/domainClassifier";
+import {
+  CONVERGENCE_TAGS,
+  KNOWLEDGE_REALMS,
+  PREPRINT_SERVERS,
+  PREPRINT_SERVER_IDS,
+  REALM_BY_ID,
+  inferCardConvergenceTags,
+  resolveCardRealm,
+  resolvePoolPreprintServer,
+} from "../../shared/realmsPreprints";
+import type {
+  ConvergenceTagId,
+  CuratedPackCardMeta,
+  KnowledgeRealmId,
+  PoolGroupKey,
+  RealmFilterKey,
+  VenuePoolMeta,
+} from "../../types/lens";
+import { formatCompact, formatInt, formatSignedPct } from "../../utils/format";
+import { ImpactDomainLeaderboard } from "./ImpactDomainLeaderboard";
 
 interface TopicGalleryViewProps {
   cards: CuratedPackCardMeta[];
   pools: VenuePoolMeta[];
-  heroSearchBar: ReactNode;
+  activeRealm: RealmFilterKey;
+  onSelectRealm: (realm: RealmFilterKey) => void;
+  heroSearchBar: React.ReactNode;
   onSelectPack: (packId: string) => void;
+  onQuickExplorePool: (poolId: string, topicQuery: string) => void;
   onSelectPoolPreset: (poolId: string) => void;
-  onQuickExplorePool?: (poolId: string, topicQuery: string) => void;
 }
 
-type SortKey = "yoy" | "impact" | "share" | "volume";
+const SPARK_YEARS = ["2021", "2022", "2023", "2024", "2025", "2026"];
 
-const QUADRANT_BADGE: Record<string, { tone: BadgeTone }> = {
-  breakout: { tone: "danger" },
-  emerging: { tone: "success" },
-  mainstream: { tone: "info" },
-  cooling: { tone: "neutral" },
-};
+function MiniSparkline({
+  values,
+  highlightPositive = true,
+}: {
+  values: number[];
+  highlightPositive?: boolean;
+}) {
+  const safe = values.length >= 2 ? values : [0, 0, 0, 0, 0, 0];
+  const min = Math.min(...safe);
+  const max = Math.max(...safe);
+  const range = Math.max(1e-6, max - min);
+  const w = 128;
+  const h = 38;
+  const padX = 4;
+  const padY = 5;
 
-const SPOTLIGHT_PILLS: Record<string, { zh: string; en: string }> = {
-  "llm-reasoning-rl": { zh: "大模型推理 · RL", en: "LLM Reasoning · RL" },
-  "embodied-vla": { zh: "具身智能 · VLA", en: "Embodied VLA" },
-  "spatial-single-cell": { zh: "空间单细胞 · CNS", en: "Spatial Single-Cell" },
-  "perovskite-solid-battery": { zh: "钙钛矿与固态电池", en: "Perovskite & Batteries" },
-};
+  const pts = safe.map((v, i) => {
+    const x = padX + (i / (safe.length - 1)) * (w - padX * 2);
+    const y = h - padY - ((v - min) / range) * (h - padY * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
 
-const SPARK_YEARS = ["2022", "2023", "2024", "2025", "2026*"];
+  const lastPt = pts[pts.length - 1].split(",");
+  const strokeColor = highlightPositive ? "#0D9488" : "#64748B";
+
+  return (
+    <svg
+      viewBox={`0 0 ${w} ${h}`}
+      className="h-9 w-28 shrink-0 overflow-visible"
+      aria-hidden="true"
+    >
+      <polyline
+        fill="none"
+        stroke={strokeColor}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        points={pts.join(" ")}
+      />
+      <circle
+        cx={lastPt[0]}
+        cy={lastPt[1]}
+        r="2.8"
+        fill={strokeColor}
+      />
+    </svg>
+  );
+}
 
 export function TopicGalleryView({
   cards,
   pools,
+  activeRealm,
+  onSelectRealm,
   heroSearchBar,
   onSelectPack,
-  onSelectPoolPreset,
   onQuickExplorePool,
+  onSelectPoolPreset,
 }: TopicGalleryViewProps) {
   const { lang, isEn } = useI18n();
   const { isDark } = useTheme();
-  const [cat, setCat] = useState<GalleryCategoryKey>("all");
-  const [sortBy, setSortBy] = useState<SortKey>("yoy");
-  const spotlightIds = Object.keys(SPOTLIGHT_PILLS);
-  const [spotlightId, setSpotlightId] = useState<string>(spotlightIds[0]);
+  const [searchFilter, setSearchFilter] = useState("");
+  const [sortKey, setSortKey] = useState<"impact" | "yoy" | "volume">("impact");
+  const [selectedConvergenceTag, setSelectedConvergenceTag] = useState<
+    ConvergenceTagId | "all"
+  >("all");
+  const [showAllPoolsInRealm, setShowAllPoolsInRealm] = useState(false);
 
   const localizedCards = useMemo(
-    () => cards.map((c) => localizeCard(c, lang)),
+    () =>
+      cards.map((c) => ({
+        ...localizeCard(c, lang),
+        resolvedRealm: resolveCardRealm(c),
+        resolvedConvergence: inferCardConvergenceTags(c),
+      })),
     [cards, lang]
+  );
+
+  const cardById = useMemo(
+    () => Object.fromEntries(cards.map((c) => [c.packId, c])),
+    [cards]
   );
 
   const localizedPools = useMemo(
@@ -76,598 +147,822 @@ export function TopicGalleryView({
     [pools, lang]
   );
 
-  const spotlightOptions = useMemo(
-    () =>
-      spotlightIds
-        .map((id) => localizedCards.find((c) => c.packId === id))
-        .filter((c): c is CuratedPackCardMeta => Boolean(c)),
-    [localizedCards, spotlightIds]
-  );
+  const realmCounts = useMemo(() => {
+    const map: Record<KnowledgeRealmId, number> = {
+      "math-systems": 0,
+      "cs-ai": 0,
+      "phys-earth": 0,
+      "eng-mat-energy": 0,
+      "life-agri": 0,
+      "med-neuro": 0,
+      "econ-soc-law": 0,
+      "humanities-arts": 0,
+    };
+    let convergenceCnt = 0;
+    for (const c of localizedCards) {
+      map[c.resolvedRealm] += 1;
+      if (c.resolvedConvergence.length > 0) convergenceCnt += 1;
+    }
+    return { map, convergenceCnt };
+  }, [localizedCards]);
 
-  const activeSpotlight = useMemo(
-    () =>
-      spotlightOptions.find((c) => c.packId === spotlightId) ||
-      spotlightOptions[0] ||
-      localizedCards[0],
-    [spotlightOptions, spotlightId, localizedCards]
-  );
-
-  const risingLeaderboard = useMemo(
-    () =>
-      [...localizedCards]
-        .sort((a, b) => (b.yoyLatestFullPct ?? -999) - (a.yoyLatestFullPct ?? -999))
-        .slice(0, 7),
-    [localizedCards]
-  );
-
-  const filtered = useMemo(() => {
-    const base =
-      cat === "all" ? localizedCards : localizedCards.filter((c) => c.category === cat);
-    return [...base].sort((a, b) => {
-      if (sortBy === "impact") {
-        return (b.impactSummary?.compositeScore ?? 0) - (a.impactSummary?.compositeScore ?? 0);
+  const realmFilteredCards = useMemo(() => {
+    return localizedCards.filter((c) => {
+      if (activeRealm === "all") return true;
+      if (activeRealm === "convergence") {
+        if (selectedConvergenceTag === "all") {
+          return c.resolvedConvergence.length > 0;
+        }
+        return c.resolvedConvergence.includes(selectedConvergenceTag);
       }
-      if (sortBy === "share") return b.sharePctRecent - a.sharePctRecent;
-      if (sortBy === "volume") return b.totalHitsRecent - a.totalHitsRecent;
-      return (b.yoyLatestFullPct ?? -999) - (a.yoyLatestFullPct ?? -999);
+      return c.resolvedRealm === activeRealm;
     });
-  }, [localizedCards, cat, sortBy]);
+  }, [localizedCards, activeRealm, selectedConvergenceTag]);
 
-  const categoryOptions: SegmentOption<GalleryCategoryKey>[] = [
-    { value: "all", label: isEn ? CATEGORY_I18N.all.en : CATEGORY_I18N.all.zh, count: localizedCards.length },
-    {
-      value: "cs_ai",
-      label: isEn ? CATEGORY_I18N.cs_ai.en : CATEGORY_I18N.cs_ai.zh,
-      count: localizedCards.filter((c) => c.category === "cs_ai").length,
-    },
-    {
-      value: "bio_med_neuro",
-      label: isEn ? CATEGORY_I18N.bio_med_neuro.en : CATEGORY_I18N.bio_med_neuro.zh,
-      count: localizedCards.filter((c) => c.category === "bio_med_neuro").length,
-    },
-    {
-      value: "nat_phys_mat_chem",
-      label: isEn ? CATEGORY_I18N.nat_phys_mat_chem.en : CATEGORY_I18N.nat_phys_mat_chem.zh,
-      count: localizedCards.filter((c) => c.category === "nat_phys_mat_chem").length,
-    },
-    {
-      value: "econ_soc",
-      label: isEn ? CATEGORY_I18N.econ_soc.en : CATEGORY_I18N.econ_soc.zh,
-      count: localizedCards.filter((c) => c.category === "econ_soc").length,
-    },
-  ];
+  const spotlightCards = useMemo(() => {
+    const base = realmFilteredCards.length > 0 ? realmFilteredCards : localizedCards;
+    return [...base]
+      .sort(
+        (a, b) =>
+          (b.impactSummary?.compositeScore ?? 0) -
+            (a.impactSummary?.compositeScore ?? 0) ||
+          (b.yoyLatestFullPct ?? 0) - (a.yoyLatestFullPct ?? 0)
+      )
+      .slice(0, 6);
+  }, [realmFilteredCards, localizedCards]);
+
+  const explorerCards = useMemo(() => {
+    const q = searchFilter.trim().toLowerCase();
+    const list = realmFilteredCards.filter((c) => {
+      if (!q) return true;
+      return (
+        c.title.toLowerCase().includes(q) ||
+        c.subtitle.toLowerCase().includes(q) ||
+        c.topicQuery.toLowerCase().includes(q) ||
+        c.poolShortName.toLowerCase().includes(q)
+      );
+    });
+    return [...list].sort((a, b) => {
+      if (sortKey === "yoy") {
+        return (b.yoyLatestFullPct ?? 0) - (a.yoyLatestFullPct ?? 0);
+      }
+      if (sortKey === "volume") return b.totalHitsRecent - a.totalHitsRecent;
+      return (
+        (b.impactSummary?.compositeScore ?? b.yoyLatestFullPct ?? 0) -
+        (a.impactSummary?.compositeScore ?? a.yoyLatestFullPct ?? 0)
+      );
+    });
+  }, [realmFilteredCards, searchFilter, sortKey]);
+
+  const visiblePools = useMemo(() => {
+    if (
+      activeRealm === "all" ||
+      activeRealm === "convergence" ||
+      showAllPoolsInRealm
+    ) {
+      return localizedPools;
+    }
+    const spec = REALM_BY_ID[activeRealm];
+    return localizedPools.filter(
+      (p) =>
+        p.realmId === activeRealm ||
+        p.secondaryRealmIds?.includes(activeRealm) ||
+        spec?.poolIds.includes(p.id)
+    );
+  }, [localizedPools, activeRealm, showAllPoolsInRealm]);
+
+  const groupedPools = useMemo(() => {
+    const order: PoolGroupKey[] = ["cross_flagship", "cs_venues", "global_fields"];
+    return order
+      .map((gk) => ({
+        key: gk,
+        meta: POOL_GROUP_I18N[gk],
+        items: visiblePools.filter((p) => p.group === gk),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [visiblePools]);
+
+  const activeRealmSpec =
+    activeRealm !== "all" &&
+    activeRealm !== "convergence" &&
+    activeRealm in REALM_BY_ID
+      ? REALM_BY_ID[activeRealm as KnowledgeRealmId]
+      : null;
 
   return (
-    <div className="space-y-9 pb-10">
-      {/* Zone A: Pure White/Black Search Hero with Subtle Dynamic Wind-Breeze Paper Grain & Simplex Fluid */}
-      <section className="relative z-30 border-b border-neutral-200/90 bg-white dark:border-neutral-800 dark:bg-black">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute inset-0 opacity-80">
-            <ShaderBackground
-              palette={isDark ? "breeze-dark" : "breeze-light"}
-              timeScale={0.38}
-              className="h-full w-full"
-            />
-          </div>
-          <div className="absolute inset-0 opacity-55">
-            <FluidParticlesBackground
-              particleCount={180}
-              theme={isDark ? "dark" : "light"}
-              className="bg-transparent"
-            />
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/35 to-white dark:from-black/10 dark:via-black/45 dark:to-black" />
+    <div className="space-y-8 pb-12">
+      {/* ZONE A: Monochrome Hero Observatory + Animated Canvases + Search Bar + 8-Realm Router */}
+      <section className="relative overflow-hidden border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black">
+        <div className="pointer-events-none absolute inset-0 opacity-60">
+          <ShaderBackground
+            palette={isDark ? "breeze-dark" : "breeze-light"}
+            timeScale={0.25}
+            className="h-full w-full"
+          />
         </div>
+        <div className="pointer-events-none absolute inset-0 opacity-45">
+          <FluidParticlesBackground
+            particleCount={90}
+            theme={isDark ? "dark" : "light"}
+            className="bg-transparent"
+          />
+        </div>
+        <div className="pointer-events-none absolute right-[-8%] top-[-20%] h-96 w-96 opacity-35 dark:opacity-25">
+          <VortexCanvas theme={isDark ? "dark" : "light"} className="h-full w-full" />
+        </div>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-white/35 to-white dark:via-black/45 dark:to-black" />
 
-        <div className="relative z-20 mx-auto max-w-5xl px-4 pb-11 pt-9 text-center sm:px-6 sm:pb-14 sm:pt-12 lg:px-8">
-          <div className="font-mono-num mx-auto mb-3 inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1 text-[11px] font-medium text-neutral-700 shadow-2xs dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" />
-            <span>
+        <div className="relative z-10 mx-auto max-w-7xl space-y-6 px-4 pb-8 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+          <div className="mx-auto max-w-3xl space-y-3 text-center">
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white/90 px-3 py-1 text-[11px] font-medium text-neutral-700 shadow-2xs dark:border-neutral-800 dark:bg-neutral-950/90 dark:text-neutral-300">
+              <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+              <span>
+                {isEn
+                  ? "8 Knowledge Realms · 26 Deduplicated Pools · 6 Preprint Routers · Half-Life Calibrated"
+                  : "8 大均衡知识总域 · 26 个去重刊会底座 · 6 大预印本时滞路由 · 半衰期校准"}
+              </span>
+            </div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-neutral-950 sm:text-4xl dark:text-white">
               {isEn
-                ? `OPENALEX 250M+ WORKS · ${localizedPools.length || 15} VENUE POOLS · DEFLATED PUBLICATION SHARE`
-                : `OPENALEX 2.5亿+ 文献底座 · ${localizedPools.length || 15} 个权威刊会池 · 去通胀真实版面份额`}
-            </span>
+                ? "Scientific Frontier Momentum Across All Knowledge Realms"
+                : "洞察全人类学科前沿脉动与真实科研份额"}
+            </h1>
+            <p className="mx-auto max-w-2xl text-xs leading-relaxed text-neutral-600 sm:text-sm dark:text-neutral-400">
+              {isEn
+                ? "Google Trends for Scholarship — Track deflated publication share, 2026* YTD trajectories, and multi-preprint lead-lag across top journals, conferences, and repositories (arXiv · bioRxiv · medRxiv · ChemRxiv · SSRN · PsyArXiv)."
+                : "学术版 Google Trends —— 横跨纯数、计算机、物化地、工科能源、生命农林、医药神经、法政经济与人文艺术，穿透扩招泡沫观察 2026* 在途走势与六大预印本先行时滞。"}
+            </p>
           </div>
 
-          <h1 className="font-editorial text-3xl font-semibold tracking-tight text-neutral-950 sm:text-[42px] sm:leading-[1.15] dark:text-white">
-            {isEn ? "Read the Winds of Academic Frontier" : "知学术之风，察前沿之潮"}
-          </h1>
-          <p className="mx-auto mt-2.5 max-w-3xl text-sm leading-relaxed text-neutral-600 sm:text-[15px] dark:text-neutral-400">
-            {isEn
-              ? "Google Trends for Scholarship — Track true deflated share across top CS conferences, CNS flagships, and arXiv preprints."
-              : "学术版的 Google Trends —— 一眼看清任意研究方向在顶会、CNS 顶刊与 arXiv 预印本中的真实走势与投稿风向"}
-          </p>
+          {/* Embedded Hero Search Bar */}
+          {heroSearchBar}
 
-          <div className="mt-7">{heroSearchBar}</div>
+          {/* Balanced 8 Realms + 9th Convergence Matrix Switcher (/realm/:slug) */}
+          <div className="mx-auto max-w-6xl space-y-2.5 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+              <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider">
+                <Compass className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+                {isEn
+                  ? "Navigate Knowledge Realms (/realm/:slug)"
+                  : "八大均衡知识总域 & 第九跨界收敛矩阵 (/realm/:slug)"}
+              </span>
+              <span className="font-mono-num">
+                {isEn
+                  ? `${cards.length} curated tracks · ${pools.length} baseline pools`
+                  : `${cards.length} 条追踪赛道 · ${pools.length} 个去重刊会底座`}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
+              <button
+                type="button"
+                onClick={() => onSelectRealm("all")}
+                className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition cursor-pointer ${
+                  activeRealm === "all"
+                    ? "border-neutral-950 bg-neutral-950 text-white shadow-sm dark:border-white dark:bg-white dark:text-neutral-950"
+                    : "border-neutral-200 bg-white/90 text-neutral-700 hover:border-teal-500/40 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950/90 dark:text-neutral-300 dark:hover:bg-neutral-900"
+                }`}
+              >
+                <span className="truncate">
+                  {isEn ? "All Realms" : "全部总域全景"}
+                </span>
+                <span className="font-mono-num shrink-0 rounded px-1.5 py-0.5 text-[10px] opacity-80 bg-neutral-500/15">
+                  {cards.length}
+                </span>
+              </button>
+
+              {KNOWLEDGE_REALMS.map((realm) => {
+                const isActive = activeRealm === realm.id;
+                const count = realmCounts.map[realm.id] || 0;
+                return (
+                  <button
+                    key={realm.id}
+                    type="button"
+                    onClick={() => onSelectRealm(realm.id)}
+                    className={`flex items-center justify-between gap-1.5 rounded-xl border px-3 py-2 text-left text-xs font-medium transition cursor-pointer ${
+                      isActive
+                        ? "border-neutral-950 bg-neutral-950 text-white shadow-sm dark:border-white dark:bg-white dark:text-neutral-950"
+                        : "border-neutral-200 bg-white/90 text-neutral-700 hover:border-teal-500/40 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950/90 dark:text-neutral-300 dark:hover:bg-neutral-900"
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full ${realm.dotClass}`}
+                      />
+                      <span className="font-mono text-[10px] font-bold opacity-70">
+                        {realm.roman}
+                      </span>
+                      <span className="truncate font-semibold">
+                        {isEn ? realm.shortEn : realm.shortZh}
+                      </span>
+                    </span>
+                    <span className="font-mono-num shrink-0 rounded px-1.5 py-0.5 text-[10px] opacity-75 bg-neutral-500/15">
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={() => onSelectRealm("convergence")}
+                className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition cursor-pointer ${
+                  activeRealm === "convergence"
+                    ? "border-teal-700 bg-teal-700 text-white shadow-sm dark:border-teal-400 dark:bg-teal-500 dark:text-neutral-950"
+                    : "border-teal-200 bg-teal-50/70 text-teal-900 hover:border-teal-500/60 dark:border-teal-900/70 dark:bg-teal-950/40 dark:text-teal-200 dark:hover:bg-teal-950/70"
+                }`}
+              >
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">
+                    {isEn ? "IX · Convergence" : "IX · 跨界收敛"}
+                  </span>
+                </span>
+                <span className="font-mono-num shrink-0 rounded px-1.5 py-0.5 text-[10px] opacity-85 bg-teal-500/20">
+                  {realmCounts.convergenceCnt}
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Main Discovery Container */}
-      <div className="relative z-10 mx-auto max-w-7xl space-y-9 px-4 sm:px-6 lg:px-8">
-        {/* Zone B: Pure Black Architectural Obsidian Strip powered by Dynamic Order-to-Emergence Entropy */}
-        <section className="relative overflow-hidden rounded-2xl border border-neutral-900 bg-black text-white dark:border-neutral-800 dark:bg-neutral-950">
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-80 md:w-3/5">
-            <Entropy theme="dark" showCaptions={false} className="h-full w-full" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent dark:from-neutral-950 dark:via-neutral-950/80" />
-          </div>
-
-          <div className="relative z-10 flex flex-col justify-between gap-4 px-5 py-5 sm:flex-row sm:items-center sm:px-7">
-            <div className="max-w-xl space-y-1">
-              <div className="font-mono-num flex flex-wrap items-center gap-2 text-[10.5px] uppercase tracking-widest text-neutral-400">
-                <span>{isEn ? "ORDER · ESTABLISHED CONSENSUS" : "ORDER · 经典刊会共识"}</span>
-                <span>→</span>
-                <span className="font-semibold text-teal-400">
-                  {isEn ? "EMERGENCE · FRONTIER BREAKOUTS" : "EMERGENCE · 前沿交叉涌现"}
-                </span>
+      {/* ACTIVE REALM OR CONVERGENCE MATRIX BANNER */}
+      {activeRealmSpec && (
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xs dark:border-neutral-800 dark:bg-neutral-950 sm:p-6">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-md bg-neutral-900 px-2 py-0.5 font-mono text-xs font-bold text-white dark:bg-white dark:text-neutral-950">
+                    REALM {activeRealmSpec.roman}
+                  </span>
+                  <h2 className="text-lg font-extrabold text-neutral-950 dark:text-white sm:text-xl">
+                    {isEn ? activeRealmSpec.titleEn : activeRealmSpec.titleZh}
+                  </h2>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                      PREPRINT_SERVERS[activeRealmSpec.defaultPreprint].pillClass
+                    }`}
+                  >
+                    <Radar className="h-3 w-3" />
+                    {isEn
+                      ? `Default Preprint: ${PREPRINT_SERVERS[activeRealmSpec.defaultPreprint].label}`
+                      : `默认预印本路由：${PREPRINT_SERVERS[activeRealmSpec.defaultPreprint].labelZh}`}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono-num text-[11px] font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                    <Clock className="h-3 w-3" />
+                    {isEn
+                      ? `Half-Life H=${activeRealmSpec.citedHalfLifeYears.toFixed(1)}y · Calib γ=${activeRealmSpec.halfLifeMultiplier.toFixed(2)}×`
+                      : `引用半衰期 ${activeRealmSpec.citedHalfLifeYears.toFixed(1)}年 · 修正系数 γ=${activeRealmSpec.halfLifeMultiplier.toFixed(2)}×`}
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                  {isEn
+                    ? activeRealmSpec.descriptionEn
+                    : activeRealmSpec.descriptionZh}
+                </p>
               </div>
-              <p className="text-xs leading-relaxed text-neutral-300 sm:text-[13px]">
-                {isEn
-                  ? "Surveys lag by a year or more. We normalize yearly topic hits by each venue pool's total output—stripping away venue expansion inflation to isolate genuine scientific waves."
-                  : "传统综述往往滞后一年。我们将每方向年度命中除以刊会同期总发文量，剔除整体扩招泡沫，分离出真正从有序大盘中涌现的研究浪潮。"}
-              </p>
+
+              <button
+                type="button"
+                onClick={() => onSelectRealm("all")}
+                className="self-start rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 cursor-pointer shrink-0"
+              >
+                {isEn ? "← Back to All Realms" : "← 返回全学科全景"}
+              </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                document.getElementById("section-pools")?.scrollIntoView({
-                  behavior: "smooth",
-                  block: "start",
-                });
-              }}
-              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-medium text-white transition hover:border-teal-400 hover:bg-teal-600 hover:text-white sm:self-auto"
-            >
-              <Compass className="h-3.5 w-3.5" />
-              <span>
-                {isEn
-                  ? `Browse ${localizedPools.length || 15} Baseline Pools`
-                  : `浏览 ${localizedPools.length || 15} 个学科底座池`}
-              </span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
+            {/* 3 Clickable Frontier Probes inside Realm */}
+            <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-3">
+              {activeRealmSpec.frontierProbes.map((probe) => {
+                const hasPack = Boolean(probe.packId && cardById[probe.packId]);
+                const ppBadge = PREPRINT_SERVERS[probe.preprintServer];
+                return (
+                  <button
+                    key={probe.labelEn}
+                    type="button"
+                    onClick={() => {
+                      if (hasPack && probe.packId) {
+                        onSelectPack(probe.packId);
+                      } else {
+                        onQuickExplorePool(probe.poolId, probe.query);
+                      }
+                    }}
+                    className="group flex flex-col justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3 text-left transition hover:border-teal-500/60 hover:bg-white dark:border-neutral-800 dark:bg-neutral-900/60 dark:hover:bg-neutral-900 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${ppBadge.pillClass}`}
+                      >
+                        {ppBadge.label}
+                      </span>
+                      <span className="text-[10px] font-medium text-neutral-400">
+                        {hasPack
+                          ? isEn
+                            ? "Curated Pack"
+                            : "即时快照包"
+                          : isEn
+                            ? "Live Probe"
+                            : "边缘实时探测"}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-neutral-900 group-hover:text-teal-700 dark:text-neutral-100 dark:group-hover:text-teal-300">
+                        {isEn ? probe.labelEn : probe.labelZh}
+                      </span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-neutral-400 group-hover:text-teal-600" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </section>
+      )}
 
-        {/* Zone C1: Asymmetric Trends Pulse (Left: Interactive Spotlight Chart | Right: Rising Now Leaderboard) */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {activeSpotlight && (
-            <Card className="justify-between border-neutral-200 bg-white lg:col-span-7 dark:border-neutral-800 dark:bg-neutral-950">
-              <div className="min-w-0 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 dark:bg-teal-500/15 dark:text-teal-300">
-                      <TrendingUp className="h-3 w-3" />
-                      {isEn ? "Spotlight Pulse" : "焦点趋势透视"}
-                    </span>
-                    <span className="text-xs text-neutral-400 dark:text-neutral-500">
-                      {isEn ? "2022–2026* 5Y Trajectory (* Unclosed YTD)" : "2022–2026* 近5年年度轨迹（* 未完全收盘）"}
-                    </span>
-                  </div>
-                  {spotlightOptions.length > 1 && (
-                    <div className="flex max-w-full items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                      {spotlightOptions.map((item) => {
-                        const active = item.packId === activeSpotlight.packId;
-                        const pillText = isEn
-                          ? SPOTLIGHT_PILLS[item.packId]?.en || PACK_EN_MAP[item.packId]?.shortPill || item.title
-                          : SPOTLIGHT_PILLS[item.packId]?.zh || item.title;
-                        return (
-                          <button
-                            key={item.packId}
-                            type="button"
-                            onClick={() => setSpotlightId(item.packId)}
-                            className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
-                              active
-                                ? "bg-teal-700 text-white"
-                                : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-950 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
-                            }`}
-                          >
-                            {pillText}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
+      {activeRealm === "convergence" && (
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xs dark:border-neutral-800 dark:bg-neutral-950 sm:p-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Badge tone="info">IX · CONVERGENCE MATRIX</Badge>
+                  <h2 className="text-lg font-extrabold text-neutral-950 dark:text-white">
+                    {isEn
+                      ? "Cross-Disciplinary Convergence Matrix (X1–X7)"
+                      : "第九Meta总域 · 跨界收敛创新矩阵 (X1–X7)"}
+                  </h2>
                 </div>
-
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-100 pb-4 dark:border-neutral-800">
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[11px] font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
-                        {activeSpotlight.poolShortName}
-                      </span>
-                      <Badge
-                        tone={(QUADRANT_BADGE[activeSpotlight.quadrantBadge] || QUADRANT_BADGE.mainstream).tone}
-                        dot
-                      >
-                        {isEn
-                          ? (QUADRANT_I18N[activeSpotlight.quadrantBadge] || QUADRANT_I18N.mainstream).en
-                          : (QUADRANT_I18N[activeSpotlight.quadrantBadge] || QUADRANT_I18N.mainstream).zh}
-                      </Badge>
-                    </div>
-                    <h2 className="font-editorial text-xl font-semibold text-neutral-950 dark:text-neutral-50">
-                      {activeSpotlight.title}
-                    </h2>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">{activeSpotlight.subtitle}</p>
-                  </div>
-
-                  <div className="flex items-baseline gap-4 text-right">
-                    <div>
-                      <div className="text-[11px] text-neutral-400 dark:text-neutral-500">
-                        {isEn ? "5Y Pool Share" : "近5年池内份额"}
-                      </div>
-                      <div className="font-mono-num text-2xl font-bold text-neutral-950 dark:text-neutral-50">
-                        {formatPct(activeSpotlight.sharePctRecent, 2)}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] text-neutral-400 dark:text-neutral-500">
-                        {isEn ? "25→26* YoY" : "25→26* 同比"}
-                      </div>
-                      <div
-                        className={`font-mono-num text-xl font-bold ${
-                          (activeSpotlight.yoyLatestFullPct ?? 0) >= 0
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-neutral-500 dark:text-neutral-400"
-                        }`}
-                      >
-                        {formatSignedPct(activeSpotlight.yoyLatestFullPct)}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <TrendChart
-                  variant="area"
-                  height={196}
-                  labels={SPARK_YEARS}
-                  format={(n) => (isEn ? `${formatCompact(n)} works` : `${formatCompact(n)} 篇`)}
-                  fill={{ opacity: 0.18, fade: 0.94 }}
-                  series={[
-                    {
-                      label: isEn
-                        ? `${activeSpotlight.poolShortName} Hits`
-                        : `${activeSpotlight.poolShortName} 命中篇数`,
-                      values: activeSpotlight.sparkline,
-                      color: "#0d9488",
-                    },
-                  ]}
-                />
+                <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                  {isEn
+                    ? "Track breakthrough interfaces where computing, physical sciences, medicine, climate, and social governance fuse."
+                    : "聚焦 AI、数理、材料气候、生命医药与法政人文交叉引爆的七大高价值前沿碰撞带。"}
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedConvergenceTag("all");
+                  onSelectRealm("all");
+                }}
+                className="self-start rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 cursor-pointer shrink-0"
+              >
+                {isEn ? "← Back to All Realms" : "← 返回全学科全景"}
+              </button>
+            </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-3 text-xs dark:border-neutral-800">
-                <span className="font-mono-num text-neutral-500 dark:text-neutral-400">
-                  {isEn ? "5Y Cumulative Hits " : "近5年累计命中 "}
-                  <strong className="text-neutral-950 dark:text-neutral-50">
-                    {formatCompact(activeSpotlight.totalHitsRecent)} {isEn ? "works" : "篇"}
-                  </strong>
-                </span>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  iconRight={<ArrowUpRight className="h-3.5 w-3.5" />}
-                  onClick={() => onSelectPack(activeSpotlight.packId)}
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSelectedConvergenceTag("all")}
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                  selectedConvergenceTag === "all"
+                    ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"
+                    : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
+                }`}
+              >
+                {isEn ? "All X1–X7 Bridges" : "全部交叉前沿"}
+              </button>
+              {CONVERGENCE_TAGS.map((tag) => (
+                <button
+                  key={tag.id}
+                  type="button"
+                  onClick={() => setSelectedConvergenceTag(tag.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                    selectedConvergenceTag === tag.id
+                      ? "border-teal-600 bg-teal-600 text-white"
+                      : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
+                  }`}
                 >
-                  {isEn ? "View Full Report" : "查看完整趋势报告"}
-                </Button>
-              </div>
-            </Card>
-          )}
+                  <span className="font-mono text-[10px] font-bold">{tag.code}</span>
+                  <span>{isEn ? tag.labelEn : tag.labelZh}</span>
+                </button>
+              ))}
+            </div>
 
-          {/* Right 5 cols: Rising Now Leaderboard */}
-          <Card className="border-neutral-200 bg-white lg:col-span-5 dark:border-neutral-800 dark:bg-neutral-950">
-            <CardHeader
-              icon={<Flame className="h-4 w-4 text-rose-600 dark:text-rose-400" />}
-              title={isEn ? "Rising Now Leaderboard" : "全学科风速飙升榜"}
-              description={
-                isEn
-                  ? "Ranked by 2025→2026* YoY growth (* = unclosed YTD included). Click any track to inspect."
-                  : "按 2025→2026* 同比增速实时排序（2026* 未完全收盘已计入），点击即入简报"
-              }
-            />
-            <CardContent>
-              <div className="divide-y divide-neutral-100 dark:divide-neutral-800/80">
-                {risingLeaderboard.map((item, idx) => {
-                  const isPos = (item.yoyLatestFullPct ?? 0) >= 0;
-                  return (
+            <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
+              {CONVERGENCE_TAGS.filter(
+                (t) =>
+                  selectedConvergenceTag === "all" || t.id === selectedConvergenceTag
+              ).map((tag) => (
+                <div
+                  key={tag.id}
+                  className="flex flex-col justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5 dark:border-neutral-800 dark:bg-neutral-900/60"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span
+                        className={`rounded border px-1.5 py-0.5 text-[10.5px] font-semibold ${tag.pillClass}`}
+                      >
+                        {tag.code} · {localizeConvergenceTag(tag.id, lang)}
+                      </span>
+                      <span className="font-mono text-[10px] text-neutral-500">
+                        {PREPRINT_SERVERS[tag.defaultPreprint].label}
+                      </span>
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+                      {isEn ? tag.descriptionEn : tag.descriptionZh}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 border-t border-neutral-200/70 pt-2 dark:border-neutral-800">
+                    <div className="flex flex-wrap gap-1">
+                      {tag.realmIds.map((rid) => (
+                        <span
+                          key={rid}
+                          className="rounded bg-neutral-200/70 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                        >
+                          {REALM_BY_ID[rid]?.roman}
+                        </span>
+                      ))}
+                    </div>
                     <button
-                      key={item.packId}
                       type="button"
-                      onClick={() => onSelectPack(item.packId)}
-                      className="group -mx-1.5 flex w-full items-center justify-between gap-3 rounded-lg px-1.5 py-2.5 text-left transition hover:bg-neutral-50 dark:hover:bg-neutral-900/70"
+                      onClick={() => onQuickExplorePool(tag.poolId, tag.probeQuery)}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 hover:underline dark:text-teal-300 cursor-pointer"
                     >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <span
-                          className={`font-mono-num w-5 shrink-0 text-xs font-bold ${
-                            idx < 3 ? "text-teal-700 dark:text-teal-400" : "text-neutral-400 dark:text-neutral-500"
-                          }`}
-                        >
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold text-neutral-900 group-hover:text-teal-800 dark:text-neutral-100 dark:group-hover:text-teal-300">
-                            {isEn ? item.title : item.title.replace(/\s*\([^)]*\)\s*$/, "")}
-                          </div>
-                          <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-neutral-400 dark:text-neutral-500">
-                            <span>{item.poolShortName}</span>
-                            <span>·</span>
-                            <span className="font-mono-num">
-                              {isEn ? "Share" : "份额"} {formatPct(item.sharePctRecent, 2)}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-2.5">
-                        <div className="hidden w-16 sm:block">
-                          <TrendChart
-                            variant="sparkline"
-                            height={26}
-                            tooltip={false}
-                            labels={SPARK_YEARS}
-                            series={[
-                              {
-                                label: isEn ? "Works" : "篇数",
-                                values: item.sparkline,
-                                color: isPos ? "#0d9488" : "#64748b",
-                              },
-                            ]}
-                          />
-                        </div>
-                        <span
-                          className={`font-mono-num min-w-[68px] rounded-full px-2 py-0.5 text-right text-[11px] font-semibold ${
-                            isPos
-                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
-                              : "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
-                          }`}
-                        >
-                          {formatSignedPct(item.yoyLatestFullPct)}
-                        </span>
-                      </div>
+                      <span>{isEn ? "Probe Matrix" : "探测前沿"}</span>
+                      <ArrowUpRight className="h-3 w-3" />
                     </button>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
+      )}
 
-        {/* Zone C1.5: Scientometric Weighting & 7-Domain Ranked Leaderboard + Live Domain Classifier */}
+      {/* ZONE B: Dual-System Entropy Strip */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-white px-5 py-4 dark:border-neutral-800 dark:bg-neutral-950">
+          <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+                <Flame className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                <span>
+                  {isEn
+                    ? "Fast-Cycle Surges vs. Deep Half-Life Paradigms"
+                    : "短周期急流爆发 × 长半衰期基石范式 · 跨领域统一测量"}
+                </span>
+              </div>
+              <p className="max-w-2xl text-xs text-neutral-500 dark:text-neutral-400">
+                {isEn
+                  ? "6 Preprint Repositories (arXiv · bioRxiv · medRxiv · ChemRxiv · SSRN · PsyArXiv) routed automatically across 26 benchmark pools with 2026* YTD live granularity."
+                  : "按底座与学科特征自动路由六大预印本仓库，并同步在榜单与探索简报中计入 2026* YTD 在途统计期与引用半衰期 γ_d 公平校正。"}
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {PREPRINT_SERVER_IDS.map((pid) => (
+                  <span
+                    key={pid}
+                    className={`rounded-md border px-2 py-0.5 text-[10.5px] font-medium ${PREPRINT_SERVERS[pid].pillClass}`}
+                  >
+                    {PREPRINT_SERVERS[pid].label}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="hidden shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 p-1.5 sm:flex dark:border-neutral-800 dark:bg-black">
+              <Entropy
+                size={132}
+                theme={isDark ? "dark" : "light"}
+                showCaptions={false}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ZONE C1: Spotlight Leaderboard */}
+      {spotlightCards.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              <h2 className="text-base font-bold text-neutral-950 dark:text-white">
+                {isEn
+                  ? activeRealmSpec
+                    ? `Spotlight in ${activeRealmSpec.titleEn}`
+                    : "Rising Now · 2021–2026* Frontier Spotlight"
+                  : activeRealmSpec
+                    ? `${activeRealmSpec.shortZh} · 前沿风口领跑榜`
+                    : "当下风口聚光灯 · 2021–2026* 爆发榜"}
+              </h2>
+            </div>
+            <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
+              {isEn ? "Click any track for deep report" : "点击卡片进入深度报告"}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {spotlightCards.map((card) => {
+              const realmSpec = REALM_BY_ID[card.resolvedRealm];
+              const domSpec = resolveDomainSpec(card.classifiedDomain);
+              const ppId =
+                card.preprintServer ??
+                resolvePoolPreprintServer(card.poolId, domSpec.id, "auto");
+              const ppBadge = PREPRINT_SERVERS[ppId];
+              return (
+                <button
+                  key={card.packId}
+                  type="button"
+                  onClick={() => onSelectPack(card.packId)}
+                  className="group flex flex-col justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4 text-left transition-all hover:border-teal-500/60 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-950 cursor-pointer"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span
+                        className={`rounded-md border px-2 py-0.5 text-[10.5px] font-medium ${realmSpec.pillClass}`}
+                      >
+                        {realmSpec.roman} ·{" "}
+                        {isEn ? realmSpec.shortEn : realmSpec.shortZh}
+                      </span>
+                      <span
+                        className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${ppBadge.pillClass}`}
+                      >
+                        {ppBadge.label}
+                      </span>
+                    </div>
+                    <h3 className="line-clamp-1 text-sm font-bold text-neutral-950 group-hover:text-teal-700 dark:text-neutral-50 dark:group-hover:text-teal-300">
+                      {card.title}
+                    </h3>
+                    <p className="line-clamp-2 text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                      {card.subtitle}
+                    </p>
+                  </div>
+
+                  <div className="flex items-end justify-between gap-2 border-t border-neutral-100 pt-2.5 dark:border-neutral-800">
+                    <div>
+                      <div className="font-mono-num text-sm font-extrabold text-neutral-950 dark:text-white">
+                        {card.sharePctRecent.toFixed(2)}%{" "}
+                        <span className="text-[10px] font-normal text-neutral-400">
+                          {isEn ? "share" : "份额"}
+                        </span>
+                      </div>
+                      <div className="font-mono-num text-[11px] font-semibold text-teal-700 dark:text-teal-300">
+                        CAGR {formatSignedPct(card.cagrFullYearsPct)} · YoY{" "}
+                        {formatSignedPct(card.yoyLatestFullPct)}
+                      </div>
+                    </div>
+                    <MiniSparkline
+                      values={card.sparkline}
+                      highlightPositive={(card.yoyLatestFullPct ?? 0) >= 0}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ZONE C1.5: 8-Domain Half-Life Calibrated Leaderboard */}
+      <div id="section-ranking">
         <ImpactDomainLeaderboard
           cards={cards}
           pools={pools}
           onSelectPack={onSelectPack}
           onQuickExplorePool={onQuickExplorePool}
         />
+      </div>
 
-        {/* Zone C2: Exploding Topics Full-Width Sparkline Discovery Grid */}
-        <section id="section-tracks" className="space-y-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div className="min-w-0">
-              <h2 className="font-editorial text-xl font-semibold text-neutral-950 dark:text-neutral-50">
-                {isEn ? "Cross-Disciplinary Trend Explorer" : "跨学科趋势卡片库"}
-              </h2>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                {isEn
-                  ? "Spanning CS flagships, CNS journals, BioMed, Physical Sciences & Econ—showing 5Y (2022–2026*) curves (* unclosed YTD) and deflated pool share."
-                  : "横跨 CS 顶会、CNS、临床生医、物理化学与经管社科；每张卡直观呈现 2022–2026* 曲线（* 未完全收盘）与去通胀真实份额"}
-              </p>
-            </div>
-
-            <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:w-auto lg:justify-end">
-              <div className="w-full max-w-full min-w-0 sm:w-auto">
-                <SegmentedControl
-                  aria-label={isEn ? "Filter by discipline" : "赛道学科筛选"}
-                  variant="buttons"
-                  size="sm"
-                  value={cat}
-                  onChange={setCat}
-                  options={categoryOptions}
-                />
-              </div>
-              <div className="shrink-0 self-start sm:self-auto">
-                <SegmentedControl
-                  aria-label={isEn ? "Sort tracks" : "赛道排序方式"}
-                  variant="tray"
-                  size="sm"
-                  value={sortBy}
-                  onChange={setSortBy}
-                  options={[
-                    { value: "yoy", label: isEn ? "YoY ↓" : "增速 ↓" },
-                    { value: "impact", label: isEn ? "Impact ↓" : "影响力 ↓" },
-                    { value: "share", label: isEn ? "Share ↓" : "份额 ↓" },
-                    { value: "volume", label: isEn ? "Volume ↓" : "篇数 ↓" },
-                  ]}
-                />
-              </div>
-            </div>
+      {/* ZONE C2: Curated Frontier Sparkline Explorer Grid */}
+      <section
+        id="section-tracks"
+        className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+      >
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-bold text-neutral-950 dark:text-white">
+              {isEn
+                ? `Frontier Track Explorer (${explorerCards.length})`
+                : `全部研究赛道浏览 (${explorerCards.length})`}
+            </h2>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              {isEn
+                ? `Showing ${SPARK_YEARS[0]}–${SPARK_YEARS[SPARK_YEARS.length - 1]}* trajectories across ${activeRealm === "all" ? "all 8 realms" : "selected realm"}`
+                : `展示 ${SPARK_YEARS[0]}–${SPARK_YEARS[SPARK_YEARS.length - 1]}* 趋势曲线与半衰期校准指数`}
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {filtered.map((card) => {
-              const qb = QUADRANT_BADGE[card.quadrantBadge] || QUADRANT_BADGE.mainstream;
-              const qLabel = QUADRANT_I18N[card.quadrantBadge] || QUADRANT_I18N.mainstream;
-              const domSpec = DOMAIN_BY_ID[card.classifiedDomain || "ai_ml"];
-              const yoyPos = (card.yoyLatestFullPct ?? 0) >= 0;
-              return (
-                <div
-                  key={card.packId}
-                  onClick={() => onSelectPack(card.packId)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onSelectPack(card.packId);
-                    }
-                  }}
-                  className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-teal-600/40 hover:shadow-[0_12px_28px_-14px_rgba(13,148,136,0.18)] dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-teal-500/40 dark:hover:shadow-[0_14px_32px_-12px_rgba(20,184,166,0.22)]"
-                >
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                        <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
-                          {card.poolShortName}
-                        </span>
-                        <span
-                          className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10.5px] font-medium ${domSpec.pillClass}`}
-                        >
-                          {isEn ? domSpec.shortEn : domSpec.shortZh}
-                        </span>
-                      </div>
-                      <Badge tone={qb.tone} dot>
-                        {isEn ? qLabel.en : qLabel.zh}
-                      </Badge>
-                    </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-neutral-400" />
+              <input
+                type="text"
+                value={searchFilter}
+                onChange={(e) => setSearchFilter(e.target.value)}
+                placeholder={isEn ? "Filter tracks..." : "检索赛道关键词..."}
+                className="w-44 rounded-lg border border-neutral-200 bg-white py-1.5 pl-8 pr-2.5 text-xs text-neutral-900 focus:border-teal-500 focus:outline-none sm:w-56 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100"
+              />
+            </div>
 
-                    <div>
-                      <h3 className="line-clamp-1 text-[15.5px] font-semibold text-neutral-950 transition group-hover:text-teal-800 dark:text-neutral-50 dark:group-hover:text-teal-300">
-                        {card.title}
-                      </h3>
-                      <p className="mt-0.5 line-clamp-1 text-xs text-neutral-500 dark:text-neutral-400">
-                        {card.subtitle}
-                      </p>
-                    </div>
+            <select
+              aria-label={isEn ? "Sort tracks" : "赛道排序"}
+              value={sortKey}
+              onChange={(e) => setSortKey(e.target.value as typeof sortKey)}
+              className="rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-800 focus:border-teal-500 focus:outline-none dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200"
+            >
+              <option value="impact">
+                {isEn ? "Sort: Calibrated Impact" : "排序：半衰期加权总分"}
+              </option>
+              <option value="yoy">
+                {isEn ? "Sort: 2025 YoY Surge" : "排序：最新 YoY 增速"}
+              </option>
+              <option value="volume">
+                {isEn ? "Sort: Publication Volume" : "排序：近年总文献量"}
+              </option>
+            </select>
+          </div>
+        </div>
 
-                    <div className="pt-1">
-                      <TrendChart
-                        variant="area"
-                        axis="x"
-                        height={82}
-                        tooltip={false}
-                        labels={SPARK_YEARS}
-                        fill={{ opacity: 0.16, fade: 0.94 }}
-                        series={[
-                          {
-                            label: isEn ? "Annual Hits" : "年度命中",
-                            values: card.sparkline,
-                            color: yoyPos ? "#0d9488" : "#64748b",
-                          },
-                        ]}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
-                    <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="font-mono-num text-lg font-bold text-neutral-950 dark:text-neutral-50">
-                        {formatPct(card.sharePctRecent, 2)}
-                      </span>
-                      <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
-                        {isEn ? "Share" : "份额"} · {formatCompact(card.totalHitsRecent)}{" "}
-                        {isEn ? "works" : "篇"}
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+          {explorerCards.map((card) => {
+            const domSpec = resolveDomainSpec(card.classifiedDomain);
+            const realmSpec = REALM_BY_ID[card.resolvedRealm];
+            const ppId =
+              card.preprintServer ??
+              resolvePoolPreprintServer(card.poolId, domSpec.id, "auto");
+            const ppBadge = PREPRINT_SERVERS[ppId];
+            return (
+              <button
+                key={card.packId}
+                type="button"
+                onClick={() => onSelectPack(card.packId)}
+                className="group flex flex-col justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4 text-left transition-all hover:border-teal-500/60 hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-950 cursor-pointer"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span
+                      className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${realmSpec.pillClass}`}
+                    >
+                      {realmSpec.roman} ·{" "}
+                      {isEn ? realmSpec.shortEn : realmSpec.shortZh}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <span
+                        className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${ppBadge.pillClass}`}
+                      >
+                        {ppBadge.label}
                       </span>
                       {card.impactSummary && (
-                        <span className="font-mono-num rounded bg-neutral-100 px-1.5 py-0.5 text-[10.5px] font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
-                          {isEn ? "Impact" : "影响力"}{" "}
-                          {card.impactSummary.compositeScore.toFixed(1)} · IF{" "}
-                          {card.impactSummary.meanVenueIf2Yr.toFixed(1)}
+                        <span className="font-mono-num rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-bold text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200">
+                          {card.impactSummary.compositeScore.toFixed(1)}
                         </span>
                       )}
                     </div>
+                  </div>
+                  <h3 className="line-clamp-1 text-sm font-bold text-neutral-950 group-hover:text-teal-700 dark:text-neutral-50 dark:group-hover:text-teal-300">
+                    {card.title}
+                  </h3>
+                  <p className="line-clamp-2 text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                    {card.subtitle}
+                  </p>
+                </div>
 
-                    <div className="flex items-center gap-1.5">
+                <div className="flex items-end justify-between gap-2 border-t border-neutral-100 pt-2.5 dark:border-neutral-800">
+                  <div className="space-y-0.5">
+                    <div className="text-[10.5px] font-medium text-neutral-500 dark:text-neutral-400">
+                      {card.poolShortName} · {formatCompact(card.totalHitsRecent)}{" "}
+                      {isEn ? "works" : "篇"}
+                    </div>
+                    <div className="font-mono-num text-xs font-bold text-neutral-900 dark:text-neutral-100">
+                      {card.sharePctRecent.toFixed(2)}%{" "}
                       <span
-                        className={`font-mono-num rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                          yoyPos
-                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
-                            : "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
-                        }`}
+                        className={
+                          (card.yoyLatestFullPct ?? 0) >= 0
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-rose-600 dark:text-rose-400"
+                        }
                       >
-                        {formatSignedPct(card.yoyLatestFullPct)}
+                        ({formatSignedPct(card.yoyLatestFullPct)} YoY)
                       </span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-neutral-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-teal-700 dark:text-neutral-500 dark:group-hover:text-teal-400" />
                     </div>
                   </div>
+                  <MiniSparkline
+                    values={card.sparkline}
+                    highlightPositive={(card.yoyLatestFullPct ?? 0) >= 0}
+                  />
                 </div>
-              );
-            })}
-          </div>
-        </section>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
-        {/* Zone D: 15 Venue Pools Observatory Card with Seamless Dynamic Polar Vortex Wave */}
-        <section id="section-pools">
-          <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
-            <div className="pointer-events-none absolute right-0 top-0 h-36 w-full opacity-30 sm:w-96">
-              <VortexCanvas theme={isDark ? "dark" : "light"} expressionIndex={0} className="h-full w-full" />
-              <div className="absolute inset-0 bg-gradient-to-r from-white via-white/60 to-transparent dark:from-neutral-950 dark:via-neutral-950/60" />
-              <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent dark:from-neutral-950" />
+      {/* ZONE D: 26 Balanced Baseline Pools Observatory */}
+      <section
+        id="section-pools"
+        className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+      >
+        <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950 sm:p-6">
+          <div className="flex flex-col gap-3 border-b border-neutral-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Database className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                <h2 className="text-base font-bold text-neutral-950 dark:text-white">
+                  {isEn
+                    ? `Benchmark Venue & OpenAlex Domain Pools (${visiblePools.length}/${pools.length})`
+                    : `去重刊会与 OpenAlex 全学科底座观测站 (${visiblePools.length}/${pools.length})`}
+                </h2>
+              </div>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                {isEn
+                  ? "Select any benchmark pool to auto-route its preprint repository and set it as the search denominator."
+                  : "点选任意底座池即可一键切换顶部检索式分母，并自动联动该领域对应的预印本前哨路由。"}
+              </p>
             </div>
 
-            <div className="relative z-10 p-5 sm:p-6">
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-start gap-2.5">
-                  <Compass className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" />
-                  <div>
-                    <h2 className="text-[15px] font-semibold text-neutral-950 dark:text-neutral-50">
-                      {isEn
-                        ? "15 Cross-Disciplinary Venue & Field Baseline Pools"
-                        : "15 个跨学科权威刊会底座池"}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-                      {isEn
-                        ? "Covering CS top conferences, multidisciplinary flagship journals & OpenAlex global fields. Click any pool to test in the hero search bar."
-                        : "分为计算机顶会群、跨学科旗舰顶刊与 OpenAlex 开放全学科域；点击任一底座立即回到顶部搜索栏试跑"}
-                    </p>
-                  </div>
-                </div>
-                <span className="font-mono-num rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800 dark:bg-teal-500/15 dark:text-teal-300">
-                  {localizedPools.length} {isEn ? "Pools" : "底座"}
+            {activeRealm !== "all" && activeRealm !== "convergence" && (
+              <button
+                type="button"
+                onClick={() => setShowAllPoolsInRealm((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 cursor-pointer shrink-0"
+              >
+                <Layers className="h-3.5 w-3.5" />
+                <span>
+                  {showAllPoolsInRealm
+                    ? isEn
+                      ? "Show Only Active Realm Pools"
+                      : "仅显示当前总域底座"
+                    : isEn
+                      ? `Show All ${pools.length} Pools`
+                      : `显示全部 ${pools.length} 个底座`}
                 </span>
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-                {(["cs_venues", "cross_flagship", "global_fields"] as const).map((grpKey) => {
-                  const grp = POOL_GROUP_I18N[grpKey];
-                  const grpPools = localizedPools.filter((p) => p.group === grpKey);
-                  return (
-                    <div
-                      key={grpKey}
-                      className="rounded-xl border border-neutral-200/80 bg-neutral-50/90 p-3.5 dark:border-neutral-800 dark:bg-neutral-900/70"
-                    >
-                      <div className="mb-2.5 flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
-                          {isEn ? grp.en : grp.zh}
-                        </span>
-                        <span className="font-mono-num text-[10.5px] font-medium text-neutral-500 dark:text-neutral-400">
-                          {isEn ? grp.badgeEn : grp.badgeZh}
-                        </span>
-                      </div>
-                      <div className="space-y-2">
-                        {grpPools.map((p) => (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => onSelectPoolPreset(p.id)}
-                            className="flex w-full items-start justify-between gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-left transition hover:border-teal-600/40 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-teal-500/40 dark:hover:bg-neutral-900"
-                          >
-                            <div className="min-w-0">
-                              <div className="text-xs font-semibold text-neutral-950 dark:text-neutral-100">
-                                {p.shortName}
-                              </div>
-                              <div className="mt-0.5 line-clamp-1 text-[11px] text-neutral-500 dark:text-neutral-400">
-                                {p.description}
-                              </div>
-                            </div>
-                            <span className="font-mono-num shrink-0 rounded bg-teal-50 px-1.5 py-0.5 text-[10.5px] font-medium text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
-                              {p.kind === "openalex_field"
-                                ? isEn
-                                  ? "Open Field"
-                                  : "开放域"
-                                : isEn
-                                  ? `${p.venueCount} venues`
-                                  : `${p.venueCount} 刊`}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+              </button>
+            )}
           </div>
-        </section>
-      </div>
+
+          <div className="mt-5 space-y-6">
+            {groupedPools.map((group) => (
+              <div key={group.key} className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                  <span>{isEn ? group.meta.en : group.meta.zh}</span>
+                  <span className="font-mono text-[11px] text-neutral-400">
+                    {group.items.length}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {group.items.map((pool) => {
+                    const tot25 = pool.totalByYear?.["2025"] || 0;
+                    const tot26 = pool.totalByYear?.["2026"] || 0;
+                    const ppId =
+                      pool.defaultPreprint ??
+                      resolvePoolPreprintServer(pool.id, undefined, "auto");
+                    const ppSpec = PREPRINT_SERVERS[ppId];
+                    const realmBadge =
+                      pool.realmId && REALM_BY_ID[pool.realmId]
+                        ? REALM_BY_ID[pool.realmId]
+                        : null;
+                    return (
+                      <button
+                        key={pool.id}
+                        type="button"
+                        onClick={() => onSelectPoolPreset(pool.id)}
+                        className="group flex flex-col justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50/50 p-3.5 text-left transition hover:border-teal-500/60 hover:bg-white dark:border-neutral-800 dark:bg-neutral-900/50 dark:hover:bg-neutral-900 cursor-pointer"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span className="text-xs font-bold text-neutral-950 group-hover:text-teal-700 dark:text-neutral-100 dark:group-hover:text-teal-300">
+                              {pool.shortName}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              {realmBadge && (
+                                <span
+                                  className={`rounded border px-1 py-0 text-[9.5px] font-bold ${realmBadge.pillClass}`}
+                                >
+                                  {realmBadge.roman}
+                                </span>
+                              )}
+                              <span
+                                className={`rounded border px-1.5 py-0 text-[9.5px] font-medium ${ppSpec.pillClass}`}
+                              >
+                                {ppSpec.label}
+                              </span>
+                            </div>
+                          </div>
+                          <p className="line-clamp-2 text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                            {pool.description}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 border-t border-neutral-200/70 pt-2 font-mono-num text-[10.5px] text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+                          <span>
+                            2025: {formatInt(tot25)} · 2026*: {formatInt(tot26)}
+                          </span>
+                          <span className="font-sans font-semibold text-teal-700 dark:text-teal-400">
+                            {isEn ? "Use Pool →" : "设为底座 →"}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

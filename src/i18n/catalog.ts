@@ -8,6 +8,7 @@ import type {
   VenuePoolMeta,
 } from "../types/lens";
 import type { Locale } from "./context";
+import { CONVERGENCE_TAG_BY_ID, REALM_BY_ID } from "../shared/realmsPreprints";
 
 export const POOL_EN_MAP: Record<
   string,
@@ -49,74 +50,152 @@ export const POOL_EN_MAP: Record<
       "43 CCF-A core infrastructure venues spanning architecture, systems, networking, security, and databases.",
   },
   "cns-flagship": {
-    shortName: "CNS Flagship",
-    name: "CNS & Multidisciplinary Science Flagships (Nature / Science / Cell / PNAS / Nat Commun / Sci Adv / NSR)",
+    shortName: "CNS Flagships",
+    name: "CNS & Multidisciplinary Flagships (Nature / Science / Cell / PNAS / Nat Biotechnol)",
     disciplineTag: "Multidisciplinary",
     description:
-      "World's premier multidisciplinary science journals tracking breakthroughs in AI4Science, biology, and physics.",
+      "Cross-disciplinary general science flagships setting the global visibility benchmark across natural and life sciences.",
   },
   "biomed-neuro": {
-    shortName: "BioMed & Neuro",
-    name: "Medicine, Life Sciences & Neuroscience Top Journals (NEJM / Lancet / Nat Med / Nat Neurosci / Neuron / TMI)",
-    disciplineTag: "Medicine & Neuro",
+    shortName: "Biomed & Neuro",
+    name: "Clinical Medicine & Neuroscience Flagships (NEJM / Lancet / JAMA / Nat Med / Nat Neurosci / Neuron)",
+    disciplineTag: "Med & Neuro",
     description:
-      "Top clinical medicine journals, neuroscience flagships, and premier IEEE/Elsevier medical imaging venues.",
+      "Top-tier clinical trials, oncology & metabolic therapies, systems neuroscience, and neural engineering journals.",
   },
   "phys-mat-chem": {
-    shortName: "Phys, Chem & Mat",
-    name: "Physics, Chemistry, Materials & Energy Top Journals (PRL / Nat Mater / Adv Mater / JACS / Angew / Nat Energy / Joule)",
+    shortName: "Phys / Chem / Mat",
+    name: "Physics, Chemistry, Materials & Energy Flagships (PRL / Nat Mater / Adv Mater / JACS / Angew / Joule)",
     disciplineTag: "Phys / Chem / Mat",
     description:
-      "Premier international journals across physics, chemistry, advanced materials, catalysis, and clean energy.",
+      "Flagship international journals spanning condensed matter physics, chemistry, nanomaterials, catalysis & clean energy.",
   },
   "econ-mgmt-soc": {
-    shortName: "Econ, Mgmt & Soc",
-    name: "Economics, Management, Psychology & Social Science Flagships (AER / QJE / Econometrica / JF / Mgmt Sci / NHB / ASR)",
-    disciplineTag: "Econ & Social Sci",
+    shortName: "Econ & Mgmt Top",
+    name: "Economics, Finance & Management Flagships (AER / Econometrica / QJE / JPE / REStud / Mgmt Sci)",
+    disciplineTag: "Econ / Mgmt / Soc",
     description:
-      "Top-5 economics, management science, behavioral science, and sociology flagship journals.",
+      "Premier empirical economics, econometrics, finance, quantitative social science, and operations management journals.",
   },
   "field-cs-eng": {
     shortName: "Global · CS & Eng",
-    name: "OpenAlex Global Field · Computer Science & Engineering",
+    name: "OpenAlex Global Domain · Computer Science & Engineering",
     disciplineTag: "CS & Engineering",
     description:
-      "All DOI-indexed works in Computer Science (17) and Engineering (22) beyond selective venue lists.",
+      "Full OpenAlex DOI-indexed coverage across Computer Science (17) and Engineering (22) beyond curated conference lists.",
   },
   "field-neuro-psych": {
     shortName: "Global · Neuro & Psych",
-    name: "OpenAlex Global Field · Neuroscience & Psychology",
+    name: "OpenAlex Global Domain · Neuroscience & Psychology",
     disciplineTag: "Neuro & Psych",
     description:
-      "Global corpus across Neuroscience (28) and Psychology (32) for BCI, affective, and cognitive research.",
+      "Full OpenAlex coverage across Neuroscience (28) and Psychology (32), tracking cognitive decoding & behavioral science.",
   },
   "field-med-life": {
     shortName: "Global · Med & Life",
-    name: "OpenAlex Global Field · Clinical Medicine & Life Sciences",
-    disciplineTag: "Med & Life Sciences",
+    name: "OpenAlex Global Domain · Medicine & Biomedical Sciences",
+    disciplineTag: "Med & Life Sci",
     description:
-      "Global corpus across Medicine (27), Biochemistry (13), Immunology (24), and Pharmacology (30).",
+      "Global coverage spanning Medicine (27), Biochemistry & Molecular Biology (13), Immunology (24), and Pharmacology (30).",
   },
   "field-phys-math": {
     shortName: "Global · Phys & Math",
-    name: "OpenAlex Global Field · Physics, Astronomy & Mathematics",
+    name: "OpenAlex Global Domain · Physics & Astronomy",
     disciplineTag: "Physics & Math",
     description:
-      "Global corpus across Physics & Astronomy (31) and Mathematics (26), tracking quantum & theoretical advances.",
+      "Global coverage spanning Physics & Astronomy (31) and Mathematical Physics (26) across arXiv and peer-reviewed journals.",
   },
   "field-chem-mat-energy": {
-    shortName: "Global · Chem & Energy",
-    name: "OpenAlex Global Field · Chemistry, Materials & Energy",
-    disciplineTag: "Chem, Mat & Energy",
+    shortName: "Global · Chem/Mat/Energy",
+    name: "OpenAlex Global Domain · Chemistry, Materials & Energy",
+    disciplineTag: "Chem / Mat / Energy",
     description:
-      "Global corpus across Chemistry (16), Materials (25), Energy (21), and Environmental Science (23).",
+      "Global coverage across Chemistry (16), Materials Science (25), Energy (21), and Environmental Engineering (23).",
   },
   "field-econ-soc-hum": {
-    shortName: "Global · Econ & Social",
-    name: "OpenAlex Global Field · Economics, Social Sciences & Humanities",
-    disciplineTag: "Econ & Social Sci",
+    shortName: "Global · Econ/Soc/Hum",
+    name: "OpenAlex Global Domain · Economics, Social Sciences & Humanities",
+    disciplineTag: "Econ / Soc / Hum",
     description:
-      "Global corpus across Economics (20), Business (14), Social Sciences (33), and Arts & Humanities (12).",
+      "Global corpus spanning Economics (20), Business & Management (14), Social Sciences (33), and Arts & Humanities (12).",
+  },
+  // 11 Balanced Knowledge-Realm Expansion Pools
+  "math-stats-flagship": {
+    shortName: "Pure Math & Stats",
+    name: "Pure Math, Probability & Mathematical Statistics Flagships (Annals / Inventiones / JAMS / Ann Stat / Biometrika)",
+    disciplineTag: "Math / Stats / Formal",
+    description:
+      "Top four pure mathematics journals (Annals / Inventiones / JAMS / Acta Math), probability & statistics flagships, and SIAM.",
+  },
+  "field-math-formal": {
+    shortName: "Global · Math & Stats",
+    name: "OpenAlex Global Domain · Mathematics, Statistics & Decision Sciences",
+    disciplineTag: "Math & Decision",
+    description:
+      "Full OpenAlex coverage across Mathematics (26) and Decision Sciences (18): theorem proving, probability & optimization.",
+  },
+  "earth-climate-flagship": {
+    shortName: "Earth & Climate Top",
+    name: "Earth System, Climate & Planetary Flagships (Nat Geosci / Nat Clim Change / GRL / EPSL / Geology)",
+    disciplineTag: "Earth / Climate / Geo",
+    description:
+      "Flagship journals tracking climate tipping points, planetary geology, oceanography, and atmospheric biogeochemistry.",
+  },
+  "field-earth-climate": {
+    shortName: "Global · Earth & Climate",
+    name: "OpenAlex Global Domain · Earth & Planetary Sciences",
+    disciplineTag: "Earth & Planetary",
+    description:
+      "Full OpenAlex Earth and Planetary Sciences (19) coverage monitoring climate extremes, geophysics & carbon dynamics.",
+  },
+  "eng-mfg-ic-flagship": {
+    shortName: "IC / Photonics / Mfg",
+    name: "Semiconductors, Photonics, Aerospace & Advanced Mfg (Nat Electron / Nat Photon / JSSC / IEDM / AIAA)",
+    disciplineTag: "Semi / Aero / Mfg",
+    description:
+      "Hardware engineering flagships covering chiplets, solid-state circuits, photonics, aerospace propulsion & precision manufacturing.",
+  },
+  "field-eng-traditional": {
+    shortName: "Global · Core Eng",
+    name: "OpenAlex Global Domain · Core Mechanical, Electrical & Civil Engineering",
+    disciplineTag: "Core Engineering",
+    description:
+      "Dedicated OpenAlex Engineering (22) index separated from software to track hardware, robotics, power systems & manufacturing.",
+  },
+  "agri-eco-flagship": {
+    shortName: "Agri & Ecology Top",
+    name: "Agriculture, Plant Genomics, Food & Ecology Flagships (Nat Plants / Nat Ecol Evol / Nat Food / Plant Cell)",
+    disciplineTag: "Agri / Plant / Eco",
+    description:
+      "Premier agricultural, crop resilience, forestry, soil microbiome, food systems, and biodiversity conservation journals.",
+  },
+  "field-agri-ecology": {
+    shortName: "Global · Agri & Eco",
+    name: "OpenAlex Global Domain · Agricultural & Environmental Ecology",
+    disciplineTag: "Agri & Ecology",
+    description:
+      "Full OpenAlex Agricultural & Biological Sciences (11) and Environmental Science (23) global publication baseline.",
+  },
+  "law-policy-flagship": {
+    shortName: "Law & Policy Top",
+    name: "Law, Public Policy & Governance Flagships (Harvard/Yale/Stanford/Columbia Law Rev / APSR / AJPS / Res Policy)",
+    disciplineTag: "Law / Gov / Policy",
+    description:
+      "Top four US law reviews paired with premier political science, public administration, and innovation policy journals.",
+  },
+  "humanities-arts-flagship": {
+    shortName: "Humanities & Arts Top",
+    name: "Philosophy, History, Literature & Digital Humanities Flagships (Philos Rev / Mind / AHR / Past & Present / PMLA)",
+    disciplineTag: "Phil / Hist / DH",
+    description:
+      "Core humanities flagships across analytic & continental philosophy, historiography, comparative literature, and digital humanities.",
+  },
+  "field-humanities-arts": {
+    shortName: "Global · Humanities",
+    name: "OpenAlex Global Domain · Arts, Humanities, History & Philosophy",
+    disciplineTag: "Arts & Humanities",
+    description:
+      "Dedicated OpenAlex Arts & Humanities (12) corpus calibrated for long citation half-life (13.5y) across historical & textual scholarship.",
   },
 };
 
@@ -124,119 +203,222 @@ export const PACK_EN_MAP: Record<
   string,
   { title: string; shortPill: string; subtitle: string; highlightTag: string }
 > = {
-  "eeg-emotion": {
-    title: "EEG Affective Computing & Deep Learning",
-    shortPill: "EEG Affective AI",
-    subtitle: "Physiological emotion recognition & multimodal affective decoding across CCF-A venues",
-    highlightTag: "Affective BCI",
-  },
   "llm-reasoning-rl": {
-    title: "LLM Reasoning & RL Fine-Tuning (CoT & RLHF)",
+    title: "Test-Time Compute, CoT & Reasoning RL",
     shortPill: "LLM Reasoning · RL",
-    subtitle: "Chain-of-Thought, test-time compute, and preference alignment across core AI venues",
-    highlightTag: "Core AI Surge",
+    subtitle:
+      "o1/o3-style inference-time scaling, process reward verification, and DeepSeek-R1/GRPO self-play trajectories.",
+    highlightTag: "2024–2026* Core Surge",
   },
   "ai-agents": {
-    title: "Autonomous LLM Agents & Tool Use",
+    title: "Autonomous AI Agents & Tool-Use Orchestration",
     shortPill: "AI Agents",
-    subtitle: "LLM agents, GUI automation, coding agents, and multi-agent collaboration across CCF-A",
-    highlightTag: "Cross-Field Agent Surge",
+    subtitle:
+      "Multi-agent planning, OSWorld / SWE-bench execution loops, memory architectures, and verifiable computer use.",
+    highlightTag: "Fast-Growing Paradigm",
   },
   "embodied-vla": {
-    title: "Embodied AI & Vision-Language-Action (VLA)",
+    title: "Embodied Intelligence & Vision-Language-Action (VLA)",
     shortPill: "Embodied VLA",
-    subtitle: "Robotic manipulation, bimanual policies, and multimodal embodied foundation models",
-    highlightTag: "Robotics × Foundation AI",
+    subtitle:
+      "Robot foundation policies, humanoid whole-body locomotion, tactile dexterous manipulation, and sim-to-real transfer.",
+    highlightTag: "Physical AI Breakout",
   },
   "3d-gaussian-video": {
-    title: "3D Gaussian Splatting & Spatial Reconstruction",
-    shortPill: "3DGS & Spatial",
-    subtitle: "3DGS, NeRF, and neural scene representation shifts across CVPR, SIGGRAPH & TIP",
-    highlightTag: "CV / Graphics Paradigm Shift",
+    title: "3D Gaussian Splatting & World Video Generation",
+    shortPill: "3DGS & Video",
+    subtitle:
+      "Real-time 4D dynamic reconstruction, diffusion video transformers, and physically consistent world simulation.",
+    highlightTag: "Visual Generation Wave",
   },
   "llm-serving-sys": {
-    title: "LLM Inference Systems & Efficient Serving (KV Cache)",
+    title: "LLM Serving Systems, KV Cache & Speculative Decoding",
     shortPill: "LLM Serving Systems",
-    subtitle: "KV-cache, speculative decoding, quantization & scheduling in OSDI, SOSP, ASPLOS & SIGMOD",
-    highlightTag: "MLSys Infrastructure",
+    subtitle:
+      "PagedAttention, FlashAttention-3, PD disaggregation, FP8/INT4 quantization kernels, and sparse Mixture-of-Experts serving.",
+    highlightTag: "Infra Throughput Boom",
   },
   "llm-security-safety": {
-    title: "LLM Safety, Jailbreaks & Alignment Defense",
-    shortPill: "LLM Safety & Defense",
-    subtitle: "Prompt injection, red-teaming, machine unlearning & watermarking across Security & AI venues",
-    highlightTag: "Security × AI Convergence",
+    title: "Model Security, Jailbreak Defense & Red-Teaming",
+    shortPill: "LLM Security & Safety",
+    subtitle:
+      "Prompt injection hardening, mechanistic interpretability alignment, unlearning, and cryptographic AI watermarking.",
+    highlightTag: "Trust & Alignment Focus",
   },
   "rag-graph-data": {
-    title: "Retrieval-Augmented Generation & GraphRAG",
-    shortPill: "RAG & GraphRAG",
-    subtitle: "Dense retrieval, knowledge-graph grounding, and hallucination mitigation in ACL, SIGIR & WWW",
-    highlightTag: "NLP / IR Frontier",
+    title: "GraphRAG, Long-Context Retrieval & Agent Memory",
+    shortPill: "GraphRAG & Memory",
+    subtitle:
+      "Hybrid vector-knowledge graph indexing, agentic retrieval routing, and structured enterprise memory compression.",
+    highlightTag: "Knowledge Systems Shift",
   },
   "bci-neural-decoding": {
-    title: "Brain-Computer Interfaces & Neural Speech/Visual Decoding",
-    shortPill: "BCI Neural Decoding",
-    subtitle: "Intracortical & non-invasive neural decoding across Nat Neurosci, Neuron, IEEE TMI & NeuroImage",
-    highlightTag: "Neuroscience × AI",
+    title: "High-Bandwidth BCIs & Neural Speech Decoding",
+    shortPill: "BCI & Neural Decoding",
+    subtitle:
+      "Intracortical spike sorting, high-density microelectrode arrays, and real-time phoneme/handwriting brain decoding.",
+    highlightTag: "Neuro-Tech Frontier",
   },
   "spatial-single-cell": {
-    title: "Spatial Transcriptomics & Single-Cell Multi-Omics",
+    title: "Spatial Transcriptomics & Single-Cell Foundation Atlas",
     shortPill: "Spatial Single-Cell",
-    subtitle: "High-resolution cellular atlases across Nature, Science, Cell, PNAS & Nature Communications",
-    highlightTag: "CNS Genomics Mainstay",
+    subtitle:
+      "Subcellular spatial proteomics, perturbation virtual cells, and multi-omic lineage tracing across tissues.",
+    highlightTag: "Bio-Omics Standard",
   },
   "med-foundation-imaging": {
-    title: "Medical Imaging & Computational Pathology Foundation AI",
+    title: "Clinical Multimodal Foundation Models & Radiology AI",
     shortPill: "Medical Foundation AI",
-    subtitle: "Whole-slide pathology and radiology multimodal foundation models in Nat Med, IEEE TMI & MedIA",
-    highlightTag: "Med-AI Fast Growth",
+    subtitle:
+      "Whole-slide digital pathology transformers, EHR predictive agents, and prospective randomized clinical decision trials.",
+    highlightTag: "Clinical Translation",
   },
   "ai4science-protein": {
-    title: "AI-Driven Protein Design & Molecular Generation",
+    title: "De Novo Protein Design & Structure Prediction",
     shortPill: "AI Protein Design",
-    subtitle: "From AlphaFold structure prediction to diffusion-based de novo protein design in CNS flagships",
-    highlightTag: "AI4Science Crown",
+    subtitle:
+      "AlphaFold-3, RFdiffusion binders, inverse folding language models, and programmable enzyme catalysis.",
+    highlightTag: "Nobel-Era Catalyst",
   },
   "perovskite-solid-battery": {
-    title: "Perovskite Photovoltaics & Solid-State Batteries",
+    title: "Perovskite-Silicon Tandems & Solid-State Batteries",
     shortPill: "Perovskite & Batteries",
-    subtitle: "Clean-energy materials breakthroughs across PRL, Nat Mater, Adv Mater, Nat Energy & Joule",
-    highlightTag: "Clean Energy Flagship",
+    subtitle:
+      "Sulfide/oxide solid electrolytes, dendrite-free lithium anodes, and ultra-stable >33% tandem photovoltaics.",
+    highlightTag: "Clean Energy Acceleration",
   },
   "quantum-error-computing": {
-    title: "Quantum Error Correction & Fault-Tolerant Quantum Computing",
+    title: "Fault-Tolerant Quantum Error Correction & Logical Qubits",
     shortPill: "Quantum Error Correction",
-    subtitle: "Surface codes and superconducting / neutral-atom QEC across global Physics & Mathematics",
-    highlightTag: "Quantum Physics Frontier",
+    subtitle:
+      "qLDPC surface codes, neutral-atom reconfigurable arrays, superconducting logical memory below threshold.",
+    highlightTag: "Hardware Fault-Tolerance",
   },
   "genai-econ-labor": {
     title: "Generative AI Impact on Labor Economics & Productivity",
     shortPill: "GenAI Economics",
-    subtitle: "Empirical productivity, employment & firm dynamics in AER, QJE, Management Science, MISQ & NHB",
+    subtitle:
+      "Empirical productivity, employment & firm dynamics in AER, QJE, Management Science, MISQ & NHB.",
     highlightTag: "Econ Flagship Debate",
   },
   "misinfo-social-behavior": {
     title: "Platform Misinformation & Algorithmic Polarization",
     shortPill: "Misinfo & Polarization",
-    subtitle: "Opinion dynamics, synthetic media governance & affective polarization across global Social Sciences",
+    subtitle:
+      "Opinion dynamics, synthetic media governance & affective polarization across global Social Sciences.",
     highlightTag: "Computational Social Sci",
   },
   "e2e-autonomous-driving": {
     title: "End-to-End Autonomous Driving & BEV Planning",
     shortPill: "E2E Driving · BEV",
-    subtitle: "Vision-based end-to-end driving policies, Occupancy Networks & trajectory planning across CS & Eng",
+    subtitle:
+      "Vision-based end-to-end driving policies, Occupancy Networks & trajectory planning across CS & Eng.",
     highlightTag: "Robotics & Autonomy",
   },
   "crispr-gene-editing": {
     title: "CRISPR & Prime Editing Gene Therapies",
     shortPill: "CRISPR · Gene Editing",
-    subtitle: "In-vivo base editing, prime editing & CRISPR delivery breakthroughs across Nature, Science & Cell",
+    subtitle:
+      "In-vivo base editing, prime editing & CRISPR delivery breakthroughs across Nature, Science & Cell.",
     highlightTag: "CNS Life Sciences",
   },
   "glp1-clinical-trials": {
     title: "GLP-1 Agonists & Cardiometabolic Phase-3 Trials",
     shortPill: "GLP-1 Trials",
-    subtitle: "Semaglutide, tirzepatide & multi-system clinical outcomes across NEJM, Lancet & JAMA",
+    subtitle:
+      "Semaglutide, tirzepatide & multi-system clinical outcomes across NEJM, Lancet & JAMA.",
     highlightTag: "Premier Clinical Trials",
+  },
+  "math-formal-verification": {
+    title: "Lean 4 Formal Verification & Automated Theorem Proving",
+    shortPill: "Lean 4 Proofs",
+    subtitle:
+      "Interactive proof assistants, IMO-level neuro-symbolic provers, and formalization of modern algebraic geometry.",
+    highlightTag: "Half-Life 11.0y · 1.85×",
+  },
+  "math-optimal-transport": {
+    title: "Stochastic Optimal Transport & Wasserstein Statistics",
+    shortPill: "Optimal Transport",
+    subtitle:
+      "Schrödinger bridges, flow-matching theory, high-dimensional minimax rates, and geometric measure transport.",
+    highlightTag: "Theory Bedrock",
+  },
+  "phys-altermagnetism": {
+    title: "Altermagnetism, Moiré Flat Bands & Topological Matter",
+    shortPill: "Altermagnetism",
+    subtitle:
+      "Zero-net-magnetization spin splitting, twisted bilayer heterostructures, and unconventional fractional Chern states.",
+    highlightTag: "Condensed Matter Breakout",
+  },
+  "earth-climate-tipping": {
+    title: "Earth Climate Tipping Points & Direct Air Carbon Capture",
+    shortPill: "Climate & Carbon",
+    subtitle:
+      "AMOC stability early warning, extreme compound heatwaves, ice-sheet feedbacks, and gigaton-scale carbon removal.",
+    highlightTag: "Planetary Risk Watch",
+  },
+  "eng-chiplet-3dic": {
+    title: "Chiplet Heterogeneous Integration & CFET Semiconductors",
+    shortPill: "Chiplet & CFET",
+    subtitle:
+      "UCIe die-to-die interconnects, hybrid Cu-Cu bonding, backside power delivery, and monolithic nanosheet CFETs.",
+    highlightTag: "Post-Moore Packaging",
+  },
+  "life-gene-editing": {
+    title: "CRISPR Prime Editing, Bridge RNA & Epigenome Engineering",
+    shortPill: "Prime & Epigenome Editing",
+    subtitle:
+      "Programmable recombinases, scarless kilobase gene insertion, and in-vivo lipid nanoparticle CRISPR delivery.",
+    highlightTag: "Programmable Genetics",
+  },
+  "agri-crop-resilience": {
+    title: "Climate-Resilient Crop Breeding & Soil Microbiomes",
+    shortPill: "Crop Resilience",
+    subtitle:
+      "Pangenome gene editing for drought/heat tolerance, nitrogen-fixing symbiosis, and regenerative agroecosystems.",
+    highlightTag: "Food Security Pillar",
+  },
+  "med-cell-therapy": {
+    title: "CAR-T Therapies, Antibody-Drug Conjugates & Cancer Vaccines",
+    shortPill: "CAR-T & ADC",
+    subtitle:
+      "In-vivo CAR engineering for autoimmune & solid tumors, next-gen linker ADCs, and personalized neoantigen mRNA.",
+    highlightTag: "Biomedical Breakthrough",
+  },
+  "law-ai-governance": {
+    title: "AI Regulation, Algorithmic Liability & Platform Antitrust",
+    shortPill: "AI Governance Law",
+    subtitle:
+      "EU AI Act / compute thresholds, copyright fair-use litigation, open-weights liability, and competition law.",
+    highlightTag: "Half-Life 8.8y · 1.66×",
+  },
+  "econ-causal-policy": {
+    title: "Modern Difference-in-Differences & Machine Learning Causal Inference",
+    shortPill: "Modern DiD & Causal",
+    subtitle:
+      "Staggered adoption estimators, synthetic DiD, double/debiased ML policy evaluation, and structural econometrics.",
+    highlightTag: "Econometric Standard",
+  },
+  "hum-digital-heritage": {
+    title: "Digital Humanities, Distant Reading & Cultural Heritage",
+    shortPill: "Digital Humanities",
+    subtitle:
+      "Multi-century literary stylometry, multimodal archival OCR recovery, and computational cultural evolution.",
+    highlightTag: "Half-Life 13.5y · 2.05×",
+  },
+  "hum-archaeogenetics": {
+    title: "Archaeogenetics, Ancient DNA & Global Environmental History",
+    shortPill: "Archaeogenetics",
+    subtitle:
+      "Palaeogenomic migration reconstructions paired with historical climate archives and ancient trade networks.",
+    highlightTag: "Cross-Realm Convergence",
+  },
+  "hum-tech-philosophy": {
+    title: "Philosophy of AI, Machine Epistemology & Generative Aesthetics",
+    shortPill: "Philosophy of AI",
+    subtitle:
+      "Synthetic intentionality, normative agency in socio-technical systems, and computational theories of art.",
+    highlightTag: "Normative & Critical Turn",
   },
 };
 
@@ -269,13 +451,32 @@ export const DOMAIN_SHORT_EN_MAP: Record<string, string> = {
   行为科学: "Behavioral Sci",
   心理学: "Psychology",
   社会学: "Sociology",
+  // New 8-Realm Chinese discipline tags
+  "数学/统计/形式化": "Math & Stats",
+  "地学/气候/行星": "Earth & Climate",
+  "半导体/航空/制造": "Semi / Aero / Mfg",
+  "农林/植物/生态": "Agri & Ecology",
+  "法学/政管/政策": "Law & Policy",
+  "哲学/历史/数字人文": "Humanities & DH",
+  math_formal: "Math & Formal",
+  cs_ai: "CS & AI",
+  phys_earth: "Phys/Chem/Earth",
+  eng_mat_energy: "Eng & Energy",
+  life_agri: "Life & Agri",
+  med_neuro: "Med & Neuro",
+  econ_law_soc: "Econ/Law/Soc",
+  humanities_arts: "Humanities & Arts",
 };
 
 export const EXCLUSION_REASON_EN_MAP: Record<string, string> = {
-  "power grid": "Exclude electrical transformer / power grid papers across engineering venues",
-  seizure: "Optional exclusion when focusing on affective/general EEG rather than clinical epilepsy",
-  "chemical agent": "Exclude chemistry & biomedical reagent papers unrelated to autonomous agents",
-  survey: "Optional exclusion to isolate original empirical & methodological papers",
+  "power grid":
+    "Exclude electrical transformer / power grid papers across engineering venues",
+  seizure:
+    "Optional exclusion when focusing on affective/general EEG rather than clinical epilepsy",
+  "chemical agent":
+    "Exclude chemistry & biomedical reagent papers unrelated to autonomous agents",
+  survey:
+    "Optional exclusion to isolate original empirical & methodological papers",
 };
 
 export const POOL_GROUP_I18N: Record<
@@ -289,10 +490,10 @@ export const POOL_GROUP_I18N: Record<
     badgeEn: "CS / AI / Sys",
   },
   cross_flagship: {
-    zh: "跨学科旗舰顶刊",
-    en: "Cross-Disciplinary Flagship Journals",
-    badgeZh: "CNS · Bio · Phys · Econ",
-    badgeEn: "CNS · Bio · Phys · Econ",
+    zh: "跨学科八大总域顶刊旗舰",
+    en: "Cross-Realm Flagship Journals",
+    badgeZh: "Math · Phys · Med · Law · Hum",
+    badgeEn: "Math · Phys · Med · Law · Hum",
   },
   global_fields: {
     zh: "OpenAlex 开放全学科域",
@@ -302,8 +503,20 @@ export const POOL_GROUP_I18N: Record<
   },
 };
 
-export const CATEGORY_I18N: Record<GalleryCategoryKey, { zh: string; en: string }> = {
-  all: { zh: "全部赛道", en: "All Topics" },
+export const CATEGORY_I18N: Record<
+  GalleryCategoryKey,
+  { zh: string; en: string }
+> = {
+  all: { zh: "全人类科学总览", en: "All Realms" },
+  "math-systems": { zh: "I · 数学与形式", en: "I · Math & Formal" },
+  "cs-ai": { zh: "II · 计算机与智能", en: "II · Computing & AI" },
+  "phys-earth": { zh: "III · 物理化学地球", en: "III · Phys/Chem/Earth" },
+  "eng-mat-energy": { zh: "IV · 工程材料能源", en: "IV · Eng & Energy" },
+  "life-agri": { zh: "V · 生命农林生态", en: "V · Life & Agri" },
+  "med-neuro": { zh: "VI · 医药与神经", en: "VI · Med & Neuro" },
+  "econ-soc-law": { zh: "VII · 经济法政社管", en: "VII · Econ/Law/Soc" },
+  "humanities-arts": { zh: "VIII · 文史哲艺术", en: "VIII · Humanities & Arts" },
+  convergence: { zh: "IX · 跨界收敛矩阵", en: "IX · Convergence" },
   cs_ai: { zh: "计算机与 AI", en: "CS & AI" },
   bio_med_neuro: { zh: "生命与脑科学", en: "Bio, Med & Neuro" },
   nat_phys_mat_chem: { zh: "物理化学材料", en: "Phys, Chem & Mat" },
@@ -314,15 +527,41 @@ export const QUADRANT_I18N: Record<
   QuadrantLabel,
   { zh: string; zhShort: string; en: string; enShort: string }
 > = {
-  breakout: { zh: "爆发风口", zhShort: "爆发", en: "Breakout", enShort: "Breakout" },
-  emerging: { zh: "早期萌芽", zhShort: "萌芽", en: "Emerging", enShort: "Emerging" },
-  mainstream: { zh: "主流大盘", zhShort: "主流", en: "Mainstream", enShort: "Core" },
-  cooling: { zh: "增速放缓", zhShort: "放缓", en: "Cooling", enShort: "Cooling" },
+  breakout: {
+    zh: "爆发风口",
+    zhShort: "爆发",
+    en: "Breakout",
+    enShort: "Breakout",
+  },
+  emerging: {
+    zh: "早期萌芽",
+    zhShort: "萌芽",
+    en: "Emerging",
+    enShort: "Emerging",
+  },
+  mainstream: {
+    zh: "主流大盘",
+    zhShort: "主流",
+    en: "Mainstream",
+    enShort: "Core",
+  },
+  cooling: {
+    zh: "增速放缓",
+    zhShort: "放缓",
+    en: "Cooling",
+    enShort: "Cooling",
+  },
 };
 
-export const METHOD_GROUP_I18N: Record<MethodOverlayPreset["group"], { zh: string; en: string }> = {
+export const METHOD_GROUP_I18N: Record<
+  MethodOverlayPreset["group"],
+  { zh: string; en: string }
+> = {
   ai_computing: { zh: "AI 与计算范式", en: "AI & Computing Paradigms" },
-  science_methods: { zh: "跨学科研究方法", en: "Cross-Disciplinary Methods" },
+  science_methods: {
+    zh: "跨学科研究方法",
+    en: "Cross-Disciplinary Methods",
+  },
 };
 
 export function localizePool(pool: VenuePoolMeta, lang: Locale): VenuePoolMeta {
@@ -338,21 +577,34 @@ export function localizePool(pool: VenuePoolMeta, lang: Locale): VenuePoolMeta {
   };
 }
 
-export function localizePoolShortName(poolId: string, fallback: string, lang: Locale): string {
+export function localizePoolShortName(
+  poolId: string,
+  fallback: string,
+  lang: Locale
+): string {
   if (lang === "zh") return fallback;
   return POOL_EN_MAP[poolId]?.shortName || fallback;
 }
 
-export function localizeCard(card: CuratedPackCardMeta, lang: Locale): CuratedPackCardMeta {
+export function localizeCard(
+  card: CuratedPackCardMeta,
+  lang: Locale
+): CuratedPackCardMeta {
   if (lang === "zh") return card;
   const tr = PACK_EN_MAP[card.packId];
+  const realm =
+    card.realmId && card.realmId in REALM_BY_ID
+      ? REALM_BY_ID[card.realmId]
+      : undefined;
   const fallbackCat =
     card.category === ("bio_med" as unknown)
       ? CATEGORY_I18N.bio_med_neuro.en
       : card.categoryLabel;
   return {
     ...card,
-    categoryLabel: CATEGORY_I18N[card.category]?.en || fallbackCat,
+    categoryLabel: realm
+      ? `${realm.roman} · ${realm.shortEn}`
+      : CATEGORY_I18N[card.category]?.en || fallbackCat,
     poolShortName: localizePoolShortName(card.poolId, card.poolShortName, lang),
     title: tr?.title || card.title,
     subtitle: tr?.subtitle || card.subtitle,
@@ -360,7 +612,10 @@ export function localizeCard(card: CuratedPackCardMeta, lang: Locale): CuratedPa
   };
 }
 
-export function localizeReportTopicTitle(report: UniversalLensReport, lang: Locale): string {
+export function localizeReportTopicTitle(
+  report: UniversalLensReport,
+  lang: Locale
+): string {
   if (lang === "zh") return report.query.topicLabel || report.query.topicQuery;
   const packId = report.query.packId;
   if (packId && PACK_EN_MAP[packId]) {
@@ -392,7 +647,20 @@ export function localizeDomainShort(raw: string, lang: Locale): string {
   return DOMAIN_SHORT_EN_MAP[raw] || raw;
 }
 
-export function localizeExclusionReason(term: string, rawReason: string, lang: Locale): string {
+export function localizeExclusionReason(
+  term: string,
+  rawReason: string,
+  lang: Locale
+): string {
   if (lang === "zh") return rawReason;
   return EXCLUSION_REASON_EN_MAP[term.toLowerCase()] || rawReason;
+}
+
+export function localizeConvergenceTag(
+  tagId: keyof typeof CONVERGENCE_TAG_BY_ID,
+  lang: Locale
+): string {
+  const spec = CONVERGENCE_TAG_BY_ID[tagId];
+  if (!spec) return tagId;
+  return lang === "en" ? spec.labelEn : spec.labelZh;
 }

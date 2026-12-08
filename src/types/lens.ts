@@ -30,14 +30,63 @@ export interface MonthlyRawSeries {
   arxivPoolByMonth?: Record<string, number>;
 }
 
+export type KnowledgeRealmId =
+  | "math-systems"
+  | "cs-ai"
+  | "phys-earth"
+  | "eng-mat-energy"
+  | "life-agri"
+  | "med-neuro"
+  | "econ-soc-law"
+  | "humanities-arts";
+
+export type RealmFilterKey = "all" | KnowledgeRealmId | "convergence";
+
+export type ConvergenceTagId =
+  | "ai4science"
+  | "neuro-bci"
+  | "quantum-matter"
+  | "climate-carbon"
+  | "synbio-longevity"
+  | "physical-ai"
+  | "compsoc-governance";
+
+export type PreprintServerId =
+  | "arxiv"
+  | "biorxiv"
+  | "medrxiv"
+  | "chemrxiv"
+  | "ssrn"
+  | "psyarxiv";
+
 export type AcademicDomainId =
+  | "math_formal"
+  | "cs_ai"
+  | "phys_earth"
+  | "eng_mat_energy"
+  | "life_agri"
+  | "med_neuro"
+  | "econ_law_soc"
+  | "humanities_arts";
+
+export type LegacyAcademicDomainId =
   | "ai_ml"
   | "cs_sys"
   | "robotics_eng"
   | "life_bio"
-  | "med_neuro"
   | "phys_chem_energy"
   | "econ_soc";
+
+export type AnyAcademicDomainId = AcademicDomainId | LegacyAcademicDomainId;
+
+export interface HalfLifeCalibrationMeta {
+  domainId: AcademicDomainId;
+  citedHalfLifeYears: number;
+  baselineHalfLifeYears: number;
+  calibrationMultiplier: number;
+  decayLambda: number;
+  applied: boolean;
+}
 
 export type ImpactWeightPreset =
   | "balanced"
@@ -46,11 +95,11 @@ export type ImpactWeightPreset =
   | "yoy_surge";
 
 export interface DomainClassificationResult {
-  primaryDomain: AcademicDomainId;
-  secondaryDomain?: AcademicDomainId | null;
+  primaryDomain: AnyAcademicDomainId;
+  secondaryDomain?: AnyAcademicDomainId | null;
   confidence: number; // 0..1
   isInterdisciplinary: boolean;
-  scores: Record<AcademicDomainId, number>;
+  scores: Partial<Record<AnyAcademicDomainId, number>>;
   matchedSignals: string[];
   recommendedPoolId: string;
 }
@@ -72,6 +121,9 @@ export interface TrackImpactMetrics {
     fwciQuality: number; // 0..100
     momentumGrowth: number; // 0..100
   };
+  rawCompositeScore?: number;
+  rawPresetScores?: Record<ImpactWeightPreset, number>;
+  halfLifeMeta?: HalfLifeCalibrationMeta;
 }
 
 export type QuadrantLabel = "breakout" | "emerging" | "mainstream" | "cooling";
@@ -81,7 +133,7 @@ export type PoolGroupKey = "cs_venues" | "cross_flagship" | "global_fields";
 export type BasePoolKind = "venue_curated" | "openalex_field";
 
 export type GalleryCategoryKey =
-  | "all"
+  | RealmFilterKey
   | "cs_ai"
   | "bio_med_neuro"
   | "nat_phys_mat_chem"
@@ -109,6 +161,12 @@ export interface VenuePoolMeta {
   fieldIds: string[];
   hasDomainsBreakdown: boolean;
   totalByYear: Record<string, number>;
+  realmId?: KnowledgeRealmId;
+  secondaryRealmIds?: KnowledgeRealmId[];
+  defaultPreprint?: PreprintServerId;
+  issns?: string[];
+  issnGlossary?: Array<{ issn: string; name: string }>;
+  subfieldIds?: string[];
 }
 
 export interface VenueSourceMeta {
@@ -133,6 +191,9 @@ export interface VenueBaselineCatalog {
   sourceYearCounts: Record<string, Record<string, number>>;
   domainYearCounts: Record<string, Record<string, number>>;
   arxivYearCounts: Record<string, number>;
+  preprintYearCountsByServer?: Partial<
+    Record<PreprintServerId, Record<string, number>>
+  >;
 }
 
 export interface MethodOverlayPreset {
@@ -153,6 +214,7 @@ export interface LensQuerySpec {
   overlayMethodId?: string;
   overlayQuery?: string;
   includeArxiv: boolean;
+  preprintServer?: PreprintServerId | "auto";
   windowKey: WindowKey;
   granularity?: TimeGranularity;
   bucketSize?: number;
@@ -202,6 +264,9 @@ export interface PreprintLeadLagMetrics {
   arxivLatestFullGrowthPct: number | null;
   venueLatestFullGrowthPct: number | null;
   leadSignal: "strong_lead" | "aligned" | "venue_dominant";
+  preprintServer?: PreprintServerId;
+  preprintServerLabel?: string;
+  preprintServerLabelZh?: string;
 }
 
 export interface VenueAffinityItem {
@@ -249,7 +314,7 @@ export interface RepresentativePaper {
   impactWeight?: number;
   venueIf2Yr?: number;
   citesPerYear?: number;
-  classifiedDomain?: AcademicDomainId;
+  classifiedDomain?: AnyAcademicDomainId;
 }
 
 export interface WhiteBoxAuditSummary {
@@ -294,9 +359,12 @@ export interface CuratedPackCardMeta {
   sparkline: number[];
   highlightTag: string;
   hasLegacyEegDeepDive?: boolean;
-  classifiedDomain?: AcademicDomainId;
+  classifiedDomain?: AnyAcademicDomainId;
   domainConfidence?: number;
   impactSummary?: TrackImpactMetrics;
+  realmId?: KnowledgeRealmId;
+  convergenceTags?: ConvergenceTagId[];
+  preprintServer?: PreprintServerId;
 }
 
 export interface UniversalLensReport {

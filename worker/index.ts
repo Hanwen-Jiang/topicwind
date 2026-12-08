@@ -44,7 +44,7 @@ function checkRateLimit(ip: string): boolean {
     }
     return true;
   }
-  if (entry.count >= 15) {
+  if (entry.count >= 35) {
     return false;
   }
   entry.count += 1;
@@ -139,6 +139,17 @@ export default {
       const overlayMethodId = (searchParams.get("overlay") || "").trim() || undefined;
       const overlayQuery = (searchParams.get("oq") || "").trim() || undefined;
       const includeArxiv = searchParams.get("arxiv") !== "0";
+      const rawPp = (searchParams.get("pp") || "auto").trim().toLowerCase();
+      const preprintServer = (
+        rawPp === "arxiv" ||
+        rawPp === "biorxiv" ||
+        rawPp === "medrxiv" ||
+        rawPp === "chemrxiv" ||
+        rawPp === "ssrn" ||
+        rawPp === "psyarxiv"
+          ? rawPp
+          : "auto"
+      ) as "arxiv" | "biorxiv" | "medrxiv" | "chemrxiv" | "ssrn" | "psyarxiv" | "auto";
       const windowKey = searchParams.get("w") === "2021-2025" ? "2021-2025" : "2022-2026";
       const topicLabel = (searchParams.get("label") || "").trim() || undefined;
       const packId = (searchParams.get("pack") || "").trim() || undefined;
@@ -175,6 +186,7 @@ export default {
         overlayMethodId,
         overlayQuery,
         includeArxiv,
+        preprintServer,
         windowKey,
         granularity: timeCfg.granularity,
         bucketSize: timeCfg.bucketSize,
@@ -194,6 +206,9 @@ export default {
         if (obj.query && typeof obj.query === "object") {
           (obj.query as Record<string, unknown>).bucketSize = timeCfg.bucketSize;
           if (packId) (obj.query as Record<string, unknown>).packId = packId;
+          if (preprintServer) {
+            (obj.query as Record<string, unknown>).preprintServer = preprintServer;
+          }
         }
         if (obj.timeConfig && typeof obj.timeConfig === "object") {
           (obj.timeConfig as Record<string, unknown>).bucketSize = timeCfg.bucketSize;

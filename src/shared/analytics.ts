@@ -511,6 +511,9 @@ export interface BucketedTimelineResult {
     venueLatestGrowthPct: number | null;
     preprintSurgeRatio: number | null;
     leadSignal: PreprintLeadLagMetrics["leadSignal"];
+    preprintServer?: PreprintLeadLagMetrics["preprintServer"];
+    preprintServerLabel?: string;
+    preprintServerLabelZh?: string;
   };
 }
 
@@ -748,6 +751,11 @@ export function computeBucketedTimeline(
       venueLatestGrowthPct,
       preprintSurgeRatio,
       leadSignal,
+      preprintServer: report.preprintLeadLag?.preprintServer ?? "arxiv",
+      preprintServerLabel:
+        report.preprintLeadLag?.preprintServerLabel ?? "arXiv",
+      preprintServerLabelZh:
+        report.preprintLeadLag?.preprintServerLabelZh ?? "arXiv",
     },
   };
 }
@@ -766,7 +774,8 @@ export function buildCanonicalCacheKey(spec: LensQuerySpec): string {
     cfg.granularity === "month"
       ? `m:${cfg.startMonth}-${cfg.endMonth}`
       : `y:${cfg.startYear}-${cfg.endYear}`;
-  return `v4|pool=${spec.poolId}|q=${qNorm}|ex=${exNorm}|ov=${ovNorm}|arxiv=${spec.includeArxiv ? 1 : 0}|t=${timeKey}`;
+  const pp = spec.preprintServer ?? "auto";
+  return `v5|pool=${spec.poolId}|q=${qNorm}|ex=${exNorm}|ov=${ovNorm}|arxiv=${spec.includeArxiv ? 1 : 0}|pp=${pp}|t=${timeKey}`;
 }
 
 export function extractQueryTokens(topicQuery: string): string[] {
@@ -951,6 +960,33 @@ export function buildQuadrantItems(
 }
 
 export function buildPreprintLeadLag(
+  enabled: boolean,
+  arxivByYearCount: Record<string, number>,
+  arxivYearTotal: Record<string, number>,
+  venueByYearCount: Record<string, number>,
+  yearsList: readonly string[] = ALL_YEARS,
+  serverMeta?: {
+    id?: PreprintLeadLagMetrics["preprintServer"];
+    label?: string;
+    labelZh?: string;
+  }
+): PreprintLeadLagMetrics {
+  const result = buildPreprintLeadLagInner(
+    enabled,
+    arxivByYearCount,
+    arxivYearTotal,
+    venueByYearCount,
+    yearsList
+  );
+  return {
+    ...result,
+    preprintServer: serverMeta?.id ?? "arxiv",
+    preprintServerLabel: serverMeta?.label ?? "arXiv",
+    preprintServerLabelZh: serverMeta?.labelZh ?? "arXiv",
+  };
+}
+
+function buildPreprintLeadLagInner(
   enabled: boolean,
   arxivByYearCount: Record<string, number>,
   arxivYearTotal: Record<string, number>,

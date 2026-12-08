@@ -189,8 +189,8 @@ export function exportSlideCardPng(
     {
       label: arxiv.enabled
         ? isEn
-          ? "arXiv Surge Ratio"
-          : "arXiv 前哨剪刀差"
+          ? `${arxiv.preprintServerLabel || "arXiv"} Surge Ratio`
+          : `${arxiv.preprintServerLabelZh || "arXiv"} 前哨剪刀差`
         : isEn
           ? "Pool Baseline Size"
           : "底座样本规模",
@@ -199,8 +199,8 @@ export function exportSlideCardPng(
         : formatCompact(pool.totalCount),
       sub: arxiv.enabled
         ? isEn
-          ? `arXiv ${formatCompact(arxiv.totalCount)} works`
-          : `arXiv ${formatCompact(arxiv.totalCount)} 篇`
+          ? `${arxiv.preprintServerLabel || "arXiv"} ${formatCompact(arxiv.totalCount)} works`
+          : `${arxiv.preprintServerLabelZh || "arXiv"} ${formatCompact(arxiv.totalCount)} 篇`
         : isEn
           ? `${report.poolMeta.venueCount} venues / fields`
           : `${report.poolMeta.venueCount} 个刊会/域`,

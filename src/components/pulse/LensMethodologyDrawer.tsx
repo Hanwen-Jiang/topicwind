@@ -1,10 +1,9 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { CodeBlock } from "@/components/ui/code-block";
-import { Dialog } from "@/components/ui/dialog";
+import React from "react";
+import { BookOpen, Clock, Layers, Radar, ShieldCheck, X } from "lucide-react";
 import { useI18n } from "../../i18n/context";
 import { localizePool } from "../../i18n/catalog";
 import type { UniversalLensReport } from "../../types/lens";
+import { PREPRINT_SERVERS } from "../../shared/realmsPreprints";
 
 interface LensMethodologyDrawerProps {
   open: boolean;
@@ -12,154 +11,158 @@ interface LensMethodologyDrawerProps {
   report: UniversalLensReport | null;
 }
 
-export function LensMethodologyDrawer({
+export const LensMethodologyDrawer: React.FC<LensMethodologyDrawerProps> = ({
   open,
   onClose,
   report,
-}: LensMethodologyDrawerProps) {
+}) => {
   const { lang, isEn } = useI18n();
-  if (!report) return null;
+  if (!open || !report) return null;
 
   const localizedPool = localizePool(report.poolMeta, lang);
+  const ppId = report.preprintLeadLag?.preprintServer ?? "arxiv";
+  const ppSpec = PREPRINT_SERVERS[ppId] || PREPRINT_SERVERS.arxiv;
+  const hl = report.impactSummary?.halfLifeMeta;
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) onClose();
-      }}
-      size="lg"
-      title={isEn ? "TopicWind · Methodology & White-Box Definitions" : "TopicWind 知风 · 方法学与白盒口径说明"}
-      description={
-        isEn
-          ? "Reproducible OpenAlex query filters, deflated share formulas, and metadata audit"
-          : "公开可复现的 OpenAlex 检索条件、去通胀计算公式与数据元信息"
-      }
-      footer={
-        <Button variant="secondary" size="sm" onClick={onClose}>
-          {isEn ? "Close" : "关闭"}
-        </Button>
-      }
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-neutral-950/45 backdrop-blur-xs"
+      onClick={onClose}
     >
-      <div className="space-y-4 text-[13px] leading-relaxed text-neutral-700 dark:text-neutral-300">
-        <div className="space-y-1">
-          <div className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
-            {isEn ? "1. Active Baseline Pool" : "1. 当前底座口径"}
+      <div
+        className="flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-neutral-200 bg-white p-6 shadow-2xl dark:border-neutral-800 dark:bg-neutral-950"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between border-b border-neutral-200 pb-4 dark:border-neutral-800">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>
+                {isEn ? "Methodology & Data Contract" : "白盒统计口径与计算方法"}
+              </span>
+            </div>
+            <h2 className="mt-1 text-lg font-bold text-neutral-950 dark:text-neutral-50">
+              {isEn
+                ? "TopicWind · Multi-Realm Scientometric Engine"
+                : "TopicWind · 全学科统计引擎说明"}
+            </h2>
           </div>
-          <p>
-            <strong>{isEn ? "Pool:" : "底座池："}</strong>{" "}
-            {isEn
-              ? `${localizedPool.name} (${localizedPool.edition})`
-              : `${localizedPool.name}（${localizedPool.edition}）`}
-          </p>
-          <p className="text-neutral-600 dark:text-neutral-400">
-            {localizedPool.kind === "venue_curated"
-              ? isEn
-                ? `Curated flagship conference/journal list (deduplicated by canonical OpenAlex Source IDs, ${localizedPool.uniqueSourceIds.length} unique IDs total to prevent double-counting shared volumes such as PACMPL).`
-                : `精选顶会/顶刊列表（按 OpenAlex 规范 Source ID 全局去重，共 ${localizedPool.uniqueSourceIds.length} 个独立 Source ID，彻底规避如 PACMPL 等共享卷册翻倍计数）。`
-              : `OpenAlex ${isEn ? "official Level-1 discipline corpus" : "官方一级学科全库域"} (primary_topic.field.id:${localizedPool.fieldIds.join("|")}, has_doi:true).`}
-          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={isEn ? "Close methodology drawer" : "关闭统计口径抽屉"}
+            className="rounded-lg p-1.5 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-900 dark:hover:text-neutral-200"
+          >
+            <X className="h-5 w-5" />
+          </button>
         </div>
 
-        <div className="space-y-1.5">
-          <div className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
-            {isEn ? "2. Compiled OpenAlex Filter Expression" : "2. 编译后的 OpenAlex 过滤表达式"}
-          </div>
-          <CodeBlock
-            filename="openalex-filter.txt"
-            wrap
-            copyLabel={isEn ? "Copy query" : "复制检索式"}
-            copiedLabel={isEn ? "Copied" : "已复制"}
-            code={report.audit.compiledOpenAlexFilter}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
-            {isEn ? "3. Core Statistical Metrics" : "3. 核心统计口径"}
-          </div>
-          <ul className="list-disc space-y-1 pl-4 text-xs text-neutral-600 dark:text-neutral-400">
-            <li>
-              <strong>{isEn ? "Pool Share (%):" : "池内份额（Share %）："}</strong>
-              {isEn
-                ? "Annual topic hits divided by total publication output of the selected baseline pool in that year, neutralizing overall venue growth inflation."
-                : "每年命中篇数除以所选底座池同年度总发文分母，消除整体扩招通胀。"}
-            </li>
-            <li>
-              <strong>{isEn ? "Quadrant Momentum (log2):" : "四象限动量（Momentum log2）："}</strong>
-              {isEn
-                ? "Compares recent half (including " + report.partialYear + "*) vs. prior half normalized by pool output: "
-                : "采用所选统计窗前半程与后半程（含 " + report.partialYear + "* 在途年）按底座总盘归一化后的占比对比 "}
-              <code className="rounded bg-neutral-100 px-1 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">
-                log2((Share_recent + ε) / (Share_prior + ε))
-              </code>
-              {isEn ? "." : "。"}
-            </li>
-            <li>
-              <strong>{isEn ? "arXiv Lead-Lag Ratio (PSR):" : "arXiv 前哨剪刀差（PSR）："}</strong>
-              {isEn ? "Tracks all works ever hosted on arXiv via " : "采用 "}
-              <code className="rounded bg-neutral-100 px-1 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200">locations.source.id:S4306400194</code>
-              {isEn
-                ? " (including papers later accepted into peer-reviewed venues)."
-                : " 追踪全部曾发布于 arXiv 的文献（含后续正式见刊版本）。"}
-            </li>
-            <li>
-              <strong>{isEn ? "Unclosed Period Marker (*):" : "未完全收盘标识（*）："}</strong>
-              {isEn
-                ? `Current calendar year (${report.partialYear}*) and current month (MTD) are marked with * to denote ongoing indexing and ARE fully included across trajectories, shares, CAGR, YoY/period growth, and rankings.`
-                : `当前自然年（${report.partialYear}*）及当月数据以星号 * 标示「未完全收盘 / 在途累计」，并完整计入主曲线、份额、复合增速、同比与全站榜单。`}
-            </li>
-            <li>
-              <strong>
+        <div className="mt-5 space-y-5 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
+          {/* 1. Normalized Pool Penetration */}
+          <section className="space-y-2">
+            <h3 className="flex items-center gap-2 font-semibold text-neutral-950 dark:text-neutral-50">
+              <Layers className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              <span>
                 {isEn
-                  ? "Multi-Granularity & Unlimited Lookback:"
-                  : "多颗粒度切分与历史无限追溯："}
-              </strong>
+                  ? "1. Normalized Share vs. Raw Counts (26 Benchmark Pools)"
+                  : "1. 渗透率归一 vs. 绝对篇数（26 个去重刊会底座）"}
+              </span>
+            </h3>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400">
               {isEn
-                ? "Defaults to the last 5 years (2022–2026*, Annual 1Y). Supports Monthly (1M via OpenAlex publication_date_precision:day|month calibrated to exact annual totals), Annual (1Y), x-Year bucket aggregation (2Y/3Y/5Y/10Y/custom xY), and unlimited backward historical lookback with dynamic OpenAlex pool denominators."
-                : "默认框选近五年（2022–2026*，按年 1Y）；支持切换按月（1M，基于 OpenAlex 日/月级精度分布并对齐完整年总量校准）、按年（1Y）与任意 x 年（2/3/5/10/自定义 x 年）分组，同时支持向历史任意起始年份/月份无限追溯并动态拉取对应年代底座分母。"}
-            </li>
-          </ul>
-        </div>
+                ? `In ${localizedPool.shortName}, raw publication volume fluctuates due to annual conference expansion, new journal issues, or unclosed 2026* YTD ingestion. TopicWind divides topic hits by exact annual or monthly baseline totals per venue pool (`
+                : `在「${localizedPool.shortName}」底座中，绝对发表量常受刊会扩招与 2026* 在途录入进度干扰。TopicWind 使用年度与月度精准分母归一化渗透率 (`}
+              <code className="rounded bg-neutral-100 px-1 py-0.5 text-[11px] dark:bg-neutral-900">
+                Share_t = Hits_t / PoolTotal_t
+              </code>
+              {isEn ? ")." : ")。"}
+            </p>
+          </section>
 
-        <div className="space-y-1.5">
-          <div className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
-            {isEn
-              ? "4. Scientometric Impact Weighting & 7-Domain Classifier"
-              : "4. 论文影响力白盒加权公式与七大学科分类器"}
-          </div>
-          <ul className="list-disc space-y-1 pl-4 text-xs text-neutral-600 dark:text-neutral-400">
-            <li>
-              <strong>{isEn ? "Paper & Track Impact Weighting:" : "论文与赛道多维加权："}</strong>
+          {/* 2. Multi-Preprint Lead-Lag Routing */}
+          <section className="space-y-2">
+            <h3 className="flex items-center gap-2 font-semibold text-neutral-950 dark:text-neutral-50">
+              <Radar className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+              <span>
+                {isEn
+                  ? `2. Multi-Preprint Lead-Lag Router (Active: ${ppSpec.label})`
+                  : `2. 多预印本前哨时滞路由（当前路由：${ppSpec.labelZh}）`}
+              </span>
+            </h3>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400">
               {isEn
-                ? "Normalizes OpenAlex Venue 2-Year Impact Factor (2yr_mean_citedness), venue h-index, age-adjusted citation rate (cites/yr), field-normalized FWCI / Top 10% rate, and recent momentum into a 0–100 score (multiplier 1.0x–15.0x) across 4 presets (Balanced 0.35/0.25/0.25/0.15, Venue 2Y-IF, Citations & FWCI, and Momentum Surge)."
-                : "将 OpenAlex 期刊/顶会两年影响因子 (2Y-IF)、h-index、发表年限归一化年均引用率 (cites/yr)、学科归一化 FWCI / Top 10% 占比与近年动能压缩至 0–100 分（单篇权重 1.0x–15.0x），支持均衡、IF优先、高引FWCI、爆发增速四套方案即时重算。"}
-            </li>
-            <li>
-              <strong>{isEn ? "7-Domain Academic Classifier:" : "七大学科智能分类器："}</strong>
-              {isEn
-                ? "Fuses OpenAlex primary_topic taxonomy, venue tier priors, and bilingual keyword lexicons to classify any query or paper into 7 domains (AI/ML, Systems/Security, Robotics/Eng, Life/Bio, Clinical Med/Neuro, Physics/Chem/Energy, Econ/Social) with interdisciplinary confidence scores."
-                : "综合 OpenAlex 学科树、刊会先验与中英双语特征词库，将任意课题或单篇论文自动划归七大学科并给出跨学科置信分布与推荐底座。"}
-            </li>
-          </ul>
-        </div>
+                ? "Peer-reviewed publication lags fast-moving research across every discipline, not only CS. TopicWind automatically routes the preprint comparison channel by realm & venue pool across 6 major repositories:"
+                : "预印本先行效应存在于全部学科底座。系统依据刊会底座或手动覆写，自动路由六大预印本仓库计算前置剪刀差："}
+            </p>
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-neutral-200 bg-neutral-50 p-2.5 text-[11px] dark:border-neutral-800 dark:bg-neutral-900">
+              <div><strong className="text-neutral-900 dark:text-neutral-100">arXiv</strong> · Math / CS / Phys / Eng</div>
+              <div><strong className="text-neutral-900 dark:text-neutral-100">bioRxiv</strong> · Life / Agri / Bio</div>
+              <div><strong className="text-neutral-900 dark:text-neutral-100">medRxiv</strong> · Clinical Med / Health</div>
+              <div><strong className="text-neutral-900 dark:text-neutral-100">ChemRxiv</strong> · Chem / Catalysis / Mat</div>
+              <div><strong className="text-neutral-900 dark:text-neutral-100">SSRN</strong> · Econ / Law / Humanities</div>
+              <div><strong className="text-neutral-900 dark:text-neutral-100">PsyArXiv</strong> · Psych / Cognitive Sci</div>
+            </div>
+            {report.preprintLeadLag?.enabled && (
+              <div className="rounded-lg border border-neutral-200 bg-neutral-50/70 px-3 py-2 text-[11px] font-mono-num text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900/70 dark:text-neutral-300">
+                {ppSpec.label} Source Filter:{" "}
+                <code>
+                  {ppSpec.sourceId
+                    ? `locations.source.id:${ppSpec.sourceId}`
+                    : `locations.source.issn:${ppSpec.issn || "dynamic"}`}
+                </code>
+              </div>
+            )}
+          </section>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-3 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-          <Badge tone="neutral">
-            {report.mode === "static_pack"
-              ? isEn
-                ? "Pre-aggregated Pack"
-                : "周级预聚合包"
-              : isEn
-                ? "Edge Live Query"
-                : "边缘实时聚合"}
-          </Badge>
-          <Badge tone="info">{report.cacheStatus || "STATIC"}</Badge>
-          <span>
-            {isEn ? "Generated:" : "生成时间："} {report.generatedAt}
-          </span>
+          {/* 3. Half-Life Calibration & 8-Realm Classifier */}
+          <section className="space-y-2">
+            <h3 className="flex items-center gap-2 font-semibold text-neutral-950 dark:text-neutral-50">
+              <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <span>
+                {isEn
+                  ? "3. Discipline Half-Life Calibration & 8-Realm Taxonomy"
+                  : "3. 学科引用半衰期校准 (γ_d) 与八大均衡总域"}
+              </span>
+            </h3>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400">
+              {isEn
+                ? "Standard 2-Year Impact Factor (2Y-IF) systematically undervalues slow-citation disciplines such as Pure Mathematics (H = 11.0y), Humanities (13.5y), Economics/Law (8.8y), and Core Engineering (6.8y) compared to CS/AI (3.2y). TopicWind calibrates venue & citation scores using:"
+                : "传统 2 年影响因子 (2Y-IF) 窗口严重偏向计算机与医学等快速迭代学科，系统性低估纯粹数学 (半衰期 11.0 年)、人文历史 (13.5 年)、经管法政 (8.8 年) 与传统工科 (6.8 年)。本引擎引入半衰期修正系数进行跨界对标："}
+            </p>
+            <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 font-mono-num text-[11.5px] text-neutral-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200">
+              <div>γ_d = sqrt( max(1, H_d / 3.2y) ) ∈ [1.00×, 2.05×]</div>
+              <div>w(age) = exp( -(ln 2 / H_d) · age )</div>
+              {hl && (
+                <div className="mt-1 text-teal-700 dark:text-teal-300">
+                  {isEn
+                    ? `Active Track Profile: H_d = ${hl.citedHalfLifeYears.toFixed(1)}y · γ_d = ${hl.calibrationMultiplier.toFixed(2)}×`
+                    : `当前赛道半衰期参数：H_d = ${hl.citedHalfLifeYears.toFixed(1)} 年 · γ_d = ${hl.calibrationMultiplier.toFixed(2)}×`}
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* 4. White-box Audit */}
+          <section className="space-y-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3.5 dark:border-neutral-800 dark:bg-neutral-900">
+            <h3 className="flex items-center gap-2 text-xs font-semibold text-neutral-950 dark:text-neutral-50">
+              <ShieldCheck className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              <span>
+                {isEn
+                  ? "4. Auditable OpenAlex Query Inspection & Exclusion Rules"
+                  : "4. 白盒 OpenAlex 检索式与消歧隔离规则"}
+              </span>
+            </h3>
+            <p className="text-[11.5px] text-neutral-600 dark:text-neutral-400">
+              {isEn
+                ? "Every chart in TopicWind compiles verbatim OpenAlex API filters. Short polysemous acronyms (e.g. Transformer / Agent / Flow) are disambiguated inside venue pools or via explicit negative exclusions, and 2026* YTD/MTD unclosed data is clearly labeled with *"
+                : "所有图表均由 OpenAlex 实时/静态可回放检索式生成，并通过刊会白名单或负向排除词消除多义词噪声；未完全收盘的 2026* 年度及最新月度数据均强制保留星号 * 警示标记。"}
+            </p>
+            <div className="break-all rounded border border-neutral-200 bg-white px-2.5 py-2 font-mono text-[10.5px] text-neutral-700 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300">
+              {report.audit?.compiledOpenAlexFilter || "title_and_abstract.search:..."}
+            </div>
+          </section>
         </div>
       </div>
-    </Dialog>
+    </div>
   );
-}
+};

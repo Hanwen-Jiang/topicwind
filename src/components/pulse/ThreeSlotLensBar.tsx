@@ -13,7 +13,12 @@ import {
   METHOD_OVERLAY_PRESETS,
   normalizeTimeAxisConfig,
 } from "../../shared/analytics";
-import { DOMAIN_BY_ID, classifyAcademicDomain } from "../../shared/domainClassifier";
+import { DOMAIN_BY_ID, classifyAcademicDomain, resolveDomainSpec } from "../../shared/domainClassifier";
+import {
+  PREPRINT_SERVERS,
+  PREPRINT_SERVER_IDS,
+  resolvePoolPreprintServer,
+} from "../../shared/realmsPreprints";
 import { useI18n } from "../../i18n/context";
 import { METHOD_GROUP_I18N, PACK_EN_MAP, POOL_GROUP_I18N, localizePool, localizePoolShortName } from "../../i18n/catalog";
 import type { LensQuerySpec, TimeAxisConfig, VenuePoolMeta } from "../../types/lens";
@@ -36,12 +41,14 @@ interface SuggestItem {
 }
 
 const QUICK_TRY_EXAMPLES = [
-  { packId: "llm-reasoning-rl", labelZh: "大模型推理与 RL" },
-  { packId: "embodied-vla", labelZh: "具身智能 VLA" },
-  { packId: "spatial-single-cell", labelZh: "空间单细胞组学" },
-  { packId: "perovskite-solid-battery", labelZh: "钙钛矿与固态电池" },
-  { packId: "ai4science-protein", labelZh: "AI 蛋白设计" },
-  { packId: "quantum-error-computing", labelZh: "量子纠错计算" },
+  { packId: "math-formal-verification", labelZh: "I · Lean 4 形式证明" },
+  { packId: "llm-reasoning-rl", labelZh: "II · 大模型推理 RL" },
+  { packId: "earth-climate-tipping", labelZh: "III · 气候临界与碳捕集" },
+  { packId: "eng-chiplet-3dic", labelZh: "IV · 芯粒与 CFET 半导体" },
+  { packId: "life-gene-editing", labelZh: "V · CRISPR 基因编辑" },
+  { packId: "bci-neural-decoding", labelZh: "VI · 脑机接口神经解码" },
+  { packId: "law-ai-governance", labelZh: "VII · AI 监管与反垄断法" },
+  { packId: "hum-digital-heritage", labelZh: "VIII · 数字人文计算" },
 ];
 
 export function ThreeSlotLensBar({
@@ -67,6 +74,9 @@ export function ThreeSlotLensBar({
     spec.overlayMethodId === "custom" ? spec.overlayQuery || "" : ""
   );
   const [includeArxiv, setIncludeArxiv] = useState(spec.includeArxiv);
+  const [preprintServer, setPreprintServer] = useState(
+    spec.preprintServer ?? "auto"
+  );
   const [timeCfg, setTimeCfg] = useState<TimeAxisConfig>(() =>
     normalizeTimeAxisConfig(spec, spec.windowKey)
   );
@@ -90,6 +100,7 @@ export function ThreeSlotLensBar({
       setOverlayMethodId("");
     }
     setIncludeArxiv(spec.includeArxiv);
+    setPreprintServer(spec.preprintServer ?? "auto");
     setTimeCfg(normalizeTimeAxisConfig(spec, spec.windowKey));
   }, [spec, isHero]);
 
@@ -183,6 +194,7 @@ export function ThreeSlotLensBar({
           ? customOverlayQuery.trim() || undefined
           : preset?.query,
       includeArxiv,
+      preprintServer,
       windowKey:
         timeCfg.startYear === 2021 && timeCfg.endYear === 2025 ? "2021-2025" : "2022-2026",
       granularity: timeCfg.granularity,
@@ -335,18 +347,49 @@ export function ThreeSlotLensBar({
                     placeholder={isEn ? "Type term & press Enter" : "输入词按回车"}
                   />
 
-                  <div className="pt-1">
+                  <div className="space-y-1.5 pt-1">
                     <Switch
                       placement="end"
-                      label={isEn ? "Compare arXiv Lead-Lag" : "叠加 arXiv 前哨时滞"}
+                      label={(() => {
+                        const routed = PREPRINT_SERVERS[resolvePoolPreprintServer(poolId, liveDomainHint?.primaryDomain, preprintServer)];
+                        return isEn
+                          ? `Preprint Lead-Lag (${preprintServer === "auto" ? `Auto: ${routed.label}` : routed.label})`
+                          : `叠加预印本前哨 (${preprintServer === "auto" ? `自动路由: ${routed.labelZh}` : routed.labelZh})`;
+                      })()}
                       description={
                         isEn
-                          ? "Track 6–12 mo preprint surge ahead of published venues"
-                          : "测算预印本提前正刊 6–12 个月的领先剪刀差"
+                          ? "Auto-routes arXiv / bioRxiv / medRxiv / ChemRxiv / SSRN / PsyArXiv"
+                          : "按底座自动匹配 arXiv / bioRxiv / medRxiv / ChemRxiv / SSRN / PsyArXiv"
                       }
                       checked={includeArxiv}
                       onChange={(e) => setIncludeArxiv(e.target.checked)}
                     />
+                    {includeArxiv && (
+                      <div className="flex flex-wrap items-center gap-1.5 pl-0.5">
+                        <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                          {isEn ? "Source:" : "预印本源："}
+                        </span>
+                        <select
+                          aria-label={isEn ? "Preprint repository override" : "选择预印本仓库"}
+                          value={preprintServer}
+                          onChange={(e) =>
+                            setPreprintServer(e.target.value as typeof preprintServer)
+                          }
+                          className="rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-800 focus:border-teal-500 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+                        >
+                          <option value="auto">
+                            {isEn
+                              ? `Auto (${PREPRINT_SERVERS[resolvePoolPreprintServer(poolId, liveDomainHint?.primaryDomain, "auto")].label})`
+                              : `自动 (${PREPRINT_SERVERS[resolvePoolPreprintServer(poolId, liveDomainHint?.primaryDomain, "auto")].labelZh})`}
+                          </option>
+                          {PREPRINT_SERVER_IDS.map((sid) => (
+                            <option key={sid} value={sid}>
+                              {PREPRINT_SERVERS[sid].label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div className="mt-3">
@@ -362,44 +405,51 @@ export function ThreeSlotLensBar({
           </form>
         </div>
 
-        {liveDomainHint && (
-          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-600 dark:text-neutral-400">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 shadow-xs dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
-              <Sparkles className="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0" />
-              <span className="text-neutral-500 dark:text-neutral-400">
-                {isEn ? "Predicted Domain:" : "识别领域："}
+        {liveDomainHint && (() => {
+          const dSpec = resolveDomainSpec(liveDomainHint.primaryDomain);
+          const routedPp = PREPRINT_SERVERS[
+            resolvePoolPreprintServer(poolId, liveDomainHint.primaryDomain, preprintServer)
+          ];
+          return (
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-600 dark:text-neutral-400">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 shadow-xs dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
+                <Sparkles className="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0" />
+                <span className="text-neutral-500 dark:text-neutral-400">
+                  {isEn ? "Predicted Domain:" : "识别总域："}
+                </span>
+                <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+                  {dSpec.roman} · {isEn ? dSpec.labelEn : dSpec.labelZh}
+                </span>
+                <span className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
+                  ({Math.round(liveDomainHint.confidence * 100)}%)
+                </span>
+                <span className="font-mono text-[10.5px] text-amber-700 dark:text-amber-300">
+                  H={dSpec.citedHalfLifeYears.toFixed(1)}y · {routedPp.label}
+                </span>
               </span>
-              <span className="font-semibold text-neutral-900 dark:text-neutral-100">
-                {isEn
-                  ? DOMAIN_BY_ID[liveDomainHint.primaryDomain].labelEn
-                  : DOMAIN_BY_ID[liveDomainHint.primaryDomain].labelZh}
-              </span>
-              <span className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
-                ({Math.round(liveDomainHint.confidence * 100)}%)
-              </span>
-            </span>
-            {liveDomainHint.recommendedPoolId !== poolId && (
-              <button
-                type="button"
-                onClick={() => setPoolId(liveDomainHint.recommendedPoolId)}
-                className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-teal-800 hover:bg-teal-100 transition-colors cursor-pointer dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300 dark:hover:bg-teal-500/25"
-              >
-                {isEn
-                  ? `Use Recommended Pool: ${localizePoolShortName(
-                      liveDomainHint.recommendedPoolId,
-                      liveDomainHint.recommendedPoolId,
-                      lang
-                    )}`
-                  : `切换推荐池：${localizePoolShortName(
-                      liveDomainHint.recommendedPoolId,
-                      pools.find((p) => p.id === liveDomainHint.recommendedPoolId)?.shortName ||
+              {liveDomainHint.recommendedPoolId !== poolId && (
+                <button
+                  type="button"
+                  onClick={() => setPoolId(liveDomainHint.recommendedPoolId)}
+                  className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-teal-800 hover:bg-teal-100 transition-colors cursor-pointer dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300 dark:hover:bg-teal-500/25"
+                >
+                  {isEn
+                    ? `Use Recommended Pool: ${localizePoolShortName(
                         liveDomainHint.recommendedPoolId,
-                      lang
-                    )}`}
-              </button>
-            )}
-          </div>
-        )}
+                        liveDomainHint.recommendedPoolId,
+                        lang
+                      )}`
+                    : `切换推荐池：${localizePoolShortName(
+                        liveDomainHint.recommendedPoolId,
+                        pools.find((p) => p.id === liveDomainHint.recommendedPoolId)?.shortName ||
+                          liveDomainHint.recommendedPoolId,
+                        lang
+                      )}`}
+                </button>
+              )}
+            </div>
+          );
+        })()}
 
         {onSelectPack && (
           <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs">
@@ -569,7 +619,12 @@ export function ThreeSlotLensBar({
               <div className="pt-1">
                   <Switch
                     placement="end"
-                    label={isEn ? "Compare arXiv Lead-Lag" : "叠加 arXiv 前哨时滞"}
+                    label={(() => {
+                      const routed = PREPRINT_SERVERS[resolvePoolPreprintServer(poolId, liveDomainHint?.primaryDomain, preprintServer)];
+                      return isEn
+                        ? `Preprint (${preprintServer === "auto" ? `Auto: ${routed.label}` : routed.label})`
+                        : `预印本 (${preprintServer === "auto" ? `自动: ${routed.labelZh}` : routed.labelZh})`;
+                    })()}
                     description={
                       isEn
                         ? "Benchmark preprints vs. peer-reviewed venue acceptance pace"

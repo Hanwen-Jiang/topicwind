@@ -28,13 +28,21 @@ import {
   enumerateYears,
   normalizeTimeAxisConfig,
 } from "./shared/analytics";
+import {
+  REALM_BY_ID,
+  buildRealmUrlPath,
+  parseRealmFromLocation,
+} from "./shared/realmsPreprints";
 import { useI18n } from "./i18n/context";
 import { localizePoolShortName } from "./i18n/catalog";
 import { useTheme } from "./theme/context";
 import type {
   CuratedPackCardMeta,
+  KnowledgeRealmId,
   LensQuerySpec,
   LensTabKey,
+  PreprintServerId,
+  RealmFilterKey,
   TimeAxisConfig,
   UniversalLensReport,
   VenueBaselineCatalog,
@@ -50,19 +58,20 @@ const DEFAULT_SPEC: LensQuerySpec = {
   excludeTerms: [],
   overlayMethodId: undefined,
   includeArxiv: true,
+  preprintServer: "auto",
   windowKey: "2022-2026",
   ...DEFAULT_TIME_CONFIG,
 };
 
 const FEATURED_SHORTCUTS = [
-  { labelZh: "大模型推理 · RL", labelEn: "LLM Reasoning · RL", packId: "llm-reasoning-rl", poolZh: "AI 核心顶会", poolEn: "AI Core Venues" },
-  { labelZh: "AI 智能体 · Agents", labelEn: "AI Agents", packId: "ai-agents", poolZh: "AI 核心顶会", poolEn: "AI Core Venues" },
-  { labelZh: "具身智能 · VLA", labelEn: "Embodied VLA", packId: "embodied-vla", poolZh: "CV / 机器人", poolEn: "CV / Robotics" },
-  { labelZh: "空间单细胞 · CNS", labelEn: "Spatial Single-Cell", packId: "spatial-single-cell", poolZh: "CNS 顶刊", poolEn: "CNS Flagships" },
-  { labelZh: "钙钛矿与固态电池", labelEn: "Perovskite & Batteries", packId: "perovskite-solid-battery", poolZh: "物理材料化学", poolEn: "Phys & Materials" },
-  { labelZh: "AI 蛋白设计", labelEn: "AI Protein Design", packId: "ai4science-protein", poolZh: "AI × 生命", poolEn: "AI × Biology" },
-  { labelZh: "量子纠错与容错计算", labelEn: "Quantum Error Correction", packId: "quantum-error-computing", poolZh: "数理全库", poolEn: "Physics & Math" },
-  { labelZh: "生成式 AI 劳动经济", labelEn: "GenAI Labor Economics", packId: "genai-econ-labor", poolZh: "经管顶刊", poolEn: "Econ Flagships" },
+  { labelZh: "I · Lean 4 形式化验证", labelEn: "I · Lean 4 Formal Proofs", packId: "math-formal-verification", poolZh: "纯数与统计顶刊", poolEn: "Pure Math & Stats" },
+  { labelZh: "II · 大模型推理 RL", labelEn: "II · LLM Reasoning RL", packId: "llm-reasoning-rl", poolZh: "AI 核心顶会", poolEn: "AI Core Venues" },
+  { labelZh: "III · 气候临界点与碳捕集", labelEn: "III · Climate Tipping Points", packId: "earth-climate-tipping", poolZh: "地球与气候顶刊", poolEn: "Earth & Climate" },
+  { labelZh: "IV · 先进芯粒集成 CFET", labelEn: "IV · Chiplet & CFET", packId: "eng-chiplet-3dic", poolZh: "芯片与制造顶刊", poolEn: "IC & Mfg Top" },
+  { labelZh: "V · CRISPR 精准基因编辑", labelEn: "V · CRISPR Prime Editing", packId: "life-gene-editing", poolZh: "CNS 综合顶刊", poolEn: "CNS Flagships" },
+  { labelZh: "VI · 高通量脑机接口 BCI", labelEn: "VI · High-Bandwidth BCI", packId: "bci-neural-decoding", poolZh: "医学与神经科学", poolEn: "Biomed & Neuro" },
+  { labelZh: "VII · AI 监管与反垄断法", labelEn: "VII · AI Governance Law", packId: "law-ai-governance", poolZh: "法政与治理顶刊", poolEn: "Law & Policy Top" },
+  { labelZh: "VIII · 数字人文计算", labelEn: "VIII · Digital Humanities", packId: "hum-digital-heritage", poolZh: "文史哲顶刊", poolEn: "Humanities Top" },
 ];
 
 export function App() {
@@ -71,6 +80,9 @@ export function App() {
 
   const [catalog, setCatalog] = useState<VenueBaselineCatalog | null>(null);
   const [cards, setCards] = useState<CuratedPackCardMeta[]>([]);
+  const [activeRealm, setActiveRealm] = useState<RealmFilterKey>(
+    () => parseRealmFromLocation(window.location.pathname, window.location.search) ?? "all"
+  );
   const [viewMode, setViewMode] = useState<"gallery" | "report">("gallery");
   const [activeTab, setActiveTab] = useState<LensTabKey>("overview");
   const [windowKey, setWindowKey] = useState<WindowKey>("2022-2026");
@@ -93,8 +105,20 @@ export function App() {
         setTimePopoverOpen(false);
       }
     };
+    const onPopState = () => {
+      const realm = parseRealmFromLocation(window.location.pathname, window.location.search);
+      const sp = new URLSearchParams(window.location.search);
+      if (!sp.get("pack") && !sp.get("q")) {
+        setViewMode("gallery");
+        setActiveRealm(realm ?? "all");
+      }
+    };
     document.addEventListener("mousedown", onDocClick);
-    return () => document.removeEventListener("mousedown", onDocClick);
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      window.removeEventListener("popstate", onPopState);
+    };
   }, []);
 
   const syncUrlParams = useCallback(
@@ -102,7 +126,8 @@ export function App() {
       nextView: "gallery" | "report",
       nextSpec: LensQuerySpec,
       nextTab: LensTabKey,
-      nextTime?: TimeAxisConfig
+      nextTime?: TimeAxisConfig,
+      realmOverride?: RealmFilterKey
     ) => {
       const url = new URL(window.location.href);
       const currentUrlLang = url.searchParams.get("lang");
@@ -112,7 +137,10 @@ export function App() {
       } else {
         url.searchParams.set("lang", lang);
       }
-      if (nextView === "report") {
+      if (nextView === "gallery") {
+        const targetRealm = realmOverride ?? activeRealm;
+        url.pathname = targetRealm === "all" ? "/" : `/realm/${targetRealm}`;
+      } else if (nextView === "report") {
         if (nextSpec.packId) {
           url.searchParams.set("pack", nextSpec.packId);
         } else {
@@ -128,6 +156,9 @@ export function App() {
             url.searchParams.set("oq", nextSpec.overlayQuery);
           }
           url.searchParams.set("arxiv", nextSpec.includeArxiv ? "1" : "0");
+          if (nextSpec.preprintServer && nextSpec.preprintServer !== "auto") {
+            url.searchParams.set("pp", nextSpec.preprintServer);
+          }
         }
         url.searchParams.set("w", nextSpec.windowKey);
         const cfg = normalizeTimeAxisConfig(nextTime ?? timeConfig, nextSpec.windowKey);
@@ -154,8 +185,31 @@ export function App() {
       }
       window.history.replaceState({}, "", url.toString());
     },
-    [lang, timeConfig]
+    [activeRealm, lang, timeConfig]
   );
+
+  const handleSelectRealm = useCallback((nextRealm: RealmFilterKey) => {
+    setActiveRealm(nextRealm);
+    setViewMode("gallery");
+    setShortcutsOpen(false);
+    setTimePopoverOpen(false);
+    if (
+      nextRealm !== "all" &&
+      nextRealm !== "convergence" &&
+      nextRealm in REALM_BY_ID
+    ) {
+      const realmSpec = REALM_BY_ID[nextRealm as KnowledgeRealmId];
+      setSpec((prev) => ({
+        ...prev,
+        packId: undefined,
+        poolId: realmSpec.recommendedPoolId,
+        preprintServer: "auto",
+      }));
+    }
+    const nextPath = buildRealmUrlPath(nextRealm, window.location.search);
+    window.history.pushState({}, "", nextPath);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
   const loadStaticPack = useCallback(
     async (
@@ -241,6 +295,9 @@ export function App() {
           params.set("oq", cleanSpec.overlayQuery);
         }
         params.set("arxiv", cleanSpec.includeArxiv ? "1" : "0");
+        if (cleanSpec.preprintServer && cleanSpec.preprintServer !== "auto") {
+          params.set("pp", cleanSpec.preprintServer);
+        }
         params.set("w", cleanSpec.windowKey);
         params.set("g", activeTime.granularity);
         params.set("step", String(activeTime.bucketSize));
@@ -435,6 +492,16 @@ export function App() {
             .filter(Boolean);
           const ovId = sp.get("overlay") || undefined;
           const preset = METHOD_OVERLAY_PRESETS.find((m) => m.id === ovId);
+          const rawPp = (sp.get("pp") || "auto").trim().toLowerCase();
+          const ppVal: PreprintServerId | "auto" =
+            rawPp === "arxiv" ||
+            rawPp === "biorxiv" ||
+            rawPp === "medrxiv" ||
+            rawPp === "chemrxiv" ||
+            rawPp === "ssrn" ||
+            rawPp === "psyarxiv"
+              ? rawPp
+              : "auto";
           await runLiveQuery(
             {
               poolId: sp.get("pool") || "ai-core",
@@ -443,6 +510,7 @@ export function App() {
               overlayMethodId: ovId,
               overlayQuery: ovId === "custom" ? sp.get("oq") || undefined : preset?.query,
               includeArxiv: sp.get("arxiv") !== "0",
+              preprintServer: ppVal,
               windowKey: wk,
               ...initTime,
             },
@@ -506,8 +574,16 @@ export function App() {
     setViewMode("gallery");
     setTimePopoverOpen(false);
     setTimeConfig(DEFAULT_TIME_CONFIG);
-    setSpec(DEFAULT_SPEC);
-    syncUrlParams("gallery", DEFAULT_SPEC, "overview", DEFAULT_TIME_CONFIG);
+    setSpec((prev) => ({
+      ...DEFAULT_SPEC,
+      poolId:
+        activeRealm !== "all" &&
+        activeRealm !== "convergence" &&
+        activeRealm in REALM_BY_ID
+          ? REALM_BY_ID[activeRealm as KnowledgeRealmId].recommendedPoolId
+          : DEFAULT_SPEC.poolId,
+    }));
+    syncUrlParams("gallery", DEFAULT_SPEC, "overview", DEFAULT_TIME_CONFIG, activeRealm);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -553,14 +629,14 @@ export function App() {
                     onClick={() => scrollToSection("section-tracks")}
                     className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
-                    {isEn ? `Topics (${cards.length || 16})` : `全部赛道 (${cards.length || 16})`}
+                    {isEn ? `Topics (${cards.length || 28})` : `全部赛道 (${cards.length || 28})`}
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-pools")}
                     className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
-                    {isEn ? `Pools (${pools.length || 15})` : `刊会底座 (${pools.length || 15})`}
+                    {isEn ? `Pools (${pools.length || 26})` : `刊会底座 (${pools.length || 26})`}
                   </button>
                 </>
               ) : (
@@ -599,19 +675,19 @@ export function App() {
                   <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
                 </button>
                 {shortcutsOpen && (
-                  <div className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+                  <div className="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
                     <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-                      {isEn ? "Featured Research Tracks" : "精选跨学科风向样本"}
+                      {isEn ? "8-Realm Featured Tracks" : "八大总域精选风向样本"}
                     </div>
                     {FEATURED_SHORTCUTS.map((sc) => (
                       <button
                         key={sc.packId}
                         type="button"
                         onClick={() => loadStaticPack(sc.packId)}
-                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900 dark:text-neutral-200 dark:hover:bg-teal-500/15 dark:hover:text-teal-200"
+                        className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900 dark:text-neutral-200 dark:hover:bg-teal-500/15 dark:hover:text-teal-200"
                       >
-                        <span className="font-medium">{isEn ? sc.labelEn : sc.labelZh}</span>
-                        <span className="text-[10.5px] text-neutral-400 dark:text-neutral-500">
+                        <span className="truncate font-medium">{isEn ? sc.labelEn : sc.labelZh}</span>
+                        <span className="shrink-0 text-[10.5px] text-neutral-400 dark:text-neutral-500">
                           {isEn ? sc.poolEn : sc.poolZh}
                         </span>
                       </button>
@@ -701,19 +777,19 @@ export function App() {
                     <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
                   </button>
                   {shortcutsOpen && (
-                    <div className="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+                    <div className="absolute right-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
                       <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-                        {isEn ? "Featured Research Tracks" : "精选跨学科风向样本"}
+                        {isEn ? "8-Realm Featured Tracks" : "八大总域精选风向样本"}
                       </div>
                       {FEATURED_SHORTCUTS.map((sc) => (
                         <button
                           key={sc.packId}
                           type="button"
                           onClick={() => loadStaticPack(sc.packId)}
-                          className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900 dark:text-neutral-200 dark:hover:bg-teal-500/15 dark:hover:text-teal-200"
+                          className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900 dark:text-neutral-200 dark:hover:bg-teal-500/15 dark:hover:text-teal-200"
                         >
-                          <span className="font-medium">{isEn ? sc.labelEn : sc.labelZh}</span>
-                          <span className="text-[10.5px] text-neutral-400 dark:text-neutral-500">
+                          <span className="truncate font-medium">{isEn ? sc.labelEn : sc.labelZh}</span>
+                          <span className="shrink-0 text-[10.5px] text-neutral-400 dark:text-neutral-500">
                             {isEn ? sc.poolEn : sc.poolZh}
                           </span>
                         </button>
@@ -792,14 +868,14 @@ export function App() {
                         ? [
                             "Compiling safe OpenAlex boolean query",
                             "Mounting deduplicated pool baseline denominators",
-                            "Aggregating share trajectories & momentum quadrants",
-                            "Cross-checking arXiv preprint lead-lag differential",
+                            "Aggregating share trajectories & half-life calibration",
+                            "Cross-checking routed preprint lead-lag differential",
                           ]
                         : [
                             "编译 OpenAlex 安全检索式",
                             "挂载所选刊会去重分母表",
-                            "并发聚合逐年渗透率与四象限",
-                            "对比 arXiv 预印本前哨时滞",
+                            "并发聚合逐年渗透率与半衰期校准",
+                            "对比多预印本前哨时滞 (arXiv/bioRxiv/medRxiv/ChemRxiv/SSRN/PsyArXiv)",
                           ]
                     }
                     interval={1100}
@@ -812,6 +888,8 @@ export function App() {
           <TopicGalleryView
             cards={cards}
             pools={pools}
+            activeRealm={activeRealm}
+            onSelectRealm={handleSelectRealm}
             heroSearchBar={
               pools.length > 0 ? (
                 <ThreeSlotLensBar
@@ -873,14 +951,14 @@ export function App() {
                     ? [
                         "Compiling safe OpenAlex boolean query",
                         "Mounting deduplicated pool baseline denominators",
-                        "Aggregating share trajectories & momentum quadrants",
-                        "Cross-checking arXiv preprint lead-lag differential",
+                        "Aggregating share trajectories & half-life calibration",
+                        "Cross-checking routed preprint lead-lag differential",
                       ]
                     : [
                         "编译 OpenAlex 安全检索式",
                         "挂载所选刊会去重分母表",
-                        "并发聚合逐年渗透率与四象限",
-                        "对比 arXiv 预印本前哨时滞",
+                        "并发聚合逐年渗透率与半衰期校准",
+                        "对比多预印本前哨时滞 (arXiv/bioRxiv/medRxiv/ChemRxiv/SSRN/PsyArXiv)",
                       ]
                 }
                 interval={1100}

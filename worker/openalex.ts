@@ -22,6 +22,13 @@ import {
   computeTrackImpactMetrics,
   scorePaperWithPreset,
 } from "../src/shared/impactScoring";
+import {
+  fetchBatchSourceStats,
+  getCachedSourceStats,
+  normalizeOpenAlexSourceId,
+  resolveActivePreprintRuntime,
+  resolvePoolSourceIds,
+} from "./preprintResolver";
 import type {
   DomainBreakdownRow,
   LensQuerySpec,
@@ -312,7 +319,11 @@ export async function executeLiveLensQuery(
     timeCfg.startYear < 2021
       ? `${timeCfg.startYear}-${Math.max(2026, timeCfg.endYear)}`
       : "2021-2026";
-  const needsHistoricalPoolDenom = timeCfg.startYear < 2021 || timeCfg.endYear > 2026;
+  const isNewIssnPool =
+    pool.kind === "venue_curated" &&
+    (!pool.uniqueSourceIds || pool.uniqueSourceIds.length === 0);
+  const needsHistoricalPoolDenom =
+    timeCfg.startYear < 2021 || timeCfg.endYear > 2026 || isNewIssnPool;
 
   // Split queriedYears cleanly into prior half and recent half (always including 2026* when selected!)
   const splitMid = Math.floor((timeCfg.startYear + timeCfg.endYear - 1) / 2);
@@ -340,10 +351,32 @@ export async function executeLiveLensQuery(
     ? compileOpenAlexSearch(spec.topicQuery, spec.excludeTerms, effectiveOverlayQuery)
     : undefined;
 
+  const resolvedSourceIds = await resolvePoolSourceIds(
+    pool,
+    (p) => oaFetchJson(p, env)
+  );
+  const activePreprint = await resolveActivePreprintRuntime(
+    pool,
+    spec.preprintServer,
+    baseline,
+    (p) => oaFetchJson(p, env),
+    allTargetYears
+  );
+
   const poolFilters: string[] =
     pool.kind === "venue_curated"
-      ? chunkList(pool.uniqueSourceIds, 100).map((b) => `primary_location.source.id:${b.join("|")}`)
-      : [`primary_topic.field.id:${pool.fieldIds.join("|")},has_doi:true`];
+      ? resolvedSourceIds.length > 0
+        ? chunkList(resolvedSourceIds, 100).map(
+            (b) => `primary_location.source.id:${b.join("|")}`
+          )
+        : pool.issns && pool.issns.length > 0
+          ? [`primary_location.source.issn:${pool.issns.join("|")}`]
+          : []
+      : [
+          pool.subfieldIds && pool.subfieldIds.length > 0
+            ? `primary_topic.subfield.id:${pool.subfieldIds.join("|")},has_doi:true`
+            : `primary_topic.field.id:${pool.fieldIds.join("|")},has_doi:true`,
+        ];
 
   const selectFields =
     "id,doi,display_name,publication_year,cited_by_count,fwci,citation_normalized_percentile,primary_location,abstract_inverted_index,primary_topic";
@@ -473,7 +506,7 @@ export async function executeLiveLensQuery(
       kind: "arxiv_year",
       run: () =>
         fetchYearGroups(
-          `locations.source.id:${ARXIV_SOURCE_ID},publication_year:${fullYearRange},title_and_abstract.search:${searchMain}`,
+          `${activePreprint.filterExpr},publication_year:${fullYearRange},title_and_abstract.search:${searchMain}`,
           env
         ),
     });
@@ -482,7 +515,7 @@ export async function executeLiveLensQuery(
         kind: "arxiv_base_year",
         run: () =>
           fetchYearGroups(
-            `locations.source.id:${ARXIV_SOURCE_ID},publication_year:${fullYearRange}`,
+            `${activePreprint.filterExpr},publication_year:${fullYearRange}`,
             env
           ),
       });
@@ -496,7 +529,7 @@ export async function executeLiveLensQuery(
   }));
 
   const poolYearTotal: Record<string, number> = { ...pool.totalByYear };
-  const arxivYearTotal: Record<string, number> = { ...baseline.arxivYearCounts };
+  const arxivYearTotal: Record<string, number> = { ...activePreprint.yearTotals };
   const topicByYear: Record<string, number> = Object.fromEntries(allTargetYears.map((y) => [y, 0]));
   const overlayByYear: Record<string, number> = Object.fromEntries(allTargetYears.map((y) => [y, 0]));
   const arxivByYear: Record<string, number> = Object.fromEntries(allTargetYears.map((y) => [y, 0]));
@@ -510,6 +543,7 @@ export async function executeLiveLensQuery(
   const rawTopWorks: any[] = [];
   const rawLatWorks: any[] = [];
 
+  let didResetNewPoolDenom = false;
   for (const r of responses) {
     if (r.kind === "topic_year") {
       for (const [y, cnt] of Object.entries(r.data as Record<string, number>)) {
@@ -524,14 +558,20 @@ export async function executeLiveLensQuery(
         arxivByYear[y] = (arxivByYear[y] || 0) + Number(cnt || 0);
       }
     } else if (r.kind === "pool_base_year") {
+      if (isNewIssnPool && !didResetNewPoolDenom) {
+        for (const ry of allTargetYears) {
+          poolYearTotal[ry] = 0;
+        }
+        didResetNewPoolDenom = true;
+      }
       for (const [y, cnt] of Object.entries(r.data as Record<string, number>)) {
-        if (!(y in pool.totalByYear)) {
+        if (!(y in pool.totalByYear) || isNewIssnPool) {
           poolYearTotal[y] = (poolYearTotal[y] || 0) + Number(cnt || 0);
         }
       }
     } else if (r.kind === "arxiv_base_year") {
       for (const [y, cnt] of Object.entries(r.data as Record<string, number>)) {
-        if (!(y in baseline.arxivYearCounts)) {
+        if (!(y in activePreprint.yearTotals)) {
           arxivYearTotal[y] = (arxivYearTotal[y] || 0) + Number(cnt || 0);
         }
       }
@@ -605,11 +645,23 @@ export async function executeLiveLensQuery(
       ? extractQueryTokens(effectiveOverlayQuery).map((s) => s.toLowerCase())
       : [];
 
+  const allSids = Array.from(new Set([...Object.keys(srcRecent), ...Object.keys(srcPrior)]));
+  const paperSourceIds = [...rawTopWorks, ...rawLatWorks]
+    .map((w) => normalizeOpenAlexSourceId(w?.primary_location?.source?.id))
+    .filter(Boolean);
+  const missingSourceIds = Array.from(
+    new Set([...allSids, ...paperSourceIds])
+  ).filter((sid) => !baseline.sourceOwner[sid]);
+  if (missingSourceIds.length > 0) {
+    await fetchBatchSourceStats(missingSourceIds, (p) => oaFetchJson(p, env));
+  }
+
   const convertPaper = (w: any): RepresentativePaper => {
     const loc = w?.primary_location || {};
     const src = loc?.source || {};
     const sid = String(src?.id || "").replace("https://openalex.org/", "");
     const meta = baseline.sourceOwner[sid];
+    const cachedStats = meta ? undefined : getCachedSourceStats(sid);
     const pt = w?.primary_topic || {};
     const absTxt = reconstructAbstract(w?.abstract_inverted_index, 110);
     const title = String(w?.display_name || "Untitled");
@@ -632,7 +684,8 @@ export async function executeLiveLensQuery(
         : null;
     const isTop1Pct = Boolean(cnp?.is_in_top_1_percent);
     const isTop10Pct = Boolean(cnp?.is_in_top_10_percent);
-    const venueIf2Yr = meta?.if2Yr;
+    const venueIf2Yr = meta?.if2Yr ?? cachedStats?.if2yr ?? undefined;
+    const venueHIndex = meta?.hIndex ?? cachedStats?.hIndex ?? 120;
     const domCls = classifyAcademicDomain({
       text: `${title} ${absTxt}`,
       poolId: pool.id,
@@ -652,10 +705,13 @@ export async function executeLiveLensQuery(
         isTop10Pct,
         venueIf2Yr,
         primaryFieldName,
+        classifiedDomain: domCls.primaryDomain,
       },
       "balanced",
       venueIf2Yr ?? 4.0,
-      meta?.hIndex ?? 120
+      venueHIndex,
+      2026,
+      domCls.primaryDomain
     );
 
     return {
@@ -755,11 +811,12 @@ export async function executeLiveLensQuery(
   const windowPool = queriedYears.reduce((acc, y) => acc + (poolYearTotal[y] || 0), 0);
 
   const venueAffinity: VenueAffinityItem[] = [];
-  const allSids = Array.from(new Set([...Object.keys(srcRecent), ...Object.keys(srcPrior)]));
   if (pool.kind === "venue_curated") {
     for (const sid of allSids) {
       const meta = baseline.sourceOwner[sid];
-      if (!meta) continue;
+      const cachedStats = meta ? undefined : getCachedSourceStats(sid);
+      const fallbackTitle = srcRecentNames[sid];
+      if (!meta && !fallbackTitle && !cachedStats) continue;
       const rc = srcRecent[sid] || 0;
       const pc = srcPrior[sid] || 0;
       const totHits = rc + pc;
@@ -775,30 +832,33 @@ export async function executeLiveLensQuery(
       const affTot = Number(((totHits / denTot) * 100).toFixed(2));
       const affRec = denRec > 0 ? (rc / denRec) * 100 : 0;
       const affPri = denPri > 0 ? (pc / denPri) * 100 : 0;
+      const rawName = meta?.full || fallbackTitle || sid;
+      const abbrName = meta?.abbr || rawName.slice(0, 28);
       venueAffinity.push({
         sourceId: sid,
-        abbr: meta.abbr,
-        full: meta.full,
-        type: meta.type,
-        domainShort: meta.domainShort,
+        abbr: abbrName,
+        full: rawName,
+        type: meta?.type || "journal",
+        domainShort: meta?.domainShort || pool.disciplineTag,
         topicCount: totHits,
         poolTotalCount: denTot,
         affinityPct: affTot,
         recentAffinityDeltaPp: Number((affRec - affPri).toFixed(2)),
-        if2Yr: meta.if2Yr,
-        hIndex: meta.hIndex,
+        if2Yr: meta?.if2Yr ?? cachedStats?.if2yr ?? undefined,
+        hIndex: meta?.hIndex ?? cachedStats?.hIndex ?? undefined,
       });
     }
     venueAffinity.sort((a, b) => b.topicCount - a.topicCount);
     venueAffinity.splice(25);
   } else {
-    allSids.sort(
+    const sortedFieldSids = [...allSids].sort(
       (a, b) => (srcRecent[b] || 0) + (srcPrior[b] || 0) - ((srcRecent[a] || 0) + (srcPrior[a] || 0))
     );
-    for (const sid of allSids.slice(0, 18)) {
+    for (const sid of sortedFieldSids.slice(0, 18)) {
       const totHits = (srcRecent[sid] || 0) + (srcPrior[sid] || 0);
       if (totHits <= 0) continue;
       const meta = baseline.sourceOwner[sid];
+      const cachedStats = meta ? undefined : getCachedSourceStats(sid);
       const disp = meta?.abbr || srcRecentNames[sid] || sid;
       venueAffinity.push({
         sourceId: sid,
@@ -810,8 +870,8 @@ export async function executeLiveLensQuery(
         poolTotalCount: Math.max(1, windowPool),
         affinityPct: Number(((totHits / Math.max(1, windowPool)) * 100).toFixed(3)),
         recentAffinityDeltaPp: null,
-        if2Yr: meta?.if2Yr,
-        hIndex: meta?.hIndex,
+        if2Yr: meta?.if2Yr ?? cachedStats?.if2yr ?? undefined,
+        hIndex: meta?.hIndex ?? cachedStats?.hIndex ?? undefined,
       });
     }
   }
@@ -852,7 +912,12 @@ export async function executeLiveLensQuery(
     arxivByYear,
     arxivYearTotal,
     topicByYear,
-    allTargetYears
+    allTargetYears,
+    {
+      id: activePreprint.server.id,
+      label: activePreprint.server.label,
+      labelZh: activePreprint.server.labelZh,
+    }
   );
 
   // Batch 2 (Monthly Granularity): only when granularity === "month"
@@ -883,7 +948,7 @@ export async function executeLiveLensQuery(
           : Promise.resolve(undefined),
         spec.includeArxiv
           ? resolveMonthlyCounts(
-              [`locations.source.id:${ARXIV_SOURCE_ID},title_and_abstract.search:${searchMain}`],
+              [`${activePreprint.filterExpr},title_and_abstract.search:${searchMain}`],
               arxivByYear,
               startM,
               endM,
@@ -893,7 +958,7 @@ export async function executeLiveLensQuery(
           : Promise.resolve(undefined),
         spec.includeArxiv
           ? resolveMonthlyCounts(
-              [`locations.source.id:${ARXIV_SOURCE_ID}`],
+              [`${activePreprint.filterExpr}`],
               arxivYearTotal,
               startM,
               endM,
@@ -954,6 +1019,7 @@ export async function executeLiveLensQuery(
     yoyGrowthPct: layer1?.yoyLatestFullPct ?? 0,
     recentSharePct,
     paperCountWindow: layerTotalWin,
+    domainId: domainClassification.primaryDomain,
   });
 
   return {
@@ -963,6 +1029,7 @@ export async function executeLiveLensQuery(
     cacheStatus: "MISS",
     query: {
       ...spec,
+      preprintServer: activePreprint.server.id,
       overlayQuery: effectiveOverlayQuery,
       granularity: timeCfg.granularity,
       bucketSize: timeCfg.bucketSize,

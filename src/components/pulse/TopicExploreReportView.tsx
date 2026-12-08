@@ -49,7 +49,15 @@ import {
   normalizeTimeAxisConfig,
   type BucketedTimelineResult,
 } from "../../shared/analytics";
-import { DOMAIN_BY_ID } from "../../shared/domainClassifier";
+import {
+  DOMAIN_BY_ID,
+  normalizeAcademicDomainId,
+  resolveDomainSpec,
+} from "../../shared/domainClassifier";
+import {
+  PREPRINT_SERVERS,
+  resolvePoolPreprintServer,
+} from "../../shared/realmsPreprints";
 import {
   IMPACT_PRESET_ORDER,
   IMPACT_WEIGHT_PRESETS,
@@ -166,21 +174,30 @@ function computeWindVerdict(
     stageTone = "neutral";
   }
 
+  const resolvedPpId = resolvePoolPreprintServer(
+    report.poolMeta.id,
+    report.domainClassification?.primaryDomain,
+    report.query.preprintServer
+  );
+  const ppSpec = PREPRINT_SERVERS[resolvedPpId];
+  const ppEn = ll.preprintServerLabel || ppSpec.label;
+  const ppZh = ll.preprintServerLabelZh || ppSpec.labelZh;
+
   const arxivNote = ll.enabled
     ? ll.leadSignal === "strong_lead"
       ? isEn
-        ? `arXiv PSR ${ll.preprintSurgeRatio}x (preprints are surging ahead of flagship acceptance, signaling more room to expand over the next 6–12 months).`
-        : `arXiv 剪刀差 ${ll.preprintSurgeRatio}x（预印本领先正刊抢跑，未来 6–12 个月录用有望继续放量）。`
+        ? `${ppEn} PSR ${ll.preprintSurgeRatio}x (preprints are surging ahead of flagship acceptance, signaling more room to expand over the next 6–12 months).`
+        : `${ppZh} 剪刀差 ${ll.preprintSurgeRatio}x（预印本领先正刊抢跑，未来 6–12 个月录用有望继续放量）。`
       : ll.leadSignal === "venue_dominant"
         ? isEn
-          ? `arXiv PSR ${ll.preprintSurgeRatio}x (peer-reviewed venue acceptances are actively materializing prior preprint supply).`
-          : `arXiv 剪刀差 ${ll.preprintSurgeRatio}x（正刊录用正在集中兑现前期预印本存量）。`
+          ? `${ppEn} PSR ${ll.preprintSurgeRatio}x (peer-reviewed venue acceptances are actively materializing prior preprint supply).`
+          : `${ppZh} 剪刀差 ${ll.preprintSurgeRatio}x（正刊录用正在集中兑现前期预印本存量）。`
         : isEn
-          ? `arXiv and flagship venue trajectories are closely aligned (PSR ${ll.preprintSurgeRatio ?? "—"}x).`
-          : `arXiv 与正式刊会节奏基本同步（PSR ${ll.preprintSurgeRatio ?? "—"}x）。`
+          ? `${ppEn} and flagship venue trajectories are closely aligned (PSR ${ll.preprintSurgeRatio ?? "—"}x).`
+          : `${ppZh} 与正式刊会节奏基本同步（PSR ${ll.preprintSurgeRatio ?? "—"}x）。`
     : isEn
-      ? "arXiv preprint lead-lag comparison is currently off."
-      : "当前未开启 arXiv 预印本时滞对照。";
+      ? `${ppEn} preprint lead-lag comparison is currently off.`
+      : `当前未开启 ${ppZh} 预印本时滞对照。`;
 
   const granTag = isEn ? timeline.granularityLabelEn : timeline.granularityLabelZh;
   const partialFootnote = timeline.hasPartialBucket
@@ -234,6 +251,20 @@ export function TopicExploreReportView({
   const ll = report.preprintLeadLag;
   const localizedPool = useMemo(() => localizePool(report.poolMeta, lang), [report.poolMeta, lang]);
   const localizedTopicTitle = useMemo(() => localizeReportTopicTitle(report, lang), [report, lang]);
+  const activePpId = useMemo(
+    () =>
+      ll.preprintServer ??
+      resolvePoolPreprintServer(
+        report.poolMeta.id,
+        report.domainClassification?.primaryDomain,
+        report.query.preprintServer
+      ),
+    [ll.preprintServer, report.poolMeta.id, report.domainClassification?.primaryDomain, report.query.preprintServer]
+  );
+  const ppSpec = PREPRINT_SERVERS[activePpId] || PREPRINT_SERVERS.arxiv;
+  const ppLabelEn = ll.preprintServerLabel || ppSpec.label;
+  const ppLabelZh = ll.preprintServerLabelZh || ppSpec.labelZh;
+  const activeHalfLife = report.impactSummary?.halfLifeMeta;
 
   const { stageLabel, stageTone, summary } = useMemo(
     () => computeWindVerdict(report, timeline, lang),
@@ -347,7 +378,7 @@ export function TopicExploreReportView({
   const paperDomainOptions = useMemo(() => {
     const counts = new Map<AcademicDomainId, number>();
     for (const p of dedupAllPapers) {
-      const dom = p.classifiedDomain || "ai_ml";
+      const dom = normalizeAcademicDomainId(p.classifiedDomain);
       counts.set(dom, (counts.get(dom) || 0) + 1);
     }
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
@@ -385,7 +416,10 @@ export function TopicExploreReportView({
     const q = paperFilter.trim().toLowerCase();
     return sourcePapers.filter((p) => {
       if (onlyOverlay && !p.isOverlayMatched) return false;
-      if (paperDomainFilter !== "all" && (p.classifiedDomain || "ai_ml") !== paperDomainFilter) {
+      if (
+        paperDomainFilter !== "all" &&
+        normalizeAcademicDomainId(p.classifiedDomain) !== paperDomainFilter
+      ) {
         return false;
       }
       if (!q) return true;
@@ -429,21 +463,32 @@ export function TopicExploreReportView({
                 <Badge tone={stageTone} dot>
                   {stageLabel}
                 </Badge>
-                {report.domainClassification && (
+                {report.domainClassification && (() => {
+                  const pSpec = resolveDomainSpec(report.domainClassification.primaryDomain);
+                  const sSpec = report.domainClassification.secondaryDomain
+                    ? resolveDomainSpec(report.domainClassification.secondaryDomain)
+                    : null;
+                  return (
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${pSpec.pillClass}`}
+                    >
+                      {pSpec.roman} · {isEn ? pSpec.shortEn : pSpec.shortZh}
+                      {sSpec && ` × ${isEn ? sSpec.shortEn : sSpec.shortZh}`}
+                    </span>
+                  );
+                })()}
+                {ll.enabled && (
                   <span
-                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
-                      DOMAIN_BY_ID[report.domainClassification.primaryDomain].pillClass
-                    }`}
+                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${ppSpec.pillClass}`}
                   >
+                    {isEn ? `Preprint: ${ppLabelEn}` : `预印本路由: ${ppLabelZh}`}
+                  </span>
+                )}
+                {activeHalfLife && activeHalfLife.calibrationMultiplier > 1.05 && (
+                  <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono-num text-[11px] font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
                     {isEn
-                      ? DOMAIN_BY_ID[report.domainClassification.primaryDomain].shortEn
-                      : DOMAIN_BY_ID[report.domainClassification.primaryDomain].shortZh}
-                    {report.domainClassification.secondaryDomain &&
-                      ` × ${
-                        isEn
-                          ? DOMAIN_BY_ID[report.domainClassification.secondaryDomain].shortEn
-                          : DOMAIN_BY_ID[report.domainClassification.secondaryDomain].shortZh
-                      }`}
+                      ? `Half-Life H=${activeHalfLife.citedHalfLifeYears.toFixed(1)}y · γ=${activeHalfLife.calibrationMultiplier.toFixed(2)}×`
+                      : `半衰期校准 H=${activeHalfLife.citedHalfLifeYears.toFixed(1)}y · γ=${activeHalfLife.calibrationMultiplier.toFixed(2)}×`}
                   </span>
                 )}
                 {timeline.hasPartialBucket && (
@@ -531,8 +576,8 @@ export function TopicExploreReportView({
                   <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
                     {ll.enabled
                       ? isEn
-                        ? "Hits / arXiv"
-                        : "命中 / arXiv 前哨"
+                        ? `Hits / ${ppLabelEn}`
+                        : `命中 / ${ppLabelZh} 前哨`
                       : isEn
                         ? `${timeline.rangeLabelWithStar} Hits`
                         : `${timeline.rangeLabelWithStar} 命中`}
@@ -564,6 +609,12 @@ export function TopicExploreReportView({
                         {isEn ? "Impact Score" : "综合加权分"}{" "}
                         {report.impactSummary.compositeScore.toFixed(1)}/100
                       </span>
+                      {activeHalfLife?.applied && report.impactSummary.rawCompositeScore != null && (
+                        <span className="font-mono-num rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                          {isEn ? "Calib" : "半衰校准"} γ={activeHalfLife.calibrationMultiplier.toFixed(2)}× (
+                          {isEn ? "Raw" : "原"} {report.impactSummary.rawCompositeScore.toFixed(1)})
+                        </span>
+                      )}
                       <span className="font-mono-num rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-neutral-700 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300">
                         {isEn ? "Mean 2Y-IF" : "均影响因子"}{" "}
                         <strong>{report.impactSummary.meanVenueIf2Yr.toFixed(2)}</strong>
@@ -624,7 +675,7 @@ export function TopicExploreReportView({
                   <>
                     <span className="inline-flex items-center gap-1.5 font-medium text-rose-700 dark:text-rose-300">
                       <span className="h-2.5 w-2.5 rounded-full bg-rose-600" />
-                      {isEn ? "arXiv Preprints (Base-100)" : "arXiv 预印本 (Base-100)"}
+                      {isEn ? `${ppLabelEn} Preprints (Base-100)` : `${ppLabelZh} 预印本 (Base-100)`}
                     </span>
                     <span className="inline-flex items-center gap-1.5 font-medium text-teal-800 dark:text-teal-300">
                       <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
@@ -646,7 +697,7 @@ export function TopicExploreReportView({
                   options={[
                     { value: "share", label: isEn ? "Pool Share %" : "版面份额 %" },
                     { value: "volume", label: isEn ? "Volume" : "绝对篇数" },
-                    { value: "arxiv", label: isEn ? "arXiv Lead-Lag" : "arXiv 前哨对比" },
+                    { value: "arxiv", label: isEn ? `${ppLabelEn} Lead-Lag` : `${ppLabelZh} 前哨对比` },
                   ]}
                 />
               </div>
@@ -704,7 +755,7 @@ export function TopicExploreReportView({
                   format={(n) => `${Math.round(n)}`}
                   series={[
                     {
-                      label: isEn ? "arXiv Preprints (Base-100)" : "arXiv 预印本 (Base-100)",
+                      label: isEn ? `${ppLabelEn} Preprints (Base-100)` : `${ppLabelZh} 预印本 (Base-100)`,
                       color: "#e11d48",
                       values: timeline.arxiv.base100,
                     },
@@ -718,15 +769,15 @@ export function TopicExploreReportView({
               ) : (
                 <EmptyState
                   icon={<Radar className="h-5 w-5" />}
-                  title={isEn ? "arXiv Lead-Lag Overlay Off" : "尚未叠加 arXiv 预印本前哨"}
+                  title={isEn ? `${ppLabelEn} Lead-Lag Overlay Off` : `尚未叠加 ${ppLabelZh} 预印本前哨`}
                   text={
                     isEn
-                      ? "Enable arXiv comparison to measure whether preprints surge 6–12 months before flagship acceptance."
-                      : "开启 arXiv 对比后，可同屏查看预印本是否提前 6–12 个月领先正式顶会放量。"
+                      ? `Enable ${ppLabelEn} comparison to measure whether preprints surge 6–12 months before flagship acceptance.`
+                      : `开启 ${ppLabelZh} 对比后，可同屏查看预印本是否提前 6–12 个月领先正式刊会放量。`
                   }
                   action={
                     <Button variant="primary" size="sm" onClick={onEnableArxivAndRun}>
-                      {isEn ? "Enable arXiv Comparison" : "立即开启 arXiv 实时对比"}
+                      {isEn ? `Enable ${ppLabelEn} Comparison` : `立即开启 ${ppLabelZh} 实时对比`}
                     </Button>
                   }
                 />
@@ -1308,7 +1359,7 @@ export function TopicExploreReportView({
                     </th>
                     {ll.enabled && (
                       <th className="px-3 py-2 font-medium text-right">
-                        {isEn ? "arXiv" : "arXiv 同步"}
+                        {isEn ? ppLabelEn : `${ppLabelZh} 同步`}
                       </th>
                     )}
                   </tr>
@@ -1556,7 +1607,7 @@ export function TopicExploreReportView({
                         {isEn ? `All (${dedupAllPapers.length})` : `全部 (${dedupAllPapers.length})`}
                       </button>
                       {paperDomainOptions.map(([domId, cnt]) => {
-                        const dSpec = DOMAIN_BY_ID[domId];
+                        const dSpec = resolveDomainSpec(domId);
                         const active = paperDomainFilter === domId;
                         return (
                           <button
@@ -1604,7 +1655,7 @@ export function TopicExploreReportView({
                           liveScored.citesPerYear,
                           p.primaryFieldName
                         );
-                      const domSpec = DOMAIN_BY_ID[p.classifiedDomain || "ai_ml"];
+                      const domSpec = resolveDomainSpec(p.classifiedDomain);
                       return (
                         <article key={p.id} className="py-3.5 first:pt-1 last:pb-1">
                           <div className="flex flex-wrap items-start justify-between gap-3">

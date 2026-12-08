@@ -1,589 +1,854 @@
 import type {
   AcademicDomainId,
+  AnyAcademicDomainId,
   DomainClassificationResult,
+  ImpactWeightPreset,
+  KnowledgeRealmId,
+  PreprintServerId,
 } from "../types/lens";
 
 export interface AcademicDomainSpec {
   id: AcademicDomainId;
-  labelZh: string;
+  realmId: KnowledgeRealmId;
+  roman: "I" | "II" | "III" | "IV" | "V" | "VI" | "VII" | "VIII";
   labelEn: string;
-  shortZh: string;
+  labelZh: string;
+  nameEn: string;
+  nameZh: string;
   shortEn: string;
-  descriptionZh: string;
+  shortZh: string;
   descriptionEn: string;
-  recommendedPoolId: string;
-  accentHex: string;
-  barClass: string;
-  pillClass: string;
+  descriptionZh: string;
   openAlexFields: string[];
+  recommendedPoolId: string;
   poolIds: string[];
-  keywords: Array<{ term: string; weight: number }>;
+  recommendedPreset: ImpactWeightPreset;
+  defaultPreprint: PreprintServerId;
+  citedHalfLifeYears: number;
+  halfLifeMultiplier: number;
+  accentHex: string;
+  colorHex: string;
+  pillClass: string;
+  badgeClass: string;
+  accentClass: string;
+  barClass: string;
+  keywords: string[];
+  venueRegex: RegExp;
 }
 
-export const ACADEMIC_DOMAINS: AcademicDomainSpec[] = [
+export const ACADEMIC_DOMAIN_IDS: AcademicDomainId[] = [
+  "math_formal",
+  "cs_ai",
+  "phys_earth",
+  "eng_mat_energy",
+  "life_agri",
+  "med_neuro",
+  "econ_law_soc",
+  "humanities_arts",
+];
+
+export const LEGACY_DOMAIN_ALIAS_MAP: Record<AnyAcademicDomainId, AcademicDomainId> = {
+  math_formal: "math_formal",
+  cs_ai: "cs_ai",
+  phys_earth: "phys_earth",
+  eng_mat_energy: "eng_mat_energy",
+  life_agri: "life_agri",
+  med_neuro: "med_neuro",
+  econ_law_soc: "econ_law_soc",
+  humanities_arts: "humanities_arts",
+  ai_ml: "cs_ai",
+  cs_sys: "cs_ai",
+  robotics_eng: "eng_mat_energy",
+  life_bio: "life_agri",
+  phys_chem_energy: "phys_earth",
+  econ_soc: "econ_law_soc",
+};
+
+export function normalizeAcademicDomainId(
+  domainId?: string | null
+): AcademicDomainId {
+  if (!domainId) return "cs_ai";
+  const cleaned = domainId.trim() as AnyAcademicDomainId;
+  return LEGACY_DOMAIN_ALIAS_MAP[cleaned] ?? "cs_ai";
+}
+
+export const ACADEMIC_DOMAINS: readonly AcademicDomainSpec[] = [
   {
-    id: "ai_ml",
-    labelZh: "AI 与机器学习",
-    labelEn: "AI & Machine Learning",
-    shortZh: "AI/大模型",
-    shortEn: "AI & ML",
-    descriptionZh: "大语言模型、强化微调、推理、多模态、检索增强与安全对齐",
+    id: "math_formal",
+    realmId: "math-systems",
+    roman: "I",
+    labelEn: "Mathematics, Statistics & Formal Systems",
+    labelZh: "数学、统计与形式系统",
+    nameEn: "Mathematics, Statistics & Formal Systems",
+    nameZh: "数学、统计与形式系统",
+    shortEn: "Math & Formal",
+    shortZh: "数学/形式",
     descriptionEn:
-      "Foundation models, RL reasoning, multimodal learning, RAG, and AI alignment",
-    recommendedPoolId: "ai-core",
-    accentHex: "#0d9488",
-    barClass: "bg-teal-600",
-    pillClass: "border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300",
+      "Pure mathematics, probability, mathematical statistics, formal theorem proving, and operations research.",
+    descriptionZh:
+      "纯粹数学、概率统计、形式化定理证明、随机最优传输与运筹优化理论。",
     openAlexFields: [
+      "https://openalex.org/fields/26",
+      "https://openalex.org/fields/18",
+      "mathematics",
+      "decision sciences",
+    ],
+    recommendedPoolId: "math-stats-flagship",
+    poolIds: ["math-stats-flagship", "field-math-formal"],
+    recommendedPreset: "venue_if",
+    defaultPreprint: "arxiv",
+    citedHalfLifeYears: 11.0,
+    halfLifeMultiplier: 1.85,
+    accentHex: "#0284C7",
+    colorHex: "#0284C7",
+    pillClass:
+      "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300",
+    badgeClass:
+      "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300",
+    accentClass: "text-sky-600 dark:text-sky-400",
+    barClass: "bg-sky-500",
+    keywords: [
+      "formal verification",
+      "lean 4",
+      "theorem proving",
+      "proof assistant",
+      "optimal transport",
+      "wasserstein",
+      "stochastic calculus",
+      "differential geometry",
+      "algebraic geometry",
+      "number theory",
+      "partial differential equation",
+      "pde",
+      "manifold",
+      "combinatorics",
+      "spectral graph",
+      "graphon",
+      "mean field game",
+      "martingale",
+      "markov chain",
+      "high-dimensional statistics",
+      "minimax",
+      "bayesian",
+      "convex optimization",
+      "category theory",
+      "homotopy",
+    ],
+    venueRegex:
+      /annals of math|inventiones|j\. am\. math|annals of statistics|annals of probability|siam j\.|j\. eur\. math|biometrika|bernoulli|math\. program|found\. comput\. math|poincare/i,
+  },
+  {
+    id: "cs_ai",
+    realmId: "cs-ai",
+    roman: "II",
+    labelEn: "Computing, AI & Systems",
+    labelZh: "计算机、人工智能与系统",
+    nameEn: "Computing, AI & Systems",
+    nameZh: "计算机、人工智能与系统",
+    shortEn: "CS & AI",
+    shortZh: "计算机/AI",
+    descriptionEn:
+      "Foundation models, reasoning, multimodal intelligence, distributed systems, compilers, security, and HCI.",
+    descriptionZh:
+      "基础大模型、推理时计算、多模态智能体、分布式内核、编译器与可信系统安全。",
+    openAlexFields: [
+      "https://openalex.org/fields/17",
+      "computer science",
       "artificial intelligence",
-      "computer vision and pattern recognition",
-      "computational theory and mathematics",
-      "signal processing",
-    ],
-    poolIds: ["ai-core", "nlp-ir-web", "cv-cg-mm"],
-    keywords: [
-      { term: "large language model", weight: 1.8 },
-      { term: "llm", weight: 1.4 },
-      { term: "reasoning", weight: 1.5 },
-      { term: "reinforcement learning", weight: 2.0 },
-      { term: "grpo", weight: 2.1 },
-      { term: "rlhf", weight: 2.0 },
-      { term: "dpo", weight: 1.7 },
-      { term: "chain-of-thought", weight: 2.0 },
-      { term: "graphrag", weight: 2.1 },
-      { term: "retrieval-augmented", weight: 2.0 },
-      { term: "rag", weight: 1.6 },
-      { term: "multimodal", weight: 1.7 },
-      { term: "vision-language", weight: 1.8 },
-      { term: "diffusion", weight: 1.6 },
-      { term: "gaussian splatting", weight: 2.0 },
-      { term: "3dgs", weight: 1.9 },
-      { term: "neural radiance", weight: 1.8 },
-      { term: "transformer", weight: 1.5 },
-      { term: "alignment", weight: 1.3 },
-      { term: "agentic", weight: 1.8 },
-      { term: "agent", weight: 1.2 },
-      { term: "fine-tuning", weight: 1.5 },
-      { term: "foundation model", weight: 1.9 },
-      { term: "generative ai", weight: 1.7 },
-      { term: "deep learning", weight: 1.6 },
-      { term: "machine learning", weight: 1.7 },
-      { term: "大模型", weight: 2.2 },
-      { term: "强化微调", weight: 2.1 },
-      { term: "推理", weight: 1.3 },
-      { term: "检索增强", weight: 2.1 },
-      { term: "对齐", weight: 1.4 },
-      { term: "多模态", weight: 1.9 },
-      { term: "高斯溅射", weight: 2.0 },
-      { term: "智能体", weight: 1.9 },
-    ],
-  },
-  {
-    id: "cs_sys",
-    labelZh: "系统、架构与安全",
-    labelEn: "Systems, Arch & Security",
-    shortZh: "系统/安全",
-    shortEn: "Systems/Sec",
-    descriptionZh: "大模型服务引擎、KV-Cache、编译器、数据库、网络与系统安全",
-    descriptionEn:
-      "LLM serving engines, KV-cache, compilers, databases, distributed systems, and security",
-    recommendedPoolId: "sys-sec-db",
-    accentHex: "#2563eb",
-    barClass: "bg-blue-600",
-    pillClass: "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300",
-    openAlexFields: [
       "computer networks and communications",
-      "hardware and architecture",
       "software",
-      "information systems",
     ],
-    poolIds: ["sys-sec-db", "ccf-a"],
+    recommendedPoolId: "ai-core",
+    poolIds: ["ccf-a", "ai-core", "cv-cg-mm", "nlp-ir-web", "sys-sec-db", "field-cs-eng"],
+    recommendedPreset: "balanced",
+    defaultPreprint: "arxiv",
+    citedHalfLifeYears: 3.2,
+    halfLifeMultiplier: 1.0,
+    accentHex: "#0D9488",
+    colorHex: "#0D9488",
+    pillClass:
+      "border-teal-300 bg-teal-50 text-teal-800 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300",
+    badgeClass:
+      "border-teal-300 bg-teal-50 text-teal-800 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300",
+    accentClass: "text-teal-600 dark:text-teal-400",
+    barClass: "bg-teal-500",
     keywords: [
-      { term: "kv-cache", weight: 2.3 },
-      { term: "kv cache", weight: 2.3 },
-      { term: "pagedattention", weight: 2.2 },
-      { term: "vllm", weight: 2.1 },
-      { term: "speculative decoding", weight: 2.1 },
-      { term: "llm serving", weight: 2.2 },
-      { term: "inference serving", weight: 2.1 },
-      { term: "distributed system", weight: 2.0 },
-      { term: "operating system", weight: 2.0 },
-      { term: "compiler", weight: 1.9 },
-      { term: "cuda", weight: 1.8 },
-      { term: "gpu kernel", weight: 1.9 },
-      { term: "flashattention", weight: 2.0 },
-      { term: "quantization", weight: 1.6 },
-      { term: "throughput", weight: 1.4 },
-      { term: "latency", weight: 1.3 },
-      { term: "database", weight: 1.8 },
-      { term: "storage", weight: 1.5 },
-      { term: "cryptography", weight: 2.0 },
-      { term: "zero-knowledge", weight: 2.0 },
-      { term: "cybersecurity", weight: 2.0 },
-      { term: "vulnerability", weight: 1.8 },
-      { term: "jailbreak", weight: 3.4 },
-      { term: "prompt injection", weight: 3.4 },
-      { term: "machine unlearning", weight: 3.1 },
-      { term: "red-teaming", weight: 3.0 },
-      { term: "red teaming", weight: 3.0 },
-      { term: "llm safety", weight: 3.2 },
-      { term: "software engineering", weight: 1.9 },
-      { term: "microarchitecture", weight: 2.0 },
-      { term: "chiplet", weight: 1.9 },
-      { term: "推理系统", weight: 2.3 },
-      { term: "高效服务", weight: 2.1 },
-      { term: "投机解码", weight: 2.1 },
-      { term: "编译器", weight: 2.0 },
-      { term: "分布式", weight: 1.9 },
-      { term: "数据库", weight: 1.9 },
-      { term: "系统安全", weight: 2.0 },
-      { term: "越狱", weight: 3.2 },
-      { term: "大模型安全", weight: 3.4 },
+      "llm",
+      "large language model",
+      "foundation model",
+      "transformer",
+      "diffusion",
+      "multimodal",
+      "vision-language",
+      "vlm",
+      "rag",
+      "retrieval augmented",
+      "agentic",
+      "ai agent",
+      "reinforcement learning",
+      "rlhf",
+      "dpo",
+      "grpo",
+      "reasoning",
+      "test-time",
+      "lora",
+      "moe",
+      "mixture of experts",
+      "world model",
+      "kv cache",
+      "flashattention",
+      "speculative decoding",
+      "inference engine",
+      "vllm",
+      "distributed system",
+      "compiler",
+      "cuda",
+      "gpu kernel",
+      "federated learning",
+      "cryptography",
+      "zero-knowledge",
+      "operating system",
+      "database",
+      "software engineering",
     ],
+    venueRegex:
+      /neurips|icml|iclr|cvpr|iccv|eccv|acl|emnlp|naacl|aaai|ijcai|osdi|sosp|nsdi|sigcomm|micro|isca|asplos|pldi|popl|sigmod|vldb|icse|fse|ccs|oakland|usenix|ieee tpami|jmlr/i,
   },
   {
-    id: "robotics_eng",
-    labelZh: "机器人与工程控制",
-    labelEn: "Robotics & Engineering",
-    shortZh: "机器人/控制",
-    shortEn: "Robotics/Eng",
-    descriptionZh: "具身智能、VLA 动作策略、端到端自动驾驶、人形机器人与智能控制",
+    id: "phys_earth",
+    realmId: "phys-earth",
+    roman: "III",
+    labelEn: "Physical Sciences, Chemistry & Earth",
+    labelZh: "物理、化学与地球科学",
+    nameEn: "Physical Sciences, Chemistry & Earth",
+    nameZh: "物理、化学与地球科学",
+    shortEn: "Phys/Chem/Earth",
+    shortZh: "物化/地学",
     descriptionEn:
-      "Embodied AI, VLA policies, end-to-end autonomous driving, humanoids, and control",
-    recommendedPoolId: "field-cs-eng",
-    accentHex: "#7c3aed",
-    barClass: "bg-violet-600",
-    pillClass: "border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300",
+      "Condensed matter, quantum matter, catalysis, organic synthesis, astrophysics, oceanography, and climate dynamics.",
+    descriptionZh:
+      "凝聚态物理、量子多体、分子催化与化学合成、天文天体以及地球系统与气候科学。",
     openAlexFields: [
-      "control and systems engineering",
-      "mechanical engineering",
-      "aerospace engineering",
-      "automotive engineering",
-      "industrial and manufacturing engineering",
-      "electrical and electronic engineering",
+      "https://openalex.org/fields/31",
+      "https://openalex.org/fields/16",
+      "https://openalex.org/fields/19",
+      "physics and astronomy",
+      "chemistry",
+      "earth and planetary sciences",
     ],
-    poolIds: ["field-cs-eng", "cv-cg-mm", "ai-core"],
+    recommendedPoolId: "phys-mat-chem",
+    poolIds: [
+      "phys-mat-chem",
+      "earth-climate-flagship",
+      "field-phys-math",
+      "field-earth-climate",
+      "field-chem-mat-energy",
+    ],
+    recommendedPreset: "venue_if",
+    defaultPreprint: "chemrxiv",
+    citedHalfLifeYears: 5.8,
+    halfLifeMultiplier: 1.35,
+    accentHex: "#0891B2",
+    colorHex: "#0891B2",
+    pillClass:
+      "border-cyan-300 bg-cyan-50 text-cyan-800 dark:border-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-300",
+    badgeClass:
+      "border-cyan-300 bg-cyan-50 text-cyan-800 dark:border-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-300",
+    accentClass: "text-cyan-600 dark:text-cyan-400",
+    barClass: "bg-cyan-500",
     keywords: [
-      { term: "embodied ai", weight: 3.4 },
-      { term: "vision-language-action", weight: 3.4 },
-      { term: "vla", weight: 2.8 },
-      { term: "robotic manipulation", weight: 3.4 },
-      { term: "visuomotor", weight: 3.2 },
-      { term: "robotics", weight: 2.5 },
-      { term: "robot", weight: 2.1 },
-      { term: "humanoid", weight: 2.1 },
-      { term: "dexterous manipulation", weight: 2.2 },
-      { term: "manipulation", weight: 1.5 },
-      { term: "locomotion", weight: 1.9 },
-      { term: "autonomous driving", weight: 2.3 },
-      { term: "end-to-end driving", weight: 2.3 },
-      { term: "self-driving", weight: 2.2 },
-      { term: "occupancy network", weight: 2.0 },
-      { term: "trajectory planning", weight: 1.9 },
-      { term: "motion planning", weight: 1.9 },
-      { term: "slam", weight: 1.8 },
-      { term: "sim-to-real", weight: 2.0 },
-      { term: "teleoperation", weight: 1.9 },
-      { term: "actuator", weight: 1.7 },
-      { term: "lidar", weight: 1.7 },
-      { term: "quadruped", weight: 2.0 },
-      { term: "uav", weight: 1.8 },
-      { term: "具身智能", weight: 3.4 },
-      { term: "动作模型", weight: 2.8 },
-      { term: "机器人", weight: 2.2 },
-      { term: "自动驾驶", weight: 2.3 },
-      { term: "端到端驾驶", weight: 2.3 },
-      { term: "轨迹规划", weight: 2.0 },
-      { term: "机械臂", weight: 2.1 },
+      "quantum",
+      "qubit",
+      "altermagnet",
+      "altermagnetism",
+      "moire",
+      "topological",
+      "superconductor",
+      "condensed matter",
+      "photonics",
+      "spintronics",
+      "exoplanet",
+      "cosmology",
+      "dark matter",
+      "astrophysics",
+      "catalysis",
+      "electrocatal",
+      "photocatal",
+      "co2 reduction",
+      "direct air capture",
+      "mof",
+      "covalent organic",
+      "organic synthesis",
+      "climate",
+      "tipping point",
+      "amoc",
+      "permafrost",
+      "earth system",
+      "geophysics",
+      "seismology",
+      "atmospheric",
+      "oceanography",
     ],
+    venueRegex:
+      /phys\. rev\. lett|physical review|nature physics|nature chemistry|nature geoscience|nature climate|j\. am\. chem\. soc|jacs|angew\. chem|chem\. sci|astrophys\. j|geophys\. res\. lett|earth planet|rev\. mod\. phys/i,
   },
   {
-    id: "life_bio",
-    labelZh: "生命科学、基因与生物",
-    labelEn: "Life Sciences & Genomics",
-    shortZh: "生命/基因",
-    shortEn: "Life & Bio",
-    descriptionZh: "单细胞与空间转录组、CRISPR 基因编辑、AlphaFold 蛋白质结构与合成生物",
+    id: "eng_mat_energy",
+    realmId: "eng-mat-energy",
+    roman: "IV",
+    labelEn: "Engineering, Materials & Energy",
+    labelZh: "工程、材料与能源系统",
+    nameEn: "Engineering, Materials & Energy",
+    nameZh: "工程、材料与能源系统",
+    shortEn: "Eng & Energy",
+    shortZh: "工科/材料",
     descriptionEn:
-      "Single-cell spatial transcriptomics, CRISPR gene editing, protein folding, and bioengineering",
-    recommendedPoolId: "cns-flagship",
-    accentHex: "#16a34a",
-    barClass: "bg-emerald-600",
-    pillClass: "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300",
+      "Semiconductors & chiplets, robotics, aerospace & mechanical systems, batteries, photovoltaics & smart grids.",
+    descriptionZh:
+      "半导体芯粒与先进封装、具身机器人、航空机械控制、固态电池、光伏能源与工业制造。",
     openAlexFields: [
+      "https://openalex.org/fields/22",
+      "https://openalex.org/fields/21",
+      "https://openalex.org/fields/25",
+      "engineering",
+      "energy",
+      "materials science",
+    ],
+    recommendedPoolId: "eng-mfg-ic-flagship",
+    poolIds: ["eng-mfg-ic-flagship", "field-eng-traditional", "phys-mat-chem", "field-cs-eng"],
+    recommendedPreset: "yoy_surge",
+    defaultPreprint: "arxiv",
+    citedHalfLifeYears: 6.8,
+    halfLifeMultiplier: 1.46,
+    accentHex: "#D97706",
+    colorHex: "#D97706",
+    pillClass:
+      "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+    badgeClass:
+      "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+    accentClass: "text-amber-600 dark:text-amber-400",
+    barClass: "bg-amber-500",
+    keywords: [
+      "chiplet",
+      "3d ic",
+      "heterogeneous integration",
+      "cfet",
+      "gaa",
+      "semiconductor",
+      "cmos",
+      "lithography",
+      "hardware accelerator",
+      "robot",
+      "humanoid",
+      "embodied",
+      "manipulation",
+      "visuomotor",
+      "sim-to-real",
+      "autonomous driving",
+      "lidar",
+      "control",
+      "aerospace",
+      "turbomachinery",
+      "additive manufacturing",
+      "solid-state electrolyte",
+      "lithium",
+      "sodium-ion",
+      "battery",
+      "perovskite",
+      "solar cell",
+      "electrolyzer",
+      "green hydrogen",
+      "power grid",
+      "metamaterial",
+      "joule",
+    ],
+    venueRegex:
+      /icra|iros|rss|corl|isscc|iedm|vlsi|dac|ieee trans\. robot|nature electronics|nature energy|nature materials|adv\. mater|adv\. energy|joule|energy environ\. sci|aiaa|asme|ieee trans\. power|acta mater/i,
+  },
+  {
+    id: "life_agri",
+    realmId: "life-agri",
+    roman: "V",
+    labelEn: "Life Sciences, Agriculture & Ecology",
+    labelZh: "生命科学、农林与生态",
+    nameEn: "Life Sciences, Agriculture & Ecology",
+    nameZh: "生命科学、农林与生态",
+    shortEn: "Life & Agri",
+    shortZh: "生物/农林",
+    descriptionEn:
+      "Gene editing, protein design, spatial omics, crop breeding, soil microbiomes, forestry & biodiversity ecology.",
+    descriptionZh:
+      "CRISPR 基因编辑、蛋白质从头设计、空间转录组学、抗逆作物育种、林学与生物多样性生态。",
+    openAlexFields: [
+      "https://openalex.org/fields/13",
+      "https://openalex.org/fields/11",
+      "https://openalex.org/fields/23",
       "biochemistry, genetics and molecular biology",
-      "immunology and microbiology",
       "agricultural and biological sciences",
-      "biotechnology",
+      "environmental science",
     ],
-    poolIds: ["cns-flagship", "biomed-neuro", "field-med-life"],
+    recommendedPoolId: "cns-flagship",
+    poolIds: ["cns-flagship", "agri-eco-flagship", "field-agri-ecology"],
+    recommendedPreset: "cite_fwci",
+    defaultPreprint: "biorxiv",
+    citedHalfLifeYears: 4.6,
+    halfLifeMultiplier: 1.2,
+    accentHex: "#059669",
+    colorHex: "#059669",
+    pillClass:
+      "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
+    badgeClass:
+      "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
+    accentClass: "text-emerald-600 dark:text-emerald-400",
+    barClass: "bg-emerald-500",
     keywords: [
-      { term: "crispr", weight: 2.4 },
-      { term: "gene editing", weight: 2.3 },
-      { term: "prime editing", weight: 2.3 },
-      { term: "base editing", weight: 2.2 },
-      { term: "cas9", weight: 2.1 },
-      { term: "single-cell", weight: 2.2 },
-      { term: "spatial transcriptomics", weight: 2.3 },
-      { term: "transcriptomics", weight: 2.1 },
-      { term: "rna-seq", weight: 2.1 },
-      { term: "genomics", weight: 2.1 },
-      { term: "genome", weight: 1.8 },
-      { term: "alphafold", weight: 2.2 },
-      { term: "protein structure", weight: 2.1 },
-      { term: "protein design", weight: 2.1 },
-      { term: "protein", weight: 1.5 },
-      { term: "synthetic biology", weight: 2.2 },
-      { term: "molecular biology", weight: 1.9 },
-      { term: "bioinformatics", weight: 1.8 },
-      { term: "microbiome", weight: 2.0 },
-      { term: "epigenetics", weight: 2.0 },
-      { term: "单细胞", weight: 2.3 },
-      { term: "空间转录组", weight: 2.3 },
-      { term: "基因编辑", weight: 2.3 },
-      { term: "蛋白质", weight: 2.0 },
-      { term: "基因组", weight: 2.1 },
-      { term: "合成生物", weight: 2.2 },
+      "crispr",
+      "prime editing",
+      "base editing",
+      "gene editing",
+      "alphafold",
+      "protein folding",
+      "protein design",
+      "single-cell",
+      "spatial transcriptomics",
+      "genomics",
+      "epigenome",
+      "organoid",
+      "synthetic biology",
+      "microbiome",
+      "metabolism",
+      "crop resilience",
+      "drought tolerance",
+      "plant breeding",
+      "agronomy",
+      "soil microbiome",
+      "agroforestry",
+      "regenerative agriculture",
+      "biodiversity",
+      "ecology",
+      "conservation biology",
+      "aquaculture",
+      "food security",
     ],
+    venueRegex:
+      /cell|nature biotechnology|nature genetics|nature methods|nature plants|nature ecology|plant cell|new phytol|mol\. plant|pnas|nucleic acids|elife|genome|biorxiv|trends ecol|global change biol/i,
   },
   {
     id: "med_neuro",
-    labelZh: "临床医学与神经科学",
-    labelEn: "Clinical Med & Neuro",
-    shortZh: "医学/神经",
+    realmId: "med-neuro",
+    roman: "VI",
+    labelEn: "Medicine, Clinical Health & Neuroscience",
+    labelZh: "医药、临床健康与神经科学",
+    nameEn: "Medicine, Clinical Health & Neuroscience",
+    nameZh: "医药、临床健康与神经科学",
     shortEn: "Med & Neuro",
-    descriptionZh: "GLP-1 代谢临床试验、肿瘤免疫、医学多模态大模型与脑机接口神经解码",
+    shortZh: "医药/脑科学",
     descriptionEn:
-      "GLP-1 clinical trials, oncology immunotherapy, medical AI, and brain-computer interfaces",
-    recommendedPoolId: "biomed-neuro",
-    accentHex: "#e11d48",
-    barClass: "bg-rose-600",
-    pillClass: "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300",
+      "Clinical trials, GLP-1 metabolic therapies, cancer immunotherapy, neurology, psychiatry & brain-computer interfaces.",
+    descriptionZh:
+      "临床医学试验、GLP-1 代谢新药、CAR-T/ADC 肿瘤免疫疗法、神经科学及脑机接口解码。",
     openAlexFields: [
+      "https://openalex.org/fields/27",
+      "https://openalex.org/fields/28",
+      "https://openalex.org/fields/30",
       "medicine",
       "neuroscience",
       "pharmacology, toxicology and pharmaceutics",
-      "health professions",
-      "nursing",
     ],
-    poolIds: ["biomed-neuro", "field-neuro-psych", "field-med-life"],
+    recommendedPoolId: "biomed-neuro",
+    poolIds: ["biomed-neuro", "field-med-life", "field-neuro-psych"],
+    recommendedPreset: "venue_if",
+    defaultPreprint: "medrxiv",
+    citedHalfLifeYears: 4.4,
+    halfLifeMultiplier: 1.17,
+    accentHex: "#E11D48",
+    colorHex: "#E11D48",
+    pillClass:
+      "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300",
+    badgeClass:
+      "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300",
+    accentClass: "text-rose-600 dark:text-rose-400",
+    barClass: "bg-rose-500",
     keywords: [
-      { term: "clinical trial", weight: 2.3 },
-      { term: "phase 3", weight: 2.2 },
-      { term: "glp-1", weight: 2.4 },
-      { term: "semaglutide", weight: 2.4 },
-      { term: "tirzepatide", weight: 2.4 },
-      { term: "cardiometabolic", weight: 2.1 },
-      { term: "obesity", weight: 1.8 },
-      { term: "diabetes", weight: 1.8 },
-      { term: "oncology", weight: 2.1 },
-      { term: "immunotherapy", weight: 2.1 },
-      { term: "car-t", weight: 2.1 },
-      { term: "brain-computer interface", weight: 2.3 },
-      { term: "bci", weight: 1.9 },
-      { term: "neural decoding", weight: 2.1 },
-      { term: "neuroimaging", weight: 2.0 },
-      { term: "eeg", weight: 1.9 },
-      { term: "fmri", weight: 1.9 },
-      { term: "neuroscience", weight: 2.0 },
-      { term: "psychiatry", weight: 1.9 },
-      { term: "radiology", weight: 1.9 },
-      { term: "medical", weight: 1.6 },
-      { term: "patient", weight: 1.5 },
-      { term: "randomized", weight: 1.7 },
-      { term: "临床试验", weight: 2.3 },
-      { term: "脑机接口", weight: 2.3 },
-      { term: "神经解码", weight: 2.2 },
-      { term: "神经科学", weight: 2.1 },
-      { term: "肿瘤", weight: 2.0 },
-      { term: "医学", weight: 1.7 },
-      { term: "药物", weight: 1.7 },
+      "glp-1",
+      "semaglutide",
+      "tirzepatide",
+      "obesity",
+      "clinical trial",
+      "immunotherapy",
+      "car-t",
+      "antibody-drug conjugate",
+      "adc",
+      "mrna vaccine",
+      "oncology",
+      "alzheimer",
+      "parkinson",
+      "amyloid",
+      "brain-computer interface",
+      "bci",
+      "neural decoding",
+      "intracortical",
+      "neuroscience",
+      "synaptic",
+      "connectome",
+      "psychiatry",
+      "public health",
+      "epidemiology",
+      "radiology",
+      "pharmacokinetics",
     ],
+    venueRegex:
+      /new engl\. j\. med|nejm|lancet|jama|bmj|nature medicine|nature neuroscience|neuron|brain|ann\. neurol|j\. clin\. oncol|medrxiv|cell stem cell|biol\. psychiatr|pharmacol/i,
   },
   {
-    id: "phys_chem_energy",
-    labelZh: "物理、化学、材料与能源",
-    labelEn: "Physics, Chem & Energy",
-    shortZh: "物化/能源",
-    shortEn: "Phys/Mat/Energy",
-    descriptionZh: "钙钛矿光伏、固态电池、量子纠错与计算、催化材料及地球气候系统",
+    id: "econ_law_soc",
+    realmId: "econ-soc-law",
+    roman: "VII",
+    labelEn: "Economics, Law, Politics & Social Sciences",
+    labelZh: "经济、法政、管理与社会科学",
+    nameEn: "Economics, Law, Politics & Social Sciences",
+    nameZh: "经济、法政、管理与社会科学",
+    shortEn: "Econ/Law/Soc",
+    shortZh: "经济/法政",
     descriptionEn:
-      "Perovskite solar cells, solid-state batteries, quantum error correction, catalysis, and climate",
-    recommendedPoolId: "phys-mat-chem",
-    accentHex: "#d97706",
-    barClass: "bg-amber-500",
-    pillClass: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300",
+      "Econometrics, causal inference, labor & macro policy, AI regulation, antitrust law, management & education.",
+    descriptionZh:
+      "现代因果推断计量、宏观与劳动经济学、AI 监管法学、反垄断政策、组织管理与教育心理。",
     openAlexFields: [
-      "physics and astronomy",
-      "chemistry",
-      "materials science",
-      "chemical engineering",
-      "energy",
-      "earth and planetary sciences",
-      "environmental science",
-    ],
-    poolIds: ["phys-mat-chem", "field-phys-math", "field-chem-mat-energy"],
-    keywords: [
-      { term: "perovskite", weight: 2.4 },
-      { term: "solar cell", weight: 2.2 },
-      { term: "tandem solar", weight: 2.2 },
-      { term: "solid-state battery", weight: 2.4 },
-      { term: "solid electrolyte", weight: 2.2 },
-      { term: "lithium", weight: 1.9 },
-      { term: "battery", weight: 1.8 },
-      { term: "electrocatalysis", weight: 2.2 },
-      { term: "catalyst", weight: 1.9 },
-      { term: "quantum error correction", weight: 2.4 },
-      { term: "fault-tolerant quantum", weight: 2.3 },
-      { term: "qubit", weight: 2.1 },
-      { term: "surface code", weight: 2.0 },
-      { term: "superconductor", weight: 2.1 },
-      { term: "condensed matter", weight: 2.0 },
-      { term: "photonics", weight: 1.9 },
-      { term: "climate change", weight: 2.0 },
-      { term: "earth system", weight: 2.0 },
-      { term: "materials", weight: 1.5 },
-      { term: "钙钛矿", weight: 2.4 },
-      { term: "固态电池", weight: 2.4 },
-      { term: "量子纠错", weight: 2.4 },
-      { term: "量子计算", weight: 2.2 },
-      { term: "电催化", weight: 2.1 },
-      { term: "气候", weight: 1.9 },
-      { term: "材料", weight: 1.6 },
-    ],
-  },
-  {
-    id: "econ_soc",
-    labelZh: "经济、金融、法学与社科",
-    labelEn: "Economics, Policy & Social",
-    shortZh: "经管/社科",
-    shortEn: "Econ & Social",
-    descriptionZh: "生成式 AI 劳动经济与生产率冲击、资产定价、因果推断、公共政策与平台治理",
-    descriptionEn:
-      "AI labor productivity shocks, finance, causal inference, antitrust governance, and policy",
-    recommendedPoolId: "econ-mgmt-soc",
-    accentHex: "#4f46e5",
-    barClass: "bg-indigo-600",
-    pillClass: "border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300",
-    openAlexFields: [
+      "https://openalex.org/fields/20",
+      "https://openalex.org/fields/33",
+      "https://openalex.org/fields/14",
+      "https://openalex.org/fields/32",
       "economics, econometrics and finance",
-      "business, management and accounting",
       "social sciences",
+      "business, management and accounting",
       "psychology",
-      "decision sciences",
-      "arts and humanities",
     ],
-    poolIds: ["econ-mgmt-soc", "field-econ-soc-hum"],
+    recommendedPoolId: "econ-mgmt-soc",
+    poolIds: ["econ-mgmt-soc", "law-policy-flagship", "field-econ-soc-hum"],
+    recommendedPreset: "cite_fwci",
+    defaultPreprint: "ssrn",
+    citedHalfLifeYears: 8.8,
+    halfLifeMultiplier: 1.66,
+    accentHex: "#EA580C",
+    colorHex: "#EA580C",
+    pillClass:
+      "border-orange-300 bg-orange-50 text-orange-800 dark:border-orange-800 dark:bg-orange-950/60 dark:text-orange-300",
+    badgeClass:
+      "border-orange-300 bg-orange-50 text-orange-800 dark:border-orange-800 dark:bg-orange-950/60 dark:text-orange-300",
+    accentClass: "text-orange-600 dark:text-orange-400",
+    barClass: "bg-orange-500",
     keywords: [
-      { term: "labor market", weight: 2.3 },
-      { term: "labour market", weight: 2.3 },
-      { term: "productivity", weight: 2.0 },
-      { term: "economics", weight: 2.1 },
-      { term: "econometrics", weight: 2.1 },
-      { term: "finance", weight: 1.9 },
-      { term: "asset pricing", weight: 2.2 },
-      { term: "macroeconomics", weight: 2.2 },
-      { term: "causal inference", weight: 1.9 },
-      { term: "difference-in-differences", weight: 2.1 },
-      { term: "antitrust", weight: 2.1 },
-      { term: "regulation", weight: 1.7 },
-      { term: "governance", weight: 1.7 },
-      { term: "welfare", weight: 1.8 },
-      { term: "inequality", weight: 1.9 },
-      { term: "wage", weight: 1.9 },
-      { term: "workforce", weight: 1.9 },
-      { term: "firm performance", weight: 1.9 },
-      { term: "behavioral economics", weight: 2.1 },
-      { term: "劳动经济", weight: 2.4 },
-      { term: "生产率", weight: 2.2 },
-      { term: "经济学", weight: 2.1 },
-      { term: "金融", weight: 2.0 },
-      { term: "资产定价", weight: 2.1 },
-      { term: "因果推断", weight: 1.9 },
-      { term: "社科", weight: 1.9 },
+      "economics",
+      "econometrics",
+      "causal inference",
+      "difference-in-differences",
+      "synthetic control",
+      "inflation",
+      "monetary policy",
+      "labor market",
+      "productivity",
+      "industrial policy",
+      "fintech",
+      "asset pricing",
+      "corporate finance",
+      "law",
+      "regulation",
+      "antitrust",
+      "algorithmic accountability",
+      "ai governance",
+      "constitutional",
+      "privacy",
+      "intellectual property",
+      "political science",
+      "sociology",
+      "public policy",
+      "management",
+      "psychology",
+      "education",
     ],
+    venueRegex:
+      /american economic review|econometrica|quarterly journal of economics|j\. political economy|rev\. econ\. stud|j\. finance|harvard law rev|yale law j|stanford law rev|columbia law rev|am\. polit\. sci|am\. j\. sociol|manage\. sci|ssrn|psyarxiv/i,
   },
-];
+  {
+    id: "humanities_arts",
+    realmId: "humanities-arts",
+    roman: "VIII",
+    labelEn: "Humanities, History, Philosophy & Arts",
+    labelZh: "人文、历史、哲学与艺术设计",
+    nameEn: "Humanities, History, Philosophy & Arts",
+    nameZh: "人文、历史、哲学与艺术设计",
+    shortEn: "Humanities & Arts",
+    shortZh: "文史哲与艺术",
+    descriptionEn:
+      "Digital humanities, global & environmental history, archaeogenetics, philosophy of AI, literature, arts & architecture.",
+    descriptionZh:
+      "数字人文远读计算、全球环境史料、古基因组考古、技术伦理哲学、文学文艺与设计美学。",
+    openAlexFields: ["https://openalex.org/fields/12", "arts and humanities"],
+    recommendedPoolId: "humanities-arts-flagship",
+    poolIds: ["humanities-arts-flagship", "field-humanities-arts"],
+    recommendedPreset: "venue_if",
+    defaultPreprint: "ssrn",
+    citedHalfLifeYears: 13.5,
+    halfLifeMultiplier: 2.05,
+    accentHex: "#2563EB",
+    colorHex: "#2563EB",
+    pillClass:
+      "border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300",
+    badgeClass:
+      "border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300",
+    accentClass: "text-blue-600 dark:text-blue-400",
+    barClass: "bg-blue-500",
+    keywords: [
+      "digital humanities",
+      "cultural analytics",
+      "cultural heritage",
+      "computational literary",
+      "distant reading",
+      "archaeogenetics",
+      "ancient dna",
+      "archaeology",
+      "environmental history",
+      "historiography",
+      "archive",
+      "epistemology",
+      "philosophy of ai",
+      "posthuman",
+      "ethics",
+      "aesthetics",
+      "phenomenology",
+      "hermeneutics",
+      "literature",
+      "linguistics",
+      "philology",
+      "art history",
+      "musicology",
+      "architecture",
+      "generative design",
+    ],
+    venueRegex:
+      /pmla|philosophical review|mind|nous|journal of philosophy|american historical review|past & present|past and present|antiquity|digital scholarship|critical inquiry|art bulletin|october|ethics|philos\. stud|renaissance/i,
+  },
+] as const;
 
-export const DOMAIN_BY_ID: Record<AcademicDomainId, AcademicDomainSpec> =
+const CANONICAL_DOMAIN_BY_ID: Record<AcademicDomainId, AcademicDomainSpec> =
   Object.fromEntries(ACADEMIC_DOMAINS.map((d) => [d.id, d])) as Record<
     AcademicDomainId,
     AcademicDomainSpec
   >;
 
-export const ACADEMIC_DOMAIN_IDS: AcademicDomainId[] = ACADEMIC_DOMAINS.map(
-  (d) => d.id
-);
+const DOMAIN_BY_ID_INTERNAL = {
+  ...CANONICAL_DOMAIN_BY_ID,
+} as Record<AnyAcademicDomainId, AcademicDomainSpec>;
 
-const POOL_PRIOR_MAP: Record<string, Partial<Record<AcademicDomainId, number>>> = {
-  "ai-core": { ai_ml: 2.0, robotics_eng: 0.3 },
-  "nlp-ir-web": { ai_ml: 2.0, cs_sys: 0.4 },
-  "cv-cg-mm": { ai_ml: 1.9, robotics_eng: 0.6 },
-  "sys-sec-db": { cs_sys: 2.4, ai_ml: 0.3 },
-  "ccf-a": { ai_ml: 0.8, cs_sys: 0.8, robotics_eng: 0.25 },
-  "cns-flagship": {
-    life_bio: 0.65,
-    med_neuro: 0.55,
-    phys_chem_energy: 0.5,
-    ai_ml: 0.25,
-  },
-  "biomed-neuro": { med_neuro: 1.8, life_bio: 1.2 },
-  "phys-mat-chem": { phys_chem_energy: 2.4 },
-  "econ-mgmt-soc": { econ_soc: 2.4 },
-  "field-cs-eng": { ai_ml: 0.7, cs_sys: 0.7, robotics_eng: 0.8 },
-  "field-neuro-psych": { med_neuro: 2.0, econ_soc: 0.5 },
-  "field-med-life": { life_bio: 1.5, med_neuro: 1.5 },
-  "field-phys-math": { phys_chem_energy: 2.2, cs_sys: 0.3 },
-  "field-chem-mat-energy": { phys_chem_energy: 2.4 },
-  "field-econ-soc-hum": { econ_soc: 2.4 },
-};
-
-function matchesKeyword(haystackLower: string, term: string): boolean {
-  const clean = term.toLowerCase();
-  if (/^[\u4e00-\u9fff]+$/.test(clean)) {
-    return haystackLower.includes(clean);
+for (const [legacyKey, canonicalKey] of Object.entries(LEGACY_DOMAIN_ALIAS_MAP)) {
+  if (!(legacyKey in CANONICAL_DOMAIN_BY_ID)) {
+    Object.defineProperty(DOMAIN_BY_ID_INTERNAL, legacyKey, {
+      value: CANONICAL_DOMAIN_BY_ID[canonicalKey],
+      enumerable: false,
+      configurable: true,
+    });
   }
-  if (clean.length <= 4 && /^[a-z0-9-]+$/.test(clean)) {
-    const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`).test(
-      haystackLower
-    );
-  }
-  return haystackLower.includes(clean);
 }
 
-export interface DomainClassifyInput {
+export const DOMAIN_BY_ID: Record<AnyAcademicDomainId, AcademicDomainSpec> =
+  DOMAIN_BY_ID_INTERNAL;
+
+export function resolveDomainSpec(
+  domainId?: string | null
+): AcademicDomainSpec {
+  return CANONICAL_DOMAIN_BY_ID[normalizeAcademicDomainId(domainId)];
+}
+
+export const POOL_PRIOR_MAP: Record<string, AcademicDomainId> = {
+  "math-stats-flagship": "math_formal",
+  "field-math-formal": "math_formal",
+  "ccf-a": "cs_ai",
+  "ai-core": "cs_ai",
+  "cv-cg-mm": "cs_ai",
+  "nlp-ir-web": "cs_ai",
+  "sys-sec-db": "cs_ai",
+  "field-cs-eng": "cs_ai",
+  "phys-mat-chem": "phys_earth",
+  "earth-climate-flagship": "phys_earth",
+  "field-phys-math": "phys_earth",
+  "field-earth-climate": "phys_earth",
+  "field-chem-mat-energy": "phys_earth",
+  "eng-mfg-ic-flagship": "eng_mat_energy",
+  "field-eng-traditional": "eng_mat_energy",
+  "cns-flagship": "life_agri",
+  "agri-eco-flagship": "life_agri",
+  "field-agri-ecology": "life_agri",
+  "biomed-neuro": "med_neuro",
+  "field-med-life": "med_neuro",
+  "field-neuro-psych": "med_neuro",
+  "econ-mgmt-soc": "econ_law_soc",
+  "law-policy-flagship": "econ_law_soc",
+  "field-econ-soc-hum": "econ_law_soc",
+  "humanities-arts-flagship": "humanities_arts",
+  "field-humanities-arts": "humanities_arts",
+};
+
+export interface DomainClassifierInput {
+  query?: string;
   text?: string;
   poolId?: string;
   venueName?: string;
+  topVenues?: string[];
   openAlexField?: string;
   openAlexSubfield?: string;
   openAlexDomain?: string;
+  openAlexFields?: Array<{ id: string; name?: string; count?: number }>;
+  textSnippets?: string[];
 }
 
 export function classifyAcademicDomain(
-  input: DomainClassifyInput
+  input: DomainClassifierInput
 ): DomainClassificationResult {
-  const raw: Record<AcademicDomainId, number> = {
-    ai_ml: 0.08,
-    cs_sys: 0.06,
-    robotics_eng: 0.05,
-    life_bio: 0.05,
-    med_neuro: 0.05,
-    phys_chem_energy: 0.05,
-    econ_soc: 0.05,
+  const scores: Record<AcademicDomainId, number> = {
+    math_formal: 0,
+    cs_ai: 0,
+    phys_earth: 0,
+    eng_mat_energy: 0,
+    life_agri: 0,
+    med_neuro: 0,
+    econ_law_soc: 0,
+    humanities_arts: 0,
   };
-  const signals: string[] = [];
+  const signals: Record<AcademicDomainId, string[]> = {
+    math_formal: [],
+    cs_ai: [],
+    phys_earth: [],
+    eng_mat_energy: [],
+    life_agri: [],
+    med_neuro: [],
+    econ_law_soc: [],
+    humanities_arts: [],
+  };
 
-  // 1. Pool prior
-  if (input.poolId && POOL_PRIOR_MAP[input.poolId]) {
+  if (input.poolId && input.poolId in POOL_PRIOR_MAP) {
     const prior = POOL_PRIOR_MAP[input.poolId];
-    for (const [domId, bonus] of Object.entries(prior)) {
-      if (bonus) {
-        raw[domId as AcademicDomainId] += bonus;
-      }
-    }
-    if (Object.keys(prior).length > 0) {
-      signals.push(`pool:${input.poolId}`);
-    }
+    const isFieldPool = input.poolId.startsWith("field-");
+    const boost = isFieldPool ? 3.2 : 1.8;
+    scores[prior] += boost;
+    signals[prior].push(`pool:${input.poolId}(+${boost.toFixed(1)})`);
   }
 
-  // 2. OpenAlex structured taxonomy
-  const fieldBlob = [
-    input.openAlexField || "",
-    input.openAlexSubfield || "",
-    input.openAlexDomain || "",
-  ]
-    .join(" | ")
-    .toLowerCase();
-
-  if (fieldBlob.trim().length > 2) {
-    for (const spec of ACADEMIC_DOMAINS) {
-      if (spec.openAlexFields.some((f) => fieldBlob.includes(f))) {
-        raw[spec.id] += 2.6;
-        signals.push(`oa_field:${spec.id}`);
-      }
-    }
-    if (fieldBlob.includes("computer science") && !signals.some((s) => s.startsWith("oa_field:"))) {
-      raw.ai_ml += 1.2;
-      raw.cs_sys += 1.2;
-      signals.push("oa_field:cs_general");
-    }
-  }
-
-  // 3. Venue short name hints
-  const venueLower = (input.venueName || "").toLowerCase();
-  if (venueLower) {
-    if (/(neurips|icml|iclr|acl|emnlp|cvpr|iccv|eccv|aaai|ijcai|sigir|www)/i.test(venueLower)) {
-      raw.ai_ml += 1.4;
-      signals.push(`venue:${input.venueName}`);
-    } else if (/(osdi|sosp|asplos|isca|micro|hpca|sigcomm|nsdi|sigmod|vldb|usenix|ccs|oakland|ndss|icse|fse)/i.test(venueLower)) {
-      raw.cs_sys += 2.2;
-      signals.push(`venue:${input.venueName}`);
-    } else if (/(icra|iros|rss|corl|ral|tro)/i.test(venueLower)) {
-      raw.robotics_eng += 2.4;
-      signals.push(`venue:${input.venueName}`);
-    } else if (/(cell|nature biotechnology|nature methods|nature genetics|genome|nucleic)/i.test(venueLower)) {
-      raw.life_bio += 2.2;
-      signals.push(`venue:${input.venueName}`);
-    } else if (/(nejm|lancet|jama|bmj|nature medicine|neuron|nature neuroscience|brain)/i.test(venueLower)) {
-      raw.med_neuro += 2.4;
-      signals.push(`venue:${input.venueName}`);
-    } else if (/(nature energy|nature materials|joule|jacs|angewandte|physical review|nature physics|nature chemistry|nature climate)/i.test(venueLower)) {
-      raw.phys_chem_energy += 2.4;
-      signals.push(`venue:${input.venueName}`);
-    } else if (/(american economic|econometrica|quarterly journal of economics|journal of finance|review of financial|management science)/i.test(venueLower)) {
-      raw.econ_soc += 2.6;
-      signals.push(`venue:${input.venueName}`);
-    }
-  }
-
-  // 4. Lexical keyword scoring
-  const textLower = (input.text || "").toLowerCase();
-  if (textLower.trim().length > 0) {
-    for (const spec of ACADEMIC_DOMAINS) {
-      let domainKeywordGain = 0;
-      let hitCount = 0;
-      for (const kw of spec.keywords) {
-        if (matchesKeyword(textLower, kw.term)) {
-          domainKeywordGain += kw.weight;
-          hitCount += 1;
-          if (signals.length < 10) {
-            signals.push(kw.term);
+  if (input.openAlexFields && input.openAlexFields.length > 0) {
+    const totalCount =
+      input.openAlexFields.reduce((acc, f) => acc + (f.count ?? 1), 0) || 1;
+    for (const f of input.openAlexFields) {
+      const share = (f.count ?? 1) / totalCount;
+      for (const spec of ACADEMIC_DOMAINS) {
+        if (spec.openAlexFields.includes(f.id)) {
+          const pts = share * 4.5;
+          scores[spec.id] += pts;
+          if (pts >= 0.4) {
+            signals[spec.id].push(
+              `oa:${f.name || f.id.split("/").pop()}(+${pts.toFixed(1)})`
+            );
           }
-          if (hitCount >= 7) break;
         }
       }
-      raw[spec.id] += domainKeywordGain;
+    }
+  } else {
+    const fieldStr = [
+      input.openAlexField || "",
+      input.openAlexSubfield || "",
+      input.openAlexDomain || "",
+    ]
+      .join(" ")
+      .toLowerCase()
+      .trim();
+    if (fieldStr) {
+      for (const spec of ACADEMIC_DOMAINS) {
+        if (
+          spec.openAlexFields.some(
+            (f) => !f.startsWith("http") && fieldStr.includes(f)
+          ) ||
+          spec.keywords.some((kw) => fieldStr.includes(kw))
+        ) {
+          scores[spec.id] += 2.6;
+          signals[spec.id].push(
+            `oa:${input.openAlexField || input.openAlexSubfield}(+2.6)`
+          );
+        }
+      }
     }
   }
 
-  // Normalize probabilities
-  const entries = ACADEMIC_DOMAIN_IDS.map((id) => ({ id, score: raw[id] })).sort(
-    (a, b) => b.score - a.score
-  );
-  const totalRaw = entries.reduce((acc, e) => acc + e.score, 0) || 1;
-  const scores = Object.fromEntries(
-    ACADEMIC_DOMAIN_IDS.map((id) => [
-      id,
-      Number((raw[id] / totalRaw).toFixed(4)),
-    ])
-  ) as Record<AcademicDomainId, number>;
+  const venuesToTest = [
+    ...(input.topVenues ?? []),
+    ...(input.venueName ? [input.venueName] : []),
+  ];
+  if (venuesToTest.length > 0) {
+    for (const venue of venuesToTest.slice(0, 8)) {
+      for (const spec of ACADEMIC_DOMAINS) {
+        if (spec.venueRegex.test(venue)) {
+          scores[spec.id] += 1.2;
+          signals[spec.id].push(`venue:${venue}`);
+        }
+      }
+    }
+  }
 
-  const top = entries[0];
-  const second = entries[1];
-  const isInterdisciplinary =
-    second.score >= 2.0 &&
-    scores[second.id] >= 0.21 &&
-    top.score - second.score <= top.score * 0.45;
+  const rawPrimaryText = [input.query || "", input.text || ""].join(" ").trim();
+  const queryLower = ` ${rawPrimaryText.toLowerCase()} `;
+  const snippetsLower = ` ${(input.textSnippets ?? []).join(" ").toLowerCase()} `;
+
+  for (const spec of ACADEMIC_DOMAINS) {
+    let qHits = 0;
+    let sHits = 0;
+    for (const kw of spec.keywords) {
+      if (queryLower.includes(kw)) {
+        qHits += 1;
+        scores[spec.id] += 2.2;
+        if (qHits <= 4) signals[spec.id].push(`q:"${kw}"`);
+      } else if (snippetsLower.includes(kw) && sHits < 4) {
+        sHits += 1;
+        scores[spec.id] += 0.7;
+      }
+    }
+  }
+
+  const sorted = (
+    Object.entries(scores) as Array<[AcademicDomainId, number]>
+  ).sort((a, b) => b[1] - a[1]);
+
+  let primaryDomain = sorted[0][0];
+  let topScore = sorted[0][1];
+  const secondScore = sorted[1]?.[1] ?? 0;
+
+  if (topScore <= 0.1) {
+    primaryDomain = (input.poolId && POOL_PRIOR_MAP[input.poolId]) || "cs_ai";
+    scores[primaryDomain] = 1.0;
+    topScore = 1.0;
+    signals[primaryDomain].push("fallback:default");
+  }
+
+  const totalPos = sorted.reduce((acc, [, v]) => acc + Math.max(0, v), 0) || 1;
+  const margin = topScore - secondScore;
+  const confidence = Math.min(
+    0.99,
+    Math.max(0.32, (topScore / totalPos) * 0.72 + Math.min(0.28, margin * 0.08))
+  );
+
+  const secondaryDomain =
+    sorted[1] &&
+    sorted[1][1] >= Math.max(1.8, topScore * 0.42) &&
+    sorted[1][1] / totalPos >= 0.2
+      ? sorted[1][0]
+      : null;
 
   return {
-    primaryDomain: top.id,
-    secondaryDomain: isInterdisciplinary ? second.id : null,
-    confidence: Number(scores[top.id].toFixed(3)),
-    isInterdisciplinary,
-    scores,
-    matchedSignals: Array.from(new Set(signals)).slice(0, 6),
-    recommendedPoolId: DOMAIN_BY_ID[top.id].recommendedPoolId,
+    primaryDomain,
+    secondaryDomain,
+    confidence: Number(confidence.toFixed(2)),
+    isInterdisciplinary: Boolean(secondaryDomain),
+    scores: Object.fromEntries(
+      sorted.map(([k, v]) => [k, Number(v.toFixed(2))])
+    ) as Record<AcademicDomainId, number>,
+    matchedSignals: signals[primaryDomain].slice(0, 6),
+    recommendedPoolId: CANONICAL_DOMAIN_BY_ID[primaryDomain].recommendedPoolId,
   };
 }
