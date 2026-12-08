@@ -591,7 +591,7 @@ export function App() {
     <div className="min-h-screen bg-white text-neutral-950 dark:bg-black dark:text-neutral-50">
       {/* Pure Monochrome Sticky Masthead */}
       <header className="sticky top-0 z-50 border-b border-neutral-200/90 bg-white/92 backdrop-blur-md dark:border-neutral-800 dark:bg-black/88">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:gap-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
           <div className="flex min-w-0 items-center gap-4">
             <button
               type="button"
@@ -698,59 +698,63 @@ export function App() {
             </nav>
           </div>
 
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
-            {viewMode === "report" && report ? (
-              <>
-                <div className="relative" data-time-popover-root>
-                  <button
-                    type="button"
-                    onClick={() => setTimePopoverOpen((v) => !v)}
-                    aria-expanded={timePopoverOpen}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-800 shadow-2xs transition hover:border-teal-600/40 hover:text-teal-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-teal-500/40 dark:hover:text-teal-300"
-                  >
-                    <Calendar className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-                    <span className="font-mono-num">
-                      {timeConfig.startYear}–{timeConfig.endYear}
-                      {timeConfig.endYear >= 2026 ? "*" : ""}
-                    </span>
-                    <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10.5px] font-semibold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-                      {timeConfig.granularity === "month"
+          {viewMode === "report" && report && (
+            <div className="order-3 flex w-full items-center justify-between gap-1 border-t border-neutral-100 pt-2 sm:order-2 sm:ml-auto sm:w-auto sm:justify-end sm:gap-2 sm:border-0 sm:pt-0 dark:border-neutral-800/80">
+              <div className="relative shrink-0" data-time-popover-root>
+                <button
+                  type="button"
+                  onClick={() => setTimePopoverOpen((v) => !v)}
+                  aria-expanded={timePopoverOpen}
+                  className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-1.5 py-1 text-[11px] font-medium whitespace-nowrap text-neutral-800 shadow-2xs transition hover:border-teal-600/40 hover:text-teal-800 sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-teal-500/40 dark:hover:text-teal-300"
+                >
+                  <Calendar className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
+                  <span className="font-mono-num">
+                    {timeConfig.startYear}–{timeConfig.endYear}
+                    {timeConfig.endYear >= 2026 ? "*" : ""}
+                  </span>
+                  <span className="rounded bg-neutral-100 px-1 py-0.5 text-[10px] font-semibold text-neutral-600 sm:px-1.5 sm:text-[10.5px] dark:bg-neutral-800 dark:text-neutral-300">
+                    {timeConfig.granularity === "month"
+                      ? isEn
+                        ? "1M"
+                        : "按月"
+                      : timeConfig.bucketSize === 1
                         ? isEn
-                          ? "1M"
-                          : "按月"
-                        : timeConfig.bucketSize === 1
-                          ? isEn
-                            ? "1Y"
-                            : "1年"
-                          : isEn
-                            ? `${timeConfig.bucketSize}Y`
-                            : `${timeConfig.bucketSize}年`}
-                    </span>
-                    <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
-                  </button>
-                  {timePopoverOpen && (
-                    <div className="fixed inset-x-3 top-14 z-50 rounded-2xl border border-neutral-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(92vw,540px)] dark:border-neutral-800 dark:bg-neutral-950">
-                      <TimeGranularityBar
-                        compact
-                        config={timeConfig}
-                        onChange={(next) => handleTimeConfigChange(next)}
-                        loading={loading}
-                        partialYear={report.partialYear}
-                      />
-                    </div>
-                  )}
-                </div>
+                          ? "1Y"
+                          : "1年"
+                        : isEn
+                          ? `${timeConfig.bucketSize}Y`
+                          : `${timeConfig.bucketSize}年`}
+                  </span>
+                  <ChevronDown className="h-3 w-3 text-neutral-400 sm:h-3.5 sm:w-3.5" />
+                </button>
+                {timePopoverOpen && (
+                  <div className="fixed inset-x-3 top-24 z-50 rounded-2xl border border-neutral-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(92vw,540px)] dark:border-neutral-800 dark:bg-neutral-950">
+                    <TimeGranularityBar
+                      compact
+                      config={timeConfig}
+                      onChange={(next) => handleTimeConfigChange(next)}
+                      loading={loading}
+                      partialYear={report.partialYear}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                 <Button
                   variant="ghost"
                   size="sm"
+                  className="shrink-0 !px-1.5 sm:!px-2"
                   icon={<BookOpen className="h-3.5 w-3.5" />}
                   onClick={() => setMethodologyOpen(true)}
                 >
-                  {isEn ? "Methodology" : "统计口径"}
+                  <span className="sm:hidden">{isEn ? "Method" : "口径"}</span>
+                  <span className="hidden sm:inline">{isEn ? "Methodology" : "统计口径"}</span>
                 </Button>
                 <Button
                   variant="secondary"
                   size="sm"
+                  className="shrink-0 !px-1.5 sm:!px-2"
                   icon={<Share2 className="h-3.5 w-3.5" />}
                   onClick={handleCopyShare}
                 >
@@ -759,21 +763,27 @@ export function App() {
                 <Button
                   variant="secondary"
                   size="sm"
+                  className="shrink-0 !px-1.5 sm:!px-2"
                   icon={<Download className="h-3.5 w-3.5" />}
                   onClick={handleExportPng}
                 >
-                  {isEn ? "Slide PNG" : "组会卡片"}
+                  <span className="sm:hidden">{isEn ? "PNG" : "卡片"}</span>
+                  <span className="hidden sm:inline">{isEn ? "Slide PNG" : "组会卡片"}</span>
                 </Button>
-              </>
-            ) : (
+              </div>
+            </div>
+          )}
+
+          <div className="order-2 flex shrink-0 items-center gap-1 sm:order-3 sm:gap-2">
+            {(viewMode !== "report" || !report) && (
               <>
                 <div className="relative md:hidden" data-shortcuts-root>
                   <button
                     type="button"
                     onClick={() => setShortcutsOpen((v) => !v)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 shadow-2xs transition hover:border-teal-600/40 hover:text-teal-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-teal-500/40 dark:hover:text-teal-300"
+                    className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2 py-1 text-xs font-medium whitespace-nowrap text-neutral-700 shadow-2xs transition hover:border-teal-600/40 hover:text-teal-800 sm:px-2.5 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-teal-500/40 dark:hover:text-teal-300"
                   >
-                    <span>{isEn ? "Featured" : "精选速达"}</span>
+                    <span>{isEn ? "Featured" : "精选"}</span>
                     <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
                   </button>
                   {shortcutsOpen && (
