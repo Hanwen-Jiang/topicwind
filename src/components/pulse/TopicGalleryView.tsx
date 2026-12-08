@@ -297,10 +297,8 @@ export function TopicGalleryView({
                   : "8 大均衡知识总域 · 26 个去重刊会底座 · 6 大预印本时滞路由 · 半衰期校准"}
               </span>
             </div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-neutral-950 sm:text-4xl dark:text-white">
-              {isEn
-                ? "Scientific Frontier Momentum Across All Knowledge Realms"
-                : "洞察全人类学科前沿脉动与真实科研份额"}
+            <h1 className="font-editorial text-3xl font-semibold tracking-tight text-neutral-950 sm:text-[42px] sm:leading-[1.15] dark:text-white">
+              {isEn ? "Read the Winds of Academic Frontier" : "知学术之风，察前沿之潮"}
             </h1>
             <p className="mx-auto max-w-2xl text-xs leading-relaxed text-neutral-600 sm:text-sm dark:text-neutral-400">
               {isEn
