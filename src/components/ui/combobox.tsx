@@ -38,6 +38,8 @@ export type ComboboxOption = {
   icon?: ReactNode;
   /** Options with the same group are listed under one title */
   group?: string;
+  /** Optional parent option value so sub-branches stay collapsed until toggled or searched */
+  parentValue?: string;
   /** Extra words that should find this option */
   keywords?: string;
 };
@@ -71,6 +73,8 @@ export type ComboboxProps = {
   moveKeyLabel?: string;
   pickKeyLabel?: string;
   toggleKeyLabel?: string;
+  /** Label for parent row's expand/collapse sub-branch pill */
+  branchToggleLabel?: (expanded: boolean, count: number) => string;
   "aria-label"?: string;
   className?: string;
 };
@@ -159,21 +163,53 @@ function ChipItem({ animate, leaving, armed, plain, children }: { animate: boole
   );
 }
 
-type RowEvents = { hover: (value: string) => void; choose: (option: ComboboxOption) => void };
+type RowEvents = {
+  hover: (value: string) => void;
+  choose: (option: ComboboxOption) => void;
+  toggleBranch: (parentValue: string) => void;
+};
 
 /** One row of the list – it only renders again when its own state changes, so long lists stay quick */
-const Row = memo(function Row({ option: o, id, on, active, query, events }: { option: ComboboxOption; id: string; on: boolean; active: boolean; query: string; events: { current: RowEvents } }) {
+const Row = memo(function Row({
+  option: o,
+  id,
+  on,
+  active,
+  query,
+  isSub,
+  childCount,
+  branchExpanded,
+  branchLabel,
+  events,
+}: {
+  option: ComboboxOption;
+  id: string;
+  on: boolean;
+  active: boolean;
+  query: string;
+  isSub?: boolean;
+  childCount?: number;
+  branchExpanded?: boolean;
+  branchLabel?: string;
+  events: { current: RowEvents };
+}) {
   return (
     <div
       id={id}
       role="option"
       aria-selected={on}
       data-active={active || undefined}
+      data-sub={isSub || undefined}
       className="ui-cbxc__option"
       onMouseDown={(e) => e.preventDefault()}
       onMouseMove={() => events.current.hover(o.value)}
       onClick={() => events.current.choose(o)}
     >
+      {isSub && (
+        <span className="ui-cbxc__sub-indent" aria-hidden="true">
+          └
+        </span>
+      )}
       <Visual option={o} />
       <span className="ui-cbxc__text">
         <span className="ui-cbxc__name" dir="auto" title={o.label}>
@@ -185,6 +221,26 @@ const Row = memo(function Row({ option: o, id, on, active, query, events }: { op
           </span>
         )}
       </span>
+      {childCount && childCount > 0 ? (
+        <button
+          type="button"
+          className="ui-cbxc__branch-btn"
+          data-expanded={branchExpanded || undefined}
+          aria-expanded={branchExpanded}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            events.current.toggleBranch(o.value);
+          }}
+        >
+          <span>{branchLabel}</span>
+          <Glyph d={icons.chevron} className="ui-cbxc__branch-chevron" />
+        </button>
+      ) : null}
       <Glyph d={icons.check} className="ui-cbxc__check" />
     </div>
   );
@@ -208,6 +264,7 @@ export function Combobox({
   moveKeyLabel = "to move",
   pickKeyLabel = "to pick",
   toggleKeyLabel = "to toggle",
+  branchToggleLabel = (expanded, count) => (expanded ? "Hide" : `+${count}`),
   className,
 }: ComboboxProps) {
   const uid = "ui-cbxc" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -218,21 +275,35 @@ export function Combobox({
   const maxTags = typeof maxVisibleTags === "number" && Number.isFinite(maxVisibleTags) ? Math.max(0, maxVisibleTags) : undefined;
   const [created, setCreated] = useState<ComboboxOption[]>([]);
   const [open, setOpen] = useState(defaultOpen);
+  const [expandedParents, setExpandedParents] = useState<Set<string>>(() => new Set());
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<string | null>(null);
   // The highlight shows while the pointer is over the list or the keyboard moves – leaving the list fades it out
   const [lit, setLit] = useState(true);
   const [armed, setArmed] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
+  const [place, setPlace] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    maxHeight: number;
+    up: boolean;
+  } | null>(null);
 
   const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLDivElement>(null);
   const fieldInner = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const listInner = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const byKeyboard = useRef(false);
+  const maxListHeightRef = useRef(300);
+
+  useEffect(() => {
+    if (!open) setExpandedParents(new Set());
+  }, [open]);
 
   // Options as they come: a missing label reads as the value, a value listed twice is kept once
   const list = useMemo(() => {
@@ -258,6 +329,17 @@ export function Combobox({
   );
   const byValue = useMemo(() => new Map(all.map((o) => [o.value, o])), [all]);
   const optionOf = (v: string): ComboboxOption => byValue.get(v) ?? { value: v, label: v };
+  const childrenByParent = useMemo(() => {
+    const m = new Map<string, ComboboxOption[]>();
+    for (const o of all) {
+      if (o.parentValue) {
+        const arr = m.get(o.parentValue) ?? [];
+        arr.push(o);
+        m.set(o.parentValue, arr);
+      }
+    }
+    return m;
+  }, [all]);
 
   /* ---------- Filtering ---------- */
 
@@ -266,8 +348,7 @@ export function Combobox({
   const groups = useMemo(() => {
     const out: { name: string; options: ComboboxOption[] }[] = [];
     const byName = new Map<string, { name: string; options: ComboboxOption[] }>();
-    for (const o of all) {
-      if (needle && !folded.get(o.value)!.hay.includes(needle)) continue;
+    const appendToGroup = (o: ComboboxOption) => {
       const name = text(o.group);
       let g = byName.get(name);
       if (!g) {
@@ -276,9 +357,25 @@ export function Combobox({
         out.push(g);
       }
       g.options.push(o);
+    };
+    if (needle) {
+      for (const o of all) {
+        if (!folded.get(o.value)!.hay.includes(needle)) continue;
+        appendToGroup(o);
+      }
+      return out;
+    }
+    for (const o of all) {
+      if (o.parentValue) continue;
+      appendToGroup(o);
+      if (expandedParents.has(o.value)) {
+        for (const sub of childrenByParent.get(o.value) ?? []) {
+          appendToGroup(sub);
+        }
+      }
     }
     return out;
-  }, [all, folded, needle]);
+  }, [all, folded, needle, expandedParents, childrenByParent]);
   const canCreate = creatable && !!q && !all.some((o) => folded.get(o.value)!.label === needle);
   const order = [...groups.flatMap((g) => g.options.map((o) => o.value)), ...(canCreate ? [CREATE] : [])];
   // Positions by value – looked up per row, so a long list doesn't search itself for every row
@@ -344,9 +441,13 @@ export function Combobox({
     const inner = fieldInner.current;
     const list = measure.current;
     if (!inner || !list) return;
-    const place = () => {
+    const fitChips = () => {
       const widths = [...list.children].map((el) => (el as HTMLElement).offsetWidth + 4);
       const more = widths.pop() ?? 0; // the last one is a "+99" sample
+      if (!multiple && widths.length === 1) {
+        setFit(1);
+        return;
+      }
       const style = getComputedStyle(inner);
       const room = inner.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - INPUT_MIN;
       let used = 0;
@@ -358,11 +459,11 @@ export function Combobox({
       }
       setFit(n);
     };
-    place();
-    const ro = new ResizeObserver(place);
+    fitChips();
+    const ro = new ResizeObserver(fitChips);
     ro.observe(inner);
     return () => ro.disconnect();
-  }, [chipKey]);
+  }, [chipKey, multiple]);
 
   // Chips past the line (or past maxVisibleTags) hide behind "+N"; leaving chips keep their spot while they fold
   const max = Math.min(maxTags ?? Infinity, fit);
@@ -441,20 +542,59 @@ export function Combobox({
   }, []);
 
   useLayoutEffect(() => {
+    if (!open) return;
+    const pop = popRef.current;
+    if (pop && !pop.matches(":popover-open")) {
+      try {
+        pop.showPopover();
+      } catch {
+        // Ignore if already open or Popover API is unavailable in synthetic DOM
+      }
+    }
+    const measurePop = () => {
+      const anchor = (fieldInner.current?.closest(".ui-cbxc__field") as HTMLElement | null) ?? root.current;
+      if (!anchor) return;
+      const r = anchor.getBoundingClientRect();
+      const gap = 6;
+      const margin = 8;
+      const below = window.innerHeight - r.bottom - gap - margin;
+      const above = r.top - gap - margin;
+      const up = below < 220 && above > below;
+      const maxHeight = Math.max(140, Math.min(320, Math.floor(up ? above : below)));
+      maxListHeightRef.current = maxHeight;
+      const width = Math.min(Math.max(r.width, 320), window.innerWidth - margin * 2);
+      const left = Math.max(margin, Math.min(r.left, window.innerWidth - width - margin));
+      const top = up ? Math.max(margin, r.top - gap) : r.bottom + gap;
+      setPlace({ top, left, width, maxHeight, up });
+    };
+    measurePop();
+    const onScroll = (e: Event) => {
+      if (e.target === listRef.current) return;
+      measurePop();
+    };
+    window.addEventListener("resize", measurePop);
+    window.addEventListener("scroll", onScroll, true);
+    return () => {
+      window.removeEventListener("resize", measurePop);
+      window.removeEventListener("scroll", onScroll, true);
+    };
+  }, [open]);
+
+  useLayoutEffect(() => {
     const list = listRef.current;
     const inner = listInner.current;
     if (!open || !list || !inner) return;
     const set = () => {
       const style = getComputedStyle(list);
       const pad = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-      const limit = parseFloat(style.maxHeight) || Infinity;
+      const limit = Math.min(parseFloat(style.maxHeight) || Infinity, maxListHeightRef.current || Infinity);
       list.style.height = `${Math.min(inner.offsetHeight + pad, limit)}px`;
     };
     set();
     const ro = new ResizeObserver(set);
     ro.observe(inner);
     return () => ro.disconnect();
-  }, [open]);
+  }, [open, place?.maxHeight]);
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -561,7 +701,7 @@ export function Combobox({
   const keepFocus = (e: MouseEvent) => e.preventDefault();
 
   // The rows call the latest handlers through a ref, so they don't render again for every move
-  const rowEvents = useRef<RowEvents>({ hover: () => {}, choose: () => {} });
+  const rowEvents = useRef<RowEvents>({ hover: () => {}, choose: () => {}, toggleBranch: () => {} });
   rowEvents.current = {
     hover: (v) => {
       setLit(true);
@@ -571,10 +711,24 @@ export function Combobox({
       setActive(o.value);
       pick(o);
     },
+    toggleBranch: (parentValue) => {
+      setExpandedParents((prev) => {
+        const next = new Set(prev);
+        if (next.has(parentValue)) next.delete(parentValue);
+        else next.add(parentValue);
+        return next;
+      });
+    },
   };
 
   return (
-    <div ref={root} className={["ui-cbxc", className].filter(Boolean).join(" ")} data-open={open || undefined} onBlur={onBlur}>
+    <div
+      ref={root}
+      className={["ui-cbxc", className].filter(Boolean).join(" ")}
+      data-open={open || undefined}
+      data-single={!multiple || undefined}
+      onBlur={onBlur}
+    >
       {/* React 19 hoists this into <head> once, no matter how many fields render */}
       <style href="ui-combobox-clean" precedence="default">
         {css}
@@ -690,11 +844,27 @@ export function Combobox({
 
       {open && (
         // Pressing inside the list (also its scrollbar) keeps the focus in the field
-        <div className="ui-cbxc__pop" onMouseDown={keepFocus}>
+        <div
+          ref={popRef}
+          popover="manual"
+          className="ui-cbxc__pop"
+          data-up={place?.up || undefined}
+          style={
+            place
+              ? {
+                  top: `${place.top}px`,
+                  left: `${place.left}px`,
+                  width: `${place.width}px`,
+                }
+              : { visibility: "hidden" }
+          }
+          onMouseDown={keepFocus}
+        >
           <div
             ref={listRef}
             id={`${uid}-list`}
             className="ui-cbxc__list"
+            style={place ? { maxHeight: place.maxHeight } : undefined}
             role="listbox"
             aria-multiselectable={multiple || undefined}
             aria-labelledby={label ? `${uid}-label` : undefined}
@@ -710,9 +880,25 @@ export function Combobox({
                       {g.name}
                     </div>
                   )}
-                  {g.options.map((o) => (
-                    <Row key={o.value} option={o} id={optionId(o.value)} on={picked.has(o.value)} active={current === o.value} query={q} events={rowEvents} />
-                  ))}
+                  {g.options.map((o) => {
+                    const subCount = !needle ? childrenByParent.get(o.value)?.length ?? 0 : 0;
+                    const branchOpen = expandedParents.has(o.value);
+                    return (
+                      <Row
+                        key={o.value}
+                        option={o}
+                        id={optionId(o.value)}
+                        on={picked.has(o.value)}
+                        active={current === o.value}
+                        query={q}
+                        events={rowEvents}
+                        isSub={Boolean(o.parentValue)}
+                        childCount={subCount}
+                        branchExpanded={branchOpen}
+                        branchLabel={branchToggleLabel?.(branchOpen, subCount)}
+                      />
+                    );
+                  })}
                 </div>
               ))}
 
@@ -807,7 +993,6 @@ const css = /* css */ `
   display: block;
   width: 100%;
   max-width: 440px;
-  container-type: inline-size;
   font-family: var(--aui-font, "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
   font-size: 13px;
   line-height: 20px;
@@ -827,6 +1012,7 @@ const css = /* css */ `
 .ui-cbxc__field {
   position: relative;
   overflow: hidden;
+  container-type: inline-size;
   border-radius: var(--aui-radius, 8px);
   background: var(--ui-cbxc-card);
   box-shadow: var(--ui-cbxc-shadow);
@@ -840,6 +1026,9 @@ const css = /* css */ `
 .ui-cbxc__field-inner { position: relative; display: flex; flex-wrap: nowrap; align-items: center; min-height: 32px; padding: 4px 32px 4px 4px; overflow: hidden; }
 .ui-cbxc__measure { position: absolute; top: 0; left: 0; display: flex; width: max-content; margin: 0; padding: 0; list-style: none; visibility: hidden; pointer-events: none; white-space: nowrap; }
 .ui-cbxc__chips > .ui-cbxc__chip { flex: none; }
+.ui-cbxc[data-single] .ui-cbxc__chips > .ui-cbxc__chip { flex: 0 1 auto; }
+.ui-cbxc[data-single] .ui-cbxc__chip-label { max-width: none; }
+.ui-cbxc[data-single] .ui-cbxc__input { flex: 1 0 28px; min-width: 28px; padding-left: 2px; }
 .ui-cbxc__measure > .ui-cbxc__chip { flex: none; max-width: none; }
 .ui-cbxc__chips { display: contents; margin: 0; padding: 0; list-style: none; }
 
@@ -934,17 +1123,25 @@ const css = /* css */ `
 
 /* The list: one white popover with the count and keys as its last row */
 .ui-cbxc__pop {
-  position: absolute;
-  z-index: 60;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
+  position: fixed;
+  inset: auto;
+  z-index: 1000;
+  margin: 0;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   border-radius: 10px;
   background: var(--ui-cbxc-card);
+  color: var(--ui-cbxc-ink);
   box-shadow: var(--ui-cbxc-shadow-pop);
   transform-origin: top center;
   animation: ui-cbxc-open 240ms var(--ui-cbxc-ease) both;
+}
+.ui-cbxc__pop::backdrop { display: none; }
+.ui-cbxc__pop[data-up] {
+  translate: 0 -100%;
+  transform-origin: bottom center;
+  animation-name: ui-cbxc-open-up;
 }
 .ui-cbxc__list { position: relative; max-height: 300px; padding: 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; transition: height 300ms var(--ui-cbxc-ease); }
 .ui-cbxc__pill {
@@ -962,13 +1159,35 @@ const css = /* css */ `
 .ui-cbxc__group-label { padding: 8px 8px 4px; font-size: 10px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ui-cbxc-muted); overflow-wrap: anywhere; }
 .ui-cbxc__group:first-child .ui-cbxc__group-label { padding-top: 4px; }
 .ui-cbxc__option { position: relative; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.ui-cbxc__option[data-sub] { padding-left: 20px; }
+.ui-cbxc__sub-indent { flex: none; font-size: 11px; line-height: 1; color: var(--ui-cbxc-muted); opacity: 0.72; }
 .ui-cbxc__text { display: flex; flex: 1; align-items: baseline; gap: 8px; min-width: 0; }
 /* The name wins over the hint when space runs out */
 .ui-cbxc__name { flex: 0 0 auto; max-width: 100%; min-width: 0; overflow: hidden; color: var(--ui-cbxc-ink); white-space: nowrap; text-overflow: ellipsis; }
 .ui-cbxc__hint { flex: 0 100 auto; min-width: 0; overflow: hidden; font-size: 12px; line-height: 16px; color: var(--ui-cbxc-muted); white-space: nowrap; text-overflow: ellipsis; }
 .ui-cbxc mark { border-radius: 3px; background: var(--ui-cbxc-mark); color: inherit; }
+.ui-cbxc__branch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  margin-left: auto;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--ui-cbxc-text);
+  background: var(--ui-cbxc-fill);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.ui-cbxc__branch-btn:hover { background: var(--ui-cbxc-fill-strong); color: var(--ui-cbxc-ink); }
+.ui-cbxc__branch-chevron { width: 12px; height: 12px; stroke-width: 2; transition: transform 200ms var(--ui-cbxc-ease); }
+.ui-cbxc__branch-btn[data-expanded] .ui-cbxc__branch-chevron { transform: rotate(180deg); }
 /* The blue check pops in with a small spring and fades out quickly */
 .ui-cbxc__check { width: 16px; height: 16px; margin-left: auto; color: var(--ui-cbxc-accent); stroke-width: 1.8; opacity: 0; transform: scale(0.4); transition: opacity 120ms ease, transform 160ms ease; }
+.ui-cbxc__branch-btn + .ui-cbxc__check { margin-left: 4px; }
 .ui-cbxc__option[aria-selected="true"] .ui-cbxc__check { opacity: 1; transform: none; transition: opacity 160ms ease, transform 380ms var(--ui-cbxc-spring); }
 .ui-cbxc__empty { padding: 12px 8px 10px; text-align: center; color: var(--ui-cbxc-muted); animation: ui-cbxc-in 240ms var(--ui-cbxc-ease) both; overflow-wrap: anywhere; }
 .ui-cbxc__create { animation: ui-cbxc-in 240ms var(--ui-cbxc-ease) both; }
@@ -1001,17 +1220,20 @@ const css = /* css */ `
 .ui-cbxc__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @keyframes ui-cbxc-open { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes ui-cbxc-open-up { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes ui-cbxc-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 @keyframes ui-cbxc-flash { 0% { background-color: var(--ui-cbxc-fill); } 35% { background-color: var(--ui-cbxc-flash); } 100% { background-color: var(--ui-cbxc-flash); transform: scale(0.92); } }
 @keyframes ui-cbxc-roll-up { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
 @keyframes ui-cbxc-roll-down { from { opacity: 0; transform: translateY(-70%); } to { opacity: 1; transform: none; } }
 
-/* Narrow (phones): no key hints, chips may use the full width */
+/* Narrow (phones): chips may use the full width inside .ui-cbxc__field; key hints hide on mobile viewports */
 @container (max-width: 380px) {
-  .ui-cbxc__keys { display: none; }
   .ui-cbxc__chip-label { max-width: 132px; }
   /* The text field fits next to a chip instead of taking a line of its own */
   .ui-cbxc__input { flex-basis: 44px; min-width: 44px; }
+}
+@media (max-width: 480px) {
+  .ui-cbxc__keys { display: none; }
 }
 /* Touch screens: bigger rows, chips and buttons; 16px text so iOS doesn't zoom in */
 @media (hover: none) and (pointer: coarse) {

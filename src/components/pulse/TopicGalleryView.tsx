@@ -127,6 +127,7 @@ export function TopicGalleryView({
     ConvergenceTagId | "all"
   >("all");
   const [showAllPoolsInRealm, setShowAllPoolsInRealm] = useState(false);
+  const [showCsSubPools, setShowCsSubPools] = useState(false);
 
   const localizedCards = useMemo(
     () =>
@@ -232,16 +233,59 @@ export function TopicGalleryView({
     );
   }, [localizedPools, activeRealm, showAllPoolsInRealm]);
 
+  const CS_SUB_POOL_IDS = useMemo(
+    () => new Set(["ai-core", "cv-cg-mm", "nlp-ir-web", "sys-sec-db"]),
+    []
+  );
+
   const groupedPools = useMemo(() => {
-    const order: PoolGroupKey[] = ["cross_flagship", "cs_venues", "global_fields"];
-    return order
-      .map((gk) => ({
-        key: gk,
-        meta: POOL_GROUP_I18N[gk],
-        items: visiblePools.filter((p) => p.group === gk),
-      }))
-      .filter((g) => g.items.length > 0);
-  }, [visiblePools]);
+    const FLAGSHIP_SORT = [
+      "cns-flagship",
+      "math-stats-flagship",
+      "ccf-a",
+      "phys-mat-chem",
+      "earth-climate-flagship",
+      "eng-mfg-ic-flagship",
+      "agri-eco-flagship",
+      "biomed-neuro",
+      "econ-mgmt-soc",
+      "law-policy-flagship",
+      "humanities-arts-flagship",
+    ];
+    const rankMap = new Map(FLAGSHIP_SORT.map((id, idx) => [id, idx]));
+
+    const flagshipItems = visiblePools
+      .filter(
+        (p) =>
+          p.group === "cross_flagship" ||
+          p.id === "ccf-a" ||
+          (p.group === "cs_venues" && !CS_SUB_POOL_IDS.has(p.id))
+      )
+      .sort(
+        (a, b) => (rankMap.get(a.id) ?? 99) - (rankMap.get(b.id) ?? 99)
+      );
+
+    const globalItems = visiblePools.filter((p) => p.group === "global_fields");
+
+    return [
+      {
+        key: "cross_flagship" as PoolGroupKey,
+        meta: POOL_GROUP_I18N.cross_flagship,
+        items: flagshipItems,
+      },
+      {
+        key: "global_fields" as PoolGroupKey,
+        meta: POOL_GROUP_I18N.global_fields,
+        items: globalItems,
+      },
+    ].filter((g) => g.items.length > 0);
+  }, [visiblePools, CS_SUB_POOL_IDS]);
+
+  const csSubPools = useMemo(
+    () =>
+      visiblePools.filter((p) => CS_SUB_POOL_IDS.has(p.id)),
+    [visiblePools, CS_SUB_POOL_IDS]
+  );
 
   const activeRealmSpec =
     activeRealm !== "all" &&
@@ -264,28 +308,30 @@ export function TopicGalleryView({
     `${activeRealm}:${selectedConvergenceTag}:${sortKey}:${searchFilter.trim()}`
   );
   const poolsContainerRef = useAnimatedFilterGrid<HTMLDivElement>(
-    `${activeRealm}:${showAllPoolsInRealm}`
+    `${activeRealm}:${showAllPoolsInRealm}:${showCsSubPools}`
   );
 
   return (
     <div className="space-y-8 pb-12">
       {/* ZONE A: Monochrome Hero Observatory + Animated Canvases + Search Bar + 8-Realm Router */}
-      <section className="relative overflow-hidden border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black">
-        <div className="pointer-events-none absolute inset-0 opacity-60">
-          <ShaderBackground
-            palette={isDark ? "breeze-dark" : "breeze-light"}
-            timeScale={0.25}
-            className="h-full w-full"
-          />
+      <section className="relative z-30 border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 opacity-60">
+            <ShaderBackground
+              palette={isDark ? "breeze-dark" : "breeze-light"}
+              timeScale={0.25}
+              className="h-full w-full"
+            />
+          </div>
+          <div className="pointer-events-none absolute inset-0 opacity-45">
+            <FluidParticlesBackground
+              particleCount={90}
+              theme={isDark ? "dark" : "light"}
+              className="bg-transparent"
+            />
+          </div>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-white/35 to-white dark:via-black/45 dark:to-black" />
         </div>
-        <div className="pointer-events-none absolute inset-0 opacity-45">
-          <FluidParticlesBackground
-            particleCount={90}
-            theme={isDark ? "dark" : "light"}
-            className="bg-transparent"
-          />
-        </div>
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-white/35 to-white dark:via-black/45 dark:to-black" />
 
         <div className="relative z-10 mx-auto max-w-7xl space-y-6 px-4 pb-8 pt-8 sm:px-6 sm:pt-10 lg:px-8">
           <div className="mx-auto max-w-3xl space-y-3 text-center">
@@ -921,11 +967,33 @@ export function TopicGalleryView({
           <div ref={poolsContainerRef} className="mt-5 space-y-6">
             {groupedPools.map((group) => (
               <div key={group.key} data-flip-id={group.key} className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                   <span>{isEn ? group.meta.en : group.meta.zh}</span>
-                  <span className="font-mono text-[11px] text-neutral-400">
-                    {group.items.length}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {group.key === "cross_flagship" &&
+                      csSubPools.length > 0 &&
+                      activeRealm !== "cs-ai" && (
+                        <button
+                          type="button"
+                          aria-expanded={showCsSubPools}
+                          onClick={() => setShowCsSubPools((v) => !v)}
+                          className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-600 transition hover:border-teal-500/50 hover:text-teal-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:text-teal-300 cursor-pointer"
+                        >
+                          <span>
+                            {showCsSubPools
+                              ? isEn
+                                ? "Hide 4 CS Subfields"
+                                : "收起计算机 4 个细分方向"
+                              : isEn
+                                ? `+${csSubPools.length} CS Subfield Pools`
+                                : `展开计算机 ${csSubPools.length} 个细分方向池`}
+                          </span>
+                        </button>
+                      )}
+                    <span className="font-mono text-[11px] text-neutral-400">
+                      {group.items.length}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -984,6 +1052,60 @@ export function TopicGalleryView({
                     );
                   })}
                 </div>
+
+                {group.key === "cross_flagship" && csSubPools.length > 0 && (
+                  <AnimatedCollapse open={showCsSubPools || activeRealm === "cs-ai"}>
+                    <div className="mt-2 rounded-xl border border-dashed border-neutral-200 bg-neutral-50/40 p-3 dark:border-neutral-800 dark:bg-neutral-900/30">
+                      <div className="mb-2 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                        {isEn
+                          ? "Computer Science Subfield Branches (collapsed under CS Flagships by default)"
+                          : "计算机学科细分分支底座（默认折叠归属于「计算机顶会与期刊」）"}
+                      </div>
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                        {csSubPools.map((pool) => {
+                          const tot25 = pool.totalByYear?.["2025"] || 0;
+                          const tot26 = pool.totalByYear?.["2026"] || 0;
+                          const ppId =
+                            pool.defaultPreprint ??
+                            resolvePoolPreprintServer(pool.id, undefined, "auto");
+                          const ppSpec = PREPRINT_SERVERS[ppId];
+                          return (
+                            <button
+                              key={pool.id}
+                              type="button"
+                              onClick={() => onSelectPoolPreset(pool.id)}
+                              className="group flex flex-col justify-between gap-1.5 rounded-lg border border-neutral-200 bg-white p-3 text-left transition hover:border-teal-500/60 dark:border-neutral-800 dark:bg-neutral-950 cursor-pointer"
+                            >
+                              <div className="space-y-1">
+                                <div className="flex items-center justify-between gap-1.5">
+                                  <span className="text-xs font-bold text-neutral-950 group-hover:text-teal-700 dark:text-neutral-100 dark:group-hover:text-teal-300">
+                                    {pool.shortName}
+                                  </span>
+                                  <span
+                                    className={`rounded border px-1.5 py-0 text-[9.5px] font-medium ${ppSpec.pillClass}`}
+                                  >
+                                    {ppSpec.label}
+                                  </span>
+                                </div>
+                                <p className="line-clamp-2 text-[10.5px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                                  {pool.description}
+                                </p>
+                              </div>
+                              <div className="flex items-center justify-between gap-2 border-t border-neutral-100 pt-1.5 font-mono-num text-[10px] text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+                                <span>
+                                  25: {formatInt(tot25)} · 26*: {formatInt(tot26)}
+                                </span>
+                                <span className="font-sans font-semibold text-teal-700 dark:text-teal-400">
+                                  {isEn ? "Use →" : "设为底座 →"}
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </AnimatedCollapse>
+                )}
               </div>
             ))}
           </div>

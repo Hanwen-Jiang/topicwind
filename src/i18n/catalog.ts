@@ -15,7 +15,7 @@ export const POOL_EN_MAP: Record<
   { shortName: string; name: string; disciplineTag: string; description: string }
 > = {
   "ccf-a": {
-    shortName: "CCF-A Full",
+    shortName: "CS Flagships (CCF-A)",
     name: "CCF-A Full Catalog (2026 7th Ed. · 10 Subfields)",
     disciplineTag: "All CS Subfields",
     description:
@@ -490,10 +490,10 @@ export const POOL_GROUP_I18N: Record<
     badgeEn: "CS / AI / Sys",
   },
   cross_flagship: {
-    zh: "跨学科八大总域顶刊旗舰",
-    en: "Cross-Realm Flagship Journals",
-    badgeZh: "Math · Phys · Med · Law · Hum",
-    badgeEn: "Math · Phys · Med · Law · Hum",
+    zh: "八大总域旗舰顶刊与顶会",
+    en: "Flagship Venues Across 8 Realms",
+    badgeZh: "Math · CS · Phys · Med · Law · Hum",
+    badgeEn: "Math · CS · Phys · Med · Law · Hum",
   },
   global_fields: {
     zh: "OpenAlex 开放全学科域",
@@ -564,8 +564,15 @@ export const METHOD_GROUP_I18N: Record<
   },
 };
 
+const POOL_ZH_SHORT_OVERRIDE: Record<string, string> = {
+  "ccf-a": "计算机顶会与期刊",
+};
+
 export function localizePool(pool: VenuePoolMeta, lang: Locale): VenuePoolMeta {
-  if (lang === "zh") return pool;
+  if (lang === "zh") {
+    const zhShort = POOL_ZH_SHORT_OVERRIDE[pool.id];
+    return zhShort ? { ...pool, shortName: zhShort } : pool;
+  }
   const tr = POOL_EN_MAP[pool.id];
   if (!tr) return pool;
   return {
@@ -582,7 +589,7 @@ export function localizePoolShortName(
   fallback: string,
   lang: Locale
 ): string {
-  if (lang === "zh") return fallback;
+  if (lang === "zh") return POOL_ZH_SHORT_OVERRIDE[poolId] || fallback;
   return POOL_EN_MAP[poolId]?.shortName || fallback;
 }
 

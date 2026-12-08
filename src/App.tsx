@@ -52,7 +52,7 @@ import { exportSlideCardPng } from "./utils/slideExport";
 
 const DEFAULT_SPEC: LensQuerySpec = {
   packId: "llm-reasoning-rl",
-  poolId: "ai-core",
+  poolId: "cns-flagship",
   topicQuery: "",
   topicLabel: "",
   excludeTerms: [],

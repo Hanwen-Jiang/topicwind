@@ -125,26 +125,92 @@ export function ThreeSlotLensBar({
     return () => clearTimeout(timer);
   }, [topicQuery, showSuggest]);
 
-  const poolOptions: ComboboxOption[] = useMemo(
-    () =>
-      pools.map((raw) => {
-        const p = localizePool(raw, lang);
-        const grp = POOL_GROUP_I18N[p.group];
-        return {
-          value: p.id,
-          label: p.shortName,
-          hint:
-            p.kind === "openalex_field"
-              ? p.disciplineTag
-              : isEn
-                ? `${p.venueCount} venues`
-                : `${p.venueCount} 刊`,
-          group: isEn ? grp.en : grp.zh,
-          keywords: `${raw.shortName} ${raw.name} ${p.name} ${p.disciplineTag} ${p.edition}`,
-        };
-      }),
-    [pools, lang, isEn]
-  );
+  const poolOptions: ComboboxOption[] = useMemo(() => {
+    const FLAGSHIP_ORDER = [
+      "cns-flagship",
+      "math-stats-flagship",
+      "ccf-a",
+      "phys-mat-chem",
+      "earth-climate-flagship",
+      "eng-mfg-ic-flagship",
+      "agri-eco-flagship",
+      "biomed-neuro",
+      "econ-mgmt-soc",
+      "law-policy-flagship",
+      "humanities-arts-flagship",
+    ];
+    const CS_SUB_ORDER = ["ai-core", "cv-cg-mm", "nlp-ir-web", "sys-sec-db"];
+    const GLOBAL_ORDER = [
+      "field-math-formal",
+      "field-cs-eng",
+      "field-phys-math",
+      "field-earth-climate",
+      "field-eng-traditional",
+      "field-chem-mat-energy",
+      "field-agri-ecology",
+      "field-med-life",
+      "field-neuro-psych",
+      "field-econ-soc-hum",
+      "field-humanities-arts",
+    ];
+
+    const byId = new Map(pools.map((p) => [p.id, p]));
+    const flagshipGroup = isEn ? POOL_GROUP_I18N.cross_flagship.en : POOL_GROUP_I18N.cross_flagship.zh;
+    const globalGroup = isEn ? POOL_GROUP_I18N.global_fields.en : POOL_GROUP_I18N.global_fields.zh;
+
+    const ordered: Array<{ raw: VenuePoolMeta; groupName: string; parentValue?: string }> = [];
+    const seen = new Set<string>();
+
+    const pushIf = (id: string, groupName: string, parentValue?: string) => {
+      const raw = byId.get(id);
+      if (raw && !seen.has(id)) {
+        seen.add(id);
+        ordered.push({ raw, groupName, parentValue });
+      }
+    };
+
+    for (const id of FLAGSHIP_ORDER) {
+      pushIf(id, flagshipGroup);
+      if (id === "ccf-a") {
+        for (const subId of CS_SUB_ORDER) {
+          pushIf(subId, flagshipGroup, "ccf-a");
+        }
+      }
+    }
+    for (const id of GLOBAL_ORDER) {
+      pushIf(id, globalGroup);
+    }
+    for (const raw of pools) {
+      if (!seen.has(raw.id)) {
+        seen.add(raw.id);
+        const grp = POOL_GROUP_I18N[raw.group];
+        ordered.push({
+          raw,
+          groupName: raw.group === "cs_venues" ? flagshipGroup : isEn ? grp.en : grp.zh,
+          parentValue: CS_SUB_ORDER.includes(raw.id) ? "ccf-a" : undefined,
+        });
+      }
+    }
+
+    return ordered.map(({ raw, groupName, parentValue }) => {
+      const p = localizePool(raw, lang);
+      return {
+        value: p.id,
+        label: p.shortName,
+        hint:
+          p.kind === "openalex_field"
+            ? p.disciplineTag
+            : isEn
+              ? `${p.venueCount} venues`
+              : `${p.venueCount} 刊`,
+        group: groupName,
+        parentValue,
+        keywords: `${raw.shortName} ${raw.name} ${p.name} ${p.disciplineTag} ${p.edition} ${
+          parentValue ? "计算机 CS CCF-A AI 顶会" : ""
+        }`,
+      };
+    });
+  }, [pools, lang, isEn]);
 
   const methodOptions: SelectOption[] = useMemo(
     () => [
@@ -219,7 +285,7 @@ export function ThreeSlotLensBar({
         <div className="relative z-30 rounded-2xl border border-neutral-200/95 bg-white p-2 shadow-[0_14px_38px_-14px_rgba(0,0,0,0.12)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-[0_18px_42px_-16px_rgba(0,0,0,0.75)]">
           <form onSubmit={handleSubmit}>
             <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-0">
-              <div className="relative z-30 w-full md:w-60 md:shrink-0 md:border-r md:border-neutral-200 md:pr-2 dark:md:border-neutral-800">
+              <div className="relative z-30 w-full md:w-64 md:shrink-0 md:border-r md:border-neutral-200 md:pr-2 dark:md:border-neutral-800">
                 <Combobox
                   aria-label={isEn ? "Select venue pool or field" : "选择刊会或学科底座"}
                   options={poolOptions}
@@ -233,6 +299,9 @@ export function ThreeSlotLensBar({
                   selectedLabel={isEn ? "selected" : "项已选"}
                   moveKeyLabel={isEn ? "to move" : "移动"}
                   pickKeyLabel={isEn ? "to pick" : "选择"}
+                  branchToggleLabel={(exp, cnt) =>
+                    isEn ? (exp ? "Hide" : `${cnt} subfields`) : exp ? "收起" : `${cnt}个细分`
+                  }
                 />
               </div>
 
@@ -497,7 +566,7 @@ export function ThreeSlotLensBar({
                 {isEn ? "Trends" : "广场"}
               </Button>
             )}
-            <div className="min-w-0 flex-1 lg:w-56 lg:flex-none">
+            <div className="min-w-0 flex-1 lg:w-60 lg:flex-none">
               <Combobox
                 aria-label={isEn ? "Venue pool / discipline" : "底座刊会 / 学科域"}
                 options={poolOptions}
@@ -511,6 +580,9 @@ export function ThreeSlotLensBar({
                 selectedLabel={isEn ? "selected" : "项已选"}
                 moveKeyLabel={isEn ? "to move" : "移动"}
                 pickKeyLabel={isEn ? "to pick" : "选择"}
+                branchToggleLabel={(exp, cnt) =>
+                  isEn ? (exp ? "Hide" : `${cnt} subfields`) : exp ? "收起" : `${cnt}个细分`
+                }
               />
             </div>
           </div>
