@@ -433,8 +433,8 @@ export function App() {
     (async () => {
       try {
         const [catResp, packResp] = await Promise.all([
-          fetch("/catalog/venue_pools_baseline.json"),
-          fetch("/packs/index.json"),
+          fetch("/catalog/venue_pools_baseline.json?v=2026.2"),
+          fetch("/packs/index.json?v=2026.2"),
         ]);
         if (!mounted) return;
         if (catResp.ok) {
@@ -591,8 +591,8 @@ export function App() {
     <div className="min-h-screen bg-white text-neutral-950 dark:bg-black dark:text-neutral-50">
       {/* Pure Monochrome Sticky Masthead */}
       <header className="sticky top-0 z-50 border-b border-neutral-200/90 bg-white/92 backdrop-blur-md dark:border-neutral-800 dark:bg-black/88">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
-          <div className="flex min-w-0 items-center gap-4">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-2.5 sm:px-6 sm:py-3 lg:px-8 xl:flex-nowrap">
+          <div className="flex min-w-0 items-center gap-2.5 lg:gap-3">
             <button
               type="button"
               onClick={goGallery}
@@ -601,11 +601,11 @@ export function App() {
               <TopicWindLogo />
             </button>
 
-            <nav className="hidden items-center gap-1 border-l border-neutral-200 pl-4 md:flex dark:border-neutral-800">
+            <nav className="hidden items-center gap-0.5 border-l border-neutral-200 pl-2.5 md:flex lg:pl-3 dark:border-neutral-800">
               <button
                 type="button"
                 onClick={goGallery}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium transition ${
                   viewMode === "gallery"
                     ? "bg-teal-50 font-semibold text-teal-800 dark:bg-teal-500/15 dark:text-teal-300"
                     : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
@@ -620,21 +620,21 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-ranking")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
+                    className="whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
                     {isEn ? "Rankings" : "加权排行"}
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-tracks")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
+                    className="whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
                     {isEn ? `Topics (${cards.length || 28})` : `全部赛道 (${cards.length || 28})`}
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-pools")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
+                    className="whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
                     {isEn ? `Pools (${pools.length || 26})` : `刊会底座 (${pools.length || 26})`}
                   </button>
@@ -644,21 +644,21 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-timeline")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
+                    className="whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
                     {isEn ? "Trajectory" : "趋势主曲线"}
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-breakdown")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
+                    className="whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
                     {isEn ? "Subtopics & Venues" : "细分与选刊"}
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-papers")}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
+                    className="whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
                     {isEn ? "Papers & Audit" : "论文与口径"}
                   </button>
@@ -669,13 +669,13 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setShortcutsOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
+                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                 >
                   <span>{isEn ? "Featured" : "精选速达"}</span>
                   <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
                 </button>
                 {shortcutsOpen && (
-                  <div className="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+                  <div className="tw-popover-enter absolute left-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
                     <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
                       {isEn ? "8-Realm Featured Tracks" : "八大总域精选风向样本"}
                     </div>
@@ -728,7 +728,7 @@ export function App() {
                   <ChevronDown className="h-3 w-3 text-neutral-400 sm:h-3.5 sm:w-3.5" />
                 </button>
                 {timePopoverOpen && (
-                  <div className="fixed inset-x-3 top-24 z-50 rounded-2xl border border-neutral-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(92vw,540px)] dark:border-neutral-800 dark:bg-neutral-950">
+                  <div className="tw-popover-enter fixed inset-x-3 top-24 z-50 rounded-2xl border border-neutral-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(92vw,540px)] dark:border-neutral-800 dark:bg-neutral-950">
                     <TimeGranularityBar
                       compact
                       config={timeConfig}
@@ -787,7 +787,7 @@ export function App() {
                     <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
                   </button>
                   {shortcutsOpen && (
-                    <div className="absolute right-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+                    <div className="tw-popover-enter absolute right-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
                       <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
                         {isEn ? "8-Realm Featured Tracks" : "八大总域精选风向样本"}
                       </div>

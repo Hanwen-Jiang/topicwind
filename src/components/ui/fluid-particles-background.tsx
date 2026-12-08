@@ -142,21 +142,41 @@ export const FluidParticlesBackground = ({
     let rafId = 0;
     let inView = true;
     const isDark = theme === "dark";
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const startTime = performance.now();
+    let lastNow = startTime;
+    let noiseTime = 0;
 
-    const animate = () => {
+    const computeOpeningBoost = (elapsedSec: number): number => {
+      if (reducedMotion || elapsedSec >= 4.3) return 0;
+      if (elapsedSec <= 0.45) return 1;
+      const u = Math.min(1, (elapsedSec - 0.45) / 3.85);
+      const inv = 1 - u;
+      return inv * inv * (1 + 0.65 * u);
+    };
+
+    const animate = (now: number = performance.now()) => {
       if (!inView) {
         rafId = 0;
         return;
       }
+      const dt = Math.min(0.08, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+      const boost = computeOpeningBoost((now - startTime) / 1000);
+      noiseTime += dt * 0.12 * (1 + boost * 2.5);
+      const velScale = 1 + boost * 1.9;
+
       ctx.save();
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
       ctx.fillRect(0, 0, width, height);
       ctx.restore();
 
-      const t = Date.now() * 0.00012;
+      const t = noiseTime;
       for (const particle of particles) {
-        particle.life += 1;
+        particle.life += 1 + boost * 0.85;
         if (particle.life > particle.maxLife) {
           particle.life = 0;
           particle.x = Math.random() * width;
@@ -167,8 +187,8 @@ export const FluidParticlesBackground = ({
         const n = noise.simplex3(particle.x * noiseIntensity, particle.y * noiseIntensity, t);
         const angle = n * Math.PI * 3.4;
 
-        particle.velocity.x = Math.cos(angle) * 1.45 + 0.35;
-        particle.velocity.y = Math.sin(angle) * 1.25;
+        particle.velocity.x = (Math.cos(angle) * 1.45 + 0.35) * velScale;
+        particle.velocity.y = Math.sin(angle) * 1.25 * velScale;
         particle.x += particle.velocity.x;
         particle.y += particle.velocity.y;
 
@@ -178,27 +198,29 @@ export const FluidParticlesBackground = ({
         if (particle.y > height) particle.y = 0;
 
         const flowShift = Math.sin(t * 14 + n * Math.PI) * 10;
+        const satBoost = Math.round(boost * 28);
+        const alphaBoost = 1 + boost * 0.45;
         if (particle.variant < 5) {
           ctx.fillStyle = isDark
-            ? `rgba(226, 232, 240, ${(opacity * 0.52).toFixed(3)})`
-            : `rgba(30, 41, 59, ${(opacity * 0.44).toFixed(3)})`;
+            ? `rgba(226, 232, 240, ${(opacity * 0.44).toFixed(3)})`
+            : `rgba(100, 116, 139, ${(opacity * 0.34).toFixed(3)})`;
         } else if (particle.variant < 9) {
           const hue = (169 + flowShift + particle.hueJitter).toFixed(1);
-          const sat = isDark ? 58 : 52;
-          const light = isDark ? 62 : 37;
-          const alpha = (opacity * (isDark ? 0.78 : 0.68)).toFixed(3);
+          const sat = (isDark ? 58 : 52) + satBoost;
+          const light = isDark ? 62 : Math.round(37 + boost * 4);
+          const alpha = Math.min(0.95, opacity * (isDark ? 0.78 : 0.68) * alphaBoost).toFixed(3);
           ctx.fillStyle = `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`;
         } else if (particle.variant === 9 || particle.variant === 10) {
           const hue = (196 + flowShift + particle.hueJitter).toFixed(1);
-          const sat = isDark ? 56 : 50;
-          const light = isDark ? 65 : 40;
-          const alpha = (opacity * (isDark ? 0.72 : 0.62)).toFixed(3);
+          const sat = (isDark ? 56 : 50) + satBoost;
+          const light = isDark ? 65 : Math.round(40 + boost * 4);
+          const alpha = Math.min(0.95, opacity * (isDark ? 0.72 : 0.62) * alphaBoost).toFixed(3);
           ctx.fillStyle = `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`;
         } else {
           const hue = (38 + flowShift * 0.6).toFixed(1);
-          const sat = isDark ? 60 : 54;
-          const light = isDark ? 66 : 44;
-          const alpha = (opacity * (isDark ? 0.66 : 0.56)).toFixed(3);
+          const sat = (isDark ? 60 : 54) + satBoost;
+          const light = isDark ? 66 : Math.round(44 + boost * 4);
+          const alpha = Math.min(0.95, opacity * (isDark ? 0.66 : 0.56) * alphaBoost).toFixed(3);
           ctx.fillStyle = `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`;
         }
 

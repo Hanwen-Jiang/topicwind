@@ -398,6 +398,47 @@ const PALETTES: Record<
   },
 };
 
+const OPENING_COLORS: Partial<Record<ShaderPalette, [number, number, number][]>> = {
+  "breeze-light": [
+    [1.0, 1.0, 1.0],
+    [0.52, 0.89, 0.83],
+    [0.985, 0.996, 0.994],
+    [0.56, 0.83, 0.97],
+    [0.98, 0.82, 0.56],
+    [1.0, 1.0, 1.0],
+    [1.0, 1.0, 1.0],
+    [1.0, 1.0, 1.0],
+  ],
+  "breeze-dark": [
+    [0.008, 0.01, 0.012],
+    [0.05, 0.48, 0.42],
+    [0.014, 0.018, 0.022],
+    [0.06, 0.36, 0.54],
+    [0.46, 0.3, 0.09],
+    [0.012, 0.014, 0.016],
+    [0.012, 0.014, 0.016],
+    [0.012, 0.014, 0.016],
+  ],
+  "paper-breeze": [
+    [0.985, 0.98, 0.96],
+    [0.55, 0.9, 0.84],
+    [0.64, 0.84, 0.97],
+    [0.98, 0.84, 0.58],
+    [0.98, 0.84, 0.58],
+    [0.98, 0.84, 0.58],
+    [0.98, 0.84, 0.58],
+    [0.98, 0.84, 0.58],
+  ],
+};
+
+function computeOpeningBoost(elapsedSec: number, reducedMotion: boolean): number {
+  if (reducedMotion || elapsedSec >= 4.3) return 0;
+  if (elapsedSec <= 0.45) return 1;
+  const u = Math.min(1, (elapsedSec - 0.45) / 3.85);
+  const inv = 1 - u;
+  return inv * inv * (1 + 0.65 * u);
+}
+
 const BASE_UNIFORMS = {
   colorCount: 4,
   scale: 1.92,
@@ -439,6 +480,13 @@ export function ShaderBackground({
     if (!canvas) return;
     const preset = PALETTES[palette] || PALETTES["breeze-light"];
     const effectiveTimeScale = timeScale ?? preset.timeScale;
+    const openingColors = OPENING_COLORS[palette];
+    const steadyFlat = new Float32Array(preset.colors.flat());
+    const openingFlat = openingColors ? new Float32Array(openingColors.flat()) : null;
+    const colorBuf = new Float32Array(steadyFlat.length);
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const pendingRelease = pendingContextReleases.get(canvas);
     if (pendingRelease !== undefined) window.clearTimeout(pendingRelease);
@@ -485,7 +533,7 @@ export function ShaderBackground({
       space: glCtx.getUniformLocation(program, "u_space"),
       cursor: glCtx.getUniformLocation(program, "u_cursor"),
     };
-    glCtx.uniform3fv(uni.colors, new Float32Array(preset.colors.flat()));
+    glCtx.uniform3fv(uni.colors, openingFlat && !reducedMotion ? openingFlat : steadyFlat);
     glCtx.uniform4f(
       uni.shape,
       BASE_UNIFORMS.scale,
@@ -528,6 +576,9 @@ export function ShaderBackground({
     let inView = true;
     let disposed = false;
     const start = performance.now();
+    let lastFrameTime = start;
+    let simTime = 0;
+    let settledUploaded = !openingFlat || reducedMotion;
     const effectiveColorCount = preset.colorCount ?? BASE_UNIFORMS.colorCount;
     const hueSwing = preset.hueSwing ?? 0;
     const timeAnimated = Math.abs(effectiveTimeScale) > 0.0001 || hueSwing > 0.0001;
@@ -566,8 +617,10 @@ export function ShaderBackground({
     resizeObserver.observe(canvas);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       inView = entry?.isIntersecting ?? true;
-      if (inView) requestRender();
-      else if (raf !== 0) {
+      if (inView) {
+        lastFrameTime = performance.now();
+        requestRender();
+      } else if (raf !== 0) {
         cancelAnimationFrame(raf);
         raf = 0;
       }
@@ -575,8 +628,10 @@ export function ShaderBackground({
     intersectionObserver.observe(canvas);
     const onVisibilityChange = () => {
       visible = document.visibilityState === "visible";
-      if (visible) requestRender();
-      else if (raf !== 0) {
+      if (visible) {
+        lastFrameTime = performance.now();
+        requestRender();
+      } else if (raf !== 0) {
         cancelAnimationFrame(raf);
         raf = 0;
       }
@@ -587,12 +642,71 @@ export function ShaderBackground({
       raf = 0;
       if (disposed || !visible || !inView) return;
       resizeCanvas();
+      const dt = Math.min(0.08, Math.max(0, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
       const elapsedSec = (now - start) / 1000;
+      const boost = openingFlat ? computeOpeningBoost(elapsedSec, reducedMotion) : 0;
+      const speedMult = 1 + boost * 4.8;
+      simTime += dt * effectiveTimeScale * speedMult;
+
+      if (openingFlat && boost > 0.0005) {
+        for (let i = 0; i < colorBuf.length; i++) {
+          colorBuf[i] = steadyFlat[i] + (openingFlat[i] - steadyFlat[i]) * boost;
+        }
+        glCtx.uniform3fv(uni.colors, colorBuf);
+        glCtx.uniform4f(
+          uni.shape,
+          BASE_UNIFORMS.scale,
+          BASE_UNIFORMS.intensity + boost * 0.3,
+          BASE_UNIFORMS.paramA,
+          BASE_UNIFORMS.warp + boost * 0.095
+        );
+        glCtx.uniform4f(
+          uni.surface,
+          BASE_UNIFORMS.detail,
+          BASE_UNIFORMS.contrast,
+          BASE_UNIFORMS.brightness,
+          preset.saturation + boost * 0.34
+        );
+        glCtx.uniform4f(
+          uni.transform,
+          BASE_UNIFORMS.seed,
+          BASE_UNIFORMS.rotate,
+          (preset.drift ?? BASE_UNIFORMS.drift) + boost * 0.18,
+          preset.oklab
+        );
+        settledUploaded = false;
+      } else if (!settledUploaded) {
+        glCtx.uniform3fv(uni.colors, steadyFlat);
+        glCtx.uniform4f(
+          uni.shape,
+          BASE_UNIFORMS.scale,
+          BASE_UNIFORMS.intensity,
+          BASE_UNIFORMS.paramA,
+          BASE_UNIFORMS.warp
+        );
+        glCtx.uniform4f(
+          uni.surface,
+          BASE_UNIFORMS.detail,
+          BASE_UNIFORMS.contrast,
+          BASE_UNIFORMS.brightness,
+          preset.saturation
+        );
+        glCtx.uniform4f(
+          uni.transform,
+          BASE_UNIFORMS.seed,
+          BASE_UNIFORMS.rotate,
+          preset.drift ?? BASE_UNIFORMS.drift,
+          preset.oklab
+        );
+        settledUploaded = true;
+      }
+
       glCtx.uniform4f(
         uni.scene,
         canvas!.width,
         canvas!.height,
-        elapsedSec * effectiveTimeScale,
+        simTime,
         effectiveColorCount
       );
       if (hueSwing > 0.0001) {

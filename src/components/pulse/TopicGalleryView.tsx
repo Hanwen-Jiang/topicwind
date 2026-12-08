@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Clock,
@@ -11,11 +11,12 @@ import {
   Sparkles,
   TrendingUp,
 } from "lucide-react";
+import { AnimatedCollapse } from "@/components/ui/animated-collapse";
 import { Badge } from "@/components/ui/badge";
 import { Entropy } from "@/components/ui/entropy";
 import { FluidParticlesBackground } from "@/components/ui/fluid-particles-background";
 import { ShaderBackground } from "@/components/ui/grain-gradient-truchet";
-import { VortexCanvas } from "@/components/ui/vortex";
+import { useAnimatedFilterGrid } from "@/lib/useAnimatedFilterGrid";
 import { useI18n } from "../../i18n/context";
 import { useTheme } from "../../theme/context";
 import {
@@ -249,6 +250,23 @@ export function TopicGalleryView({
       ? REALM_BY_ID[activeRealm as KnowledgeRealmId]
       : null;
 
+  const lastRealmSpecRef = useRef(activeRealmSpec);
+  if (activeRealmSpec) {
+    lastRealmSpecRef.current = activeRealmSpec;
+  }
+  const displayRealmSpec = activeRealmSpec ?? lastRealmSpecRef.current;
+
+  const convergenceGridRef = useAnimatedFilterGrid<HTMLDivElement>(selectedConvergenceTag);
+  const spotlightGridRef = useAnimatedFilterGrid<HTMLDivElement>(
+    `${activeRealm}:${selectedConvergenceTag}`
+  );
+  const explorerGridRef = useAnimatedFilterGrid<HTMLDivElement>(
+    `${activeRealm}:${selectedConvergenceTag}:${sortKey}:${searchFilter.trim()}`
+  );
+  const poolsContainerRef = useAnimatedFilterGrid<HTMLDivElement>(
+    `${activeRealm}:${showAllPoolsInRealm}`
+  );
+
   return (
     <div className="space-y-8 pb-12">
       {/* ZONE A: Monochrome Hero Observatory + Animated Canvases + Search Bar + 8-Realm Router */}
@@ -266,9 +284,6 @@ export function TopicGalleryView({
             theme={isDark ? "dark" : "light"}
             className="bg-transparent"
           />
-        </div>
-        <div className="pointer-events-none absolute right-[-8%] top-[-20%] h-96 w-96 opacity-35 dark:opacity-25">
-          <VortexCanvas theme={isDark ? "dark" : "light"} className="h-full w-full" />
         </div>
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-white/35 to-white dark:via-black/45 dark:to-black" />
 
@@ -388,100 +403,102 @@ export function TopicGalleryView({
       </section>
 
       {/* ACTIVE REALM OR CONVERGENCE MATRIX BANNER */}
-      {activeRealmSpec && (
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xs dark:border-neutral-800 dark:bg-neutral-950 sm:p-6">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-neutral-900 px-2 py-0.5 font-mono text-xs font-bold text-white dark:bg-white dark:text-neutral-950">
-                    REALM {activeRealmSpec.roman}
-                  </span>
-                  <h2 className="text-lg font-extrabold text-neutral-950 dark:text-white sm:text-xl">
-                    {isEn ? activeRealmSpec.titleEn : activeRealmSpec.titleZh}
-                  </h2>
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
-                      PREPRINT_SERVERS[activeRealmSpec.defaultPreprint].pillClass
-                    }`}
-                  >
-                    <Radar className="h-3 w-3" />
+      <AnimatedCollapse open={Boolean(activeRealmSpec)}>
+        {displayRealmSpec && (
+          <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xs dark:border-neutral-800 dark:bg-neutral-950 sm:p-6">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-md bg-neutral-900 px-2 py-0.5 font-mono text-xs font-bold text-white dark:bg-white dark:text-neutral-950">
+                      REALM {displayRealmSpec.roman}
+                    </span>
+                    <h2 className="text-lg font-extrabold text-neutral-950 dark:text-white sm:text-xl">
+                      {isEn ? displayRealmSpec.titleEn : displayRealmSpec.titleZh}
+                    </h2>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                        PREPRINT_SERVERS[displayRealmSpec.defaultPreprint].pillClass
+                      }`}
+                    >
+                      <Radar className="h-3 w-3" />
+                      {isEn
+                        ? `Default Preprint: ${PREPRINT_SERVERS[displayRealmSpec.defaultPreprint].label}`
+                        : `默认预印本路由：${PREPRINT_SERVERS[displayRealmSpec.defaultPreprint].labelZh}`}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono-num text-[11px] font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                      <Clock className="h-3 w-3" />
+                      {isEn
+                        ? `Half-Life H=${displayRealmSpec.citedHalfLifeYears.toFixed(1)}y · Calib γ=${displayRealmSpec.halfLifeMultiplier.toFixed(2)}×`
+                        : `引用半衰期 ${displayRealmSpec.citedHalfLifeYears.toFixed(1)}年 · 修正系数 γ=${displayRealmSpec.halfLifeMultiplier.toFixed(2)}×`}
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
                     {isEn
-                      ? `Default Preprint: ${PREPRINT_SERVERS[activeRealmSpec.defaultPreprint].label}`
-                      : `默认预印本路由：${PREPRINT_SERVERS[activeRealmSpec.defaultPreprint].labelZh}`}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono-num text-[11px] font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                    <Clock className="h-3 w-3" />
-                    {isEn
-                      ? `Half-Life H=${activeRealmSpec.citedHalfLifeYears.toFixed(1)}y · Calib γ=${activeRealmSpec.halfLifeMultiplier.toFixed(2)}×`
-                      : `引用半衰期 ${activeRealmSpec.citedHalfLifeYears.toFixed(1)}年 · 修正系数 γ=${activeRealmSpec.halfLifeMultiplier.toFixed(2)}×`}
-                  </span>
+                      ? displayRealmSpec.descriptionEn
+                      : displayRealmSpec.descriptionZh}
+                  </p>
                 </div>
-                <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                  {isEn
-                    ? activeRealmSpec.descriptionEn
-                    : activeRealmSpec.descriptionZh}
-                </p>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectRealm("all")}
+                  className="self-start rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 cursor-pointer shrink-0"
+                >
+                  {isEn ? "← Back to All Realms" : "← 返回全学科全景"}
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onSelectRealm("all")}
-                className="self-start rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 cursor-pointer shrink-0"
-              >
-                {isEn ? "← Back to All Realms" : "← 返回全学科全景"}
-              </button>
+              {/* 3 Clickable Frontier Probes inside Realm */}
+              <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-3">
+                {displayRealmSpec.frontierProbes.map((probe) => {
+                  const hasPack = Boolean(probe.packId && cardById[probe.packId]);
+                  const ppBadge = PREPRINT_SERVERS[probe.preprintServer];
+                  return (
+                    <button
+                      key={probe.labelEn}
+                      type="button"
+                      onClick={() => {
+                        if (hasPack && probe.packId) {
+                          onSelectPack(probe.packId);
+                        } else {
+                          onQuickExplorePool(probe.poolId, probe.query);
+                        }
+                      }}
+                      className="group flex flex-col justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3 text-left transition hover:border-teal-500/60 hover:bg-white dark:border-neutral-800 dark:bg-neutral-900/60 dark:hover:bg-neutral-900 cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${ppBadge.pillClass}`}
+                        >
+                          {ppBadge.label}
+                        </span>
+                        <span className="text-[10px] font-medium text-neutral-400">
+                          {hasPack
+                            ? isEn
+                              ? "Curated Pack"
+                              : "即时快照包"
+                            : isEn
+                              ? "Live Probe"
+                              : "边缘实时探测"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-neutral-900 group-hover:text-teal-700 dark:text-neutral-100 dark:group-hover:text-teal-300">
+                          {isEn ? probe.labelEn : probe.labelZh}
+                        </span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-neutral-400 group-hover:text-teal-600" />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+          </section>
+        )}
+      </AnimatedCollapse>
 
-            {/* 3 Clickable Frontier Probes inside Realm */}
-            <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-3">
-              {activeRealmSpec.frontierProbes.map((probe) => {
-                const hasPack = Boolean(probe.packId && cardById[probe.packId]);
-                const ppBadge = PREPRINT_SERVERS[probe.preprintServer];
-                return (
-                  <button
-                    key={probe.labelEn}
-                    type="button"
-                    onClick={() => {
-                      if (hasPack && probe.packId) {
-                        onSelectPack(probe.packId);
-                      } else {
-                        onQuickExplorePool(probe.poolId, probe.query);
-                      }
-                    }}
-                    className="group flex flex-col justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3 text-left transition hover:border-teal-500/60 hover:bg-white dark:border-neutral-800 dark:bg-neutral-900/60 dark:hover:bg-neutral-900 cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${ppBadge.pillClass}`}
-                      >
-                        {ppBadge.label}
-                      </span>
-                      <span className="text-[10px] font-medium text-neutral-400">
-                        {hasPack
-                          ? isEn
-                            ? "Curated Pack"
-                            : "即时快照包"
-                          : isEn
-                            ? "Live Probe"
-                            : "边缘实时探测"}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-neutral-900 group-hover:text-teal-700 dark:text-neutral-100 dark:group-hover:text-teal-300">
-                        {isEn ? probe.labelEn : probe.labelZh}
-                      </span>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-neutral-400 group-hover:text-teal-600" />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {activeRealm === "convergence" && (
+      <AnimatedCollapse open={activeRealm === "convergence"}>
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xs dark:border-neutral-800 dark:bg-neutral-950 sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -541,13 +558,17 @@ export function TopicGalleryView({
               ))}
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
+            <div
+              ref={convergenceGridRef}
+              className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3"
+            >
               {CONVERGENCE_TAGS.filter(
                 (t) =>
                   selectedConvergenceTag === "all" || t.id === selectedConvergenceTag
               ).map((tag) => (
                 <div
                   key={tag.id}
+                  data-flip-id={tag.id}
                   className="flex flex-col justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5 dark:border-neutral-800 dark:bg-neutral-900/60"
                 >
                   <div className="space-y-1.5">
@@ -590,7 +611,7 @@ export function TopicGalleryView({
             </div>
           </div>
         </section>
-      )}
+      </AnimatedCollapse>
 
       {/* ZONE B: Dual-System Entropy Strip */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -653,7 +674,7 @@ export function TopicGalleryView({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div ref={spotlightGridRef} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {spotlightCards.map((card) => {
               const realmSpec = REALM_BY_ID[card.resolvedRealm];
               const domSpec = resolveDomainSpec(card.classifiedDomain);
@@ -664,6 +685,7 @@ export function TopicGalleryView({
               return (
                 <button
                   key={card.packId}
+                  data-flip-id={card.packId}
                   type="button"
                   onClick={() => onSelectPack(card.packId)}
                   className="group flex flex-col justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4 text-left transition-all hover:border-teal-500/60 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-950 cursor-pointer"
@@ -775,7 +797,7 @@ export function TopicGalleryView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+        <div ref={explorerGridRef} className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
           {explorerCards.map((card) => {
             const domSpec = resolveDomainSpec(card.classifiedDomain);
             const realmSpec = REALM_BY_ID[card.resolvedRealm];
@@ -786,6 +808,7 @@ export function TopicGalleryView({
             return (
               <button
                 key={card.packId}
+                data-flip-id={card.packId}
                 type="button"
                 onClick={() => onSelectPack(card.packId)}
                 className="group flex flex-col justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4 text-left transition-all hover:border-teal-500/60 hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-950 cursor-pointer"
@@ -875,8 +898,13 @@ export function TopicGalleryView({
             {activeRealm !== "all" && activeRealm !== "convergence" && (
               <button
                 type="button"
+                aria-pressed={showAllPoolsInRealm}
                 onClick={() => setShowAllPoolsInRealm((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 cursor-pointer shrink-0"
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer shrink-0 ${
+                  showAllPoolsInRealm
+                    ? "border-teal-500/50 bg-teal-50 text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/60 dark:text-teal-300"
+                    : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
+                }`}
               >
                 <Layers className="h-3.5 w-3.5" />
                 <span>
@@ -892,9 +920,9 @@ export function TopicGalleryView({
             )}
           </div>
 
-          <div className="mt-5 space-y-6">
+          <div ref={poolsContainerRef} className="mt-5 space-y-6">
             {groupedPools.map((group) => (
-              <div key={group.key} className="space-y-2.5">
+              <div key={group.key} data-flip-id={group.key} className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                   <span>{isEn ? group.meta.en : group.meta.zh}</span>
                   <span className="font-mono text-[11px] text-neutral-400">

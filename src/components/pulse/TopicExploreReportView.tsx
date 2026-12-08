@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowUpRight,
   Award,
+  ChevronDown,
   Cpu,
   Database,
   Download,
@@ -29,6 +30,7 @@ import {
   YAxis,
   ZAxis,
 } from "recharts";
+import { AnimatedCollapse } from "@/components/ui/animated-collapse";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -43,7 +45,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
 import { TextField } from "@/components/ui/text-field";
 import { TrendChart } from "@/components/ui/trend-chart";
-import { VortexCanvas } from "@/components/ui/vortex";
+import { useAnimatedFilterGrid } from "@/lib/useAnimatedFilterGrid";
 import {
   computeBucketedTimeline,
   normalizeTimeAxisConfig,
@@ -235,6 +237,14 @@ export function TopicExploreReportView({
   const [paperDomainFilter, setPaperDomainFilter] = useState<AcademicDomainId | "all">("all");
   const [paperFilter, setPaperFilter] = useState("");
   const [onlyOverlay, setOnlyOverlay] = useState(false);
+
+  const subtopicContainerRef = useAnimatedFilterGrid<HTMLDivElement>(subtopicView);
+  const venueListRef = useAnimatedFilterGrid<HTMLDivElement>(venueSort, {
+    animateHeight: false,
+  });
+  const papersListRef = useAnimatedFilterGrid<HTMLDivElement>(
+    `${evidenceView}:${paperDomainFilter}:${paperWeightPreset}:${onlyOverlay}:${paperFilter.trim()}`
+  );
 
   const effectiveTimeConfig = useMemo(
     () => timeConfig ?? normalizeTimeAxisConfig(report.timeConfig, windowKey),
@@ -527,13 +537,8 @@ export function TopicExploreReportView({
             />
           )}
 
-          {/* 3 Giant Inline Headline Metrics + Verdict with subtle right-edge Dynamic Polar Vortex */}
+          {/* 3 Giant Inline Headline Metrics + Verdict */}
           <div className="relative overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900">
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-44 opacity-25">
-              <VortexCanvas theme={isDark ? "dark" : "light"} expressionIndex={1} className="h-full w-full" />
-              <div className="absolute inset-0 bg-gradient-to-r from-neutral-50 via-neutral-50/70 to-transparent dark:from-neutral-900 dark:via-neutral-900/70" />
-            </div>
-
             <div className="relative z-10 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-center">
               <div className="grid grid-cols-3 gap-2.5 sm:gap-4 md:col-span-5 md:border-r md:border-neutral-200 md:pr-4 dark:md:border-neutral-800">
                 <div className="min-w-0">
@@ -967,7 +972,7 @@ export function TopicExploreReportView({
                 </div>
               </div>
             ) : (
-              <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
+              <div ref={subtopicContainerRef} className="divide-y divide-neutral-100 dark:divide-neutral-800">
                 {subtopicRows.map((item, idx) => {
                   const qm = QUAD_META[item.quadrant] || QUAD_META.mainstream;
                   const qLabel = QUADRANT_I18N[item.quadrant] || QUADRANT_I18N.mainstream;
@@ -975,6 +980,7 @@ export function TopicExploreReportView({
                   return (
                     <div
                       key={item.topicId}
+                      data-flip-id={item.topicId}
                       className="flex items-center justify-between gap-2 py-2.5 text-xs sm:gap-3"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
@@ -1072,7 +1078,7 @@ export function TopicExploreReportView({
               />
             ) : (
               <>
-                <div className="space-y-3">
+                <div ref={venueListRef} className="space-y-3">
                   {sortedVenues.slice(0, 8).map((v, idx) => {
                     const rawVal =
                       venueSort === "impact"
@@ -1082,7 +1088,7 @@ export function TopicExploreReportView({
                           : v.topicCount;
                     const barPct = Math.max(6, (rawVal / maxVenueVal) * 100);
                     return (
-                      <div key={v.sourceId} className="space-y-1">
+                      <div key={v.sourceId} data-flip-id={v.sourceId} className="space-y-1">
                         <div className="flex items-center justify-between gap-2 text-xs">
                           <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden sm:gap-2">
                             <span
@@ -1147,7 +1153,15 @@ export function TopicExploreReportView({
                     <Button
                       variant="ghost"
                       size="sm"
+                      aria-expanded={showFullVenueTable}
                       icon={<Table2 className="h-3.5 w-3.5" />}
+                      iconRight={
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 text-neutral-400 transition-transform duration-300 ease-out ${
+                            showFullVenueTable ? "rotate-180 text-teal-600 dark:text-teal-400" : ""
+                          }`}
+                        />
+                      }
                       onClick={() => setShowFullVenueTable((s) => !s)}
                     >
                       {showFullVenueTable
@@ -1166,16 +1180,18 @@ export function TopicExploreReportView({
         </Card>
       </section>
 
-      {showFullVenueTable && venueTableRows.length > 0 && (
-        <DataTable
-          title={isEn ? "Full Venue Affinity & Volume Ledger" : "刊会亲和度与扩缩招完整明细表"}
-          icon={<Award className="h-4 w-4 text-amber-600" />}
-          columns={venueTableCols}
-          rows={venueTableRows}
-          tagTones={venueTagTones}
-          editable={false}
-        />
-      )}
+      <AnimatedCollapse open={showFullVenueTable && venueTableRows.length > 0}>
+        {venueTableRows.length > 0 && (
+          <DataTable
+            title={isEn ? "Full Venue Affinity & Volume Ledger" : "刊会亲和度与扩缩招完整明细表"}
+            icon={<Award className="h-4 w-4 text-amber-600" />}
+            columns={venueTableCols}
+            rows={venueTableRows}
+            tagTones={venueTagTones}
+            editable={false}
+          />
+        )}
+      </AnimatedCollapse>
 
       {/* BLOCK 3: 2-Column Split — Methods & Benchmarks × Funnel & Annual Ledger */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -1645,7 +1661,7 @@ export function TopicExploreReportView({
                     }
                   />
                 ) : (
-                  <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
+                  <div ref={papersListRef} className="divide-y divide-neutral-100 dark:divide-neutral-800">
                     {filteredPapers.map((p) => {
                       const liveScored = scorePaperWithPreset(
                         p,
@@ -1661,7 +1677,11 @@ export function TopicExploreReportView({
                         );
                       const domSpec = resolveDomainSpec(p.classifiedDomain);
                       return (
-                        <article key={p.id} className="py-3.5 first:pt-1 last:pb-1">
+                        <article
+                          key={p.id}
+                          data-flip-id={p.id}
+                          className="py-3.5 first:pt-1 last:pb-1"
+                        >
                           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                             <div className="min-w-0 flex-1 space-y-1.5">
                               <div className="flex flex-wrap items-center gap-1.5">

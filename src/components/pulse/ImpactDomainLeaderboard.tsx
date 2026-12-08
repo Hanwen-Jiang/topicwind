@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import {
   ArrowUpRight,
+  ChevronDown,
   Clock,
   Cpu,
   Layers,
@@ -9,7 +10,9 @@ import {
   Sparkles,
   Trophy,
 } from "lucide-react";
+import { AnimatedCollapse } from "@/components/ui/animated-collapse";
 import { Badge } from "@/components/ui/badge";
+import { useAnimatedFilterGrid } from "@/lib/useAnimatedFilterGrid";
 import { useI18n } from "../../i18n/context";
 import { localizeCard, localizePoolShortName } from "../../i18n/catalog";
 import {
@@ -102,6 +105,9 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
   const [halfLifeCalibrated, setHalfLifeCalibrated] = useState<boolean>(true);
   const [probeText, setProbeText] = useState<string>(CLASSIFIER_SAMPLES[0].text);
   const [probeOpen, setProbeOpen] = useState<boolean>(false);
+  const leaderboardGridRef = useAnimatedFilterGrid<HTMLDivElement>(
+    `${selectedDomain}:${weightPreset}:${halfLifeCalibrated}`
+  );
 
   const poolById = useMemo(
     () => Object.fromEntries(pools.map((p) => [p.id, p])),
@@ -244,6 +250,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
             <button
               type="button"
               onClick={() => setProbeOpen((v) => !v)}
+              aria-expanded={probeOpen}
               className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 cursor-pointer"
             >
               <Cpu className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
@@ -256,12 +263,17 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                     ? "Open 8-Domain Classifier Workbench"
                     : "展开 8 大总域分类器试验台"}
               </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-neutral-400 transition-transform duration-300 ease-out ${
+                  probeOpen ? "rotate-180 text-teal-600 dark:text-teal-400" : ""
+                }`}
+              />
             </button>
           </div>
         </div>
 
         {/* Collapsible Live 8-Domain Classifier Workbench */}
-        {probeOpen && (
+        <AnimatedCollapse open={probeOpen}>
           <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200">
@@ -379,7 +391,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
               </div>
             </div>
           </div>
-        )}
+        </AnimatedCollapse>
 
         {/* Controls Bar: Weight Presets + 8-Domain Filter */}
         <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -471,7 +483,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
         </div>
 
         {/* Ranked Leaderboard Cards */}
-        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div ref={leaderboardGridRef} className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
           {rankedCards
             .slice(0, selectedDomain === "all" ? 10 : 12)
             .map(({ card, domId, hlMeta, score, liftPts, imp }, idx) => {
@@ -483,6 +495,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
               return (
                 <button
                   key={card.packId}
+                  data-flip-id={card.packId}
                   type="button"
                   onClick={() => onSelectPack(card.packId)}
                   className="group flex flex-col justify-between gap-2.5 rounded-xl border border-neutral-200 bg-white p-3.5 text-left transition-all hover:border-teal-500/50 hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-teal-500/40 cursor-pointer"

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ChevronDown, ChevronUp, Compass, Search, SlidersHorizontal, Sparkles, Wind } from "lucide-react";
+import { ArrowLeft, ChevronDown, Compass, Search, SlidersHorizontal, Sparkles, Wind } from "lucide-react";
+import { AnimatedCollapse } from "@/components/ui/animated-collapse";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
@@ -256,200 +257,210 @@ export function ThreeSlotLensBar({
                       : '输入任意研究方向，如 Embodied AI、"spatial transcriptomics"、Perovskite...'
                   }
                 />
-                {showSuggest && suggestions.length > 0 && (
-                  <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-left shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
-                    <div className="px-2.5 py-1 text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
-                      {isEn
-                        ? "OpenAlex Topic Suggestions (click to fill)"
-                        : "OpenAlex 权威主题联想（点击填入）"}
-                    </div>
-                    {suggestions.map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onMouseDown={() => {
-                          setTopicQuery(`"${s.displayName}"`);
-                          setShowSuggest(false);
-                        }}
-                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-teal-50 dark:hover:bg-teal-500/15"
-                      >
-                        <span className="font-medium text-neutral-900 dark:text-neutral-100">{s.displayName}</span>
-                        <span className="font-mono-num text-[11px] text-neutral-500 dark:text-neutral-400">
-                          {s.worksCount.toLocaleString("en-US")} {isEn ? "works" : "篇"}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end md:pl-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="md"
-                  icon={<SlidersHorizontal className="h-3.5 w-3.5" />}
-                  onClick={() => setExpanded((v) => !v)}
-                  title={isEn ? "Advanced: method overlay & exclusions" : "高级筛选：交叉方法与排除词"}
-                >
-                  <span className="text-xs">{isEn ? "Filters" : "筛选"}</span>
-                  {activeAdvancedCount > 0 && (
-                    <Badge tone="info" count={activeAdvancedCount} size="sm" />
-                  )}
-                </Button>
-
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="md"
-                  className="flex-1 sm:flex-none"
-                  loading={loading}
-                  disabled={!topicQuery.trim()}
-                  icon={<Wind className="h-3.5 w-3.5" />}
-                >
-                  {isEn ? "Explore" : "探索趋势"}
-                </Button>
-              </div>
-            </div>
-
-            {expanded && (
-              <div className="mt-2 rounded-xl border-t border-neutral-100 bg-neutral-50 px-3 py-3 text-left dark:border-neutral-800 dark:bg-neutral-900">
-                <div className="fp-disclosure-grid">
-                  <div className="space-y-2">
-                    <Select
-                      label={isEn ? "Method Overlay (Optional)" : "交叉方法范式（可选）"}
-                      size="sm"
-                      options={methodOptions}
-                      value={overlayMethodId || "__none__"}
-                      onChange={(val) => setOverlayMethodId(val === "__none__" ? "" : val)}
-                    />
-                    {overlayMethodId === "custom" && (
-                      <TextField
-                        size="sm"
-                        value={customOverlayQuery}
-                        onChange={(e) => setCustomOverlayQuery(e.target.value)}
-                        placeholder={
-                          isEn
-                            ? "Custom overlay query, e.g. causal OR Bayesian"
-                            : "输入自定义交叉词，如 causal OR Bayesian"
-                        }
-                      />
-                    )}
-                  </div>
-
-                  <TagInput
-                    label={isEn ? "Exclude Terms" : "排除干扰词（防歧义）"}
-                    optional
-                    optionalText={isEn ? "Optional" : "可选"}
-                    value={excludeTerms}
-                    onChange={setExcludeTerms}
-                    max={6}
-                    placeholder={isEn ? "Type term & press Enter" : "输入词按回车"}
-                  />
-
-                  <div className="space-y-1.5 pt-1">
-                    <Switch
-                      placement="end"
-                      label={(() => {
-                        const routed = PREPRINT_SERVERS[resolvePoolPreprintServer(poolId, liveDomainHint?.primaryDomain, preprintServer)];
-                        return isEn
-                          ? `Preprint Lead-Lag (${preprintServer === "auto" ? `Auto: ${routed.label}` : routed.label})`
-                          : `叠加预印本前哨 (${preprintServer === "auto" ? `自动路由: ${routed.labelZh}` : routed.labelZh})`;
-                      })()}
-                      description={
-                        isEn
-                          ? "Auto-routes arXiv / bioRxiv / medRxiv / ChemRxiv / SSRN / PsyArXiv"
-                          : "按底座自动匹配 arXiv / bioRxiv / medRxiv / ChemRxiv / SSRN / PsyArXiv"
-                      }
-                      checked={includeArxiv}
-                      onChange={(e) => setIncludeArxiv(e.target.checked)}
-                    />
-                    {includeArxiv && (
-                      <div className="flex flex-wrap items-center gap-1.5 pl-0.5">
-                        <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-                          {isEn ? "Source:" : "预印本源："}
-                        </span>
-                        <select
-                          aria-label={isEn ? "Preprint repository override" : "选择预印本仓库"}
-                          value={preprintServer}
-                          onChange={(e) =>
-                            setPreprintServer(e.target.value as typeof preprintServer)
-                          }
-                          className="rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-800 focus:border-teal-500 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
-                        >
-                          <option value="auto">
-                            {isEn
-                              ? `Auto (${PREPRINT_SERVERS[resolvePoolPreprintServer(poolId, liveDomainHint?.primaryDomain, "auto")].label})`
-                              : `自动 (${PREPRINT_SERVERS[resolvePoolPreprintServer(poolId, liveDomainHint?.primaryDomain, "auto")].labelZh})`}
-                          </option>
-                          {PREPRINT_SERVER_IDS.map((sid) => (
-                            <option key={sid} value={sid}>
-                              {PREPRINT_SERVERS[sid].label}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-                  </div>
+            {showSuggest && suggestions.length > 0 && (
+              <div className="tw-popover-enter absolute left-0 right-0 top-full z-50 mt-2 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-left shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+                <div className="px-2.5 py-1 text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+                  {isEn
+                    ? "OpenAlex Topic Suggestions (click to fill)"
+                    : "OpenAlex 权威主题联想（点击填入）"}
                 </div>
-                <div className="mt-3">
-                  <TimeGranularityBar
-                    compact
-                    config={timeCfg}
-                    onChange={setTimeCfg}
-                    loading={loading}
-                  />
-                </div>
+                {suggestions.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onMouseDown={() => {
+                      setTopicQuery(`"${s.displayName}"`);
+                      setShowSuggest(false);
+                    }}
+                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-teal-50 dark:hover:bg-teal-500/15"
+                  >
+                    <span className="font-medium text-neutral-900 dark:text-neutral-100">{s.displayName}</span>
+                    <span className="font-mono-num text-[11px] text-neutral-500 dark:text-neutral-400">
+                      {s.worksCount.toLocaleString("en-US")} {isEn ? "works" : "篇"}
+                    </span>
+                  </button>
+                ))}
               </div>
             )}
-          </form>
+          </div>
+
+          <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end md:pl-1">
+            <Button
+              type="button"
+              variant={expanded ? "secondary" : "ghost"}
+              size="md"
+              aria-expanded={expanded}
+              icon={<SlidersHorizontal className="h-3.5 w-3.5" />}
+              iconRight={
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-300 ease-out ${
+                    expanded ? "rotate-180 text-teal-600 dark:text-teal-400" : "text-neutral-400"
+                  }`}
+                />
+              }
+              onClick={() => setExpanded((v) => !v)}
+              title={isEn ? "Advanced: method overlay & exclusions" : "高级筛选：交叉方法与排除词"}
+            >
+              <span className="text-xs">{isEn ? "Filters" : "筛选"}</span>
+              {activeAdvancedCount > 0 && (
+                <Badge tone="info" count={activeAdvancedCount} size="sm" />
+              )}
+            </Button>
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              className="flex-1 sm:flex-none"
+              loading={loading}
+              disabled={!topicQuery.trim()}
+              icon={<Wind className="h-3.5 w-3.5" />}
+            >
+              {isEn ? "Explore" : "探索趋势"}
+            </Button>
+          </div>
         </div>
 
-        {liveDomainHint && (() => {
-          const dSpec = resolveDomainSpec(liveDomainHint.primaryDomain);
-          const routedPp = PREPRINT_SERVERS[
-            resolvePoolPreprintServer(poolId, liveDomainHint.primaryDomain, preprintServer)
-          ];
-          return (
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-600 dark:text-neutral-400">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 shadow-xs dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
-                <Sparkles className="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0" />
-                <span className="text-neutral-500 dark:text-neutral-400">
-                  {isEn ? "Predicted Domain:" : "识别总域："}
-                </span>
-                <span className="font-semibold text-neutral-900 dark:text-neutral-100">
-                  {dSpec.roman} · {isEn ? dSpec.labelEn : dSpec.labelZh}
-                </span>
-                <span className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
-                  ({Math.round(liveDomainHint.confidence * 100)}%)
-                </span>
-                <span className="font-mono text-[10.5px] text-amber-700 dark:text-amber-300">
-                  H={dSpec.citedHalfLifeYears.toFixed(1)}y · {routedPp.label}
-                </span>
-              </span>
-              {liveDomainHint.recommendedPoolId !== poolId && (
-                <button
-                  type="button"
-                  onClick={() => setPoolId(liveDomainHint.recommendedPoolId)}
-                  className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-teal-800 hover:bg-teal-100 transition-colors cursor-pointer dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300 dark:hover:bg-teal-500/25"
-                >
-                  {isEn
-                    ? `Use Recommended Pool: ${localizePoolShortName(
-                        liveDomainHint.recommendedPoolId,
-                        liveDomainHint.recommendedPoolId,
-                        lang
-                      )}`
-                    : `切换推荐池：${localizePoolShortName(
-                        liveDomainHint.recommendedPoolId,
-                        pools.find((p) => p.id === liveDomainHint.recommendedPoolId)?.shortName ||
-                          liveDomainHint.recommendedPoolId,
-                        lang
-                      )}`}
-                </button>
-              )}
+        <AnimatedCollapse open={expanded} keepMounted>
+          <div className="mt-2 rounded-xl border-t border-neutral-100 bg-neutral-50 px-3 py-3 text-left dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="fp-disclosure-grid">
+              <div className="space-y-2">
+                <Select
+                  label={isEn ? "Method Overlay (Optional)" : "交叉方法范式（可选）"}
+                  size="sm"
+                  options={methodOptions}
+                  value={overlayMethodId || "__none__"}
+                  onChange={(val) => setOverlayMethodId(val === "__none__" ? "" : val)}
+                />
+                <AnimatedCollapse open={overlayMethodId === "custom"}>
+                  <TextField
+                    size="sm"
+                    value={customOverlayQuery}
+                    onChange={(e) => setCustomOverlayQuery(e.target.value)}
+                    placeholder={
+                      isEn
+                        ? "Custom overlay query, e.g. causal OR Bayesian"
+                        : "输入自定义交叉词，如 causal OR Bayesian"
+                    }
+                  />
+                </AnimatedCollapse>
+              </div>
+
+              <TagInput
+                label={isEn ? "Exclude Terms" : "排除干扰词（防歧义）"}
+                optional
+                optionalText={isEn ? "Optional" : "可选"}
+                value={excludeTerms}
+                onChange={setExcludeTerms}
+                max={6}
+                placeholder={isEn ? "Type term & press Enter" : "输入词按回车"}
+              />
+
+              <div className="space-y-1.5 pt-1">
+                <Switch
+                  placement="end"
+                  label={(() => {
+                    const routed = PREPRINT_SERVERS[resolvePoolPreprintServer(poolId, liveDomainHint?.primaryDomain, preprintServer)];
+                    return isEn
+                      ? `Preprint Lead-Lag (${preprintServer === "auto" ? `Auto: ${routed.label}` : routed.label})`
+                      : `叠加预印本前哨 (${preprintServer === "auto" ? `自动路由: ${routed.labelZh}` : routed.labelZh})`;
+                  })()}
+                  description={
+                    isEn
+                      ? "Auto-routes arXiv / bioRxiv / medRxiv / ChemRxiv / SSRN / PsyArXiv"
+                      : "按底座自动匹配 arXiv / bioRxiv / medRxiv / ChemRxiv / SSRN / PsyArXiv"
+                  }
+                  checked={includeArxiv}
+                  onChange={(e) => setIncludeArxiv(e.target.checked)}
+                />
+                <AnimatedCollapse open={includeArxiv}>
+                  <div className="flex flex-wrap items-center gap-1.5 pl-0.5 pt-0.5">
+                    <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                      {isEn ? "Source:" : "预印本源："}
+                    </span>
+                    <select
+                      aria-label={isEn ? "Preprint repository override" : "选择预印本仓库"}
+                      value={preprintServer}
+                      onChange={(e) =>
+                        setPreprintServer(e.target.value as typeof preprintServer)
+                      }
+                      className="rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-800 focus:border-teal-500 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+                    >
+                      <option value="auto">
+                        {isEn
+                          ? `Auto (${PREPRINT_SERVERS[resolvePoolPreprintServer(poolId, liveDomainHint?.primaryDomain, "auto")].label})`
+                          : `自动 (${PREPRINT_SERVERS[resolvePoolPreprintServer(poolId, liveDomainHint?.primaryDomain, "auto")].labelZh})`}
+                      </option>
+                      {PREPRINT_SERVER_IDS.map((sid) => (
+                        <option key={sid} value={sid}>
+                          {PREPRINT_SERVERS[sid].label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </AnimatedCollapse>
+              </div>
             </div>
-          );
-        })()}
+            <div className="mt-3">
+              <TimeGranularityBar
+                compact
+                config={timeCfg}
+                onChange={setTimeCfg}
+                loading={loading}
+              />
+            </div>
+          </div>
+        </AnimatedCollapse>
+      </form>
+    </div>
+
+    <AnimatedCollapse open={Boolean(liveDomainHint)}>
+      {liveDomainHint && (() => {
+        const dSpec = resolveDomainSpec(liveDomainHint.primaryDomain);
+        const routedPp = PREPRINT_SERVERS[
+          resolvePoolPreprintServer(poolId, liveDomainHint.primaryDomain, preprintServer)
+        ];
+        return (
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-xs text-neutral-600 dark:text-neutral-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 shadow-xs dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
+              <Sparkles className="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0" />
+              <span className="text-neutral-500 dark:text-neutral-400">
+                {isEn ? "Predicted Domain:" : "识别总域："}
+              </span>
+              <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+                {dSpec.roman} · {isEn ? dSpec.labelEn : dSpec.labelZh}
+              </span>
+              <span className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
+                ({Math.round(liveDomainHint.confidence * 100)}%)
+              </span>
+              <span className="font-mono text-[10.5px] text-amber-700 dark:text-amber-300">
+                H={dSpec.citedHalfLifeYears.toFixed(1)}y · {routedPp.label}
+              </span>
+            </span>
+            {liveDomainHint.recommendedPoolId !== poolId && (
+              <button
+                type="button"
+                onClick={() => setPoolId(liveDomainHint.recommendedPoolId)}
+                className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-teal-800 hover:bg-teal-100 transition-colors cursor-pointer dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300 dark:hover:bg-teal-500/25"
+              >
+                {isEn
+                  ? `Use Recommended Pool: ${localizePoolShortName(
+                      liveDomainHint.recommendedPoolId,
+                      liveDomainHint.recommendedPoolId,
+                      lang
+                    )}`
+                  : `切换推荐池：${localizePoolShortName(
+                      liveDomainHint.recommendedPoolId,
+                      pools.find((p) => p.id === liveDomainHint.recommendedPoolId)?.shortName ||
+                        liveDomainHint.recommendedPoolId,
+                      lang
+                    )}`}
+              </button>
+            )}
+          </div>
+        );
+      })()}
+    </AnimatedCollapse>
 
         {onSelectPack && (
           <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs">
@@ -526,7 +537,7 @@ export function ThreeSlotLensBar({
               }
             />
             {showSuggest && suggestions.length > 0 && (
-              <div className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+              <div className="tw-popover-enter absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
                 {suggestions.map((s) => (
                   <button
                     key={s.id}
@@ -552,13 +563,14 @@ export function ThreeSlotLensBar({
               type="button"
               variant="secondary"
               size="sm"
+              aria-expanded={expanded}
               icon={<SlidersHorizontal className="h-3.5 w-3.5" />}
               iconRight={
-                expanded ? (
-                  <ChevronUp className="h-3.5 w-3.5" />
-                ) : (
-                  <ChevronDown className="h-3.5 w-3.5" />
-                )
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-300 ease-out ${
+                    expanded ? "rotate-180 text-teal-600 dark:text-teal-400" : "text-neutral-400"
+                  }`}
+                />
               }
               onClick={() => setExpanded((v) => !v)}
             >
@@ -581,7 +593,7 @@ export function ThreeSlotLensBar({
           </div>
         </div>
 
-        {expanded && (
+        <AnimatedCollapse open={expanded} keepMounted>
           <div className="border-t border-neutral-100 pt-3 dark:border-neutral-800">
             <div className="fp-disclosure-grid">
               <div className="space-y-2">
@@ -592,7 +604,7 @@ export function ThreeSlotLensBar({
                   value={overlayMethodId || "__none__"}
                   onChange={(val) => setOverlayMethodId(val === "__none__" ? "" : val)}
                 />
-                {overlayMethodId === "custom" && (
+                <AnimatedCollapse open={overlayMethodId === "custom"}>
                   <TextField
                     size="sm"
                     value={customOverlayQuery}
@@ -603,7 +615,7 @@ export function ThreeSlotLensBar({
                         : "输入自定义交叉词，如 causal OR Bayesian"
                     }
                   />
-                )}
+                </AnimatedCollapse>
               </div>
 
               <TagInput
@@ -617,34 +629,34 @@ export function ThreeSlotLensBar({
               />
 
               <div className="pt-1">
-                  <Switch
-                    placement="end"
-                    label={(() => {
-                      const routed = PREPRINT_SERVERS[resolvePoolPreprintServer(poolId, liveDomainHint?.primaryDomain, preprintServer)];
-                      return isEn
-                        ? `Preprint (${preprintServer === "auto" ? `Auto: ${routed.label}` : routed.label})`
-                        : `预印本 (${preprintServer === "auto" ? `自动: ${routed.labelZh}` : routed.labelZh})`;
-                    })()}
-                    description={
-                      isEn
-                        ? "Benchmark preprints vs. peer-reviewed venue acceptance pace"
-                        : "同步对比预印本与正式刊会节奏"
-                    }
-                    checked={includeArxiv}
-                    onChange={(e) => setIncludeArxiv(e.target.checked)}
-                  />
-                </div>
-              </div>
-              <div className="mt-3">
-                <TimeGranularityBar
-                  compact
-                  config={timeCfg}
-                  onChange={setTimeCfg}
-                  loading={loading}
+                <Switch
+                  placement="end"
+                  label={(() => {
+                    const routed = PREPRINT_SERVERS[resolvePoolPreprintServer(poolId, liveDomainHint?.primaryDomain, preprintServer)];
+                    return isEn
+                      ? `Preprint (${preprintServer === "auto" ? `Auto: ${routed.label}` : routed.label})`
+                      : `预印本 (${preprintServer === "auto" ? `自动: ${routed.labelZh}` : routed.labelZh})`;
+                  })()}
+                  description={
+                    isEn
+                      ? "Benchmark preprints vs. peer-reviewed venue acceptance pace"
+                      : "同步对比预印本与正式刊会节奏"
+                  }
+                  checked={includeArxiv}
+                  onChange={(e) => setIncludeArxiv(e.target.checked)}
                 />
               </div>
             </div>
-          )}
+            <div className="mt-3">
+              <TimeGranularityBar
+                compact
+                config={timeCfg}
+                onChange={setTimeCfg}
+                loading={loading}
+              />
+            </div>
+          </div>
+        </AnimatedCollapse>
       </form>
     </div>
   );
