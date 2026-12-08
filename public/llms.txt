@@ -1,0 +1,46 @@
+# TopicWind · 知风 (https://topicwind.com)
+
+> Sense the Winds of Scholarship · 知学术之风，察前沿之潮
+
+TopicWind is a cross-disciplinary scientometric and research-trend observatory built on **250M+ OpenAlex scholarly works**, a **4-tier global-to-subfield containment tree (48 curated pools covering 546 deduplicated flagship journals and conferences)**, **multi-preprint lead-lag routing (arXiv, bioRxiv, medRxiv, ChemRxiv, SSRN, PsyArXiv)**, and **citation half-life calibration** (3.2y in CS/AI up to 13.5y in Humanities).
+
+## Core Knowledge Realms (MECE 26 OpenAlex Fields + Flagship Venues)
+- **I. Mathematics & Formal Systems / 数学与形式系统**: https://topicwind.com/realm/math-systems — Pure mathematics, probability & statistics, formal verification, and operations research. (Default preprint: arxiv, Half-life: 11y)
+- **II. Computing & Intelligence / 计算机与智能科学**: https://topicwind.com/realm/cs-ai — Foundation models, test-time reasoning, systems architecture, security, and agentic computing. (Default preprint: arxiv, Half-life: 3.2y)
+- **III. Physical Sciences, Chemistry & Earth / 物质科学、物理与地球**: https://topicwind.com/realm/phys-earth — Condensed matter, quantum systems, molecular chemistry, astrophysics, Earth & climate sciences. (Default preprint: chemrxiv, Half-life: 5.8y)
+- **IV. Engineering, Materials & Energy / 工程、材料与能源系统**: https://topicwind.com/realm/eng-mat-energy — Semiconductor chiplets, mechanical & aerospace engineering, robotics, batteries, and energy grids. (Default preprint: arxiv, Half-life: 6.8y)
+- **V. Life Sciences, Agriculture & Ecology / 生命、农林与生态科学**: https://topicwind.com/realm/life-agri — Molecular & synthetic biology, protein design, crop genetics, forestry, food systems & ecology. (Default preprint: biorxiv, Half-life: 4.6y)
+- **VI. Medicine, Health & Neuroscience / 医药、临床与神经科学**: https://topicwind.com/realm/med-neuro — Clinical trials, oncology & metabolic therapeutics, immunology, public health & neuroscience. (Default preprint: medrxiv, Half-life: 4.4y)
+- **VII. Economics, Social Sciences & Law / 经济、社科、法政与管理**: https://topicwind.com/realm/econ-soc-law — Economics, finance, causal inference, law & regulation, public policy, sociology & education. (Default preprint: ssrn, Half-life: 8.8y)
+- **VIII. Humanities, History & Arts / 人文、历史、哲学与艺术设计**: https://topicwind.com/realm/humanities-arts — Digital humanities, global history & archaeogenetics, philosophy of technology, ethics, arts & design. (Default preprint: ssrn, Half-life: 13.5y)
+- **IX. Cross-Realm Convergence Matrix / 跨界收敛标签矩阵**: https://topicwind.com/realm/convergence — 7 interdisciplinary convergence frontiers (AI for Science & Discovery, Neural Decoding & BCI, Quantum Computing & Exotic Matter, Climate Risk & Clean Energy, Synthetic Biology & Longevity, Physical AI & Embodied Autonomy, CompSoc, Digital Humanities & Governance).
+
+## Featured Curated Frontier Tracks (28 Packs)
+- **Test-Time Compute, CoT & Reasoning RL / 大模型推理与强化微调 (Reasoning & RLHF)** (AI Core Venues): https://topicwind.com/?pack=llm-reasoning-rl
+- **Autonomous AI Agents & Tool-Use Orchestration / 大模型智能体与自主工具调用 (AI Agents)** (CS Flagships (CCF-A Full 95)): https://topicwind.com/?pack=ai-agents
+- **Embodied Intelligence & Vision-Language-Action (VLA) / 具身智能与视觉-语言-动作模型 (Embodied VLA)** (AI Core Venues): https://topicwind.com/?pack=embodied-vla
+- **3D Gaussian Splatting & World Video Generation / 3D 高斯溅射与空间重建 (3DGS / NeRF)** (Vision, Graphics & Multimedia): https://topicwind.com/?pack=3d-gaussian-video
+- **LLM Serving Systems, KV Cache & Speculative Decoding / 大模型推理系统与高效服务 (LLM Serving & KV Cache)** (Systems, Net, Security & DB): https://topicwind.com/?pack=llm-serving-sys
+- **Model Security, Jailbreak Defense & Red-Teaming / 大模型安全、越狱与对齐防御 (LLM Safety)** (CS Flagships (CCF-A Full 95)): https://topicwind.com/?pack=llm-security-safety
+- **GraphRAG, Long-Context Retrieval & Agent Memory / 检索增强生成与 GraphRAG (RAG & Vector Retrieval)** (NLP, IR & Web Venues): https://topicwind.com/?pack=rag-graph-data
+- **High-Bandwidth BCIs & Neural Speech Decoding / 脑机接口与神经语音/视觉解码 (BCI Decoding)** (Med, Pharma & Brain Flagships (All 68)): https://topicwind.com/?pack=bci-neural-decoding
+- **Spatial Transcriptomics & Single-Cell Foundation Atlas / 空间转录组与单细胞多组学图谱 (Spatial Omics)** (CNS & Multidisciplinary Flagships): https://topicwind.com/?pack=spatial-single-cell
+- **Clinical Multimodal Foundation Models & Radiology AI / 医学影像与计算病理基础模型 (Medical Foundation AI)** (Med, Pharma & Brain Flagships (All 68)): https://topicwind.com/?pack=med-foundation-imaging
+- **De Novo Protein Design & Structure Prediction / AI 驱动蛋白设计与分子生成 (AI4Science Protein)** (CNS & Multidisciplinary Flagships): https://topicwind.com/?pack=ai4science-protein
+- **Perovskite-Silicon Tandems & Solid-State Batteries / 钙钛矿光伏与固态电池材料 (Perovskite & Solid-State)** (Chemistry, Catalysis & Molecular): https://topicwind.com/?pack=perovskite-solid-battery
+- **Fault-Tolerant Quantum Error Correction & Logical Qubits / 量子纠错与容错量子计算 (Quantum Error Correction)** (Legacy · Phys & Math): https://topicwind.com/?pack=quantum-error-computing
+- **Generative AI Impact on Labor Economics & Productivity / 生成式 AI 的劳动经济与生产率冲击 (GenAI Economics)** (Economics & Finance (Top5 + Fin3)): https://topicwind.com/?pack=genai-econ-labor
+- **Platform Misinformation & Algorithmic Polarization / 数字平台虚假信息与算法极化 (Misinformation & Polarization)** (VII · Econ, Law & Social): https://topicwind.com/?pack=misinfo-social-behavior
+- **End-to-End Autonomous Driving & BEV Planning / 端到端自动驾驶与 BEV 决策 (End-to-End Autonomous Driving)** (II · Computing & Intelligence): https://topicwind.com/?pack=e2e-autonomous-driving
+- **Lean 4 Formal Verification & Automated Theorem Proving / Lean 4 形式化验证与自动定理证明** (I · Math & Formal Systems): https://topicwind.com/?pack=math-formal-verification
+- **Stochastic Optimal Transport & Wasserstein Statistics / 随机最优传输与 Wasserstein 统计理论** (Math, Stats & OR Flagships (All 50)): https://topicwind.com/?pack=math-optimal-transport
+- **Altermagnetism, Moiré Flat Bands & Topological Matter / 交错磁性、莫尔平带与拓扑量子物态** (Legacy · Phys & Math): https://topicwind.com/?pack=phys-altermagnetism
+- **Earth Climate Tipping Points & Direct Air Carbon Capture / 地球气候临界点与直接大气碳捕集** (Earth, Oceans & Climate Science): https://topicwind.com/?pack=earth-climate-tipping
+- **Chiplet Heterogeneous Integration & CFET Semiconductors / 先进芯粒集成与 CFET 半导体器件** (IC, Semiconductors & Photonics): https://topicwind.com/?pack=eng-chiplet-3dic
+- **CRISPR Prime Editing, Bridge RNA & Epigenome Engineering / CRISPR 精准先导编辑与表观遗传调控** (CNS & Multidisciplinary Flagships): https://topicwind.com/?pack=life-gene-editing
+- **Climate-Resilient Crop Breeding & Soil Microbiomes / 耐旱韧性作物育种与土壤微生态** (Agriculture, Plant, Food & Soil): https://topicwind.com/?pack=agri-crop-resilience
+- **CAR-T Therapies, Antibody-Drug Conjugates & Cancer Vaccines / CAR-T 细胞免疫疗法、ADC 与肿瘤疫苗** (Med, Pharma & Brain Flagships (All 68)): https://topicwind.com/?pack=med-cell-therapy
+- **AI Regulation, Algorithmic Liability & Platform Antitrust / 人工智能监管、算法问责与平台反垄断** (Law Reviews, Politics & Policy): https://topicwind.com/?pack=law-ai-governance
+- **Modern Difference-in-Differences & Machine Learning Causal Inference / 现代双重差分与机器学习因果推断** (Economics & Finance (Top5 + Fin3)): https://topicwind.com/?pack=econ-causal-policy
+- **Digital Humanities, Distant Reading & Cultural Heritage / 数字人文计算、文本远读与文化遗产** (Humanities & Arts Flagships (All 54)): https://topicwind.com/?pack=hum-digital-heritage
+- **Archaeogenetics, Ancient DNA & Global Environmental History / 古基因组考古与全球环境史料重构** (VIII · Humanities & Arts): https://topicwind.com/?pack=hum-archaeogenetics

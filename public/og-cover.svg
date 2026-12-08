@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="fineGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#F1F5F9" stroke-width="1" />
+    </pattern>
+    <linearGradient id="tealWash" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0D9488" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#0D9488" stop-opacity="0.0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Pure White Surface -->
+  <rect width="1200" height="630" fill="#FFFFFF" />
+  <rect width="1200" height="630" fill="url(#fineGrid)" />
+
+  <!-- Top Editorial Accent Line -->
+  <rect x="64" y="48" width="1072" height="1" fill="#E5E5E5" />
+  <rect x="64" y="48" width="128" height="3" fill="#0D9488" />
+
+  <!-- Brand Lockup -->
+  <g transform="translate(64, 78)">
+    <!-- Minimalist Wind Emblem -->
+    <rect x="0" y="2" width="44" height="44" rx="10" fill="#0A0A0A" />
+    <path d="M10 18 C17 12, 24 12, 34 15" stroke="#0D9488" stroke-width="2.6" stroke-linecap="round" fill="none" />
+    <path d="M9 26 C18 22, 25 22, 35 24" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" fill="none" />
+    <path d="M13 33 C20 31, 26 30, 32 32" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round" fill="none" />
+
+    <text x="62" y="27" fill="#0A0A0A" font-family="'Noto Serif CJK SC', 'Noto Sans CJK SC', serif" font-size="26" font-weight="700">TopicWind · 知风</text>
+    <text x="62" y="46" fill="#525252" font-family="'DejaVu Sans Mono', monospace" font-size="13" letter-spacing="1.2">TOPICWIND.COM  ·  ACADEMIC TREND RADAR</text>
+  </g>
+
+  <!-- Right Top Tag -->
+  <g transform="translate(888, 86)">
+    <rect x="0" y="0" width="248" height="32" rx="16" fill="#FFFFFF" stroke="#D4D4D8" />
+    <circle cx="18" cy="16" r="4.5" fill="#0D9488" />
+    <text x="32" y="21" fill="#0A0A0A" font-family="'DejaVu Sans Mono', monospace" font-size="13" font-weight="600">2026* YTD · LIVE TELEMETRY</text>
+  </g>
+
+  <!-- Main Headline -->
+  <g transform="translate(64, 174)">
+    <text x="0" y="42" fill="#0A0A0A" font-family="'Noto Serif CJK SC', 'Noto Sans CJK SC', serif" font-size="46" font-weight="700">知学术之风，察前沿之潮</text>
+    <text x="0" y="90" fill="#0D9488" font-family="'DejaVu Sans', sans-serif" font-size="30" font-weight="700">Sense the Winds of Scholarship</text>
+    <text x="0" y="138" fill="#404040" font-family="'Noto Sans CJK SC', 'DejaVu Sans', sans-serif" font-size="19">2.5亿+ OpenAlex 文献 · 八大均衡知识总域 · 546 本跨学科顶刊顶会</text>
+    <text x="0" y="170" fill="#525252" font-family="'DejaVu Sans', sans-serif" font-size="17">De-inflated Publication Share · 6 Preprint Lead-Lag Routers</text>
+    <text x="0" y="198" fill="#525252" font-family="'DejaVu Sans', sans-serif" font-size="17">Citation Half-Life Calibration · 2026* YTD Multi-Granularity</text>
+  </g>
+
+  <!-- Dual-Line Trend Preview Panel on Right -->
+  <g transform="translate(728, 198)">
+    <rect x="0" y="0" width="408" height="236" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5" />
+    <text x="20" y="32" fill="#0A0A0A" font-family="'Noto Sans CJK SC', 'DejaVu Sans', sans-serif" font-size="14" font-weight="700">Preprint Outpost vs Flagship Venue Share</text>
+    <line x1="20" y1="78" x2="388" y2="78" stroke="#F4F4F5" stroke-width="1" />
+    <line x1="20" y1="122" x2="388" y2="122" stroke="#F4F4F5" stroke-width="1" />
+    <line x1="20" y1="166" x2="388" y2="166" stroke="#F4F4F5" stroke-width="1" />
+
+    <!-- Dashed Preprint Outpost Curve -->
+    <path d="M 24 182 C 82 178, 134 160, 186 120 C 236 82, 294 60, 384 48"
+          stroke="#14B8A6" stroke-width="2.5" stroke-dasharray="6 5" fill="none" />
+    <!-- Solid Publication Share Area + Curve -->
+    <path d="M 24 190 C 98 188, 154 180, 208 152 C 266 122, 326 88, 384 72 L 384 202 L 24 202 Z"
+          fill="url(#tealWash)" />
+    <path d="M 24 190 C 98 188, 154 180, 208 152 C 266 122, 326 88, 384 72"
+          stroke="#0D9488" stroke-width="3.5" fill="none" stroke-linecap="round" />
+
+    <circle cx="384" cy="48" r="4.5" fill="#14B8A6" />
+    <circle cx="384" cy="72" r="5" fill="#0D9488" stroke="#FFFFFF" stroke-width="2" />
+
+    <g transform="translate(22, 214)">
+      <line x1="0" y1="0" x2="18" y2="0" stroke="#0D9488" stroke-width="3" />
+      <text x="26" y="4" fill="#525252" font-family="'DejaVu Sans Mono', monospace" font-size="11">FLAGSHIP SHARE %</text>
+      <line x1="176" y1="0" x2="194" y2="0" stroke="#14B8A6" stroke-width="2.5" stroke-dasharray="4 3" />
+      <text x="202" y="4" fill="#525252" font-family="'DejaVu Sans Mono', monospace" font-size="11">PREPRINT LEAD-LAG</text>
+    </g>
+  </g>
+
+  <!-- Bottom 4 Metric Cards -->
+  <g transform="translate(64, 474)">
+    <g transform="translate(0, 0)">
+      <rect width="252" height="96" rx="12" fill="#FAFAFA" stroke="#E4E4E7" />
+      <text x="20" y="34" fill="#0D9488" font-family="'DejaVu Sans Mono', monospace" font-size="24" font-weight="700">250M+</text>
+      <text x="20" y="60" fill="#0A0A0A" font-family="'Noto Sans CJK SC', 'DejaVu Sans', sans-serif" font-size="15" font-weight="600">OpenAlex 全学科总库</text>
+      <text x="20" y="80" fill="#71717A" font-family="'DejaVu Sans Mono', monospace" font-size="12">All 26 Top-Level Fields</text>
+    </g>
+    <g transform="translate(273, 0)">
+      <rect width="252" height="96" rx="12" fill="#FAFAFA" stroke="#E4E4E7" />
+      <text x="20" y="34" fill="#0D9488" font-family="'DejaVu Sans Mono', monospace" font-size="24" font-weight="700">8 Realms · IX</text>
+      <text x="20" y="60" fill="#0A0A0A" font-family="'Noto Sans CJK SC', 'DejaVu Sans', sans-serif" font-size="15" font-weight="600">八大知识总域 + 跨界收敛</text>
+      <text x="20" y="80" fill="#71717A" font-family="'DejaVu Sans Mono', monospace" font-size="12">Math · CS · Phys · Med · Hum</text>
+    </g>
+    <g transform="translate(546, 0)">
+      <rect width="252" height="96" rx="12" fill="#FAFAFA" stroke="#E4E4E7" />
+      <text x="20" y="34" fill="#0D9488" font-family="'DejaVu Sans Mono', monospace" font-size="24" font-weight="700">546 Venues</text>
+      <text x="20" y="60" fill="#0A0A0A" font-family="'Noto Sans CJK SC', 'DejaVu Sans', sans-serif" font-size="15" font-weight="600">四级包含树 · 48 权威刊会池</text>
+      <text x="20" y="80" fill="#71717A" font-family="'DejaVu Sans Mono', monospace" font-size="12">CNS · CCF-A · NEJM · AER · AHCI</text>
+    </g>
+    <g transform="translate(819, 0)">
+      <rect width="253" height="96" rx="12" fill="#FAFAFA" stroke="#E4E4E7" />
+      <text x="20" y="34" fill="#0D9488" font-family="'DejaVu Sans Mono', monospace" font-size="24" font-weight="700">6 Preprints</text>
+      <text x="20" y="60" fill="#0A0A0A" font-family="'Noto Sans CJK SC', 'DejaVu Sans', sans-serif" font-size="15" font-weight="600">多预印本时滞 + 半衰期校准</text>
+      <text x="20" y="80" fill="#71717A" font-family="'DejaVu Sans Mono', monospace" font-size="12">arXiv·bio·med·Chem·SSRN·Psy</text>
+    </g>
+  </g>
+</svg>

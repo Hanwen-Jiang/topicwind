@@ -58,10 +58,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
-    document.title =
-      lang === "zh"
-        ? "TopicWind · 知风 — 跨学科顶会顶刊与科研风向趋势 (topicwind.com)"
-        : "TopicWind — Academic Research & Flagship Venue Trend Radar (topicwind.com)";
   }, [lang]);
 
   return (

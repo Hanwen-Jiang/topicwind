@@ -5,11 +5,148 @@ import {
   normalizeTimeAxisConfig,
   sanitizeSearchClause,
 } from "../src/shared/analytics";
+import { resolveSeoMeta, type ResolvedSeoMeta } from "../src/shared/seo";
 import type { LensQuerySpec, VenueBaselineCatalog } from "../src/types/lens";
 import { executeLiveLensQuery, suggestOpenAlexTopics, type Env } from "./openalex";
 
 const BASELINE = baselineJson as unknown as VenueBaselineCatalog;
 const RATE_LIMIT_MAP = new Map<string, { count: number; resetAt: number }>();
+
+function applyEdgeSeoHtmlRewriter(response: Response, seo: ResolvedSeoMeta): Response {
+  const rewriter = new HTMLRewriter()
+    .on("html", {
+      element(el) {
+        el.setAttribute("lang", seo.htmlLang);
+      },
+    })
+    .on("title", {
+      element(el) {
+        el.setInnerContent(seo.title);
+      },
+    })
+    .on('meta[name="application-name"]', {
+      element(el) {
+        el.setAttribute("content", seo.ogSiteName);
+      },
+    })
+    .on('meta[name="description"]', {
+      element(el) {
+        el.setAttribute("content", seo.description);
+      },
+    })
+    .on('meta[name="keywords"]', {
+      element(el) {
+        el.setAttribute("content", seo.keywords);
+      },
+    })
+    .on('meta[name="robots"]', {
+      element(el) {
+        el.setAttribute("content", seo.robots);
+      },
+    })
+    .on('meta[name="googlebot"]', {
+      element(el) {
+        el.setAttribute("content", seo.robots);
+      },
+    })
+    .on('meta[name="bingbot"]', {
+      element(el) {
+        el.setAttribute("content", seo.robots);
+      },
+    })
+    .on('link[rel="canonical"]', {
+      element(el) {
+        el.setAttribute("href", seo.canonicalUrl);
+      },
+    })
+    .on('link[rel="alternate"][hreflang="zh-CN"]', {
+      element(el) {
+        el.setAttribute("href", seo.zhAlternateUrl);
+      },
+    })
+    .on('link[rel="alternate"][hreflang="en"]', {
+      element(el) {
+        el.setAttribute("href", seo.enAlternateUrl);
+      },
+    })
+    .on('link[rel="alternate"][hreflang="x-default"]', {
+      element(el) {
+        el.setAttribute("href", seo.xDefaultUrl);
+      },
+    })
+    .on('meta[property="og:type"]', {
+      element(el) {
+        el.setAttribute("content", seo.ogType);
+      },
+    })
+    .on('meta[property="og:site_name"]', {
+      element(el) {
+        el.setAttribute("content", seo.ogSiteName);
+      },
+    })
+    .on('meta[property="og:title"]', {
+      element(el) {
+        el.setAttribute("content", seo.title);
+      },
+    })
+    .on('meta[property="og:description"]', {
+      element(el) {
+        el.setAttribute("content", seo.ogDescription);
+      },
+    })
+    .on('meta[property="og:url"]', {
+      element(el) {
+        el.setAttribute("content", seo.canonicalUrl);
+      },
+    })
+    .on('meta[property="og:locale"]', {
+      element(el) {
+        el.setAttribute("content", seo.ogLocale);
+      },
+    })
+    .on('meta[property="og:locale:alternate"]', {
+      element(el) {
+        el.setAttribute("content", seo.ogLocaleAlternate);
+      },
+    })
+    .on('meta[property="og:image"]', {
+      element(el) {
+        el.setAttribute("content", seo.ogImage);
+      },
+    })
+    .on('meta[property="og:image:alt"]', {
+      element(el) {
+        el.setAttribute("content", seo.ogImageAlt);
+      },
+    })
+    .on('meta[name="twitter:title"]', {
+      element(el) {
+        el.setAttribute("content", seo.title);
+      },
+    })
+    .on('meta[name="twitter:description"]', {
+      element(el) {
+        el.setAttribute("content", seo.ogDescription);
+      },
+    })
+    .on('meta[name="twitter:image"]', {
+      element(el) {
+        el.setAttribute("content", seo.ogImage);
+      },
+    })
+    .on('meta[name="twitter:image:alt"]', {
+      element(el) {
+        el.setAttribute("content", seo.ogImageAlt);
+      },
+    })
+    .on("script#topicwind-jsonld", {
+      element(el) {
+        el.setInnerContent(seo.jsonLdSafe, { html: true });
+      },
+    });
+
+  return rewriter.transform(response);
+}
 
 function jsonResponse(body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -68,7 +205,20 @@ export default {
     }
 
     if (!pathname.startsWith("/api/")) {
-      return env.ASSETS.fetch(request);
+      const assetResp = await env.ASSETS.fetch(request);
+      const contentType = assetResp.headers.get("Content-Type") || "";
+      if (
+        assetResp.status === 200 &&
+        (request.method === "GET" || request.method === "HEAD") &&
+        contentType.includes("text/html")
+      ) {
+        const seo = resolveSeoMeta({
+          pathname,
+          search: url.search,
+        });
+        return applyEdgeSeoHtmlRewriter(assetResp, seo);
+      }
+      return assetResp;
     }
 
     if (pathname === "/api/health") {

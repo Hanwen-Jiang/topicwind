@@ -1,0 +1,21 @@
+{
+  "name": "TopicWind · 知风 — Cross-Disciplinary Research Trend Radar",
+  "short_name": "TopicWind · 知风",
+  "description": "Track inflation-adjusted publication share, preprint lead-lag across 6 servers, and citation half-life calibrated momentum across 250M+ OpenAlex works and 546 flagship journals/conferences.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/og-cover.png",
+      "sizes": "1200x630",
+      "type": "image/png"
+    }
+  ]
+}

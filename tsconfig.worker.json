@@ -12,5 +12,11 @@
     "skipLibCheck": true,
     "types": ["@cloudflare/workers-types"]
   },
-  "include": ["worker", "src/types/lens.ts", "src/shared/analytics.ts"]
+  "include": [
+    "worker",
+    "src/types/lens.ts",
+    "src/shared/analytics.ts",
+    "src/shared/seoCatalog.ts",
+    "src/shared/seo.ts"
+  ]
 }

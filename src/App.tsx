@@ -48,6 +48,8 @@ import type {
   VenueBaselineCatalog,
   WindowKey,
 } from "./types/lens";
+import { resolveSeoMeta } from "./shared/seo";
+import { applyDocumentSeoMeta } from "./utils/seoDom";
 import { exportSlideCardPng } from "./utils/slideExport";
 
 const DEFAULT_SPEC: LensQuerySpec = {
@@ -538,6 +540,45 @@ export function App() {
 
   const pools = catalog?.pools || [];
   const visiblePoolsCount = pools.filter((p) => !p.hiddenFromTree).length;
+
+  useEffect(() => {
+    const seoPath =
+      viewMode === "gallery"
+        ? activeRealm === "all"
+          ? "/"
+          : `/realm/${activeRealm}`
+        : "/";
+    const seoParams = new URLSearchParams();
+    seoParams.set("lang", lang);
+    if (viewMode === "report") {
+      if (spec.packId) {
+        seoParams.set("pack", spec.packId);
+      } else if (spec.topicQuery.trim()) {
+        seoParams.set("q", spec.topicQuery.trim());
+        seoParams.set("pool", spec.poolId);
+      }
+    }
+    const activePool = pools.find((p) => p.id === spec.poolId);
+    const meta = resolveSeoMeta({
+      pathname: seoPath,
+      search: `?${seoParams.toString()}`,
+      langOverride: lang,
+      topicLabelOverride: spec.topicLabel || spec.topicQuery || undefined,
+      poolShortOverride: activePool
+        ? localizePoolShortName(activePool.id, activePool.shortName, lang)
+        : localizePoolShortName(spec.poolId, spec.poolId, lang),
+    });
+    applyDocumentSeoMeta(meta);
+  }, [
+    lang,
+    viewMode,
+    activeRealm,
+    spec.packId,
+    spec.topicQuery,
+    spec.topicLabel,
+    spec.poolId,
+    pools,
+  ]);
 
   const handleCopyShare = async () => {
     try {

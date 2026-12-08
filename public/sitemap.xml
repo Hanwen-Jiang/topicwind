@@ -1,0 +1,688 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://topicwind.com/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/math-systems</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/math-systems" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/math-systems?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/math-systems" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/math-systems?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/math-systems" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/math-systems?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/math-systems" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/cs-ai</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/cs-ai" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/cs-ai?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/cs-ai" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/cs-ai?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/cs-ai" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/cs-ai?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/cs-ai" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/phys-earth</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/phys-earth" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/phys-earth?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/phys-earth" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/phys-earth?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/phys-earth" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/phys-earth?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/phys-earth" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/eng-mat-energy</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/eng-mat-energy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/eng-mat-energy?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/eng-mat-energy" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/eng-mat-energy?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/eng-mat-energy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/eng-mat-energy?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/eng-mat-energy" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/life-agri</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/life-agri" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/life-agri?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/life-agri" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/life-agri?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/life-agri" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/life-agri?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/life-agri" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/med-neuro</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/med-neuro" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/med-neuro?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/med-neuro" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/med-neuro?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/med-neuro" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/med-neuro?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/med-neuro" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/econ-soc-law</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/econ-soc-law" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/econ-soc-law?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/econ-soc-law" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/econ-soc-law?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/econ-soc-law" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/econ-soc-law?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/econ-soc-law" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/humanities-arts</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/humanities-arts" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/humanities-arts?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/humanities-arts" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/humanities-arts?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/humanities-arts" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/humanities-arts?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/humanities-arts" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/convergence</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/convergence" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/convergence?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/convergence" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/realm/convergence?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/realm/convergence" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/realm/convergence?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/realm/convergence" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=llm-reasoning-rl</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=llm-reasoning-rl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=llm-reasoning-rl" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=llm-reasoning-rl" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=llm-reasoning-rl</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=llm-reasoning-rl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=llm-reasoning-rl" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=llm-reasoning-rl" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=ai-agents</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=ai-agents" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=ai-agents" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=ai-agents" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=ai-agents</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=ai-agents" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=ai-agents" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=ai-agents" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=embodied-vla</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=embodied-vla" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=embodied-vla" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=embodied-vla" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=embodied-vla</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=embodied-vla" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=embodied-vla" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=embodied-vla" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=3d-gaussian-video</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=3d-gaussian-video" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=3d-gaussian-video" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=3d-gaussian-video" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=3d-gaussian-video</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=3d-gaussian-video" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=3d-gaussian-video" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=3d-gaussian-video" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=llm-serving-sys</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=llm-serving-sys" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=llm-serving-sys" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=llm-serving-sys" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=llm-serving-sys</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=llm-serving-sys" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=llm-serving-sys" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=llm-serving-sys" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=llm-security-safety</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=llm-security-safety" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=llm-security-safety" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=llm-security-safety" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=llm-security-safety</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=llm-security-safety" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=llm-security-safety" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=llm-security-safety" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=rag-graph-data</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=rag-graph-data" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=rag-graph-data" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=rag-graph-data" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=rag-graph-data</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=rag-graph-data" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=rag-graph-data" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=rag-graph-data" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=bci-neural-decoding</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=bci-neural-decoding" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=bci-neural-decoding" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=bci-neural-decoding" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=bci-neural-decoding</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=bci-neural-decoding" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=bci-neural-decoding" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=bci-neural-decoding" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=spatial-single-cell</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=spatial-single-cell" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=spatial-single-cell" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=spatial-single-cell" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=spatial-single-cell</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=spatial-single-cell" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=spatial-single-cell" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=spatial-single-cell" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=med-foundation-imaging</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=med-foundation-imaging" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=med-foundation-imaging" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=med-foundation-imaging" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=med-foundation-imaging</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=med-foundation-imaging" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=med-foundation-imaging" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=med-foundation-imaging" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=ai4science-protein</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=ai4science-protein" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=ai4science-protein" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=ai4science-protein" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=ai4science-protein</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=ai4science-protein" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=ai4science-protein" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=ai4science-protein" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=perovskite-solid-battery</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=perovskite-solid-battery" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=perovskite-solid-battery" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=perovskite-solid-battery" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=perovskite-solid-battery</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=perovskite-solid-battery" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=perovskite-solid-battery" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=perovskite-solid-battery" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=quantum-error-computing</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=quantum-error-computing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=quantum-error-computing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=quantum-error-computing" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=quantum-error-computing</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=quantum-error-computing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=quantum-error-computing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=quantum-error-computing" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=genai-econ-labor</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=genai-econ-labor" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=genai-econ-labor" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=genai-econ-labor" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=genai-econ-labor</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=genai-econ-labor" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=genai-econ-labor" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=genai-econ-labor" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=misinfo-social-behavior</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=misinfo-social-behavior" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=misinfo-social-behavior" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=misinfo-social-behavior" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=misinfo-social-behavior</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=misinfo-social-behavior" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=misinfo-social-behavior" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=misinfo-social-behavior" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=e2e-autonomous-driving</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=e2e-autonomous-driving" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=e2e-autonomous-driving" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=e2e-autonomous-driving" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=e2e-autonomous-driving</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=e2e-autonomous-driving" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=e2e-autonomous-driving" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=e2e-autonomous-driving" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=math-formal-verification</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=math-formal-verification" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=math-formal-verification" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=math-formal-verification" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=math-formal-verification</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=math-formal-verification" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=math-formal-verification" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=math-formal-verification" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=math-optimal-transport</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=math-optimal-transport" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=math-optimal-transport" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=math-optimal-transport" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=math-optimal-transport</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=math-optimal-transport" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=math-optimal-transport" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=math-optimal-transport" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=phys-altermagnetism</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=phys-altermagnetism" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=phys-altermagnetism" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=phys-altermagnetism" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=phys-altermagnetism</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=phys-altermagnetism" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=phys-altermagnetism" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=phys-altermagnetism" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=earth-climate-tipping</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=earth-climate-tipping" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=earth-climate-tipping" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=earth-climate-tipping" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=earth-climate-tipping</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=earth-climate-tipping" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=earth-climate-tipping" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=earth-climate-tipping" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=eng-chiplet-3dic</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=eng-chiplet-3dic" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=eng-chiplet-3dic" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=eng-chiplet-3dic" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=eng-chiplet-3dic</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=eng-chiplet-3dic" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=eng-chiplet-3dic" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=eng-chiplet-3dic" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=life-gene-editing</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=life-gene-editing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=life-gene-editing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=life-gene-editing" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=life-gene-editing</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=life-gene-editing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=life-gene-editing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=life-gene-editing" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=agri-crop-resilience</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=agri-crop-resilience" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=agri-crop-resilience" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=agri-crop-resilience" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=agri-crop-resilience</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=agri-crop-resilience" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=agri-crop-resilience" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=agri-crop-resilience" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=med-cell-therapy</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=med-cell-therapy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=med-cell-therapy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=med-cell-therapy" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=med-cell-therapy</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=med-cell-therapy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=med-cell-therapy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=med-cell-therapy" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=law-ai-governance</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=law-ai-governance" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=law-ai-governance" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=law-ai-governance" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=law-ai-governance</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=law-ai-governance" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=law-ai-governance" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=law-ai-governance" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=econ-causal-policy</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=econ-causal-policy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=econ-causal-policy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=econ-causal-policy" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=econ-causal-policy</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=econ-causal-policy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=econ-causal-policy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=econ-causal-policy" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=hum-digital-heritage</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=hum-digital-heritage" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=hum-digital-heritage" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=hum-digital-heritage" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=hum-digital-heritage</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=hum-digital-heritage" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=hum-digital-heritage" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=hum-digital-heritage" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?pack=hum-archaeogenetics</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=hum-archaeogenetics" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=hum-archaeogenetics" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=hum-archaeogenetics" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://topicwind.com/?lang=en&amp;pack=hum-archaeogenetics</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://topicwind.com/?pack=hum-archaeogenetics" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://topicwind.com/?lang=en&amp;pack=hum-archaeogenetics" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topicwind.com/?pack=hum-archaeogenetics" />
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>
