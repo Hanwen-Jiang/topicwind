@@ -192,12 +192,27 @@ function buildJsonLd(params: {
   pack?: PackSeoEntry;
 }): string {
   const isEn = params.lang === "en";
-  const orgNode = {
+  const orgName = isEn ? "TopicWind" : "TopicWind · 知风";
+  const keywordList = params.keywords
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const creatorOrg = {
     "@type": "Organization",
     "@id": `${SITE_ORIGIN}/#organization`,
-    name: isEn ? "TopicWind" : "TopicWind · 知风",
-    alternateName: isEn ? "TopicWind Research Radar" : "TopicWind",
+    name: orgName,
     url: `${SITE_ORIGIN}/`,
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "public engagement",
+      url: `${SITE_ORIGIN}/`,
+    },
+  };
+
+  const orgNode = {
+    ...creatorOrg,
+    alternateName: isEn ? "TopicWind Research Radar" : "TopicWind",
     logo: {
       "@type": "ImageObject",
       url: `${SITE_ORIGIN}/og-cover.png`,
@@ -210,7 +225,7 @@ function buildJsonLd(params: {
     "@type": "WebSite",
     "@id": `${SITE_ORIGIN}/#website`,
     url: isEn ? `${SITE_ORIGIN}/?lang=en` : `${SITE_ORIGIN}/`,
-    name: isEn ? "TopicWind" : "TopicWind · 知风",
+    name: orgName,
     alternateName: isEn
       ? ["TopicWind Research Trend Radar"]
       : ["TopicWind", "知风科研趋势", "TopicWind 知风"],
@@ -233,6 +248,7 @@ function buildJsonLd(params: {
     "@type": "WebApplication",
     "@id": `${SITE_ORIGIN}/#app`,
     name: isEn ? "TopicWind Research & Venue Trend Radar" : "TopicWind · 知风全学科科研趋势雷达",
+    description: params.description,
     url: isEn ? `${SITE_ORIGIN}/?lang=en` : `${SITE_ORIGIN}/`,
     applicationCategory: "EducationalApplication",
     applicationSubCategory: isEn
@@ -243,6 +259,7 @@ function buildJsonLd(params: {
     isAccessibleForFree: true,
     inLanguage: ["zh-CN", "en"],
     keywords: params.keywords,
+    provider: { "@id": `${SITE_ORIGIN}/#organization` },
     featureList: isEn
       ? [
           "250M+ OpenAlex all-discipline baseline with 8 MECE knowledge realms",
@@ -258,11 +275,7 @@ function buildJsonLd(params: {
           "长半衰期学科（纯数/工科/经管法/人文）公平影响指数校准",
           "1500–2026* YTD 多粒度时间轴与白盒检索透明审计",
         ],
-    isBasedOn: {
-      "@type": "Dataset",
-      name: "OpenAlex Scholarly Knowledge Graph",
-      url: "https://openalex.org",
-    },
+    isBasedOn: "https://openalex.org/",
     offers: {
       "@type": "Offer",
       price: "0",
@@ -272,7 +285,47 @@ function buildJsonLd(params: {
 
   const graph: Record<string, unknown>[] = [orgNode, websiteNode, appNode];
 
-  if (params.routeKind === "realm" && params.realm) {
+  if (params.routeKind === "home") {
+    const homeDataset: Record<string, unknown> = {
+      "@type": "Dataset",
+      "@id": `${SITE_ORIGIN}/#dataset`,
+      name: isEn
+        ? "TopicWind Cross-Disciplinary Flagship Venue Baseline & Research Trend Dataset"
+        : "TopicWind · 知风跨学科旗舰顶刊顶会基线与科研风向数据集",
+      description: isEn
+        ? "Open cross-disciplinary scientometric baseline dataset curated by TopicWind, covering all 26 OpenAlex fields across 8 balanced knowledge realms, 48 hierarchical venue pools (546 deduplicated flagship journals and conferences), 6 preprint lead-lag routers, and citation half-life calibration metrics."
+        : "TopicWind 知风构建的跨学科科学计量开放基线数据集，覆盖 OpenAlex 全部 26 个一级学科、八大均衡知识总域、48 个四级包含刊会池（546 本去重旗舰顶刊顶会年度发文基线）、6 大预印本前哨时滞路由及引用半衰期校准指标。",
+      url: params.canonicalUrl,
+      ...(isEn ? { sameAs: `${SITE_ORIGIN}/` } : {}),
+      identifier: `${SITE_ORIGIN}/catalog/venue_pools_baseline.json`,
+      license: "https://creativecommons.org/publicdomain/zero/1.0/",
+      isAccessibleForFree: true,
+      isBasedOn: "https://openalex.org/",
+      temporalCoverage: "1500/2026",
+      inLanguage: isEn ? "en" : "zh-CN",
+      keywords: keywordList,
+      creator: creatorOrg,
+      distribution: [
+        {
+          "@type": "DataDownload",
+          name: isEn
+            ? "TopicWind 48-Pool Flagship Venue Baseline Catalog (JSON)"
+            : "TopicWind 48 刊会池与 546 本旗舰顶刊顶会年度基线目录 (JSON)",
+          encodingFormat: "application/json",
+          contentUrl: `${SITE_ORIGIN}/catalog/venue_pools_baseline.json`,
+        },
+        {
+          "@type": "DataDownload",
+          name: isEn
+            ? "TopicWind Curated Frontier Tracks Benchmark Index (JSON)"
+            : "TopicWind 28 个跨学科前沿赛道科学计量指标索引 (JSON)",
+          encodingFormat: "application/json",
+          contentUrl: `${SITE_ORIGIN}/packs/index.json`,
+        },
+      ],
+    };
+    graph.push(homeDataset);
+  } else if (params.routeKind === "realm" && params.realm) {
     const homeItem = {
       "@type": "ListItem",
       position: 1,
@@ -335,10 +388,60 @@ function buildJsonLd(params: {
       headline: isEn ? params.pack.titleEn : params.pack.titleZh,
       description: params.description,
       url: params.canonicalUrl,
+      image: [`${SITE_ORIGIN}/og-cover.png`],
+      datePublished: "2026-12-08T00:00:00Z",
+      dateModified: "2026-12-08T00:00:00Z",
       inLanguage: isEn ? "en" : "zh-CN",
       keywords: params.keywords,
-      publisher: { "@id": `${SITE_ORIGIN}/#organization` },
+      author: {
+        "@type": "Organization",
+        "@id": `${SITE_ORIGIN}/#organization`,
+        name: orgName,
+        url: `${SITE_ORIGIN}/`,
+      },
+      publisher: {
+        "@type": "Organization",
+        "@id": `${SITE_ORIGIN}/#organization`,
+        name: orgName,
+        url: `${SITE_ORIGIN}/`,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_ORIGIN}/og-cover.png`,
+          width: 1200,
+          height: 630,
+        },
+      },
       about: isEn ? params.pack.poolShortEn : params.pack.poolShortZh,
+    });
+    const packJsonUrl = `${SITE_ORIGIN}/packs/${encodeURIComponent(params.pack.packId)}.json`;
+    const packDatasetDescription = isEn
+      ? `${params.description} Curated TopicWind scientometric time-series JSON dataset covering flagship venue publication share, CAGR momentum, and preprint lead-lag.`
+      : `${params.description} 由 TopicWind 知风基于 OpenAlex 文献库构建的专项科研趋势 JSON 数据集，包含旗舰刊会版面份额演化、复合增速与预印本前哨剪刀差序列。`;
+    graph.push({
+      "@type": "Dataset",
+      "@id": `${params.canonicalUrl}#dataset`,
+      name: isEn ? `${params.pack.titleEn} Dataset` : `${params.pack.titleZh} 数据集`,
+      description: packDatasetDescription.slice(0, 5000),
+      url: params.canonicalUrl,
+      ...(isEn ? { sameAs: `${SITE_ORIGIN}/?pack=${encodeURIComponent(params.pack.packId)}` } : {}),
+      identifier: packJsonUrl,
+      license: "https://creativecommons.org/publicdomain/zero/1.0/",
+      isAccessibleForFree: true,
+      isBasedOn: "https://openalex.org/",
+      temporalCoverage: "2021/2026",
+      inLanguage: isEn ? "en" : "zh-CN",
+      keywords: keywordList,
+      creator: creatorOrg,
+      distribution: [
+        {
+          "@type": "DataDownload",
+          name: isEn
+            ? `${params.pack.titleEn} (JSON)`
+            : `${params.pack.titleZh} (JSON)`,
+          encodingFormat: "application/json",
+          contentUrl: packJsonUrl,
+        },
+      ],
     });
     graph.push({
       "@type": "BreadcrumbList",
