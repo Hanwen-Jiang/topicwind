@@ -1,4 +1,3 @@
-import "./index.css";
 import type { BootHandoffState } from "./mountApp";
 
 if (typeof window !== "undefined") {

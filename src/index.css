@@ -102,21 +102,23 @@ html.tw-wf {
   }
 }
 
-.font-editorial {
-  font-family: var(--tw-font-editorial);
-}
+@layer utilities {
+  .font-editorial {
+    font-family: var(--tw-font-editorial);
+  }
 
-.font-mono {
-  font-family: var(--tw-font-mono);
-}
+  .font-mono {
+    font-family: var(--tw-font-mono);
+  }
 
-.font-mono-num {
-  font-family: var(--tw-font-mono);
-  font-variant-numeric: tabular-nums;
-}
+  .font-mono-num {
+    font-family: var(--tw-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 /* Monochrome architectural dot & paper backdrop */
