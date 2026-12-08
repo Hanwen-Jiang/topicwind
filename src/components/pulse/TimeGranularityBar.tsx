@@ -1,3 +1,4 @@
+import "@/deferred-ui.css";
 import { useEffect, useState } from "react";
 import { Calendar, Clock, RotateCcw } from "lucide-react";
 import {

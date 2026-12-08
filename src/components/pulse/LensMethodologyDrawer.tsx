@@ -1,7 +1,9 @@
+import "@/deferred-ui.css";
 import React from "react";
 import { BookOpen, Clock, Layers, Radar, ShieldCheck, X } from "lucide-react";
 import { useI18n } from "../../i18n/context";
 import { localizePool } from "../../i18n/catalog";
+import "../../i18n/poolDetailEnMap";
 import type { UniversalLensReport } from "../../types/lens";
 import { PREPRINT_SERVERS } from "../../shared/realmsPreprints";
 

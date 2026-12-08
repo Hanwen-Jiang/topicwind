@@ -992,37 +992,4 @@ export function inferCardConvergenceTags(
   return tags.slice(0, 3);
 }
 
-export function parseRealmFromLocation(
-  pathname: string,
-  search: string
-): RealmFilterKey | null {
-  const cleanPath = pathname.replace(/\/+$/, "");
-  const match = /^\/realm\/([a-z0-9-]+)$/i.exec(cleanPath);
-  const slug = match?.[1]?.toLowerCase();
-  if (slug === "convergence") return "convergence";
-  if (slug && slug in REALM_BY_ID) return slug as KnowledgeRealmId;
-
-  const params = new URLSearchParams(search);
-  const qRealm = (params.get("realm") || "").trim().toLowerCase();
-  if (qRealm === "convergence") return "convergence";
-  if (qRealm && qRealm in REALM_BY_ID) return qRealm as KnowledgeRealmId;
-  return null;
-}
-
-export function buildRealmUrlPath(
-  realm: RealmFilterKey,
-  currentSearch?: string
-): string {
-  const params = new URLSearchParams(currentSearch || "");
-  params.delete("realm");
-  params.delete("pack");
-  params.delete("q");
-  params.delete("pool");
-  params.delete("ex");
-  params.delete("ov");
-  params.delete("pp");
-  params.delete("label");
-  const qs = params.toString();
-  const basePath = realm === "all" ? "/" : `/realm/${realm}`;
-  return qs ? `${basePath}?${qs}` : basePath;
-}
+export { parseRealmFromLocation, buildRealmUrlPath } from "./realmRoutes";

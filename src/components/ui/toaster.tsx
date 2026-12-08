@@ -1,6 +1,7 @@
 // components/ui/toaster-clean.tsx
 "use client";
 
+import "@/deferred-ui.css";
 import {
   isValidElement,
   useCallback,

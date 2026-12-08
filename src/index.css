@@ -1,10 +1,15 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "../index.html";
+@source "./shared/seo.ts";
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --aui-font: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --tw-font-editorial: "Newsreader", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-  --tw-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+:root,
+:host {
+  --aui-font: sans-serif;
+  --font-sans: sans-serif;
+  --tw-font-editorial: sans-serif;
+  --tw-font-mono: sans-serif;
+  --font-mono: sans-serif;
 
   /* Pure white surface + neutral ink/borders + TopicWind foreground theme accents */
   --aui-surface: #ffffff;
@@ -24,6 +29,14 @@
   --aui-radius-sm: 6px;
   --aui-radius: 10px;
   --aui-radius-lg: 14px;
+}
+
+html.tw-wf {
+  --aui-font: "Plus Jakarta Sans", "DejaVu Sans", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-sans: var(--aui-font);
+  --tw-font-editorial: "Newsreader", "Noto Serif SC", "DejaVu Serif", "Noto Serif CJK SC", Georgia, "Songti SC", "STSong", serif;
+  --tw-font-mono: "JetBrains Mono", "DejaVu Sans Mono", "Noto Sans Mono CJK SC", "Noto Sans CJK SC", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+  --font-mono: var(--tw-font-mono);
 }
 
 .dark,
@@ -91,6 +104,10 @@
 
 .font-editorial {
   font-family: var(--tw-font-editorial);
+}
+
+.font-mono {
+  font-family: var(--tw-font-mono);
 }
 
 .font-mono-num {

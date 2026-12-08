@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 interface RectSnapshot {
   left: number;
@@ -12,6 +12,7 @@ export interface AnimatedFilterGridOptions {
 
 /**
  * Lightweight FLIP + container-height WAAPI hook for filtered/sorted grids and lists.
+ * - Zero forced reflow on initial mount: captures baseline rects lazily on first user interaction.
  * - Existing surviving items glide smoothly between old and new grid positions.
  * - Newly revealed items fade & lift in with a gentle cap-limited stagger.
  * - Rapid mid-flight filter changes read live visual rects before canceling so motion never jumps.
@@ -27,6 +28,42 @@ export function useAnimatedFilterGrid<T extends HTMLElement = HTMLDivElement>(
   const prevHeightRef = useRef<number | null>(null);
   const activeItemAnimsRef = useRef<Map<HTMLElement, Animation>>(new Map());
   const activeHeightAnimRef = useRef<Animation | null>(null);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let done = false;
+    const captureOnce = () => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("pointerdown", captureOnce, true);
+      window.removeEventListener("keydown", captureOnce, true);
+      const el = containerRef.current;
+      if (!el || prevRectsRef.current.size > 0) return;
+      const hostBox = el.getBoundingClientRect();
+      const map = new Map<string, RectSnapshot>();
+      const tagged = Array.from(el.querySelectorAll<HTMLElement>(":scope > [data-flip-id]"));
+      const nodes =
+        tagged.length > 0
+          ? tagged.map((node, idx) => ({ id: node.dataset.flipId || `item-${idx}`, node }))
+          : Array.from(el.children)
+              .filter((child): child is HTMLElement => child instanceof HTMLElement)
+              .map((node, idx) => ({
+                id: node.getAttribute("data-flip-id") || `child-${idx}`,
+                node,
+              }));
+      for (const { id, node } of nodes) {
+        const rect = node.getBoundingClientRect();
+        map.set(id, { left: rect.left - hostBox.left, top: rect.top - hostBox.top });
+      }
+      prevRectsRef.current = map;
+      prevHeightRef.current = hostBox.height;
+    };
+    window.addEventListener("pointerdown", captureOnce, { capture: true, passive: true });
+    window.addEventListener("keydown", captureOnce, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", captureOnce, true);
+      window.removeEventListener("keydown", captureOnce, true);
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const el = containerRef.current;
@@ -69,6 +106,12 @@ export function useAnimatedFilterGrid<T extends HTMLElement = HTMLDivElement>(
 
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
+      if (prevRectsRef.current.size === 0) {
+        return;
+      }
+    }
+
+    if (prevRectsRef.current.size === 0) {
       measureSnapshot();
       return;
     }

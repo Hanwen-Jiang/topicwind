@@ -1,4 +1,6 @@
+import "@/deferred-ui.css";
 import { useMemo, useState } from "react";
+import "../../i18n/poolDetailEnMap";
 import {
   Activity,
   AlertTriangle,

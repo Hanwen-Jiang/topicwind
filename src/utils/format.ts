@@ -2,7 +2,7 @@ import type { EegPaper } from "../types/ccfa";
 
 export function formatInt(n: number | null | undefined): string {
   if (n === null || n === undefined || Number.isNaN(n)) return "—";
-  return Math.round(n).toLocaleString("en-US");
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
 export function formatCompact(n: number): string {

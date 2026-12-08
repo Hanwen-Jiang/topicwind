@@ -26,14 +26,10 @@ export function AnimatedCollapse({
   className = "",
   innerClassName = "",
 }: AnimatedCollapseProps) {
-  const prefersReduced =
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   const [mounted, setMounted] = useState<boolean>(keepMounted || open);
   const [expandedVisual, setExpandedVisual] = useState<boolean>(open);
   const [settledOpen, setSettledOpen] = useState<boolean>(open);
+  const wasOpenRef = useRef<boolean>(open);
 
   const cachedChildrenRef = useRef<ReactNode>(open ? children : null);
   if (open && children != null && children !== false) {
@@ -46,28 +42,15 @@ export function AnimatedCollapse({
     let settleTimer = 0;
     let unmountTimer = 0;
 
-    const reduced =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (open) {
-      setMounted(true);
-      if (reduced) {
-        setExpandedVisual(true);
-        setSettledOpen(true);
-      } else {
-        setSettledOpen(false);
-        raf1 = requestAnimationFrame(() => {
-          raf2 = requestAnimationFrame(() => {
-            setExpandedVisual(true);
-          });
-        });
-        settleTimer = window.setTimeout(() => {
-          setSettledOpen(true);
-        }, durationMs);
+    if (!open) {
+      if (!wasOpenRef.current) {
+        return;
       }
-    } else {
+      wasOpenRef.current = false;
+      const reduced =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       setSettledOpen(false);
       setExpandedVisual(false);
       if (!keepMounted) {
@@ -79,6 +62,31 @@ export function AnimatedCollapse({
           }, durationMs + 32);
         }
       }
+      return () => {
+        if (unmountTimer) clearTimeout(unmountTimer);
+      };
+    }
+
+    wasOpenRef.current = true;
+    const reduced =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    setMounted(true);
+    if (reduced) {
+      setExpandedVisual(true);
+      setSettledOpen(true);
+    } else {
+      setSettledOpen(false);
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          setExpandedVisual(true);
+        });
+      });
+      settleTimer = window.setTimeout(() => {
+        setSettledOpen(true);
+      }, durationMs);
     }
 
     return () => {
@@ -91,6 +99,11 @@ export function AnimatedCollapse({
 
   const shouldRender = keepMounted || open || mounted;
   if (!shouldRender) return null;
+
+  const prefersReduced =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const displayChildren = open ? children : cachedChildrenRef.current ?? children;
   const isSettledOpen = open && settledOpen;

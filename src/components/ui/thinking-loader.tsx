@@ -1,6 +1,7 @@
 // components/ui/thinking-loader.tsx
 "use client";
 
+import "@/deferred-ui.css";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /*

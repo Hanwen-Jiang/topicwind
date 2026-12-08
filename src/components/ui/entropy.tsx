@@ -1,6 +1,8 @@
 "use client";
 
+import "@/deferred-ui.css";
 import { useEffect, useRef } from "react";
+import { isReducedMotionPreferred, isSoftwareWebGLRenderer } from "@/lib/motionEnv";
 
 interface EntropyProps {
   className?: string;
@@ -123,12 +125,14 @@ export function Entropy({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let width = size || Math.max(220, Math.round(container.clientWidth));
-    let height = size || Math.max(120, Math.round(container.clientHeight));
+    let width = 0;
+    let height = 0;
     let particles: Particle[] = [];
 
     const buildParticles = (w: number, h: number) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = w;
+      height = h;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       canvas.style.width = `${w}px`;
@@ -165,13 +169,20 @@ export function Entropy({
       }
     };
 
-    buildParticles(width, height);
-    updateNeighbors();
+    const initIfSized = (w: number, h: number): boolean => {
+      if (w < 10 || h < 10) return false;
+      buildParticles(w, h);
+      updateNeighbors();
+      return true;
+    };
 
     let time = 0;
     let animationId = 0;
     let inView = true;
+    let visible = document.visibilityState === "visible";
+    let lastDrawNow = 0;
     const isDark = theme === "dark";
+    const staticOnly = isReducedMotionPreferred() || isSoftwareWebGLRenderer();
 
     const dividerColor = isDark
       ? "rgba(45, 212, 191, 0.22)"
@@ -180,16 +191,15 @@ export function Entropy({
       ? "rgba(255, 255, 255, 0.65)"
       : "rgba(23, 23, 23, 0.65)";
 
-    const animate = () => {
-      if (!inView) {
-        animationId = 0;
-        return;
-      }
+    const drawFrame = (advanceSimulation: boolean) => {
+      if (width < 10 || height < 10) return;
       ctx.clearRect(0, 0, width, height);
-      if (time % 32 === 0) updateNeighbors();
+      if (advanceSimulation && time % 32 === 0) updateNeighbors();
 
       for (const p of particles) {
-        p.update(width, height);
+        if (advanceSimulation) {
+          p.update(width, height);
+        }
         p.draw(ctx, time, isDark);
         for (const nb of p.neighbors) {
           const distance = Math.hypot(p.x - nb.x, p.y - nb.y);
@@ -222,40 +232,80 @@ export function Entropy({
         ctx.textAlign = "right";
         ctx.fillText("EMERGENCE · 前沿涌现", width - 12, 20);
       }
+    };
 
+    const animate = (now: number = performance.now()) => {
+      if (!inView || !visible || staticOnly || width < 10 || height < 10) {
+        animationId = 0;
+        return;
+      }
+      if (lastDrawNow > 0 && now - lastDrawNow < 42) {
+        animationId = requestAnimationFrame(animate);
+        return;
+      }
+      lastDrawNow = now;
+      drawFrame(true);
       time++;
       animationId = requestAnimationFrame(animate);
     };
 
-    const ro = new ResizeObserver(() => {
-      if (size) return;
-      requestAnimationFrame(() => {
-        const nextW = Math.max(200, Math.round(container.clientWidth));
-        const nextH = Math.max(100, Math.round(container.clientHeight));
-        if (Math.abs(nextW - width) > 8 || Math.abs(nextH - height) > 8) {
-          width = nextW;
-          height = nextH;
-          buildParticles(width, height);
-          updateNeighbors();
+    const rawW = size || Math.round(container.clientWidth);
+    const rawH = size || Math.round(container.clientHeight);
+    if (initIfSized(rawW, rawH)) {
+      if (staticOnly) {
+        drawFrame(false);
+      } else {
+        animationId = requestAnimationFrame(animate);
+      }
+    }
+
+    const ro = new ResizeObserver((entries) => {
+      const cr = entries[0]?.contentRect;
+      const nextW = size || Math.round(cr?.width ?? container.clientWidth);
+      const nextH = size || Math.round(cr?.height ?? container.clientHeight);
+      if (nextW < 10 || nextH < 10) return;
+      if (width === 0 || (!size && (Math.abs(nextW - width) > 8 || Math.abs(nextH - height) > 8))) {
+        if (initIfSized(nextW, nextH)) {
+          if (staticOnly) {
+            drawFrame(false);
+          } else if (inView && visible && animationId === 0) {
+            lastDrawNow = 0;
+            animationId = requestAnimationFrame(animate);
+          }
         }
-      });
+      }
     });
     ro.observe(container);
 
     const io = new IntersectionObserver(([entry]) => {
       inView = entry?.isIntersecting ?? true;
-      if (inView && animationId === 0) {
+      if (!staticOnly && inView && visible && width >= 10 && height >= 10 && animationId === 0) {
+        lastDrawNow = 0;
         animationId = requestAnimationFrame(animate);
+      } else if (!inView && animationId !== 0) {
+        cancelAnimationFrame(animationId);
+        animationId = 0;
       }
     });
     io.observe(container);
 
-    animationId = requestAnimationFrame(animate);
+    const onVisibilityChange = () => {
+      visible = document.visibilityState === "visible";
+      if (!staticOnly && visible && inView && width >= 10 && height >= 10 && animationId === 0) {
+        lastDrawNow = 0;
+        animationId = requestAnimationFrame(animate);
+      } else if (!visible && animationId !== 0) {
+        cancelAnimationFrame(animationId);
+        animationId = 0;
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       if (animationId) cancelAnimationFrame(animationId);
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [size, theme, showCaptions]);
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   BookOpen,
@@ -13,29 +13,25 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ThinkingLoader } from "@/components/ui/thinking-loader";
-import { Toaster, toast } from "@/components/ui/toaster";
-import { LensMethodologyDrawer } from "./components/pulse/LensMethodologyDrawer";
 import { ThreeSlotLensBar } from "./components/pulse/ThreeSlotLensBar";
-import { TimeGranularityBar } from "./components/pulse/TimeGranularityBar";
-import { TopicExploreReportView } from "./components/pulse/TopicExploreReportView";
 import { TopicGalleryView } from "./components/pulse/TopicGalleryView";
 import { TopicWindLogo } from "./components/pulse/TopicWindLogo";
 import {
   DEFAULT_TIME_CONFIG,
-  METHOD_OVERLAY_PRESETS,
   enumerateMonths,
   enumerateYears,
   normalizeTimeAxisConfig,
-} from "./shared/analytics";
+} from "./shared/timeAxis";
+import { INITIAL_HERO_STATS } from "./shared/initialHeroData";
 import {
-  REALM_BY_ID,
+  REALM_RECOMMENDED_POOL,
   buildRealmUrlPath,
   parseRealmFromLocation,
-} from "./shared/realmsPreprints";
+} from "./shared/realmRoutes";
 import { useI18n } from "./i18n/context";
-import { localizePoolShortName } from "./i18n/catalog";
+import { localizePoolShortName } from "./i18n/poolShortNames";
 import { useTheme } from "./theme/context";
+import type { BootHandoffState } from "./mountApp";
 import type {
   CuratedPackCardMeta,
   KnowledgeRealmId,
@@ -45,12 +41,39 @@ import type {
   RealmFilterKey,
   TimeAxisConfig,
   UniversalLensReport,
-  VenueBaselineCatalog,
+  VenuePoolMeta,
   WindowKey,
 } from "./types/lens";
-import { resolveSeoMeta } from "./shared/seo";
-import { applyDocumentSeoMeta } from "./utils/seoDom";
-import { exportSlideCardPng } from "./utils/slideExport";
+
+const TopicExploreReportView = lazy(() =>
+  import("./components/pulse/TopicExploreReportView").then((m) => ({
+    default: m.TopicExploreReportView,
+  }))
+);
+
+const LensMethodologyDrawer = lazy(() =>
+  import("./components/pulse/LensMethodologyDrawer").then((m) => ({
+    default: m.LensMethodologyDrawer,
+  }))
+);
+
+const LazyToaster = lazy(() =>
+  import("@/components/ui/toaster").then((m) => ({
+    default: m.Toaster,
+  }))
+);
+
+const LazyTimeGranularityBar = lazy(() =>
+  import("./components/pulse/TimeGranularityBar").then((m) => ({
+    default: m.TimeGranularityBar,
+  }))
+);
+
+const LazyThinkingLoader = lazy(() =>
+  import("@/components/ui/thinking-loader").then((m) => ({
+    default: m.ThinkingLoader,
+  }))
+);
 
 const DEFAULT_SPEC: LensQuerySpec = {
   packId: "llm-reasoning-rl",
@@ -76,12 +99,14 @@ const FEATURED_SHORTCUTS = [
   { labelZh: "VIII · 数字人文计算", labelEn: "VIII · Digital Humanities", packId: "hum-digital-heritage", poolZh: "文史哲顶刊", poolEn: "Humanities Top" },
 ];
 
-export function App() {
+export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
   const { lang, isEn, toggleLang } = useI18n();
   const { isDark, toggleTheme } = useTheme();
 
-  const [catalog, setCatalog] = useState<VenueBaselineCatalog | null>(null);
   const [cards, setCards] = useState<CuratedPackCardMeta[]>([]);
+  const [pools, setPools] = useState<VenuePoolMeta[]>([]);
+  const [generatedAt, setGeneratedAt] = useState<string>(INITIAL_HERO_STATS.generatedAt);
+  const [fullDataReady, setFullDataReady] = useState(false);
   const [activeRealm, setActiveRealm] = useState<RealmFilterKey>(
     () => parseRealmFromLocation(window.location.pathname, window.location.search) ?? "all"
   );
@@ -94,8 +119,83 @@ export function App() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [methodologyOpen, setMethodologyOpen] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [methodologyEverOpened, setMethodologyEverOpened] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(() =>
+    Boolean(bootHandoff?.openShortcuts)
+  );
   const [timePopoverOpen, setTimePopoverOpen] = useState(false);
+  const [toasterMounted, setToasterMounted] = useState(false);
+  const [belowFoldActivated, setBelowFoldActivated] = useState(() =>
+    Boolean(bootHandoff?.activateBelowFold)
+  );
+  const fullDataLoadingRef = useRef(false);
+  const lastAppliedSeoKeyRef = useRef<string | null>(null);
+
+  const ensureFullGalleryData = useCallback(() => {
+    if (fullDataReady || fullDataLoadingRef.current) return;
+    fullDataLoadingRef.current = true;
+    void import("./shared/initialGalleryData")
+      .then((m) => {
+        setCards(m.INITIAL_PACK_CARDS);
+        setPools(m.INITIAL_BOOTSTRAP_CATALOG.pools);
+        if (m.INITIAL_BOOTSTRAP_CATALOG.generatedAt) {
+          setGeneratedAt(m.INITIAL_BOOTSTRAP_CATALOG.generatedAt);
+        }
+        setFullDataReady(true);
+      })
+      .catch(() => {
+        fullDataLoadingRef.current = false;
+      });
+  }, [fullDataReady]);
+
+  const activateBelowFold = useCallback(() => {
+    ensureFullGalleryData();
+    setBelowFoldActivated(true);
+  }, [ensureFullGalleryData]);
+
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    if (
+      activeRealm !== "all" ||
+      sp.has("pack") ||
+      sp.has("q") ||
+      bootHandoff?.fromInteraction ||
+      bootHandoff?.openPool ||
+      bootHandoff?.openFilters ||
+      bootHandoff?.activateBelowFold
+    ) {
+      ensureFullGalleryData();
+    }
+    const warmData = () => ensureFullGalleryData();
+    const revealBelowFold = () => activateBelowFold();
+
+    const warmEvents = ["pointerdown", "mousemove"] as const;
+    const revealEvents = ["scroll", "wheel", "touchmove", "keydown"] as const;
+    warmEvents.forEach((ev) =>
+      window.addEventListener(ev, warmData, { once: true, passive: true })
+    );
+    revealEvents.forEach((ev) =>
+      window.addEventListener(ev, revealBelowFold, { once: true, passive: true })
+    );
+    return () => {
+      warmEvents.forEach((ev) => window.removeEventListener(ev, warmData));
+      revealEvents.forEach((ev) => window.removeEventListener(ev, revealBelowFold));
+    };
+  }, [activeRealm, bootHandoff, ensureFullGalleryData, activateBelowFold]);
+
+  const notifyToast = useCallback(
+    (
+      kind: "success" | "error" | "info",
+      title: string,
+      options?: { description?: string }
+    ) => {
+      setToasterMounted(true);
+      void import("@/components/ui/toaster").then(({ toast }) => {
+        toast[kind](title, options);
+      });
+    },
+    []
+  );
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -134,10 +234,8 @@ export function App() {
       const url = new URL(window.location.href);
       const currentUrlLang = url.searchParams.get("lang");
       url.search = "";
-      if (currentUrlLang === "en" || currentUrlLang === "zh") {
-        url.searchParams.set("lang", currentUrlLang);
-      } else {
-        url.searchParams.set("lang", lang);
+      if (currentUrlLang === "en" || lang === "en") {
+        url.searchParams.set("lang", "en");
       }
       if (nextView === "gallery") {
         const targetRealm = realmOverride ?? activeRealm;
@@ -190,28 +288,32 @@ export function App() {
     [activeRealm, lang, timeConfig]
   );
 
-  const handleSelectRealm = useCallback((nextRealm: RealmFilterKey) => {
-    setActiveRealm(nextRealm);
-    setViewMode("gallery");
-    setShortcutsOpen(false);
-    setTimePopoverOpen(false);
-    if (
-      nextRealm !== "all" &&
-      nextRealm !== "convergence" &&
-      nextRealm in REALM_BY_ID
-    ) {
-      const realmSpec = REALM_BY_ID[nextRealm as KnowledgeRealmId];
-      setSpec((prev) => ({
-        ...prev,
-        packId: undefined,
-        poolId: realmSpec.recommendedPoolId,
-        preprintServer: "auto",
-      }));
-    }
-    const nextPath = buildRealmUrlPath(nextRealm, window.location.search);
-    window.history.pushState({}, "", nextPath);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  const handleSelectRealm = useCallback(
+    (nextRealm: RealmFilterKey) => {
+      ensureFullGalleryData();
+      setActiveRealm(nextRealm);
+      setViewMode("gallery");
+      setShortcutsOpen(false);
+      setTimePopoverOpen(false);
+      if (
+        nextRealm !== "all" &&
+        nextRealm !== "convergence" &&
+        nextRealm in REALM_RECOMMENDED_POOL
+      ) {
+        const recommendedPool = REALM_RECOMMENDED_POOL[nextRealm as KnowledgeRealmId];
+        setSpec((prev) => ({
+          ...prev,
+          packId: undefined,
+          poolId: recommendedPool,
+          preprintServer: "auto",
+        }));
+      }
+      const nextPath = buildRealmUrlPath(nextRealm, window.location.search);
+      window.history.pushState({}, "", nextPath);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [ensureFullGalleryData]
+  );
 
   const loadStaticPack = useCallback(
     async (
@@ -220,6 +322,7 @@ export function App() {
       preferredTab?: LensTabKey,
       preferredTime?: TimeAxisConfig
     ) => {
+      ensureFullGalleryData();
       setLoading(true);
       setErrorMsg(null);
       setShortcutsOpen(false);
@@ -248,13 +351,13 @@ export function App() {
       } catch (err) {
         const msg = err instanceof Error ? err.message : isEn ? "Failed to load topic pack" : "加载预设赛道失败";
         setErrorMsg(msg);
-        toast.error(isEn ? "Load failed" : "加载失败", { description: msg });
+        notifyToast("error", isEn ? "Load failed" : "加载失败", { description: msg });
         return null;
       } finally {
         setLoading(false);
       }
     },
-    [isEn, syncUrlParams]
+    [ensureFullGalleryData, isEn, notifyToast, syncUrlParams]
   );
 
   const runLiveQuery = useCallback(
@@ -267,6 +370,7 @@ export function App() {
         timeOverride?: TimeAxisConfig;
       }
     ) => {
+      ensureFullGalleryData();
       const activeTime = normalizeTimeAxisConfig(
         options?.timeOverride ?? nextSpec,
         nextSpec.windowKey
@@ -345,7 +449,7 @@ export function App() {
         setActiveTab(tb);
         setViewMode("report");
         syncUrlParams("report", cleanSpec, tb, activeTime);
-        toast.success(isEn ? "Live trend updated" : "实时风向已更新", {
+        notifyToast("success", isEn ? "Live trend updated" : "实时风向已更新", {
           description: `${localizePoolShortName(finalReport.poolMeta.id, finalReport.poolMeta.shortName, lang)} · ${finalReport.cacheStatus || "LIVE"}`,
         });
       } catch (err) {
@@ -356,18 +460,18 @@ export function App() {
               ? "Live query unavailable (switch curated packs or deploy on Cloudflare Workers)"
               : "实时查询暂不可用（纯静态模式下请切换预设赛道或部署到 Cloudflare）";
         if (options?.silentFallback) {
-          toast.info(isEn ? "Using cached snapshot" : "已保留当前快照渲染", {
+          notifyToast("info", isEn ? "Using cached snapshot" : "已保留当前快照渲染", {
             description: msg,
           });
         } else {
           setErrorMsg(msg);
-          toast.error(isEn ? "Aggregation interrupted" : "聚合中断", { description: msg });
+          notifyToast("error", isEn ? "Aggregation interrupted" : "聚合中断", { description: msg });
         }
       } finally {
         setLoading(false);
       }
     },
-    [activeTab, isEn, lang, syncUrlParams]
+    [activeTab, isEn, lang, notifyToast, syncUrlParams]
   );
 
   const handleTimeConfigChange = useCallback(
@@ -434,21 +538,23 @@ export function App() {
     let mounted = true;
     (async () => {
       try {
-        const [catResp, packResp] = await Promise.all([
-          fetch("/catalog/venue_pools_baseline.json?v=2026.2"),
-          fetch("/packs/index.json?v=2026.2"),
-        ]);
-        if (!mounted) return;
-        if (catResp.ok) {
-          setCatalog((await catResp.json()) as VenueBaselineCatalog);
-        }
-        if (packResp.ok) {
-          setCards((await packResp.json()) as CuratedPackCardMeta[]);
-        }
-
         const sp = new URLSearchParams(window.location.search);
         const packParam = sp.get("pack");
         const qParam = sp.get("q");
+        if (!packParam && !qParam) {
+          if (bootHandoff?.packId) {
+            await loadStaticPack(bootHandoff.packId);
+          } else if (bootHandoff?.submitSearch && bootHandoff.searchDraft?.trim()) {
+            const q = bootHandoff.searchDraft.trim();
+            await runLiveQuery({
+              ...DEFAULT_SPEC,
+              topicQuery: q,
+              topicLabel: q.replace(/[()"]/g, "").trim().slice(0, 36),
+            });
+          }
+          return;
+        }
+
         const wk: WindowKey = sp.get("w") === "2021-2025" ? "2021-2025" : "2022-2026";
         const tb = (sp.get("tab") as LensTabKey) || "overview";
 
@@ -473,6 +579,7 @@ export function App() {
 
         if (packParam) {
           const loaded = await loadStaticPack(packParam, wk, tb, initTime);
+          if (!mounted) return;
           if (
             loaded &&
             (initTime.startYear < 2021 || initTime.granularity === "month")
@@ -493,7 +600,11 @@ export function App() {
             .map((s) => s.trim())
             .filter(Boolean);
           const ovId = sp.get("overlay") || undefined;
-          const preset = METHOD_OVERLAY_PRESETS.find((m) => m.id === ovId);
+          let overlayPresetQuery = ovId === "custom" ? sp.get("oq") || undefined : undefined;
+          if (ovId && ovId !== "custom") {
+            const { METHOD_OVERLAY_PRESETS } = await import("./shared/analytics");
+            overlayPresetQuery = METHOD_OVERLAY_PRESETS.find((m) => m.id === ovId)?.query;
+          }
           const rawPp = (sp.get("pp") || "auto").trim().toLowerCase();
           const ppVal: PreprintServerId | "auto" =
             rawPp === "arxiv" ||
@@ -510,7 +621,7 @@ export function App() {
               topicQuery: qParam,
               excludeTerms: ex,
               overlayMethodId: ovId,
-              overlayQuery: ovId === "custom" ? sp.get("oq") || undefined : preset?.query,
+              overlayQuery: overlayPresetQuery,
               includeArxiv: sp.get("arxiv") !== "0",
               preprintServer: ppVal,
               windowKey: wk,
@@ -526,8 +637,8 @@ export function App() {
             err instanceof Error
               ? err.message
               : isEn
-                ? "Failed to initialize catalog"
-                : "初始化目录失败"
+                ? "Failed to initialize report"
+                : "初始化报告失败"
           );
         }
       }
@@ -538,10 +649,38 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const pools = catalog?.pools || [];
-  const visiblePoolsCount = pools.filter((p) => !p.hiddenFromTree).length;
+  const visiblePoolsCount =
+    pools.length > 0
+      ? pools.filter((p) => !p.hiddenFromTree).length
+      : INITIAL_HERO_STATS.totalTreePools;
 
   useEffect(() => {
+    const expectedHtmlLang = lang === "en" ? "en" : "zh-CN";
+    const activePool = viewMode === "report" ? pools.find((p) => p.id === spec.poolId) : undefined;
+    const seoKey =
+      viewMode === "gallery"
+        ? `gallery|${lang}|${activeRealm}`
+        : `report|${lang}|${spec.packId || ""}|${spec.poolId}|${spec.topicQuery.trim()}|${spec.topicLabel || ""}|${activePool?.shortName || ""}`;
+
+    if (lastAppliedSeoKeyRef.current === null) {
+      const sp = new URLSearchParams(window.location.search);
+      if (
+        viewMode === "gallery" &&
+        !sp.has("pack") &&
+        !sp.has("q") &&
+        document.documentElement.lang === expectedHtmlLang
+      ) {
+        lastAppliedSeoKeyRef.current = seoKey;
+        return;
+      }
+    }
+
+    if (lastAppliedSeoKeyRef.current === seoKey) {
+      return;
+    }
+    lastAppliedSeoKeyRef.current = seoKey;
+
+    let cancelled = false;
     const seoPath =
       viewMode === "gallery"
         ? activeRealm === "all"
@@ -549,7 +688,9 @@ export function App() {
           : `/realm/${activeRealm}`
         : "/";
     const seoParams = new URLSearchParams();
-    seoParams.set("lang", lang);
+    if (lang === "en") {
+      seoParams.set("lang", "en");
+    }
     if (viewMode === "report") {
       if (spec.packId) {
         seoParams.set("pack", spec.packId);
@@ -558,17 +699,28 @@ export function App() {
         seoParams.set("pool", spec.poolId);
       }
     }
-    const activePool = pools.find((p) => p.id === spec.poolId);
-    const meta = resolveSeoMeta({
-      pathname: seoPath,
-      search: `?${seoParams.toString()}`,
-      langOverride: lang,
-      topicLabelOverride: spec.topicLabel || spec.topicQuery || undefined,
-      poolShortOverride: activePool
-        ? localizePoolShortName(activePool.id, activePool.shortName, lang)
-        : localizePoolShortName(spec.poolId, spec.poolId, lang),
-    });
-    applyDocumentSeoMeta(meta);
+    const searchStr = seoParams.toString();
+
+    void Promise.all([import("./shared/seo"), import("./utils/seoDom")]).then(
+      ([{ resolveSeoMeta }, { applyDocumentSeoMeta }]) => {
+        if (cancelled) return;
+        const meta = resolveSeoMeta({
+          pathname: seoPath,
+          search: searchStr ? `?${searchStr}` : "",
+          langOverride: lang,
+          topicLabelOverride: spec.topicLabel || spec.topicQuery || undefined,
+          poolShortOverride: activePool
+            ? localizePoolShortName(activePool.id, activePool.shortName, lang)
+            : localizePoolShortName(spec.poolId, spec.poolId, lang),
+          skipSsrBody: true,
+        });
+        applyDocumentSeoMeta(meta);
+      }
+    );
+
+    return () => {
+      cancelled = true;
+    };
   }, [
     lang,
     viewMode,
@@ -583,18 +735,19 @@ export function App() {
   const handleCopyShare = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      toast.success(isEn ? "Share link copied" : "已复制分享链接", {
+      notifyToast("success", isEn ? "Share link copied" : "已复制分享链接", {
         description: isEn
           ? "Ready to share with collaborators or paste into group notes"
           : "可直接发给导师、同门或粘贴到组会纪要",
       });
     } catch {
-      toast.error(isEn ? "Clipboard access denied" : "无法访问剪贴板");
+      notifyToast("error", isEn ? "Clipboard access denied" : "无法访问剪贴板");
     }
   };
 
-  const handleExportPng = () => {
+  const handleExportPng = async () => {
     if (!report) return;
+    const { exportSlideCardPng } = await import("./utils/slideExport");
     exportSlideCardPng(
       report,
       timeConfig,
@@ -602,14 +755,17 @@ export function App() {
       lang,
       isDark ? "dark" : "light"
     );
-    toast.success(isEn ? "16:9 slide card generated" : "已生成 16:9 组会摘要卡", {
+    notifyToast("success", isEn ? "16:9 slide card generated" : "已生成 16:9 组会摘要卡", {
       description: isEn ? "Downloading PNG image..." : "PNG 图片正在下载",
     });
   };
 
   const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    activateBelowFold();
+    requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   const goGallery = () => {
@@ -621,8 +777,8 @@ export function App() {
       poolId:
         activeRealm !== "all" &&
         activeRealm !== "convergence" &&
-        activeRealm in REALM_BY_ID
-          ? REALM_BY_ID[activeRealm as KnowledgeRealmId].recommendedPoolId
+        activeRealm in REALM_RECOMMENDED_POOL
+          ? REALM_RECOMMENDED_POOL[activeRealm as KnowledgeRealmId]
           : DEFAULT_SPEC.poolId,
     }));
     syncUrlParams("gallery", DEFAULT_SPEC, "overview", DEFAULT_TIME_CONFIG, activeRealm);
@@ -632,7 +788,7 @@ export function App() {
   return (
     <div className="min-h-screen bg-white text-neutral-950 dark:bg-black dark:text-neutral-50">
       {/* Pure Monochrome Sticky Masthead */}
-      <header className="sticky top-0 z-50 border-b border-neutral-200/90 bg-white/92 backdrop-blur-md dark:border-neutral-800 dark:bg-black/88">
+      <header className="sticky top-0 z-50 border-b border-neutral-200/90 bg-white/95 md:bg-white/92 md:backdrop-blur-md dark:border-neutral-800 dark:bg-black/95 dark:md:bg-black/88">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-2.5 sm:px-6 sm:py-3 lg:px-8 xl:flex-nowrap">
           <div className="flex min-w-0 items-center gap-2.5 lg:gap-3">
             <button
@@ -671,14 +827,16 @@ export function App() {
                     onClick={() => scrollToSection("section-tracks")}
                     className="whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
-                    {isEn ? `Topics (${cards.length || 28})` : `全部赛道 (${cards.length || 28})`}
+                    {isEn
+                      ? `Topics (${fullDataReady ? cards.length : INITIAL_HERO_STATS.totalTracks})`
+                      : `全部赛道 (${fullDataReady ? cards.length : INITIAL_HERO_STATS.totalTracks})`}
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-pools")}
                     className="whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
-                    {isEn ? `Pools (${visiblePoolsCount || 48})` : `刊会底座 (${visiblePoolsCount || 48})`}
+                    {isEn ? `Pools (${visiblePoolsCount})` : `刊会底座 (${visiblePoolsCount})`}
                   </button>
                 </>
               ) : (
@@ -718,7 +876,7 @@ export function App() {
                 </button>
                 {shortcutsOpen && (
                   <div className="tw-popover-enter absolute left-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
-                    <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                    <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
                       {isEn ? "8-Realm Featured Tracks" : "八大总域精选风向样本"}
                     </div>
                     {FEATURED_SHORTCUTS.map((sc) => (
@@ -729,7 +887,7 @@ export function App() {
                         className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900 dark:text-neutral-200 dark:hover:bg-teal-500/15 dark:hover:text-teal-200"
                       >
                         <span className="truncate font-medium">{isEn ? sc.labelEn : sc.labelZh}</span>
-                        <span className="shrink-0 text-[10.5px] text-neutral-400 dark:text-neutral-500">
+                        <span className="shrink-0 text-[10.5px] text-neutral-600 dark:text-neutral-400">
                           {isEn ? sc.poolEn : sc.poolZh}
                         </span>
                       </button>
@@ -771,13 +929,15 @@ export function App() {
                 </button>
                 {timePopoverOpen && (
                   <div className="tw-popover-enter fixed inset-x-3 top-24 z-50 rounded-2xl border border-neutral-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(92vw,540px)] dark:border-neutral-800 dark:bg-neutral-950">
-                    <TimeGranularityBar
-                      compact
-                      config={timeConfig}
-                      onChange={(next) => handleTimeConfigChange(next)}
-                      loading={loading}
-                      partialYear={report.partialYear}
-                    />
+                    <Suspense fallback={null}>
+                      <LazyTimeGranularityBar
+                        compact
+                        config={timeConfig}
+                        onChange={(next) => handleTimeConfigChange(next)}
+                        loading={loading}
+                        partialYear={report.partialYear}
+                      />
+                    </Suspense>
                   </div>
                 )}
               </div>
@@ -788,7 +948,10 @@ export function App() {
                   size="sm"
                   className="shrink-0 !px-1.5 sm:!px-2"
                   icon={<BookOpen className="h-3.5 w-3.5" />}
-                  onClick={() => setMethodologyOpen(true)}
+                  onClick={() => {
+                    setMethodologyEverOpened(true);
+                    setMethodologyOpen(true);
+                  }}
                 >
                   <span className="sm:hidden">{isEn ? "Method" : "口径"}</span>
                   <span className="hidden sm:inline">{isEn ? "Methodology" : "统计口径"}</span>
@@ -830,7 +993,7 @@ export function App() {
                   </button>
                   {shortcutsOpen && (
                     <div className="tw-popover-enter absolute right-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
-                      <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                      <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
                         {isEn ? "8-Realm Featured Tracks" : "八大总域精选风向样本"}
                       </div>
                       {FEATURED_SHORTCUTS.map((sc) => (
@@ -841,7 +1004,7 @@ export function App() {
                           className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-neutral-700 transition hover:bg-teal-50 hover:text-teal-900 dark:text-neutral-200 dark:hover:bg-teal-500/15 dark:hover:text-teal-200"
                         >
                           <span className="truncate font-medium">{isEn ? sc.labelEn : sc.labelZh}</span>
-                          <span className="shrink-0 text-[10.5px] text-neutral-400 dark:text-neutral-500">
+                          <span className="shrink-0 text-[10.5px] text-neutral-600 dark:text-neutral-400">
                             {isEn ? sc.poolEn : sc.poolZh}
                           </span>
                         </button>
@@ -890,8 +1053,8 @@ export function App() {
             <button
               type="button"
               onClick={toggleLang}
-              aria-label={isEn ? "切换为简体中文" : "Switch to English"}
-              title={isEn ? "切换为简体中文" : "Switch to English"}
+              aria-label={isEn ? "中文 — Switch to Chinese" : "EN — Switch to English"}
+              title={isEn ? "Switch to Chinese (中文)" : "Switch to English (EN)"}
               className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-semibold text-neutral-700 shadow-2xs transition hover:border-teal-600/40 hover:bg-teal-50/50 hover:text-teal-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-teal-500/40 dark:hover:bg-teal-500/15 dark:hover:text-teal-300"
             >
               <Languages className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" />
@@ -914,24 +1077,26 @@ export function App() {
               )}
               {loading && (
                 <div className="mb-3 flex justify-center">
-                  <ThinkingLoader
-                    phases={
-                      isEn
-                        ? [
-                            "Compiling safe OpenAlex boolean query",
-                            "Mounting deduplicated pool baseline denominators",
-                            "Aggregating share trajectories & half-life calibration",
-                            "Cross-checking routed preprint lead-lag differential",
-                          ]
-                        : [
-                            "编译 OpenAlex 安全检索式",
-                            "挂载所选刊会去重分母表",
-                            "并发聚合逐年渗透率与半衰期校准",
-                            "对比多预印本前哨时滞 (arXiv/bioRxiv/medRxiv/ChemRxiv/SSRN/PsyArXiv)",
-                          ]
-                    }
-                    interval={1100}
-                  />
+                  <Suspense fallback={null}>
+                    <LazyThinkingLoader
+                      phases={
+                        isEn
+                          ? [
+                              "Compiling safe OpenAlex boolean query",
+                              "Mounting deduplicated pool baseline denominators",
+                              "Aggregating share trajectories & half-life calibration",
+                              "Cross-checking routed preprint lead-lag differential",
+                            ]
+                          : [
+                              "编译 OpenAlex 安全检索式",
+                              "挂载所选刊会去重分母表",
+                              "并发聚合逐年渗透率与半衰期校准",
+                              "对比多预印本前哨时滞 (arXiv/bioRxiv/medRxiv/ChemRxiv/SSRN/PsyArXiv)",
+                            ]
+                      }
+                      interval={1100}
+                    />
+                  </Suspense>
                 </div>
               )}
             </div>
@@ -940,19 +1105,25 @@ export function App() {
           <TopicGalleryView
             cards={cards}
             pools={pools}
+            fullDataReady={fullDataReady}
+            belowFoldActivated={belowFoldActivated}
+            onActivateBelowFold={activateBelowFold}
             activeRealm={activeRealm}
             onSelectRealm={handleSelectRealm}
             heroSearchBar={
-              pools.length > 0 ? (
-                <ThreeSlotLensBar
-                  variant="hero"
-                  pools={pools}
-                  spec={spec}
-                  loading={loading}
-                  onRunQuery={(nextSpec) => runLiveQuery(nextSpec)}
-                  onSelectPack={(packId) => loadStaticPack(packId)}
-                />
-              ) : null
+              <ThreeSlotLensBar
+                variant="hero"
+                pools={pools}
+                spec={spec}
+                loading={loading}
+                onRunQuery={(nextSpec) => runLiveQuery(nextSpec)}
+                onSelectPack={(packId) => loadStaticPack(packId)}
+                onEnsurePools={ensureFullGalleryData}
+                initialSearchDraft={bootHandoff?.searchDraft}
+                autoFocusSearch={bootHandoff?.focusSearch}
+                initialOpenPool={bootHandoff?.openPool}
+                initialOpenFilters={bootHandoff?.openFilters}
+              />
             }
             onSelectPack={(packId) => loadStaticPack(packId)}
             onQuickExplorePool={(poolId, topicQuery) =>
@@ -967,7 +1138,7 @@ export function App() {
             onSelectPoolPreset={(poolId) => {
               setSpec((prev) => ({ ...prev, poolId, packId: undefined }));
               window.scrollTo({ top: 0, behavior: "smooth" });
-              toast.info(isEn ? "Venue pool selected" : "已选中底座池", {
+              notifyToast("info", isEn ? "Venue pool selected" : "已选中底座池", {
                 description: isEn
                   ? 'Enter your English research topic above and click "Explore"'
                   : "请在顶部搜索框输入英文研究方向关键词后点击「探索趋势」",
@@ -977,16 +1148,15 @@ export function App() {
         </main>
       ) : (
         <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-          {pools.length > 0 && (
-            <ThreeSlotLensBar
-              variant="explore"
-              pools={pools}
-              spec={spec}
-              loading={loading}
-              onRunQuery={(nextSpec) => runLiveQuery(nextSpec)}
-              onBackToGallery={goGallery}
-            />
-          )}
+          <ThreeSlotLensBar
+            variant="explore"
+            pools={pools}
+            spec={spec}
+            loading={loading}
+            onRunQuery={(nextSpec) => runLiveQuery(nextSpec)}
+            onBackToGallery={goGallery}
+            onEnsurePools={ensureFullGalleryData}
+          />
 
           {errorMsg && (
             <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/60 dark:text-rose-200">
@@ -997,78 +1167,97 @@ export function App() {
 
           {loading && (
             <div className="mb-5 flex justify-center">
-              <ThinkingLoader
-                phases={
-                  isEn
-                    ? [
-                        "Compiling safe OpenAlex boolean query",
-                        "Mounting deduplicated pool baseline denominators",
-                        "Aggregating share trajectories & half-life calibration",
-                        "Cross-checking routed preprint lead-lag differential",
-                      ]
-                    : [
-                        "编译 OpenAlex 安全检索式",
-                        "挂载所选刊会去重分母表",
-                        "并发聚合逐年渗透率与半衰期校准",
-                        "对比多预印本前哨时滞 (arXiv/bioRxiv/medRxiv/ChemRxiv/SSRN/PsyArXiv)",
-                      ]
-                }
-                interval={1100}
-              />
+              <Suspense fallback={null}>
+                <LazyThinkingLoader
+                  phases={
+                    isEn
+                      ? [
+                          "Compiling safe OpenAlex boolean query",
+                          "Mounting deduplicated pool baseline denominators",
+                          "Aggregating share trajectories & half-life calibration",
+                          "Cross-checking routed preprint lead-lag differential",
+                        ]
+                      : [
+                          "编译 OpenAlex 安全检索式",
+                          "挂载所选刊会去重分母表",
+                          "并发聚合逐年渗透率与半衰期校准",
+                          "对比多预印本前哨时滞 (arXiv/bioRxiv/medRxiv/ChemRxiv/SSRN/PsyArXiv)",
+                        ]
+                  }
+                  interval={1100}
+                />
+              </Suspense>
             </div>
           )}
 
-          <TopicExploreReportView
-            report={report}
-            windowKey={windowKey}
-            timeConfig={timeConfig}
-            onTimeConfigChange={handleTimeConfigChange}
-            loading={loading}
-            onDrillTopic={(topicName) =>
-              runLiveQuery(
-                {
-                  ...spec,
-                  packId: undefined,
-                  topicQuery: `"${topicName}"`,
-                  topicLabel: topicName,
-                },
-                "overview",
-                { timeOverride: timeConfig }
-              )
+          <Suspense
+            fallback={
+              <div className="flex justify-center py-12">
+                <LazyThinkingLoader
+                  phases={
+                    isEn
+                      ? ["Rendering multi-axis telemetry report..."]
+                      : ["渲染多维趋势深度报告..."]
+                  }
+                  interval={1100}
+                />
+              </div>
             }
-            onEnableArxivAndRun={() =>
-              runLiveQuery(
-                { ...spec, packId: undefined, includeArxiv: true },
-                "leadlag",
-                { timeOverride: timeConfig }
-              )
-            }
-            onApplyOverlayMethod={(methodId) => {
-              const preset = METHOD_OVERLAY_PRESETS.find((m) => m.id === methodId);
-              runLiveQuery(
-                {
-                  ...spec,
-                  packId: undefined,
-                  overlayMethodId: methodId,
-                  overlayQuery: preset?.query,
-                },
-                "overview",
-                { timeOverride: timeConfig }
-              );
-            }}
-            onAddExclusionAndRun={(term) => {
-              const nextEx = Array.from(new Set([...spec.excludeTerms, term])).slice(0, 6);
-              runLiveQuery(
-                { ...spec, packId: undefined, excludeTerms: nextEx },
-                "audit",
-                { timeOverride: timeConfig }
-              );
-            }}
-          />
+          >
+            <TopicExploreReportView
+              report={report}
+              windowKey={windowKey}
+              timeConfig={timeConfig}
+              onTimeConfigChange={handleTimeConfigChange}
+              loading={loading}
+              onDrillTopic={(topicName) =>
+                runLiveQuery(
+                  {
+                    ...spec,
+                    packId: undefined,
+                    topicQuery: `"${topicName}"`,
+                    topicLabel: topicName,
+                  },
+                  "overview",
+                  { timeOverride: timeConfig }
+                )
+              }
+              onEnableArxivAndRun={() =>
+                runLiveQuery(
+                  { ...spec, packId: undefined, includeArxiv: true },
+                  "leadlag",
+                  { timeOverride: timeConfig }
+                )
+              }
+              onApplyOverlayMethod={(methodId) => {
+                void import("./shared/analytics").then(({ METHOD_OVERLAY_PRESETS }) => {
+                  const preset = METHOD_OVERLAY_PRESETS.find((m) => m.id === methodId);
+                  void runLiveQuery(
+                    {
+                      ...spec,
+                      packId: undefined,
+                      overlayMethodId: methodId,
+                      overlayQuery: preset?.query,
+                    },
+                    "overview",
+                    { timeOverride: timeConfig }
+                  );
+                });
+              }}
+              onAddExclusionAndRun={(term) => {
+                const nextEx = Array.from(new Set([...spec.excludeTerms, term])).slice(0, 6);
+                runLiveQuery(
+                  { ...spec, packId: undefined, excludeTerms: nextEx },
+                  "audit",
+                  { timeOverride: timeConfig }
+                );
+              }}
+            />
+          </Suspense>
         </main>
       )}
 
-      <footer className="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-neutral-200 px-4 py-6 text-xs text-neutral-500 sm:px-6 lg:px-8 dark:border-neutral-800 dark:text-neutral-400">
+      <footer className="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-neutral-200 px-4 py-6 text-xs text-neutral-600 sm:px-6 lg:px-8 dark:border-neutral-800 dark:text-neutral-400">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-neutral-900 dark:text-neutral-100">
             {isEn ? "TopicWind" : "TopicWind · 知风"}
@@ -1083,18 +1272,26 @@ export function App() {
         </div>
         <div>
           {isEn
-            ? `Metadata via OpenAlex · Edge compute on Cloudflare Workers · Baseline ${catalog?.generatedAt || "—"}`
-            : `文献元数据源自 OpenAlex · 运行于 Cloudflare Workers 边缘节点 · 基线更新 ${catalog?.generatedAt || "—"}`}
+            ? `Metadata via OpenAlex · Edge compute on Cloudflare Workers · Baseline ${generatedAt || "—"}`
+            : `文献元数据源自 OpenAlex · 运行于 Cloudflare Workers 边缘节点 · 基线更新 ${generatedAt || "—"}`}
         </div>
       </footer>
 
-      <LensMethodologyDrawer
-        open={methodologyOpen}
-        onClose={() => setMethodologyOpen(false)}
-        report={report}
-      />
+      {(methodologyEverOpened || methodologyOpen) && (
+        <Suspense fallback={null}>
+          <LensMethodologyDrawer
+            open={methodologyOpen}
+            onClose={() => setMethodologyOpen(false)}
+            report={report}
+          />
+        </Suspense>
+      )}
 
-      <Toaster position="bottom-right" />
+      {toasterMounted && (
+        <Suspense fallback={null}>
+          <LazyToaster position="bottom-right" />
+        </Suspense>
+      )}
     </div>
   );
 }

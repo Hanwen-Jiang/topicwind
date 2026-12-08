@@ -1,3 +1,4 @@
+import "@/deferred-ui.css";
 import React, { useMemo, useState } from "react";
 import {
   ArrowUpRight,
@@ -105,6 +106,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
   const [halfLifeCalibrated, setHalfLifeCalibrated] = useState<boolean>(true);
   const [probeText, setProbeText] = useState<string>(CLASSIFIER_SAMPLES[0].text);
   const [probeOpen, setProbeOpen] = useState<boolean>(false);
+  const [probeEverOpened, setProbeEverOpened] = useState<boolean>(false);
   const leaderboardGridRef = useAnimatedFilterGrid<HTMLDivElement>(
     `${selectedDomain}:${weightPreset}:${halfLifeCalibrated}`
   );
@@ -168,15 +170,15 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
     return list;
   }, [cards, lang, selectedDomain, weightPreset, halfLifeCalibrated]);
 
+  const probeEnabled = probeOpen || probeEverOpened;
+
   const classification = useMemo(
-    () =>
-      classifyAcademicDomain({
-        text: probeText,
-      }),
-    [probeText]
+    () => (probeEnabled ? classifyAcademicDomain({ text: probeText }) : null),
+    [probeEnabled, probeText]
   );
 
   const sortedProbabilities = useMemo(() => {
+    if (!classification) return [];
     return ACADEMIC_DOMAINS.map((spec) => ({
       domain: spec.id,
       score: classification.scores[spec.id] ?? 0,
@@ -184,14 +186,20 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
     })).sort((a, b) => b.score - a.score);
   }, [classification]);
 
-  const primarySpec = resolveDomainSpec(classification.primaryDomain);
-  const secondarySpec = classification.secondaryDomain
+  const primarySpec = classification
+    ? resolveDomainSpec(classification.primaryDomain)
+    : null;
+  const secondarySpec = classification?.secondaryDomain
     ? resolveDomainSpec(classification.secondaryDomain)
     : null;
-  const recPool = poolById[classification.recommendedPoolId];
-  const recPoolLabel = recPool
-    ? localizePoolShortName(recPool.id, recPool.shortName, lang)
-    : classification.recommendedPoolId;
+  const recPool = classification
+    ? poolById[classification.recommendedPoolId]
+    : undefined;
+  const recPoolLabel = classification
+    ? recPool
+      ? localizePoolShortName(recPool.id, recPool.shortName, lang)
+      : classification.recommendedPoolId
+    : "";
   const presetMeta = IMPACT_WEIGHT_PRESETS[weightPreset];
 
   return (
@@ -249,7 +257,13 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
 
             <button
               type="button"
-              onClick={() => setProbeOpen((v) => !v)}
+              onClick={() =>
+                setProbeOpen((v) => {
+                  const next = !v;
+                  if (next) setProbeEverOpened(true);
+                  return next;
+                })
+              }
               aria-expanded={probeOpen}
               className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 cursor-pointer"
             >
@@ -274,123 +288,125 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
 
         {/* Collapsible Live 8-Domain Classifier Workbench */}
         <AnimatedCollapse open={probeOpen}>
-          <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-                <span>
-                  {isEn
-                    ? "Real-time 8-Realm Taxonomy & Half-Life Routing Probe"
-                    : "实时 8 大知识总域分类与多预印本路由探测"}
-                </span>
+          {probeEnabled && classification && primarySpec && (
+            <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                  <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+                  <span>
+                    {isEn
+                      ? "Real-time 8-Realm Taxonomy & Half-Life Routing Probe"
+                      : "实时 8 大知识总域分类与多预印本路由探测"}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {CLASSIFIER_SAMPLES.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setProbeText(s.text)}
+                      className="rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-700 hover:border-teal-500/40 hover:text-teal-700 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300 dark:hover:text-teal-300 cursor-pointer"
+                    >
+                      {isEn ? s.labelEn : s.labelZh}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {CLASSIFIER_SAMPLES.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setProbeText(s.text)}
-                    className="rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-700 hover:border-teal-500/40 hover:text-teal-700 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300 dark:hover:text-teal-300 cursor-pointer"
-                  >
-                    {isEn ? s.labelEn : s.labelZh}
-                  </button>
-                ))}
-              </div>
-            </div>
 
-            <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-12">
-              <div className="lg:col-span-6 space-y-2">
-                <label className="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-                  {isEn
-                    ? "Enter any research query, keyword or abstract snippet:"
-                    : "输入任意研究关键词或摘要片段，实时测试 8 大总域路由结果："}
-                </label>
-                <textarea
-                  rows={2}
-                  value={probeText}
-                  onChange={(e) => setProbeText(e.target.value)}
-                  className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-900 focus:border-teal-500 focus:outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
-                />
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="text-neutral-500 dark:text-neutral-400">
-                    {isEn ? "Primary Realm:" : "主归属域："}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold ${primarySpec.pillClass}`}
-                  >
-                    {primarySpec.roman} · {isEn ? primarySpec.shortEn : primarySpec.shortZh}
-                  </span>
-                  <span className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
-                    {Math.round(classification.confidence * 100)}%
-                  </span>
-                  <span className="font-mono text-[11px] text-amber-700 dark:text-amber-300">
-                    H={primarySpec.citedHalfLifeYears.toFixed(1)}y · γ={primarySpec.halfLifeMultiplier.toFixed(2)}×
-                  </span>
-                  {secondarySpec && (
-                    <>
-                      <span className="text-neutral-400">×</span>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${secondarySpec.pillClass}`}
+              <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-12">
+                <div className="lg:col-span-6 space-y-2">
+                  <label className="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                    {isEn
+                      ? "Enter any research query, keyword or abstract snippet:"
+                      : "输入任意研究关键词或摘要片段，实时测试 8 大总域路由结果："}
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={probeText}
+                    onChange={(e) => setProbeText(e.target.value)}
+                    className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-900 focus:border-teal-500 focus:outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
+                  />
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="text-neutral-500 dark:text-neutral-400">
+                      {isEn ? "Primary Realm:" : "主归属域："}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold ${primarySpec.pillClass}`}
+                    >
+                      {primarySpec.roman} · {isEn ? primarySpec.shortEn : primarySpec.shortZh}
+                    </span>
+                    <span className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
+                      {Math.round(classification.confidence * 100)}%
+                    </span>
+                    <span className="font-mono text-[11px] text-amber-700 dark:text-amber-300">
+                      H={primarySpec.citedHalfLifeYears.toFixed(1)}y · γ={primarySpec.halfLifeMultiplier.toFixed(2)}×
+                    </span>
+                    {secondarySpec && (
+                      <>
+                        <span className="text-neutral-600 dark:text-neutral-400">×</span>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${secondarySpec.pillClass}`}
+                        >
+                          {secondarySpec.roman} · {isEn ? secondarySpec.shortEn : secondarySpec.shortZh}
+                        </span>
+                      </>
+                    )}
+                  </div>
+
+                  {onQuickExplorePool && probeText.trim() && (
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onQuickExplorePool(
+                            classification.recommendedPoolId,
+                            probeText.trim()
+                          )
+                        }
+                        className="inline-flex items-center gap-1 rounded-md bg-teal-700 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-teal-800 cursor-pointer"
                       >
-                        {secondarySpec.roman} · {isEn ? secondarySpec.shortEn : secondarySpec.shortZh}
-                      </span>
-                    </>
+                        <span>
+                          {isEn
+                            ? `Explore in Recommended Pool (${recPoolLabel})`
+                            : `使用推荐底座 (${recPoolLabel}) 立即探索`}
+                        </span>
+                        <ArrowUpRight className="h-3 w-3" />
+                      </button>
+                    </div>
                   )}
                 </div>
 
-                {onQuickExplorePool && probeText.trim() && (
-                  <div className="pt-1">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onQuickExplorePool(
-                          classification.recommendedPoolId,
-                          probeText.trim()
-                        )
-                      }
-                      className="inline-flex items-center gap-1 rounded-md bg-teal-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-teal-700 cursor-pointer"
-                    >
-                      <span>
-                        {isEn
-                          ? `Explore in Recommended Pool (${recPoolLabel})`
-                          : `使用推荐底座 (${recPoolLabel}) 立即探索`}
-                      </span>
-                      <ArrowUpRight className="h-3 w-3" />
-                    </button>
+                <div className="lg:col-span-6 space-y-1.5">
+                  <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                    {isEn
+                      ? "8-Realm Likelihood Distribution"
+                      : "八大均衡总域概率分布"}
                   </div>
-                )}
-              </div>
-
-              <div className="lg:col-span-6 space-y-1.5">
-                <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-                  {isEn
-                    ? "8-Realm Likelihood Distribution"
-                    : "八大均衡总域概率分布"}
-                </div>
-                {sortedProbabilities.map(({ domain, score, spec }) => {
-                  const totalSum =
-                    sortedProbabilities.reduce((a, b) => a + b.score, 0) || 1;
-                  const pct = Math.min(100, Math.round((score / totalSum) * 100));
-                  return (
-                    <div key={domain} className="flex items-center gap-2 text-[11px]">
-                      <span className="w-28 truncate font-medium text-neutral-700 dark:text-neutral-300">
-                        {spec.roman} · {isEn ? spec.shortEn : spec.shortZh}
-                      </span>
-                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-                        <div
-                          className={`h-full rounded-full transition-all duration-300 ${spec.barClass}`}
-                          style={{ width: `${Math.max(2, pct)}%` }}
-                        />
+                  {sortedProbabilities.map(({ domain, score, spec }) => {
+                    const totalSum =
+                      sortedProbabilities.reduce((a, b) => a + b.score, 0) || 1;
+                    const pct = Math.min(100, Math.round((score / totalSum) * 100));
+                    return (
+                      <div key={domain} className="flex items-center gap-2 text-[11px]">
+                        <span className="w-28 truncate font-medium text-neutral-700 dark:text-neutral-300">
+                          {spec.roman} · {isEn ? spec.shortEn : spec.shortZh}
+                        </span>
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${spec.barClass}`}
+                            style={{ width: `${Math.max(2, pct)}%` }}
+                          />
+                        </div>
+                        <span className="w-9 text-right font-mono text-neutral-500 dark:text-neutral-400">
+                          {pct}%
+                        </span>
                       </div>
-                      <span className="w-9 text-right font-mono text-neutral-500 dark:text-neutral-400">
-                        {pct}%
-                      </span>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </AnimatedCollapse>
 
         {/* Controls Bar: Weight Presets + 8-Domain Filter */}
@@ -412,7 +428,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                   className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                     active
                       ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-950"
-                      : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                      : "border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
                   }`}
                 >
                   {isEn ? p.shortEn : p.shortZh}
@@ -432,8 +448,8 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
               onClick={() => setSelectedDomain("all")}
               className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                 selectedDomain === "all"
-                  ? "bg-teal-600 text-white"
-                  : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                  ? "bg-teal-700 text-white"
+                  : "border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
               }`}
             >
               {isEn ? `All (${cards.length})` : `全部 (${cards.length})`}
@@ -449,13 +465,25 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                   onClick={() => setSelectedDomain(spec.id)}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? "bg-teal-600 text-white"
-                      : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                      ? "bg-teal-700 text-white"
+                      : "border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
                   }`}
                 >
-                  <span className="text-[10px] font-bold opacity-70">{spec.roman}</span>
+                  <span
+                    className={`text-[10px] font-bold ${
+                      active ? "text-white" : "text-neutral-600 dark:text-neutral-300"
+                    }`}
+                  >
+                    {spec.roman}
+                  </span>
                   <span>{isEn ? spec.shortEn : spec.shortZh}</span>
-                  <span className="font-mono text-[10px] opacity-75">{cnt}</span>
+                  <span
+                    className={`font-mono text-[10px] ${
+                      active ? "text-white" : "text-neutral-600 dark:text-neutral-300"
+                    }`}
+                  >
+                    {cnt}
+                  </span>
                 </button>
               );
             })}
@@ -474,7 +502,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
             </span>
           </div>
           {selectedDomain !== "all" && (
-            <span className="text-neutral-500 dark:text-neutral-400">
+            <span className="text-neutral-600 dark:text-neutral-400">
               {isEn
                 ? `${DOMAIN_BY_ID[selectedDomain].roman} · H=${DOMAIN_BY_ID[selectedDomain].citedHalfLifeYears.toFixed(1)}y (γ=${DOMAIN_BY_ID[selectedDomain].halfLifeMultiplier.toFixed(2)}×)`
                 : `${DOMAIN_BY_ID[selectedDomain].roman} · 半衰期 ${DOMAIN_BY_ID[selectedDomain].citedHalfLifeYears.toFixed(1)}年 (修正系数 γ=${DOMAIN_BY_ID[selectedDomain].halfLifeMultiplier.toFixed(2)}×)`}
@@ -506,10 +534,10 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                         <span
                           className={`inline-flex h-5 w-6 items-center justify-center rounded text-[11px] font-bold font-mono ${
                             idx === 0
-                              ? "bg-teal-600 text-white"
+                              ? "bg-teal-700 text-white"
                               : idx <= 2
                                 ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-950"
-                                : "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+                                : "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
                           }`}
                         >
                           #{idx + 1}
@@ -534,7 +562,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                       <h3 className="truncate text-sm font-bold text-neutral-950 group-hover:text-teal-700 dark:text-neutral-50 dark:group-hover:text-teal-300">
                         {card.title}
                       </h3>
-                      <p className="line-clamp-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                      <p className="line-clamp-1 text-[11px] text-neutral-600 dark:text-neutral-400">
                         {card.poolShortName} ·{" "}
                         {isEn
                           ? `Top-10% ${imp.top10PctRate.toFixed(0)}%`
@@ -546,7 +574,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                       <div className="font-mono text-xl font-extrabold leading-none text-neutral-950 dark:text-white">
                         {score.toFixed(1)}
                       </div>
-                      <div className="mt-0.5 text-[10px] font-medium text-neutral-400 dark:text-neutral-500">
+                      <div className="mt-0.5 text-[10px] font-medium text-neutral-600 dark:text-neutral-400">
                         {isEn
                           ? halfLifeCalibrated
                             ? "Calib Score"
@@ -561,7 +589,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                   {/* 4 Scientometric KPIs */}
                   <div className="grid grid-cols-4 gap-1.5 rounded-lg bg-neutral-50 px-2.5 py-1.5 font-mono text-[11px] dark:bg-neutral-900/70">
                     <div>
-                      <span className="block text-[9.5px] font-sans text-neutral-400">
+                      <span className="block text-[9.5px] font-sans text-neutral-600 dark:text-neutral-400">
                         2Y-IF
                       </span>
                       <span className="font-semibold text-neutral-800 dark:text-neutral-200">
@@ -569,7 +597,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[9.5px] font-sans text-neutral-400">
+                      <span className="block text-[9.5px] font-sans text-neutral-600 dark:text-neutral-400">
                         {isEn ? "FWCI" : "FWCI归一"}
                       </span>
                       <span className="font-semibold text-neutral-800 dark:text-neutral-200">
@@ -577,7 +605,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[9.5px] font-sans text-neutral-400">
+                      <span className="block text-[9.5px] font-sans text-neutral-600 dark:text-neutral-400">
                         {isEn ? "Weighted#" : "权重论文"}
                       </span>
                       <span className="font-semibold text-neutral-800 dark:text-neutral-200">
@@ -587,14 +615,14 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[9.5px] font-sans text-neutral-400">
+                      <span className="block text-[9.5px] font-sans text-neutral-600 dark:text-neutral-400">
                         {isEn ? "2025 YoY" : "2025 YoY"}
                       </span>
                       <span
                         className={`font-semibold ${
                           (card.yoyLatestFullPct ?? 0) >= 0
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-rose-600 dark:text-rose-400"
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : "text-rose-700 dark:text-rose-400"
                         }`}
                       >
                         {(card.yoyLatestFullPct ?? 0) >= 0 ? "+" : ""}

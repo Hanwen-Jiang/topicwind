@@ -789,26 +789,262 @@ fs.writeFileSync(
   "utf8"
 );
 
-// 5. Write public/llms.txt
+// 5. Write public/llms.txt (strict llms.txt Markdown link format: - [Title](url): description)
 const llmsTxt = `# TopicWind · 知风 (${SITE_ORIGIN})
 
 > Sense the Winds of Scholarship · 知学术之风，察前沿之潮
 
 TopicWind is a cross-disciplinary scientometric and research-trend observatory built on **250M+ OpenAlex scholarly works**, a **4-tier global-to-subfield containment tree (48 curated pools covering 546 deduplicated flagship journals and conferences)**, **multi-preprint lead-lag routing (arXiv, bioRxiv, medRxiv, ChemRxiv, SSRN, PsyArXiv)**, and **citation half-life calibration** (3.2y in CS/AI up to 13.5y in Humanities).
 
+## Core Navigation & Editions
+- [TopicWind · 知风 Homepage (zh-CN)](${SITE_ORIGIN}/): Chinese default observatory covering 8 MECE knowledge realms, 48 hierarchical venue pools, and 28 curated tracks.
+- [TopicWind English Edition](${SITE_ORIGIN}/?lang=en): Full English cross-disciplinary research & flagship venue trend radar.
+
 ## Core Knowledge Realms (MECE 26 OpenAlex Fields + Flagship Venues)
 ${KNOWLEDGE_REALMS.map(
   (r) =>
-    `- **${r.roman}. ${r.titleEn} / ${r.titleZh}**: ${SITE_ORIGIN}/realm/${r.slug} — ${r.descriptionEn} (Default preprint: ${r.defaultPreprint}, Half-life: ${r.citedHalfLifeYears}y)`
+    `- [${r.roman}. ${r.titleEn} / ${r.titleZh}](${SITE_ORIGIN}/realm/${r.slug}): ${r.descriptionEn} (Default preprint: ${r.defaultPreprint}, Half-life: ${r.citedHalfLifeYears}y)`
 ).join("\n")}
-- **IX. Cross-Realm Convergence Matrix / 跨界收敛标签矩阵**: ${SITE_ORIGIN}/realm/convergence — 7 interdisciplinary convergence frontiers (${CONVERGENCE_TAGS.map((t) => t.labelEn).join(", ")}).
+- [IX. Cross-Realm Convergence Matrix / 跨界收敛标签矩阵](${SITE_ORIGIN}/realm/convergence): 7 interdisciplinary convergence frontiers (${CONVERGENCE_TAGS.map((t) => t.labelEn).join(", ")}).
 
 ## Featured Curated Frontier Tracks (${Object.keys(PACK_CATALOG_EXPORT).length} Packs)
 ${Object.values(PACK_CATALOG_EXPORT)
-  .map((p) => `- **${p.titleEn} / ${p.titleZh}** (${p.poolShortEn}): ${SITE_ORIGIN}/?pack=${p.packId}`)
+  .map(
+    (p) =>
+      `- [${p.titleEn} / ${p.titleZh}](${SITE_ORIGIN}/?pack=${p.packId}): ${p.subtitleEn} (Pool: ${p.poolShortEn}, Recent share: ${p.sharePctRecent}%)`
+  )
   .join("\n")}
+
+## Machine-Readable Datasets & Agentic Endpoints
+- [TopicWind ARD Manifest](${SITE_ORIGIN}/.well-known/ard.json): Official Agentic Resource Discovery (ARD v0.91) catalog for TopicWind APIs, open datasets, and Markdown documentation.
+- [Flagship Venue Baseline Catalog JSON](${SITE_ORIGIN}/catalog/venue_pools_baseline.json): OpenAlex baseline dataset covering all 26 top-level fields and 48 curated venue pools (546 flagship venues).
+- [Curated Frontier Tracks Index JSON](${SITE_ORIGIN}/packs/index.json): Benchmark index of scientometric metrics and 2021-2026* share trajectories across ${Object.keys(PACK_CATALOG_EXPORT).length} tracks.
+- [Live Scientometric Lens API](${SITE_ORIGIN}/api/lens): Edge query endpoint computing inflation-adjusted publication share and preprint lead-lag.
+- [TopicWind Bilingual XML Sitemap](${SITE_ORIGIN}/sitemap.xml): Reciprocal zh-CN / en hreflang index for realms and curated reports.
 `;
 fs.writeFileSync(path.join(ROOT, "public/llms.txt"), llmsTxt, "utf8");
+
+// 5b. Write public/.well-known/ard.json (ARD v0.91) & legacy mirror public/.well-known/ai-catalog.json
+const wellKnownDir = path.join(ROOT, "public/.well-known");
+fs.mkdirSync(wellKnownDir, { recursive: true });
+const ardManifest = {
+  entries: [
+    {
+      identifier: "urn:air:topicwind.com:api:lens",
+      displayName: "TopicWind Live Scientometric Lens API",
+      type: "application/json",
+      url: `${SITE_ORIGIN}/api/lens`,
+      description:
+        "Compute real-time inflation-adjusted publication share, multi-preprint lead-lag differential (arXiv, bioRxiv, medRxiv, ChemRxiv, SSRN, PsyArXiv), and half-life calibrated impact trajectories from OpenAlex.",
+      capabilities: ["TrendAnalytics", "PreprintLeadLag", "HalfLifeCalibration"],
+      representativeQueries: [
+        "track inflation-adjusted publication share for LLM reasoning across top AI venues",
+        "compare bioRxiv preprint growth against CNS flagship journal trends for CRISPR",
+        "analyze citation half-life calibrated academic trend trajectories from 1500 to 2026",
+      ],
+    },
+    {
+      identifier: "urn:air:topicwind.com:api:suggest",
+      displayName: "TopicWind OpenAlex Topic Suggest API",
+      type: "application/json",
+      url: `${SITE_ORIGIN}/api/suggest`,
+      description:
+        "Autocomplete scholarly topics and normalized OpenAlex works counts for scoping scientometric queries.",
+      capabilities: ["TopicAutocomplete", "OpenAlexEntityLookup"],
+      representativeQueries: [
+        "suggest OpenAlex scholarly topics matching spatial transcriptomics",
+        "autocomplete research topic queries with work counts in TopicWind",
+        "find normalized OpenAlex keywords for embodied AI robotics",
+      ],
+    },
+    {
+      identifier: "urn:air:topicwind.com:api:catalog",
+      displayName: "TopicWind Flagship Venue Baseline API",
+      type: "application/json",
+      url: `${SITE_ORIGIN}/api/catalog`,
+      description:
+        "Retrieve the 4-tier containment taxonomy across 48 hierarchical venue pools and 546 deduplicated flagship journals and conferences.",
+      capabilities: ["VenueTaxonomy", "BaselineDenominators"],
+      representativeQueries: [
+        "list all 48 hierarchical venue pools and 8 knowledge realms in TopicWind",
+        "inspect flagship journal baseline publication counts across NeurIPS, CNS, and AER",
+        "get deduplicated OpenAlex denominator counts for math and humanities pools",
+      ],
+    },
+    {
+      identifier: "urn:air:topicwind.com:dataset:packs-index",
+      displayName: "TopicWind Curated Frontier Tracks Index (JSON)",
+      type: "application/json",
+      url: `${SITE_ORIGIN}/packs/index.json`,
+      description:
+        "Open scientometric dataset indexing 28 curated research tracks with recent publication share, CAGR momentum, and half-life calibrated scores.",
+      capabilities: ["CuratedBenchmarks", "ImpactLeaderboardData"],
+      representativeQueries: [
+        "fetch curated research track benchmarks with share and YoY growth rates",
+        "download cross-disciplinary impact scores calibrated by citation half-life",
+        "compare scientometric sparkline trajectories across 28 frontier topics",
+      ],
+    },
+  ],
+};
+const ardManifestJson = JSON.stringify(ardManifest, null, 2) + "\n";
+fs.writeFileSync(path.join(wellKnownDir, "ard.json"), ardManifestJson, "utf8");
+fs.writeFileSync(path.join(wellKnownDir, "ai-catalog.json"), ardManifestJson, "utf8");
+
+// 5c. Write public/_headers for Cloudflare static asset MIME types, CORS, and security headers
+const headersFile = `/.well-known/ard.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/.well-known/ai-catalog.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/llms.txt
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+`;
+fs.writeFileSync(path.join(ROOT, "public/_headers"), headersFile, "utf8");
+
+// 5d. Write src/shared/initialGalleryData.ts for synchronous zero-CLS initial hydration
+const rawBaselineCatalog = JSON.parse(
+  fs.readFileSync(path.join(ROOT, "public/catalog/venue_pools_baseline.json"), "utf8")
+);
+const BOOTSTRAP_YEARS = ["2025", "2026"];
+const trimmedBootstrapPools = (rawBaselineCatalog.pools || []).map((pool) => {
+  const { issns: _omitIssns, ...rest } = pool;
+  const totalByYear = {};
+  for (const y of BOOTSTRAP_YEARS) {
+    if (pool.totalByYear && Object.prototype.hasOwnProperty.call(pool.totalByYear, y)) {
+      totalByYear[y] = pool.totalByYear[y];
+    }
+  }
+  return {
+    ...rest,
+    uniqueSourceIds: [],
+    totalByYear,
+    ...(Array.isArray(pool.issnGlossary)
+      ? {
+          issnGlossary: pool.issnGlossary
+            .slice(0, 4)
+            .map((g) => ({ issn: "", name: g.name })),
+        }
+      : {}),
+  };
+});
+const bootstrapCatalog = {
+  generatedAt: rawBaselineCatalog.generatedAt || TODAY,
+  years: BOOTSTRAP_YEARS,
+  partialYear: rawBaselineCatalog.partialYear || "2026",
+  pools: trimmedBootstrapPools,
+  sourceOwner: {},
+  sourceYearCounts: {},
+  domainYearCounts: {},
+  arxivYearCounts: {},
+};
+const initialGalleryDataTs = `// Auto-generated by scripts/build_seo_assets.mjs — do not edit manually.
+// Synchronously seeds gallery cards & containment tree pools to avoid initial-paint async layout shift.
+
+import type { CuratedPackCardMeta, VenueBaselineCatalog } from "../types/lens";
+
+export const INITIAL_PACK_CARDS: CuratedPackCardMeta[] = ${JSON.stringify(packs)} as unknown as CuratedPackCardMeta[];
+
+export const INITIAL_BOOTSTRAP_CATALOG: VenueBaselineCatalog = ${JSON.stringify(bootstrapCatalog)} as unknown as VenueBaselineCatalog;
+`;
+fs.writeFileSync(path.join(ROOT, "src/shared/initialGalleryData.ts"), initialGalleryDataTs, "utf8");
+
+// 5e. Write tiny src/shared/initialHeroData.ts (~5 KB) for instant Frame-1 render before loading full catalog
+const realmCountsMap = {
+  "math-systems": 0,
+  "cs-ai": 0,
+  "phys-earth": 0,
+  "eng-mat-energy": 0,
+  "life-agri": 0,
+  "med-neuro": 0,
+  "econ-soc-law": 0,
+  "humanities-arts": 0,
+};
+let convergenceCnt = 0;
+function hasConvergenceFlag(p) {
+  if (Array.isArray(p.convergenceTags) && p.convergenceTags.length > 0) return true;
+  const text = `${p.packId} ${p.topicQuery || ""}`.toLowerCase();
+  if (/alphafold|protein|weather|pde|foundation model|graphcast|drug discovery|ai4science/.test(text) && !/humanoid|bci|neural decoding/.test(text)) return true;
+  if (/brain-computer|bci|neural decoding|speech neuro|cortical/.test(text)) return true;
+  if (/quantum|altermagnet|moire|topological|qubit/.test(text)) return true;
+  if (/climate|carbon|air capture|sodium-ion|solid-state|battery|catalyst|hydrogen|perovskite/.test(text)) return true;
+  if (/crispr|gene editing|reprogramming|longevity|aging|synthetic bio|single-cell/.test(text)) return true;
+  if (/humanoid|embodied|visuomotor|robotics|vla|chiplet|autonomous driving/.test(text)) return true;
+  if (/governance|antitrust|regulation|labor|synthetic control|digital humanities|archaeogenetics|philosophy|misinfo|causal/.test(text)) return true;
+  return false;
+}
+for (const p of packs) {
+  const rid =
+    p.realmId && Object.prototype.hasOwnProperty.call(realmCountsMap, p.realmId)
+      ? p.realmId
+      : "cs-ai";
+  realmCountsMap[rid] += 1;
+  if (hasConvergenceFlag(p)) convergenceCnt += 1;
+}
+
+const cnsPoolMeta = trimmedBootstrapPools.find((p) => p.id === "cns-flagship");
+const totalFlagshipVenuesHero =
+  (cnsPoolMeta?.venueCount || 0) +
+  trimmedBootstrapPools
+    .filter((p) => !p.hiddenFromTree && p.treeDepth === 2)
+    .reduce((acc, p) => acc + (p.venueCount || 0), 0);
+
+const initialSpotlightCards = [...packs]
+  .sort(
+    (a, b) =>
+      (b.impactSummary?.compositeScore ?? 0) -
+        (a.impactSummary?.compositeScore ?? 0) ||
+      (b.yoyLatestFullPct ?? 0) - (a.yoyLatestFullPct ?? 0)
+  )
+  .slice(0, 6)
+  .map((p) => ({
+    ...p,
+    ...(p.impactSummary
+      ? { impactSummary: { compositeScore: p.impactSummary.compositeScore } }
+      : {}),
+  }));
+
+const initialHeroStats = {
+  generatedAt: bootstrapCatalog.generatedAt,
+  totalTracks: packs.length,
+  totalTreePools: trimmedBootstrapPools.filter((p) => !p.hiddenFromTree).length,
+  totalFlagshipVenues: totalFlagshipVenuesHero,
+  realmCounts: {
+    map: realmCountsMap,
+    convergenceCnt,
+  },
+};
+
+const initialHeroDataTs = `// Auto-generated by scripts/build_seo_assets.mjs — do not edit manually.
+// Ultra-lightweight hero bootstrap (~5 KB) so Frame 1 mounts immediately without parsing full catalog.
+
+import type { CuratedPackCardMeta, KnowledgeRealmId } from "../types/lens";
+
+export const INITIAL_SPOTLIGHT_CARDS: CuratedPackCardMeta[] = ${JSON.stringify(initialSpotlightCards)} as unknown as CuratedPackCardMeta[];
+
+export const INITIAL_HERO_STATS: {
+  generatedAt: string;
+  totalTracks: number;
+  totalTreePools: number;
+  totalFlagshipVenues: number;
+  realmCounts: { map: Record<KnowledgeRealmId, number>; convergenceCnt: number };
+} = ${JSON.stringify(initialHeroStats)};
+`;
+fs.writeFileSync(path.join(ROOT, "src/shared/initialHeroData.ts"), initialHeroDataTs, "utf8");
 
 // 6. Write public/og-cover.svg (strict #FFFFFF / #0A0A0A / #0D9488 Wind-Teal) and render 1200x630 PNG
 const ogSvg = `<?xml version="1.0" encoding="UTF-8"?>
@@ -943,21 +1179,30 @@ execFileSync(
 );
 fs.rmSync(tmpHtml, { force: true });
 
-// Validate XML + PNG dimensions
+// Validate XML, ARD v0.91 manifest, llms.txt markdown links, & PNG dimensions
 execFileSync(
   "python3",
   [
     "-c",
-    `import xml.etree.ElementTree as ET, PIL.Image as I
+    `import json, re, xml.etree.ElementTree as ET, PIL.Image as I
 ET.parse("${path.join(ROOT, "public/sitemap.xml")}")
+ard = json.load(open("${path.join(ROOT, "public/.well-known/ard.json")}"))
+assert isinstance(ard.get("entries"), list) and len(ard["entries"]) >= 4
+for e in ard["entries"]:
+  assert re.match(r"^urn:air:[a-zA-Z0-9.-]+(:[a-zA-Z0-9._-]+)+$", e["identifier"])
+  assert e.get("displayName") and e.get("type")
+  assert bool(e.get("url")) != bool(e.get("data"))
+  assert 2 <= len(e.get("representativeQueries", [])) <= 5
+llms = open("${path.join(ROOT, "public/llms.txt")}").read()
+assert len(re.findall(r"\\[[^\\]]+\\]\\(https://topicwind\\.com[^)]*\\)", llms)) >= 35
 im = I.open("${path.join(ROOT, "public/og-cover.png")}")
 assert im.size == (1200, 630), f"Unexpected OG size: {im.size}"
-print("Validated sitemap.xml & og-cover.png:", im.size)
+print("Validated sitemap.xml, ard.json, llms.txt & og-cover.png:", im.size)
 `,
   ],
   { stdio: "inherit" }
 );
 
 console.log(
-  `Generated SEO catalog (${Object.keys(REALM_CATALOG_EXPORT).length} realms, ${Object.keys(PACK_CATALOG_EXPORT).length} packs), sitemap.xml (${sitemapEntries.length} URLs), robots.txt, site.webmanifest, llms.txt, og-cover.svg & og-cover.png.`
+  `Generated SEO catalog (${Object.keys(REALM_CATALOG_EXPORT).length} realms, ${Object.keys(PACK_CATALOG_EXPORT).length} packs), initialGalleryData.ts (${trimmedBootstrapPools.length} pools, ${packs.length} cards), sitemap.xml (${sitemapEntries.length} URLs), robots.txt, site.webmanifest, llms.txt, .well-known/ard.json, _headers, og-cover.svg & og-cover.png.`
 );

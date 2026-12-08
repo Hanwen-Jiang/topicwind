@@ -9,14 +9,11 @@ export function detectInitialLocale(): Locale {
   const urlLang = new URLSearchParams(window.location.search).get("lang");
   if (urlLang === "en" || urlLang === "zh") return urlLang;
 
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "en" || saved === "zh") return saved;
-  } catch {
-    // Ignore storage access errors in private contexts
+  if (typeof document !== "undefined") {
+    if (document.documentElement.lang === "en") return "en";
   }
 
-  return /^zh/i.test(window.navigator.language || "") ? "zh" : "en";
+  return "zh";
 }
 
 interface I18nContextValue {
@@ -38,6 +35,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const setLang = useCallback((next: Locale) => {
     setLangState(next);
+    if (typeof document !== "undefined") {
+      document.cookie = `tw_lang=${next}; path=/; max-age=31536000; SameSite=Lax`;
+    }
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
@@ -45,7 +45,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
     try {
       const url = new URL(window.location.href);
-      url.searchParams.set("lang", next);
+      if (next === "en") {
+        url.searchParams.set("lang", "en");
+      } else {
+        url.searchParams.delete("lang");
+      }
       window.history.replaceState({}, "", url.toString());
     } catch {
       // Ignore URL update failures
@@ -57,7 +61,23 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [lang, setLang]);
 
   useEffect(() => {
-    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const nextHtmlLang = lang === "zh" ? "zh-CN" : "en";
+    if (document.documentElement.lang !== nextHtmlLang) {
+      document.documentElement.lang = nextHtmlLang;
+    }
+    try {
+      const url = new URL(window.location.href);
+      const urlLang = url.searchParams.get("lang");
+      if (lang === "en" && urlLang !== "en") {
+        url.searchParams.set("lang", "en");
+        window.history.replaceState({}, "", url.toString());
+      } else if (lang === "zh" && urlLang === "zh") {
+        url.searchParams.delete("lang");
+        window.history.replaceState({}, "", url.toString());
+      }
+    } catch {
+      // Ignore URL sync failures
+    }
   }, [lang]);
 
   return (

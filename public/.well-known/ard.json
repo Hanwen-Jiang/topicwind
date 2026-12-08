@@ -1,0 +1,69 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:topicwind.com:api:lens",
+      "displayName": "TopicWind Live Scientometric Lens API",
+      "type": "application/json",
+      "url": "https://topicwind.com/api/lens",
+      "description": "Compute real-time inflation-adjusted publication share, multi-preprint lead-lag differential (arXiv, bioRxiv, medRxiv, ChemRxiv, SSRN, PsyArXiv), and half-life calibrated impact trajectories from OpenAlex.",
+      "capabilities": [
+        "TrendAnalytics",
+        "PreprintLeadLag",
+        "HalfLifeCalibration"
+      ],
+      "representativeQueries": [
+        "track inflation-adjusted publication share for LLM reasoning across top AI venues",
+        "compare bioRxiv preprint growth against CNS flagship journal trends for CRISPR",
+        "analyze citation half-life calibrated academic trend trajectories from 1500 to 2026"
+      ]
+    },
+    {
+      "identifier": "urn:air:topicwind.com:api:suggest",
+      "displayName": "TopicWind OpenAlex Topic Suggest API",
+      "type": "application/json",
+      "url": "https://topicwind.com/api/suggest",
+      "description": "Autocomplete scholarly topics and normalized OpenAlex works counts for scoping scientometric queries.",
+      "capabilities": [
+        "TopicAutocomplete",
+        "OpenAlexEntityLookup"
+      ],
+      "representativeQueries": [
+        "suggest OpenAlex scholarly topics matching spatial transcriptomics",
+        "autocomplete research topic queries with work counts in TopicWind",
+        "find normalized OpenAlex keywords for embodied AI robotics"
+      ]
+    },
+    {
+      "identifier": "urn:air:topicwind.com:api:catalog",
+      "displayName": "TopicWind Flagship Venue Baseline API",
+      "type": "application/json",
+      "url": "https://topicwind.com/api/catalog",
+      "description": "Retrieve the 4-tier containment taxonomy across 48 hierarchical venue pools and 546 deduplicated flagship journals and conferences.",
+      "capabilities": [
+        "VenueTaxonomy",
+        "BaselineDenominators"
+      ],
+      "representativeQueries": [
+        "list all 48 hierarchical venue pools and 8 knowledge realms in TopicWind",
+        "inspect flagship journal baseline publication counts across NeurIPS, CNS, and AER",
+        "get deduplicated OpenAlex denominator counts for math and humanities pools"
+      ]
+    },
+    {
+      "identifier": "urn:air:topicwind.com:dataset:packs-index",
+      "displayName": "TopicWind Curated Frontier Tracks Index (JSON)",
+      "type": "application/json",
+      "url": "https://topicwind.com/packs/index.json",
+      "description": "Open scientometric dataset indexing 28 curated research tracks with recent publication share, CAGR momentum, and half-life calibrated scores.",
+      "capabilities": [
+        "CuratedBenchmarks",
+        "ImpactLeaderboardData"
+      ],
+      "representativeQueries": [
+        "fetch curated research track benchmarks with share and YoY growth rates",
+        "download cross-disciplinary impact scores calibrated by citation half-life",
+        "compare scientometric sparkline trajectories across 28 frontier topics"
+      ]
+    }
+  ]
+}

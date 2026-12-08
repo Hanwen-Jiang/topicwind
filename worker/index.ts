@@ -12,11 +12,31 @@ import { executeLiveLensQuery, suggestOpenAlexTopics, type Env } from "./openale
 const BASELINE = baselineJson as unknown as VenueBaselineCatalog;
 const RATE_LIMIT_MAP = new Map<string, { count: number; resetAt: number }>();
 
-function applyEdgeSeoHtmlRewriter(response: Response, seo: ResolvedSeoMeta): Response {
+function applyEdgeSeoHtmlRewriter(
+  response: Response,
+  seo: ResolvedSeoMeta,
+  edgeTheme: "dark" | "light" | null = null
+): Response {
   const rewriter = new HTMLRewriter()
     .on("html", {
       element(el) {
         el.setAttribute("lang", seo.htmlLang);
+        if (edgeTheme === "dark") {
+          el.setAttribute("class", "dark");
+          el.setAttribute("data-theme", "dark");
+          el.setAttribute("data-theme-explicit", "1");
+          el.setAttribute("style", "color-scheme:dark");
+        } else if (edgeTheme === "light") {
+          el.setAttribute("data-theme", "light");
+          el.setAttribute("data-theme-explicit", "1");
+        }
+      },
+    })
+    .on('meta[name="theme-color"]', {
+      element(el) {
+        if (edgeTheme === "dark") {
+          el.setAttribute("content", "#000000");
+        }
       },
     })
     .on("title", {
@@ -150,7 +170,18 @@ function applyEdgeSeoHtmlRewriter(response: Response, seo: ResolvedSeoMeta): Res
       },
     });
 
-  return rewriter.transform(response);
+  const transformed = rewriter.transform(response);
+  const headers = new Headers(transformed.headers);
+  headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  headers.set("X-Frame-Options", "SAMEORIGIN");
+  headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  return new Response(transformed.body, {
+    status: transformed.status,
+    statusText: transformed.statusText,
+    headers,
+  });
 }
 
 function jsonResponse(body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
@@ -221,7 +252,16 @@ export default {
           pathname,
           search: url.search,
         });
-        return applyEdgeSeoHtmlRewriter(assetResp, seo);
+        const urlTheme = url.searchParams.get("theme");
+        const cookieHeader = request.headers.get("Cookie") || "";
+        const cookieThemeMatch = cookieHeader.match(/(?:^|;\s*)tw_theme=(dark|light)(?:;|$)/);
+        const edgeTheme: "dark" | "light" | null =
+          urlTheme === "dark" || urlTheme === "light"
+            ? urlTheme
+            : cookieThemeMatch
+              ? (cookieThemeMatch[1] as "dark" | "light")
+              : null;
+        return applyEdgeSeoHtmlRewriter(assetResp, seo, edgeTheme);
       }
       return assetResp;
     }

@@ -21,13 +21,14 @@ function detectInitialTheme(): { theme: ThemeMode; explicit: boolean } {
   if (urlTheme === "dark" || urlTheme === "light") {
     return { theme: urlTheme, explicit: true };
   }
-  try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === "dark" || saved === "light") {
-      return { theme: saved, explicit: true };
+  if (typeof document !== "undefined") {
+    const domTheme = document.documentElement.dataset.theme;
+    if (domTheme === "dark" || domTheme === "light") {
+      return {
+        theme: domTheme,
+        explicit: document.documentElement.dataset.themeExplicit === "1",
+      };
     }
-  } catch {
-    // ignore storage errors
   }
   const prefersDark =
     typeof window.matchMedia === "function" &&
@@ -39,12 +40,19 @@ function applyThemeToDom(theme: ThemeMode): void {
   if (typeof document === "undefined") return;
   const isDark = theme === "dark";
   const root = document.documentElement;
-  root.classList.toggle("dark", isDark);
-  root.dataset.theme = theme;
-  root.style.colorScheme = theme;
+  if (root.classList.contains("dark") !== isDark) {
+    root.classList.toggle("dark", isDark);
+  }
+  if (root.dataset.theme !== theme) {
+    root.dataset.theme = theme;
+  }
+  if (root.style.colorScheme !== theme) {
+    root.style.colorScheme = theme;
+  }
+  const nextColor = isDark ? "#000000" : "#ffffff";
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) {
-    metaTheme.setAttribute("content", isDark ? "#000000" : "#ffffff");
+  if (metaTheme && metaTheme.getAttribute("content") !== nextColor) {
+    metaTheme.setAttribute("content", nextColor);
   }
 }
 
@@ -72,6 +80,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   useEffect(() => {
+    if (explicit || typeof window === "undefined") return;
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved === "dark" || saved === "light") {
+          document.cookie = `tw_theme=${saved}; path=/; max-age=31536000; SameSite=Lax`;
+          setExplicit(true);
+          setThemeState(saved);
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [explicit]);
+
+  useEffect(() => {
     if (explicit || typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return;
     }
@@ -86,6 +111,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const persistUrlAndStorage = useCallback((next: ThemeMode) => {
     setExplicit(true);
     setThemeState(next);
+    if (typeof document !== "undefined") {
+      document.cookie = `tw_theme=${next}; path=/; max-age=31536000; SameSite=Lax`;
+    }
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {

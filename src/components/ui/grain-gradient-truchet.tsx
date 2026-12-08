@@ -4,7 +4,9 @@
 // ("Grain Gradient"). Zero dependencies: one WebGL canvas that fills its
 // parent. Adapted from Paper Shaders: https://shaders.paper.design/grain-gradient
 
+import "@/deferred-ui.css";
 import { useEffect, useRef } from "react";
+import { isReducedMotionPreferred, isSoftwareWebGLRenderer } from "@/lib/motionEnv";
 
 const VERT = `attribute vec2 a_position;
 void main() {
@@ -464,6 +466,23 @@ const BASE_UNIFORMS = {
 
 const pendingContextReleases = new WeakMap<HTMLCanvasElement, number>();
 
+const STATIC_FALLBACK_BG: Record<ShaderPalette, string> = {
+  "mono-light":
+    "radial-gradient(110% 85% at 20% 20%, rgba(235, 235, 235, 0.7) 0%, transparent 60%), #ffffff",
+  "mono-dark":
+    "radial-gradient(110% 85% at 20% 20%, rgba(38, 38, 38, 0.65) 0%, transparent 60%), #070707",
+  "breeze-light":
+    "radial-gradient(120% 90% at 16% 22%, rgba(204, 244, 236, 0.75) 0%, transparent 58%), radial-gradient(110% 85% at 84% 18%, rgba(214, 236, 250, 0.72) 0%, transparent 55%), radial-gradient(95% 80% at 52% 85%, rgba(251, 240, 222, 0.62) 0%, transparent 60%), #ffffff",
+  "breeze-dark":
+    "radial-gradient(120% 90% at 16% 22%, rgba(13, 76, 68, 0.48) 0%, transparent 58%), radial-gradient(110% 85% at 84% 18%, rgba(14, 54, 84, 0.44) 0%, transparent 55%), radial-gradient(95% 80% at 52% 85%, rgba(68, 48, 22, 0.34) 0%, transparent 60%), #030405",
+  "obsidian-wind":
+    "radial-gradient(120% 90% at 20% 24%, rgba(13, 148, 136, 0.35) 0%, transparent 60%), #080f1d",
+  "paper-breeze":
+    "radial-gradient(120% 90% at 20% 24%, rgba(204, 245, 237, 0.78) 0%, transparent 60%), #faf9f5",
+  "truchet-original":
+    "radial-gradient(120% 90% at 20% 24%, rgba(63, 60, 187, 0.45) 0%, transparent 60%), #0a0a0a",
+};
+
 export function ShaderBackground({
   className,
   palette = "breeze-light",
@@ -478,24 +497,43 @@ export function ShaderBackground({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+
+    const reducedMotion = isReducedMotionPreferred();
+    if (reducedMotion || isSoftwareWebGLRenderer()) {
+      canvas.style.background =
+        STATIC_FALLBACK_BG[palette] || STATIC_FALLBACK_BG["breeze-light"];
+      return;
+    }
+    canvas.style.background = "";
+
     const preset = PALETTES[palette] || PALETTES["breeze-light"];
     const effectiveTimeScale = timeScale ?? preset.timeScale;
     const openingColors = OPENING_COLORS[palette];
     const steadyFlat = new Float32Array(preset.colors.flat());
     const openingFlat = openingColors ? new Float32Array(openingColors.flat()) : null;
     const colorBuf = new Float32Array(steadyFlat.length);
-    const reducedMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const pendingRelease = pendingContextReleases.get(canvas);
     if (pendingRelease !== undefined) window.clearTimeout(pendingRelease);
     pendingContextReleases.delete(canvas);
 
     const gl = canvas.getContext("webgl", { antialias: false });
-    if (!gl) return;
+    if (!gl) {
+      canvas.style.background =
+        STATIC_FALLBACK_BG[palette] || STATIC_FALLBACK_BG["breeze-light"];
+      return;
+    }
 
     const glCtx = gl;
+    if (isSoftwareWebGLRenderer(glCtx)) {
+      glCtx.getExtension("WEBGL_lose_context")?.loseContext();
+      canvas.style.background =
+        STATIC_FALLBACK_BG[palette] || STATIC_FALLBACK_BG["breeze-light"];
+      return;
+    }
+    const staticOnly = false;
+    const pixelBudget = 260_000;
+
     const compile = (type: number, src: string) => {
       const s = glCtx.createShader(type)!;
       glCtx.shaderSource(s, src);
@@ -533,7 +571,7 @@ export function ShaderBackground({
       space: glCtx.getUniformLocation(program, "u_space"),
       cursor: glCtx.getUniformLocation(program, "u_cursor"),
     };
-    glCtx.uniform3fv(uni.colors, openingFlat && !reducedMotion ? openingFlat : steadyFlat);
+    glCtx.uniform3fv(uni.colors, openingFlat ? openingFlat : steadyFlat);
     glCtx.uniform4f(
       uni.shape,
       BASE_UNIFORMS.scale,
@@ -570,26 +608,34 @@ export function ShaderBackground({
       BASE_UNIFORMS.cursorRadius
     );
 
-    let bounds = canvas.getBoundingClientRect();
+    let boundsWidth = 800;
+    let boundsHeight = 360;
+    let needsResize = true;
     let raf = 0;
     let visible = document.visibilityState === "visible";
     let inView = true;
     let disposed = false;
     const start = performance.now();
     let lastFrameTime = start;
+    let lastDrawNow = 0;
     let simTime = 0;
-    let settledUploaded = !openingFlat || reducedMotion;
+    let settledUploaded = !openingFlat;
+    let hasRenderedFirstFrame = false;
+    let consecutiveSlowFrames = 0;
+    let settledByCost = false;
     const effectiveColorCount = preset.colorCount ?? BASE_UNIFORMS.colorCount;
     const hueSwing = preset.hueSwing ?? 0;
     const timeAnimated = Math.abs(effectiveTimeScale) > 0.0001 || hueSwing > 0.0001;
 
     const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rawWidth = Math.max(1, Math.round(bounds.width * dpr));
-      const rawHeight = Math.max(1, Math.round(bounds.height * dpr));
+      if (!needsResize) return;
+      needsResize = false;
+      const dpr = staticOnly ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      const rawWidth = Math.max(1, Math.round(boundsWidth * dpr));
+      const rawHeight = Math.max(1, Math.round(boundsHeight * dpr));
       const pixelScale = Math.min(
         1,
-        Math.sqrt(1_200_000 / Math.max(1, rawWidth * rawHeight))
+        Math.sqrt(pixelBudget / Math.max(1, rawWidth * rawHeight))
       );
       const width = Math.max(1, Math.round(rawWidth * pixelScale));
       const height = Math.max(1, Math.round(rawHeight * pixelScale));
@@ -606,31 +652,41 @@ export function ShaderBackground({
       }
     }
 
-    const updateLayout = () => {
-      bounds = canvas.getBoundingClientRect();
-      resizeCanvas();
-      requestRender();
-    };
-    window.addEventListener("resize", updateLayout);
-
-    const resizeObserver = new ResizeObserver(updateLayout);
+    const resizeObserver = new ResizeObserver((entries) => {
+      const cr = entries[0]?.contentRect;
+      if (!cr) return;
+      const w = Math.max(1, cr.width);
+      const h = Math.max(1, cr.height);
+      if (Math.abs(w - boundsWidth) > 1 || Math.abs(h - boundsHeight) > 1) {
+        boundsWidth = w;
+        boundsHeight = h;
+        needsResize = true;
+        requestRender();
+      }
+    });
     resizeObserver.observe(canvas);
+
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       inView = entry?.isIntersecting ?? true;
       if (inView) {
         lastFrameTime = performance.now();
-        requestRender();
+        if (!staticOnly && !settledByCost) {
+          requestRender();
+        }
       } else if (raf !== 0) {
         cancelAnimationFrame(raf);
         raf = 0;
       }
     });
     intersectionObserver.observe(canvas);
+
     const onVisibilityChange = () => {
       visible = document.visibilityState === "visible";
       if (visible) {
         lastFrameTime = performance.now();
-        requestRender();
+        if (!staticOnly && !settledByCost) {
+          requestRender();
+        }
       } else if (raf !== 0) {
         cancelAnimationFrame(raf);
         raf = 0;
@@ -641,13 +697,27 @@ export function ShaderBackground({
     function render(now: number) {
       raf = 0;
       if (disposed || !visible || !inView) return;
+
+      const elapsedSec = (now - start) / 1000;
+      if (!staticOnly && !settledByCost && timeAnimated && hasRenderedFirstFrame && !needsResize) {
+        const minIntervalMs = elapsedSec < 4.5 ? 33 : 66;
+        if (lastDrawNow > 0 && now - lastDrawNow < minIntervalMs) {
+          requestRender();
+          return;
+        }
+      }
+
+      const frameStart = performance.now();
       resizeCanvas();
       const dt = Math.min(0.08, Math.max(0, (now - lastFrameTime) / 1000));
       lastFrameTime = now;
-      const elapsedSec = (now - start) / 1000;
-      const boost = openingFlat ? computeOpeningBoost(elapsedSec, reducedMotion) : 0;
+      const boost = openingFlat && !staticOnly && !settledByCost
+        ? computeOpeningBoost(elapsedSec, reducedMotion)
+        : 0;
       const speedMult = 1 + boost * 4.8;
-      simTime += dt * effectiveTimeScale * speedMult;
+      if (!staticOnly && !settledByCost) {
+        simTime += dt * effectiveTimeScale * speedMult;
+      }
 
       if (openingFlat && boost > 0.0005) {
         for (let i = 0; i < colorBuf.length; i++) {
@@ -709,7 +779,7 @@ export function ShaderBackground({
         simTime,
         effectiveColorCount
       );
-      if (hueSwing > 0.0001) {
+      if (hueSwing > 0.0001 && !staticOnly && !settledByCost) {
         glCtx.uniform4f(
           uni.finish,
           BASE_UNIFORMS.hue + Math.sin(elapsedSec * 0.22) * hueSwing,
@@ -727,7 +797,48 @@ export function ShaderBackground({
         BASE_UNIFORMS.cursorRadius
       );
       glCtx.drawArrays(glCtx.TRIANGLES, 0, 3);
-      if (timeAnimated) requestRender();
+      lastDrawNow = now;
+      hasRenderedFirstFrame = true;
+
+      if (!staticOnly && !settledByCost) {
+        const drawCostMs = performance.now() - frameStart;
+        if (drawCostMs > 22) {
+          consecutiveSlowFrames += 1;
+        } else {
+          consecutiveSlowFrames = 0;
+        }
+        if (consecutiveSlowFrames >= 3) {
+          settledByCost = true;
+          if (!settledUploaded) {
+            glCtx.uniform3fv(uni.colors, steadyFlat);
+            glCtx.uniform4f(
+              uni.shape,
+              BASE_UNIFORMS.scale,
+              BASE_UNIFORMS.intensity,
+              BASE_UNIFORMS.paramA,
+              BASE_UNIFORMS.warp
+            );
+            glCtx.uniform4f(
+              uni.surface,
+              BASE_UNIFORMS.detail,
+              BASE_UNIFORMS.contrast,
+              BASE_UNIFORMS.brightness,
+              preset.saturation
+            );
+            glCtx.uniform4f(
+              uni.transform,
+              BASE_UNIFORMS.seed,
+              BASE_UNIFORMS.rotate,
+              preset.drift ?? BASE_UNIFORMS.drift,
+              preset.oklab
+            );
+            settledUploaded = true;
+            glCtx.drawArrays(glCtx.TRIANGLES, 0, 3);
+          }
+          return;
+        }
+        if (timeAnimated) requestRender();
+      }
     }
     requestRender();
 
@@ -737,7 +848,6 @@ export function ShaderBackground({
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("resize", updateLayout);
       glCtx.deleteBuffer(buf);
       glCtx.deleteProgram(program);
       const releaseTimer = window.setTimeout(() => {

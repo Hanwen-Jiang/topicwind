@@ -486,16 +486,16 @@ export function Combobox({
   const [fit, setFit] = useState(Infinity);
   const chipKey = chips.filter((c) => !c.leaving).map((c) => c.value).join("|");
   useLayoutEffect(() => {
+    if (!multiple) {
+      setFit(1);
+      return;
+    }
     const inner = fieldInner.current;
     const list = measure.current;
     if (!inner || !list) return;
     const fitChips = () => {
       const widths = [...list.children].map((el) => (el as HTMLElement).offsetWidth + 4);
       const more = widths.pop() ?? 0; // the last one is a "+99" sample
-      if (!multiple && widths.length === 1) {
-        setFit(1);
-        return;
-      }
       const style = getComputedStyle(inner);
       const room = inner.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - INPUT_MIN;
       let used = 0;
@@ -578,13 +578,17 @@ export function Combobox({
 
   /* ---------- Measuring: the field and the list glide to their heights, the highlight to its row ---------- */
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const box = field.current;
     const inner = fieldInner.current;
     if (!box || !inner) return;
-    const set = () => (box.style.height = `${inner.offsetHeight}px`);
-    set();
-    const ro = new ResizeObserver(set);
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      const h = entry?.borderBoxSize?.[0]?.blockSize ?? entry?.contentRect.height;
+      if (h && h > 0) {
+        box.style.height = `${Math.round(h)}px`;
+      }
+    });
     ro.observe(inner);
     return () => ro.disconnect();
   }, []);

@@ -1,6 +1,8 @@
 "use client";
 
+import "@/deferred-ui.css";
 import React, { useEffect, useMemo, useRef } from "react";
+import { isReducedMotionPreferred, isSoftwareWebGLRenderer } from "@/lib/motionEnv";
 import { cn } from "@/lib/utils";
 
 interface FluidParticlesBackgroundProps {
@@ -114,19 +116,17 @@ export const FluidParticlesBackground = ({
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
 
+    if (isReducedMotionPreferred() || isSoftwareWebGLRenderer()) {
+      return;
+    }
+
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    let width = Math.max(240, Math.round(container.clientWidth));
-    let height = Math.max(160, Math.round(container.clientHeight));
-
-    const resizeCanvas = () => {
-      width = Math.max(240, Math.round(container.clientWidth));
-      height = Math.max(160, Math.round(container.clientHeight));
-      canvas.width = width;
-      canvas.height = height;
-    };
-    resizeCanvas();
+    let width = 800;
+    let height = 360;
+    canvas.width = width;
+    canvas.height = height;
 
     const particles: Particle[] = Array.from({ length: particleCount }, (_, i) => ({
       x: Math.random() * width,
@@ -141,61 +141,63 @@ export const FluidParticlesBackground = ({
 
     let rafId = 0;
     let inView = true;
+    let visible = document.visibilityState === "visible";
     const isDark = theme === "dark";
-    const reducedMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = isReducedMotionPreferred();
+    const staticOnly = reducedMotion || isSoftwareWebGLRenderer();
     const startTime = performance.now();
     let lastNow = startTime;
+    let lastDrawNow = 0;
     let noiseTime = 0;
 
     const computeOpeningBoost = (elapsedSec: number): number => {
-      if (reducedMotion || elapsedSec >= 4.3) return 0;
+      if (staticOnly || elapsedSec >= 4.3) return 0;
       if (elapsedSec <= 0.45) return 1;
       const u = Math.min(1, (elapsedSec - 0.45) / 3.85);
       const inv = 1 - u;
       return inv * inv * (1 + 0.65 * u);
     };
 
-    const animate = (now: number = performance.now()) => {
-      if (!inView) {
-        rafId = 0;
-        return;
-      }
-      const dt = Math.min(0.08, Math.max(0, (now - lastNow) / 1000));
-      lastNow = now;
-      const boost = computeOpeningBoost((now - startTime) / 1000);
+    const drawStep = (dt: number, boost: number, advancePositions: boolean) => {
       noiseTime += dt * 0.12 * (1 + boost * 2.5);
       const velScale = 1 + boost * 1.9;
 
-      ctx.save();
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
-      ctx.fillRect(0, 0, width, height);
-      ctx.restore();
+      if (advancePositions) {
+        ctx.save();
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+      } else {
+        ctx.clearRect(0, 0, width, height);
+      }
 
       const t = noiseTime;
       for (const particle of particles) {
-        particle.life += 1 + boost * 0.85;
-        if (particle.life > particle.maxLife) {
-          particle.life = 0;
-          particle.x = Math.random() * width;
-          particle.y = Math.random() * height;
+        if (advancePositions) {
+          particle.life += 1 + boost * 0.85;
+          if (particle.life > particle.maxLife) {
+            particle.life = 0;
+            particle.x = Math.random() * width;
+            particle.y = Math.random() * height;
+          }
         }
 
         const opacity = Math.sin((particle.life / particle.maxLife) * Math.PI) * 0.42;
         const n = noise.simplex3(particle.x * noiseIntensity, particle.y * noiseIntensity, t);
         const angle = n * Math.PI * 3.4;
 
-        particle.velocity.x = (Math.cos(angle) * 1.45 + 0.35) * velScale;
-        particle.velocity.y = Math.sin(angle) * 1.25 * velScale;
-        particle.x += particle.velocity.x;
-        particle.y += particle.velocity.y;
+        if (advancePositions) {
+          particle.velocity.x = (Math.cos(angle) * 1.45 + 0.35) * velScale;
+          particle.velocity.y = Math.sin(angle) * 1.25 * velScale;
+          particle.x += particle.velocity.x;
+          particle.y += particle.velocity.y;
 
-        if (particle.x < 0) particle.x = width;
-        if (particle.x > width) particle.x = 0;
-        if (particle.y < 0) particle.y = height;
-        if (particle.y > height) particle.y = 0;
+          if (particle.x < 0) particle.x = width;
+          if (particle.x > width) particle.x = 0;
+          if (particle.y < 0) particle.y = height;
+          if (particle.y > height) particle.y = 0;
+        }
 
         const flowShift = Math.sin(t * 14 + n * Math.PI) * 10;
         const satBoost = Math.round(boost * 28);
@@ -228,27 +230,81 @@ export const FluidParticlesBackground = ({
         ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
         ctx.fill();
       }
+    };
 
+    const animate = (now: number = performance.now()) => {
+      if (!inView || !visible || staticOnly) {
+        rafId = 0;
+        return;
+      }
+      const elapsedSec = (now - startTime) / 1000;
+      const minIntervalMs = elapsedSec < 4.5 ? 22 : 50;
+      if (lastDrawNow > 0 && now - lastDrawNow < minIntervalMs) {
+        rafId = requestAnimationFrame(animate);
+        return;
+      }
+      lastDrawNow = now;
+      const dt = Math.min(0.08, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+      const boost = computeOpeningBoost(elapsedSec);
+      drawStep(dt, boost, true);
       rafId = requestAnimationFrame(animate);
     };
 
-    const ro = new ResizeObserver(() => requestAnimationFrame(resizeCanvas));
+    const ro = new ResizeObserver((entries) => {
+      const cr = entries[0]?.contentRect;
+      if (!cr) return;
+      const w = Math.max(240, Math.round(cr.width));
+      const h = Math.max(160, Math.round(cr.height));
+      if (w !== width || h !== height) {
+        width = w;
+        height = h;
+        canvas.width = width;
+        canvas.height = height;
+        if (staticOnly) {
+          drawStep(0, 0, false);
+        }
+      }
+    });
     ro.observe(container);
 
     const io = new IntersectionObserver(([entry]) => {
       inView = entry?.isIntersecting ?? true;
-      if (inView && rafId === 0) {
+      if (!staticOnly && inView && visible && rafId === 0) {
+        lastNow = performance.now();
+        lastDrawNow = 0;
         rafId = requestAnimationFrame(animate);
+      } else if (!inView && rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
       }
     });
     io.observe(container);
 
-    rafId = requestAnimationFrame(animate);
+    const onVisibilityChange = () => {
+      visible = document.visibilityState === "visible";
+      if (!staticOnly && visible && inView && rafId === 0) {
+        lastNow = performance.now();
+        lastDrawNow = 0;
+        rafId = requestAnimationFrame(animate);
+      } else if (!visible && rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    if (staticOnly) {
+      drawStep(0, 0, false);
+    } else {
+      rafId = requestAnimationFrame(animate);
+    }
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [particleCount, noiseIntensity, particleSize.min, particleSize.max, theme, noise]);
 
