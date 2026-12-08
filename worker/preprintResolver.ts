@@ -45,54 +45,67 @@ export async function resolvePoolSourceIds(
   pool: VenuePoolMeta,
   oaFetchJson: OpenAlexJsonFetcher
 ): Promise<string[]> {
-  if (pool.uniqueSourceIds && pool.uniqueSourceIds.length > 0) {
+  if (
+    pool.uniqueSourceIds &&
+    pool.uniqueSourceIds.length > 0 &&
+    (!pool.issns ||
+      pool.issns.length === 0 ||
+      pool.uniqueSourceIds.length >= pool.issns.length)
+  ) {
     return pool.uniqueSourceIds;
   }
   const cached = RESOLVED_POOL_CACHE.get(pool.id);
   if (cached && cached.length > 0) {
     return cached;
   }
+  const baseIds = new Set<string>(
+    (pool.uniqueSourceIds || []).map(normalizeOpenAlexSourceId).filter(Boolean)
+  );
   if (!pool.issns || pool.issns.length === 0) {
-    return [];
+    return Array.from(baseIds);
   }
 
   try {
-    const filter = `issn:${pool.issns.join("|")}`;
-    const data = await oaFetchJson<{
-      results?: Array<{
-        id?: string;
-        summary_stats?: {
-          "2yr_mean_citedness"?: number;
-          h_index?: number;
-        };
-      }>;
-    }>(
-      `sources?filter=${encodeURIComponent(filter)}&per_page=50&select=id,issn_l,summary_stats`
-    );
+    for (let i = 0; i < pool.issns.length; i += 40) {
+      const batch = pool.issns.slice(i, i + 40);
+      if (batch.length === 0) continue;
+      const filter = `issn:${batch.join("|")}`;
+      const data = await oaFetchJson<{
+        results?: Array<{
+          id?: string;
+          summary_stats?: {
+            "2yr_mean_citedness"?: number;
+            h_index?: number;
+          };
+        }>;
+      }>(
+        `sources?filter=${encodeURIComponent(filter)}&per_page=100&select=id,issn_l,summary_stats`
+      );
 
-    const resolvedIds: string[] = [];
-    for (const src of data.results || []) {
-      const sid = normalizeOpenAlexSourceId(src.id);
-      if (!sid) continue;
-      resolvedIds.push(sid);
-      const stats = src.summary_stats;
-      if (stats) {
-        SOURCE_META_CACHE.set(sid, {
-          if2yr:
-            typeof stats["2yr_mean_citedness"] === "number"
-              ? Number(stats["2yr_mean_citedness"].toFixed(2))
-              : null,
-          hIndex:
-            typeof stats.h_index === "number" ? stats.h_index : null,
-        });
+      for (const src of data.results || []) {
+        const sid = normalizeOpenAlexSourceId(src.id);
+        if (!sid) continue;
+        baseIds.add(sid);
+        const stats = src.summary_stats;
+        if (stats) {
+          SOURCE_META_CACHE.set(sid, {
+            if2yr:
+              typeof stats["2yr_mean_citedness"] === "number"
+                ? Number(stats["2yr_mean_citedness"].toFixed(2))
+                : null,
+            hIndex:
+              typeof stats.h_index === "number" ? stats.h_index : null,
+          });
+        }
       }
     }
+    const resolvedIds = Array.from(baseIds);
     if (resolvedIds.length > 0) {
       RESOLVED_POOL_CACHE.set(pool.id, resolvedIds);
     }
     return resolvedIds;
   } catch {
-    return [];
+    return Array.from(baseIds);
   }
 }
 

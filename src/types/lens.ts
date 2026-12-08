@@ -167,6 +167,11 @@ export interface VenuePoolMeta {
   issns?: string[];
   issnGlossary?: Array<{ issn: string; name: string }>;
   subfieldIds?: string[];
+  parentId?: string | null;
+  treeDepth?: 0 | 1 | 2 | 3;
+  treeOrder?: number;
+  hiddenFromTree?: boolean;
+  needsLiveDenom?: boolean;
 }
 
 export interface VenueSourceMeta {

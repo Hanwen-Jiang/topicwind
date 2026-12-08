@@ -319,11 +319,15 @@ export async function executeLiveLensQuery(
     timeCfg.startYear < 2021
       ? `${timeCfg.startYear}-${Math.max(2026, timeCfg.endYear)}`
       : "2021-2026";
-  const isNewIssnPool =
+  const issnCount = pool.issns?.length || 0;
+  const hasUnresolvedIssns =
     pool.kind === "venue_curated" &&
-    (!pool.uniqueSourceIds || pool.uniqueSourceIds.length === 0);
+    issnCount > 0 &&
+    (!pool.uniqueSourceIds || pool.uniqueSourceIds.length < issnCount);
+  const isDynamicDenomPool =
+    hasUnresolvedIssns || Boolean(pool.needsLiveDenom) || pool.id === "field-all-global";
   const needsHistoricalPoolDenom =
-    timeCfg.startYear < 2021 || timeCfg.endYear > 2026 || isNewIssnPool;
+    timeCfg.startYear < 2021 || timeCfg.endYear > 2026 || isDynamicDenomPool;
 
   // Split queriedYears cleanly into prior half and recent half (always including 2026* when selected!)
   const splitMid = Math.floor((timeCfg.startYear + timeCfg.endYear - 1) / 2);
@@ -370,12 +374,16 @@ export async function executeLiveLensQuery(
             (b) => `primary_location.source.id:${b.join("|")}`
           )
         : pool.issns && pool.issns.length > 0
-          ? [`primary_location.source.issn:${pool.issns.join("|")}`]
+          ? chunkList(pool.issns, 45).map(
+              (b) => `primary_location.source.issn:${b.join("|")}`
+            )
           : []
       : [
           pool.subfieldIds && pool.subfieldIds.length > 0
             ? `primary_topic.subfield.id:${pool.subfieldIds.join("|")},has_doi:true`
-            : `primary_topic.field.id:${pool.fieldIds.join("|")},has_doi:true`,
+            : pool.fieldIds && pool.fieldIds.length > 0
+              ? `primary_topic.field.id:${pool.fieldIds.join("|")},has_doi:true`
+              : `has_doi:true`,
         ];
 
   const selectFields =
@@ -558,14 +566,14 @@ export async function executeLiveLensQuery(
         arxivByYear[y] = (arxivByYear[y] || 0) + Number(cnt || 0);
       }
     } else if (r.kind === "pool_base_year") {
-      if (isNewIssnPool && !didResetNewPoolDenom) {
+      if (isDynamicDenomPool && !didResetNewPoolDenom) {
         for (const ry of allTargetYears) {
           poolYearTotal[ry] = 0;
         }
         didResetNewPoolDenom = true;
       }
       for (const [y, cnt] of Object.entries(r.data as Record<string, number>)) {
-        if (!(y in pool.totalByYear) || isNewIssnPool) {
+        if (!(y in pool.totalByYear) || isDynamicDenomPool) {
           poolYearTotal[y] = (poolYearTotal[y] || 0) + Number(cnt || 0);
         }
       }

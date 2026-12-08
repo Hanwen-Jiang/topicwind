@@ -537,6 +537,7 @@ export function App() {
   }, []);
 
   const pools = catalog?.pools || [];
+  const visiblePoolsCount = pools.filter((p) => !p.hiddenFromTree).length;
 
   const handleCopyShare = async () => {
     try {
@@ -636,7 +637,7 @@ export function App() {
                     onClick={() => scrollToSection("section-pools")}
                     className="whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
-                    {isEn ? `Pools (${pools.length || 26})` : `刊会底座 (${pools.length || 26})`}
+                    {isEn ? `Pools (${visiblePoolsCount || 48})` : `刊会底座 (${visiblePoolsCount || 48})`}
                   </button>
                 </>
               ) : (

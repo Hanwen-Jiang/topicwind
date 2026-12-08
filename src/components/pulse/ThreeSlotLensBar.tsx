@@ -21,7 +21,7 @@ import {
   resolvePoolPreprintServer,
 } from "../../shared/realmsPreprints";
 import { useI18n } from "../../i18n/context";
-import { METHOD_GROUP_I18N, PACK_EN_MAP, POOL_GROUP_I18N, localizePool, localizePoolShortName } from "../../i18n/catalog";
+import { METHOD_GROUP_I18N, PACK_EN_MAP, localizePool, localizePoolShortName } from "../../i18n/catalog";
 import type { LensQuerySpec, TimeAxisConfig, VenuePoolMeta } from "../../types/lens";
 import { TimeGranularityBar } from "./TimeGranularityBar";
 
@@ -125,92 +125,89 @@ export function ThreeSlotLensBar({
     return () => clearTimeout(timer);
   }, [topicQuery, showSuggest]);
 
+  const visibleTreePools = useMemo(
+    () =>
+      pools
+        .filter((p) => !p.hiddenFromTree)
+        .sort((a, b) => (a.treeOrder ?? 999) - (b.treeOrder ?? 999)),
+    [pools]
+  );
+
+  const defaultExpandedPoolIds = useMemo(() => {
+    const byId = new Map(visibleTreePools.map((p) => [p.id, p]));
+    const expanded = new Set<string>(["field-all-global"]);
+    let cur = byId.get(poolId);
+    const guard = new Set<string>();
+    while (cur?.parentId && !guard.has(cur.id)) {
+      guard.add(cur.id);
+      expanded.add(cur.parentId);
+      cur = byId.get(cur.parentId);
+    }
+    return Array.from(expanded);
+  }, [visibleTreePools, poolId]);
+
   const poolOptions: ComboboxOption[] = useMemo(() => {
-    const FLAGSHIP_ORDER = [
-      "cns-flagship",
-      "math-stats-flagship",
-      "ccf-a",
-      "phys-mat-chem",
-      "earth-climate-flagship",
-      "eng-mfg-ic-flagship",
-      "agri-eco-flagship",
-      "biomed-neuro",
-      "econ-mgmt-soc",
-      "law-policy-flagship",
-      "humanities-arts-flagship",
-    ];
-    const CS_SUB_ORDER = ["ai-core", "cv-cg-mm", "nlp-ir-web", "sys-sec-db"];
-    const GLOBAL_ORDER = [
-      "field-math-formal",
-      "field-cs-eng",
-      "field-phys-math",
-      "field-earth-climate",
-      "field-eng-traditional",
-      "field-chem-mat-energy",
-      "field-agri-ecology",
-      "field-med-life",
-      "field-neuro-psych",
-      "field-econ-soc-hum",
-      "field-humanities-arts",
-    ];
-
-    const byId = new Map(pools.map((p) => [p.id, p]));
-    const flagshipGroup = isEn ? POOL_GROUP_I18N.cross_flagship.en : POOL_GROUP_I18N.cross_flagship.zh;
-    const globalGroup = isEn ? POOL_GROUP_I18N.global_fields.en : POOL_GROUP_I18N.global_fields.zh;
-
-    const ordered: Array<{ raw: VenuePoolMeta; groupName: string; parentValue?: string }> = [];
-    const seen = new Set<string>();
-
-    const pushIf = (id: string, groupName: string, parentValue?: string) => {
-      const raw = byId.get(id);
-      if (raw && !seen.has(id)) {
-        seen.add(id);
-        ordered.push({ raw, groupName, parentValue });
-      }
-    };
-
-    for (const id of FLAGSHIP_ORDER) {
-      pushIf(id, flagshipGroup);
-      if (id === "ccf-a") {
-        for (const subId of CS_SUB_ORDER) {
-          pushIf(subId, flagshipGroup, "ccf-a");
-        }
-      }
-    }
-    for (const id of GLOBAL_ORDER) {
-      pushIf(id, globalGroup);
-    }
-    for (const raw of pools) {
-      if (!seen.has(raw.id)) {
-        seen.add(raw.id);
-        const grp = POOL_GROUP_I18N[raw.group];
-        ordered.push({
-          raw,
-          groupName: raw.group === "cs_venues" ? flagshipGroup : isEn ? grp.en : grp.zh,
-          parentValue: CS_SUB_ORDER.includes(raw.id) ? "ccf-a" : undefined,
-        });
+    const childrenByParent = new Map<string, VenuePoolMeta[]>();
+    for (const p of visibleTreePools) {
+      if (p.parentId) {
+        const list = childrenByParent.get(p.parentId) ?? [];
+        list.push(p);
+        childrenByParent.set(p.parentId, list);
       }
     }
 
-    return ordered.map(({ raw, groupName, parentValue }) => {
+    const groupName = isEn
+      ? "Global Root ⊃ 8 Realms ⊃ Flagships ⊃ Subfields"
+      : "全学科总库 ⊃ 八大总域全库 ⊃ 域顶刊全集 ⊃ 细分顶刊";
+
+    return visibleTreePools.map((raw) => {
       const p = localizePool(raw, lang);
+      const children = childrenByParent.get(raw.id) ?? [];
+      const tot25 = raw.totalByYear?.["2025"] || 0;
+
+      let hint: string;
+      if (raw.id === "field-all-global") {
+        hint = isEn ? "250M+ works" : "2.5亿+";
+      } else if (raw.kind === "openalex_field") {
+        hint = isEn
+          ? tot25 >= 1_000_000
+            ? `${(tot25 / 1_000_000).toFixed(2)}M/yr`
+            : `${Math.round(tot25 / 1000)}k/yr`
+          : tot25 >= 1_000_000
+            ? `${(tot25 / 10_000).toFixed(0)}万/年`
+            : `${(tot25 / 10_000).toFixed(1)}万/年`;
+      } else {
+        hint = isEn ? `${p.venueCount} venues` : `${p.venueCount} 刊`;
+      }
+
+      let branchBadge: string | undefined;
+      if (raw.id === "field-all-global") {
+        branchBadge = isEn ? "CNS + 8 Realms" : "CNS + 8大总域";
+      } else if (raw.treeDepth === 1 && children.length > 0) {
+        const flagship = children[0];
+        branchBadge = isEn
+          ? `Top ${flagship.venueCount}`
+          : `顶刊 ${flagship.venueCount}刊`;
+      } else if (children.length > 0) {
+        branchBadge = isEn ? `${children.length} subfields` : `${children.length}个细分`;
+      }
+
+      const glossaryWords = (raw.issnGlossary || [])
+        .slice(0, 12)
+        .map((g) => g.name)
+        .join(" ");
+
       return {
         value: p.id,
         label: p.shortName,
-        hint:
-          p.kind === "openalex_field"
-            ? p.disciplineTag
-            : isEn
-              ? `${p.venueCount} venues`
-              : `${p.venueCount} 刊`,
+        hint,
         group: groupName,
-        parentValue,
-        keywords: `${raw.shortName} ${raw.name} ${p.name} ${p.disciplineTag} ${p.edition} ${
-          parentValue ? "计算机 CS CCF-A AI 顶会" : ""
-        }`,
+        parentValue: raw.parentId || undefined,
+        branchBadge,
+        keywords: `${raw.shortName} ${raw.name} ${p.name} ${p.disciplineTag} ${p.edition} ${glossaryWords}`,
       };
     });
-  }, [pools, lang, isEn]);
+  }, [visibleTreePools, lang, isEn]);
 
   const methodOptions: SelectOption[] = useMemo(
     () => [
@@ -291,6 +288,7 @@ export function ThreeSlotLensBar({
                   options={poolOptions}
                   multiple={false}
                   value={poolId ? [poolId] : []}
+                  defaultExpandedValues={defaultExpandedPoolIds}
                   onChange={(vals) => {
                     if (vals[0]) setPoolId(vals[0]);
                   }}
@@ -300,7 +298,7 @@ export function ThreeSlotLensBar({
                   moveKeyLabel={isEn ? "to move" : "移动"}
                   pickKeyLabel={isEn ? "to pick" : "选择"}
                   branchToggleLabel={(exp, cnt) =>
-                    isEn ? (exp ? "Hide" : `${cnt} subfields`) : exp ? "收起" : `${cnt}个细分`
+                    isEn ? (exp ? "Hide" : `${cnt} items`) : exp ? "收起" : `${cnt}项`
                   }
                 />
               </div>
@@ -572,6 +570,7 @@ export function ThreeSlotLensBar({
                 options={poolOptions}
                 multiple={false}
                 value={poolId ? [poolId] : []}
+                defaultExpandedValues={defaultExpandedPoolIds}
                 onChange={(vals) => {
                   if (vals[0]) setPoolId(vals[0]);
                 }}
@@ -581,7 +580,7 @@ export function ThreeSlotLensBar({
                 moveKeyLabel={isEn ? "to move" : "移动"}
                 pickKeyLabel={isEn ? "to pick" : "选择"}
                 branchToggleLabel={(exp, cnt) =>
-                  isEn ? (exp ? "Hide" : `${cnt} subfields`) : exp ? "收起" : `${cnt}个细分`
+                  isEn ? (exp ? "Hide" : `${cnt} items`) : exp ? "收起" : `${cnt}项`
                 }
               />
             </div>

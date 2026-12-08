@@ -11,11 +11,857 @@
   "partialYear": "2026",
   "pools": [
     {
+      "id": "field-all-global",
+      "group": "global_fields",
+      "kind": "openalex_field",
+      "name": "OpenAlex 全球全学科总库 (26 个一级学科全量 DOI 文献)",
+      "shortName": "全库 · 全球全学科总库",
+      "disciplineTag": "全球全学科 26 域",
+      "description": "覆盖 OpenAlex 全部 26 个一级学科 (Field 11–36) 的 2.5 亿+ 全球学术出版物，作为跨学科全局最高层级分母。",
+      "edition": "OpenAlex All 26 Fields",
+      "venueCount": 26,
+      "uniqueSourceIds": [],
+      "fieldIds": [],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 7420000,
+        "2022": 7680000,
+        "2023": 8120000,
+        "2024": 8590000,
+        "2025": 9140000,
+        "2026": 8860000
+      },
+      "defaultPreprint": "arxiv",
+      "parentId": null,
+      "treeDepth": 0,
+      "needsLiveDenom": true,
+      "treeOrder": 0
+    },
+    {
+      "id": "cns-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "CNS 与综合科学顶刊池 (Nature / Science / Cell / PNAS / Nat Commun / Sci Adv / NSR)",
+      "shortName": "CNS 与综合科学顶刊",
+      "disciplineTag": "跨学科综合顶刊",
+      "description": "涵盖 Nature、Science、Cell、PNAS、Nature Communications、Science Advances、National Science Review、Science Bulletin、Research、The Innovation、eLife 等 15 本全学科最高能见度综合顶刊。",
+      "edition": "CNS & Multi 15",
+      "venueCount": 15,
+      "uniqueSourceIds": [
+        "S137773608",
+        "S3880285",
+        "S110447773",
+        "S125754415",
+        "S64187185",
+        "S2737427234",
+        "S2734413303"
+      ],
+      "issns": [
+        "0028-0836",
+        "0036-8075",
+        "0092-8674",
+        "0027-8424",
+        "2041-1723",
+        "2375-2548",
+        "2095-5138",
+        "2095-9273",
+        "2639-5274",
+        "2666-6758",
+        "2050-084X",
+        "1545-7885",
+        "1364-5021",
+        "0962-8452",
+        "0962-8436"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0028-0836",
+          "name": "Nature"
+        },
+        {
+          "issn": "0036-8075",
+          "name": "Science"
+        },
+        {
+          "issn": "0092-8674",
+          "name": "Cell"
+        },
+        {
+          "issn": "0027-8424",
+          "name": "Proceedings of the National Academy of Sciences"
+        },
+        {
+          "issn": "2041-1723",
+          "name": "Nature Communications"
+        },
+        {
+          "issn": "2375-2548",
+          "name": "Science Advances"
+        },
+        {
+          "issn": "2095-5138",
+          "name": "National Science Review"
+        },
+        {
+          "issn": "2095-9273",
+          "name": "Science Bulletin"
+        },
+        {
+          "issn": "2639-5274",
+          "name": "Research"
+        },
+        {
+          "issn": "2666-6758",
+          "name": "The Innovation"
+        },
+        {
+          "issn": "2050-084X",
+          "name": "eLife"
+        },
+        {
+          "issn": "1545-7885",
+          "name": "PLOS Biology"
+        },
+        {
+          "issn": "1364-5021",
+          "name": "Proceedings of the Royal Society A"
+        },
+        {
+          "issn": "0962-8452",
+          "name": "Proceedings of the Royal Society B"
+        },
+        {
+          "issn": "0962-8436",
+          "name": "Philosophical Transactions of the Royal Society B"
+        }
+      ],
+      "fieldIds": [],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 35400,
+        "2022": 36200,
+        "2023": 37900,
+        "2024": 39800,
+        "2025": 42100,
+        "2026": 40200
+      },
+      "realmId": "life-agri",
+      "secondaryRealmIds": [
+        "med-neuro",
+        "phys-earth"
+      ],
+      "defaultPreprint": "biorxiv",
+      "parentId": "field-all-global",
+      "treeDepth": 1,
+      "needsLiveDenom": true,
+      "treeOrder": 1
+    },
+    {
+      "id": "field-math-formal",
+      "group": "global_fields",
+      "kind": "openalex_field",
+      "name": "I · OpenAlex 全库：数学、概率统计与决策运筹 (Fields 26, 18)",
+      "shortName": "I · 全库：数学与形式系统",
+      "disciplineTag": "数学/统计/决策 (F26,18)",
+      "description": "互斥切分 OpenAlex 数学 (26) 与决策科学 (18) 全量文献，用于观察纯数证明、概率统计与运筹优化全局演化。",
+      "edition": "OpenAlex Fields 26|18",
+      "venueCount": 2,
+      "uniqueSourceIds": [],
+      "fieldIds": [
+        "26",
+        "18"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 215000,
+        "2022": 221000,
+        "2023": 234000,
+        "2024": 251000,
+        "2025": 276000,
+        "2026": 268000
+      },
+      "realmId": "math-systems",
+      "defaultPreprint": "arxiv",
+      "parentId": "field-all-global",
+      "treeDepth": 1,
+      "needsLiveDenom": true,
+      "treeOrder": 2
+    },
+    {
+      "id": "math-stats-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "数学、统计与运筹顶刊全集 (50 刊 · 纯数天王 + 概率统计 + SIAM/运筹)",
+      "shortName": "数学、统计与运筹顶刊全集",
+      "disciplineTag": "数学/统计/运筹",
+      "description": "全量汇总基础数学与代数几何 (18刊)、概率与数理统计 (16刊)、计算数学/运筹/形式逻辑 (16刊) 共 50 本权威顶刊。",
+      "edition": "Math & Stats 50",
+      "venueCount": 50,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0003-486X",
+        "0020-9910",
+        "0894-0347",
+        "0001-5962",
+        "0073-8301",
+        "0012-7094",
+        "0010-3640",
+        "1016-443X",
+        "2050-5086",
+        "1435-9855",
+        "0002-9327",
+        "0025-5831",
+        "0001-8708",
+        "0024-6115",
+        "0010-437X",
+        "0002-9947",
+        "0075-4102",
+        "0022-040X",
+        "0090-5364",
+        "0162-1459",
+        "1369-7412",
+        "0006-3444",
+        "0091-1798",
+        "0178-8051",
+        "1350-7265",
+        "1050-5164",
+        "0883-4237",
+        "1465-4644",
+        "0006-341X",
+        "0040-1706",
+        "1061-8600",
+        "0304-4149",
+        "1936-0975",
+        "0303-6898",
+        "0036-1445",
+        "0036-1429",
+        "1052-6234",
+        "0036-1399",
+        "0895-4798",
+        "0097-5397",
+        "0025-5610",
+        "0364-765X",
+        "1615-3375",
+        "0025-5718",
+        "0029-599X",
+        "0003-9527",
+        "0010-3616",
+        "0022-4812",
+        "0168-0072",
+        "0209-9683"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0003-486X",
+          "name": "Annals of Mathematics"
+        },
+        {
+          "issn": "0020-9910",
+          "name": "Inventiones Mathematicae"
+        },
+        {
+          "issn": "0894-0347",
+          "name": "Journal of the American Mathematical Society"
+        },
+        {
+          "issn": "0001-5962",
+          "name": "Acta Mathematica"
+        },
+        {
+          "issn": "0073-8301",
+          "name": "Publications Mathématiques de l'IHÉS"
+        },
+        {
+          "issn": "0012-7094",
+          "name": "Duke Mathematical Journal"
+        },
+        {
+          "issn": "0010-3640",
+          "name": "Communications on Pure and Applied Mathematics"
+        },
+        {
+          "issn": "1016-443X",
+          "name": "Geometric and Functional Analysis"
+        },
+        {
+          "issn": "2050-5086",
+          "name": "Forum of Mathematics, Pi"
+        },
+        {
+          "issn": "1435-9855",
+          "name": "Journal of the European Mathematical Society"
+        },
+        {
+          "issn": "0002-9327",
+          "name": "American Journal of Mathematics"
+        },
+        {
+          "issn": "0025-5831",
+          "name": "Mathematische Annalen"
+        },
+        {
+          "issn": "0001-8708",
+          "name": "Advances in Mathematics"
+        },
+        {
+          "issn": "0024-6115",
+          "name": "Proceedings of the London Mathematical Society"
+        },
+        {
+          "issn": "0010-437X",
+          "name": "Compositio Mathematica"
+        },
+        {
+          "issn": "0002-9947",
+          "name": "Transactions of the American Mathematical Society"
+        },
+        {
+          "issn": "0075-4102",
+          "name": "Journal für die reine und angewandte Mathematik (Crelle)"
+        },
+        {
+          "issn": "0022-040X",
+          "name": "Journal of Differential Geometry"
+        },
+        {
+          "issn": "0090-5364",
+          "name": "The Annals of Statistics"
+        },
+        {
+          "issn": "0162-1459",
+          "name": "Journal of the American Statistical Association"
+        },
+        {
+          "issn": "1369-7412",
+          "name": "Journal of the Royal Statistical Society Series B"
+        },
+        {
+          "issn": "0006-3444",
+          "name": "Biometrika"
+        },
+        {
+          "issn": "0091-1798",
+          "name": "The Annals of Probability"
+        },
+        {
+          "issn": "0178-8051",
+          "name": "Probability Theory and Related Fields"
+        },
+        {
+          "issn": "1350-7265",
+          "name": "Bernoulli"
+        },
+        {
+          "issn": "1050-5164",
+          "name": "The Annals of Applied Probability"
+        },
+        {
+          "issn": "0883-4237",
+          "name": "Statistical Science"
+        },
+        {
+          "issn": "1465-4644",
+          "name": "Biostatistics"
+        },
+        {
+          "issn": "0006-341X",
+          "name": "Biometrics"
+        },
+        {
+          "issn": "0040-1706",
+          "name": "Technometrics"
+        },
+        {
+          "issn": "1061-8600",
+          "name": "Journal of Computational and Graphical Statistics"
+        },
+        {
+          "issn": "0304-4149",
+          "name": "Stochastic Processes and their Applications"
+        },
+        {
+          "issn": "1936-0975",
+          "name": "Bayesian Analysis"
+        },
+        {
+          "issn": "0303-6898",
+          "name": "Scandinavian Journal of Statistics"
+        },
+        {
+          "issn": "0036-1445",
+          "name": "SIAM Review"
+        },
+        {
+          "issn": "0036-1429",
+          "name": "SIAM Journal on Numerical Analysis"
+        },
+        {
+          "issn": "1052-6234",
+          "name": "SIAM Journal on Optimization"
+        },
+        {
+          "issn": "0036-1399",
+          "name": "SIAM Journal on Applied Mathematics"
+        },
+        {
+          "issn": "0895-4798",
+          "name": "SIAM Journal on Matrix Analysis and Applications"
+        },
+        {
+          "issn": "0097-5397",
+          "name": "SIAM Journal on Computing"
+        },
+        {
+          "issn": "0025-5610",
+          "name": "Mathematical Programming"
+        },
+        {
+          "issn": "0364-765X",
+          "name": "Mathematics of Operations Research"
+        },
+        {
+          "issn": "1615-3375",
+          "name": "Foundations of Computational Mathematics"
+        },
+        {
+          "issn": "0025-5718",
+          "name": "Mathematics of Computation"
+        },
+        {
+          "issn": "0029-599X",
+          "name": "Numerische Mathematik"
+        },
+        {
+          "issn": "0003-9527",
+          "name": "Archive for Rational Mechanics and Analysis"
+        },
+        {
+          "issn": "0010-3616",
+          "name": "Communications in Mathematical Physics"
+        },
+        {
+          "issn": "0022-4812",
+          "name": "The Journal of Symbolic Logic"
+        },
+        {
+          "issn": "0168-0072",
+          "name": "Annals of Pure and Applied Logic"
+        },
+        {
+          "issn": "0209-9683",
+          "name": "Combinatorica"
+        }
+      ],
+      "fieldIds": [
+        "26",
+        "18"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 4620,
+        "2022": 4750,
+        "2023": 4955,
+        "2024": 5170,
+        "2025": 5420,
+        "2026": 5100
+      },
+      "realmId": "math-systems",
+      "defaultPreprint": "arxiv",
+      "parentId": "field-math-formal",
+      "treeDepth": 2,
+      "needsLiveDenom": true,
+      "treeOrder": 3
+    },
+    {
+      "id": "math-pure-alg",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "基础数学、几何与代数数论顶刊池 (Annals / Inventiones / JAMS / Acta / Duke / JDG)",
+      "shortName": "基础数学与代数几何顶刊",
+      "disciplineTag": "基础数学/几何",
+      "description": "涵盖四大数学天王（Annals / Inventiones / JAMS / Acta）、IHÉS、Duke、CPAM、GAFA 与 JEMS 等纯粹数学核心旗舰。",
+      "edition": "Pure Math 18",
+      "venueCount": 18,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0003-486X",
+        "0020-9910",
+        "0894-0347",
+        "0001-5962",
+        "0073-8301",
+        "0012-7094",
+        "0010-3640",
+        "1016-443X",
+        "2050-5086",
+        "1435-9855",
+        "0002-9327",
+        "0025-5831",
+        "0001-8708",
+        "0024-6115",
+        "0010-437X",
+        "0002-9947",
+        "0075-4102",
+        "0022-040X"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0003-486X",
+          "name": "Annals of Mathematics"
+        },
+        {
+          "issn": "0020-9910",
+          "name": "Inventiones Mathematicae"
+        },
+        {
+          "issn": "0894-0347",
+          "name": "Journal of the American Mathematical Society"
+        },
+        {
+          "issn": "0001-5962",
+          "name": "Acta Mathematica"
+        },
+        {
+          "issn": "0073-8301",
+          "name": "Publications Mathématiques de l'IHÉS"
+        },
+        {
+          "issn": "0012-7094",
+          "name": "Duke Mathematical Journal"
+        },
+        {
+          "issn": "0010-3640",
+          "name": "Communications on Pure and Applied Mathematics"
+        },
+        {
+          "issn": "1016-443X",
+          "name": "Geometric and Functional Analysis"
+        },
+        {
+          "issn": "2050-5086",
+          "name": "Forum of Mathematics, Pi"
+        },
+        {
+          "issn": "1435-9855",
+          "name": "Journal of the European Mathematical Society"
+        },
+        {
+          "issn": "0002-9327",
+          "name": "American Journal of Mathematics"
+        },
+        {
+          "issn": "0025-5831",
+          "name": "Mathematische Annalen"
+        },
+        {
+          "issn": "0001-8708",
+          "name": "Advances in Mathematics"
+        },
+        {
+          "issn": "0024-6115",
+          "name": "Proceedings of the London Mathematical Society"
+        },
+        {
+          "issn": "0010-437X",
+          "name": "Compositio Mathematica"
+        },
+        {
+          "issn": "0002-9947",
+          "name": "Transactions of the American Mathematical Society"
+        },
+        {
+          "issn": "0075-4102",
+          "name": "Journal für die reine und angewandte Mathematik (Crelle)"
+        },
+        {
+          "issn": "0022-040X",
+          "name": "Journal of Differential Geometry"
+        }
+      ],
+      "fieldIds": [
+        "26"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 1180,
+        "2022": 1210,
+        "2023": 1245,
+        "2024": 1290,
+        "2025": 1340,
+        "2026": 1260
+      },
+      "realmId": "math-systems",
+      "defaultPreprint": "arxiv",
+      "parentId": "math-stats-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 4
+    },
+    {
+      "id": "math-prob-stats",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "概率论与数理统计顶刊池 (Ann Stat / JASA / JRSS-B / Biometrika / Ann Prob / PTRF)",
+      "shortName": "概率论与数理统计顶刊",
+      "disciplineTag": "概率/数理统计",
+      "description": "涵盖数理统计四大顶刊（Ann Stat / JASA / JRSS-B / Biometrika）与概率论权威旗舰（Ann Prob / PTRF / Bernoulli / Stat Sci）。",
+      "edition": "Prob & Stats 16",
+      "venueCount": 16,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0090-5364",
+        "0162-1459",
+        "1369-7412",
+        "0006-3444",
+        "0091-1798",
+        "0178-8051",
+        "1350-7265",
+        "1050-5164",
+        "0883-4237",
+        "1465-4644",
+        "0006-341X",
+        "0040-1706",
+        "1061-8600",
+        "0304-4149",
+        "1936-0975",
+        "0303-6898"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0090-5364",
+          "name": "The Annals of Statistics"
+        },
+        {
+          "issn": "0162-1459",
+          "name": "Journal of the American Statistical Association"
+        },
+        {
+          "issn": "1369-7412",
+          "name": "Journal of the Royal Statistical Society Series B"
+        },
+        {
+          "issn": "0006-3444",
+          "name": "Biometrika"
+        },
+        {
+          "issn": "0091-1798",
+          "name": "The Annals of Probability"
+        },
+        {
+          "issn": "0178-8051",
+          "name": "Probability Theory and Related Fields"
+        },
+        {
+          "issn": "1350-7265",
+          "name": "Bernoulli"
+        },
+        {
+          "issn": "1050-5164",
+          "name": "The Annals of Applied Probability"
+        },
+        {
+          "issn": "0883-4237",
+          "name": "Statistical Science"
+        },
+        {
+          "issn": "1465-4644",
+          "name": "Biostatistics"
+        },
+        {
+          "issn": "0006-341X",
+          "name": "Biometrics"
+        },
+        {
+          "issn": "0040-1706",
+          "name": "Technometrics"
+        },
+        {
+          "issn": "1061-8600",
+          "name": "Journal of Computational and Graphical Statistics"
+        },
+        {
+          "issn": "0304-4149",
+          "name": "Stochastic Processes and their Applications"
+        },
+        {
+          "issn": "1936-0975",
+          "name": "Bayesian Analysis"
+        },
+        {
+          "issn": "0303-6898",
+          "name": "Scandinavian Journal of Statistics"
+        }
+      ],
+      "fieldIds": [
+        "26",
+        "18"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 1490,
+        "2022": 1530,
+        "2023": 1590,
+        "2024": 1650,
+        "2025": 1720,
+        "2026": 1630
+      },
+      "realmId": "math-systems",
+      "defaultPreprint": "arxiv",
+      "parentId": "math-stats-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 5
+    },
+    {
+      "id": "math-opt-applied",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "计算数学、运筹优化与形式逻辑顶刊池 (SIAM / Math Program / FoCM / ARMA / JSL)",
+      "shortName": "计算数学、运筹与形式逻辑顶刊",
+      "disciplineTag": "计算数学/运筹/逻辑",
+      "description": "汇聚 SIAM 系列旗舰期刊、Math Programming、Math of OR、FoCM、ARMA、CMP 与形式数理逻辑顶尖期刊。",
+      "edition": "Applied & Opt 16",
+      "venueCount": 16,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0036-1445",
+        "0036-1429",
+        "1052-6234",
+        "0036-1399",
+        "0895-4798",
+        "0097-5397",
+        "0025-5610",
+        "0364-765X",
+        "1615-3375",
+        "0025-5718",
+        "0029-599X",
+        "0003-9527",
+        "0010-3616",
+        "0022-4812",
+        "0168-0072",
+        "0209-9683"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0036-1445",
+          "name": "SIAM Review"
+        },
+        {
+          "issn": "0036-1429",
+          "name": "SIAM Journal on Numerical Analysis"
+        },
+        {
+          "issn": "1052-6234",
+          "name": "SIAM Journal on Optimization"
+        },
+        {
+          "issn": "0036-1399",
+          "name": "SIAM Journal on Applied Mathematics"
+        },
+        {
+          "issn": "0895-4798",
+          "name": "SIAM Journal on Matrix Analysis and Applications"
+        },
+        {
+          "issn": "0097-5397",
+          "name": "SIAM Journal on Computing"
+        },
+        {
+          "issn": "0025-5610",
+          "name": "Mathematical Programming"
+        },
+        {
+          "issn": "0364-765X",
+          "name": "Mathematics of Operations Research"
+        },
+        {
+          "issn": "1615-3375",
+          "name": "Foundations of Computational Mathematics"
+        },
+        {
+          "issn": "0025-5718",
+          "name": "Mathematics of Computation"
+        },
+        {
+          "issn": "0029-599X",
+          "name": "Numerische Mathematik"
+        },
+        {
+          "issn": "0003-9527",
+          "name": "Archive for Rational Mechanics and Analysis"
+        },
+        {
+          "issn": "0010-3616",
+          "name": "Communications in Mathematical Physics"
+        },
+        {
+          "issn": "0022-4812",
+          "name": "The Journal of Symbolic Logic"
+        },
+        {
+          "issn": "0168-0072",
+          "name": "Annals of Pure and Applied Logic"
+        },
+        {
+          "issn": "0209-9683",
+          "name": "Combinatorica"
+        }
+      ],
+      "fieldIds": [
+        "26",
+        "18"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 1950,
+        "2022": 2010,
+        "2023": 2120,
+        "2024": 2230,
+        "2025": 2360,
+        "2026": 2210
+      },
+      "realmId": "math-systems",
+      "defaultPreprint": "arxiv",
+      "parentId": "math-stats-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 6
+    },
+    {
+      "id": "field-cs-eng",
+      "group": "global_fields",
+      "kind": "openalex_field",
+      "name": "II · OpenAlex 全库：计算机与智能科学 (Field 17)",
+      "shortName": "II · 全库：计算机与智能科学",
+      "disciplineTag": "计算机全库 (F17)",
+      "description": "互斥归属 OpenAlex 计算机科学 (17) 全量文献，将工程技术 (22) 剥离至第 IV 总域后纯粹反映全球计算研究趋势。",
+      "edition": "OpenAlex Field 17",
+      "venueCount": 1,
+      "uniqueSourceIds": [],
+      "fieldIds": [
+        "17"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 654000,
+        "2022": 688000,
+        "2023": 745000,
+        "2024": 818000,
+        "2025": 902000,
+        "2026": 878000
+      },
+      "realmId": "cs-ai",
+      "defaultPreprint": "arxiv",
+      "parentId": "field-all-global",
+      "treeDepth": 1,
+      "needsLiveDenom": true,
+      "treeOrder": 7
+    },
+    {
       "id": "ccf-a",
       "group": "cs_venues",
       "kind": "venue_curated",
-      "name": "CCF-A 全集 (2026 第七版 · 10大领域)",
-      "shortName": "CCF-A 全集",
+      "name": "计算机顶会与期刊全集 (CCF-A 第七版 95 刊会 / 100 规范 ID)",
+      "shortName": "计算机顶会与期刊全集 (CCF-A)",
       "disciplineTag": "计算机全领域",
       "description": "CCF 2026 第七版 95 刊会 / 100 规范 Source ID，含 10 大计算机细分领域交叉透视。",
       "edition": "CCF 2026 (7th Ed.)",
@@ -133,14 +979,18 @@
         "2026": 50550
       },
       "realmId": "cs-ai",
-      "defaultPreprint": "arxiv"
+      "defaultPreprint": "arxiv",
+      "parentId": "field-cs-eng",
+      "treeDepth": 2,
+      "needsLiveDenom": false,
+      "treeOrder": 8
     },
     {
       "id": "ai-core",
       "group": "cs_venues",
       "kind": "venue_curated",
       "name": "AI 核心顶会与顶刊 (NeurIPS / ICLR / ICML / TPAMI / AAAI / IJCAI)",
-      "shortName": "AI 核心顶会",
+      "shortName": "AI 核心顶会与顶刊",
       "disciplineTag": "人工智能",
       "description": "补充收录 ICLR 后的计算机人工智能核心旗舰刊会池。",
       "edition": "AI Top Venues",
@@ -168,14 +1018,17 @@
         "2026": 22564
       },
       "realmId": "cs-ai",
-      "defaultPreprint": "arxiv"
+      "defaultPreprint": "arxiv",
+      "parentId": "ccf-a",
+      "treeDepth": 3,
+      "treeOrder": 9
     },
     {
       "id": "cv-cg-mm",
       "group": "cs_venues",
       "kind": "venue_curated",
       "name": "视觉、图形与多媒体顶会池 (CVPR / ICCV / SIGGRAPH / TIP / TVCG)",
-      "shortName": "视觉与图形顶会",
+      "shortName": "视觉、图形与多媒体顶会",
       "disciplineTag": "视觉与图形",
       "description": "聚焦计算机视觉、图形学与空间计算顶级会议和期刊。",
       "edition": "CV/CG Top Venues",
@@ -203,14 +1056,17 @@
         "2026": 9811
       },
       "realmId": "cs-ai",
-      "defaultPreprint": "arxiv"
+      "defaultPreprint": "arxiv",
+      "parentId": "ccf-a",
+      "treeDepth": 3,
+      "treeOrder": 10
     },
     {
       "id": "nlp-ir-web",
       "group": "cs_venues",
       "kind": "venue_curated",
       "name": "语言、检索与 Web 顶会池 (ACL / SIGIR / WWW / TKDE / TOIS)",
-      "shortName": "NLP与Web顶会",
+      "shortName": "语言、检索与 Web 顶会",
       "disciplineTag": "语言与检索",
       "description": "聚焦自然语言处理、信息检索与互联网科学顶级刊会。",
       "edition": "NLP/IR Top Venues",
@@ -233,14 +1089,17 @@
         "2026": 5009
       },
       "realmId": "cs-ai",
-      "defaultPreprint": "arxiv"
+      "defaultPreprint": "arxiv",
+      "parentId": "ccf-a",
+      "treeDepth": 3,
+      "treeOrder": 11
     },
     {
       "id": "sys-sec-db",
       "group": "cs_venues",
       "kind": "venue_curated",
       "name": "系统、网络、安全与数据库顶会池 (OSDI / SIGCOMM / CCS / SIGMOD)",
-      "shortName": "系统/安全/DB顶会",
+      "shortName": "系统、网络、安全与数据库顶会",
       "disciplineTag": "系统与安全",
       "description": "汇集 CCF-A 体系结构、网络、安全与数据库四大硬核基础设施刊会。",
       "edition": "Sys/Sec/DB Top",
@@ -301,244 +1160,5113 @@
         "2026": 12269
       },
       "realmId": "cs-ai",
-      "defaultPreprint": "arxiv"
+      "defaultPreprint": "arxiv",
+      "parentId": "ccf-a",
+      "treeDepth": 3,
+      "treeOrder": 12
     },
     {
-      "id": "cns-flagship",
-      "group": "cross_flagship",
+      "id": "cs-se-hci-theory",
+      "group": "cs_venues",
       "kind": "venue_curated",
-      "name": "CNS 与全球综合科学顶刊池 (Nature / Science / Cell / PNAS / Nat Commun / Sci Adv / NSR)",
-      "shortName": "CNS 综合顶刊",
-      "disciplineTag": "综合科学",
-      "description": "跨全学科最顶级综合期刊池，监测 AI4Science、基因编辑、前沿材料等重大突破。",
-      "edition": "CNS Flagship 7",
-      "venueCount": 7,
+      "name": "软件工程、编程语言、人机交互与计算机理论顶会池 (PLDI / POPL / ICSE / SOSP / CHI / STOC)",
+      "shortName": "软件工程、人机交互与理论顶会",
+      "disciplineTag": "软工/HCI/理论",
+      "description": "汇聚 CCF-A 其余核心分枝：软件工程与编程语言、体系结构旗舰 (SOSP/OSDI)、人机交互 (CHI/UbiComp) 与理论计算机 (STOC/FOCS/LICS)。",
+      "edition": "CCF-A SE/HCI/Theory",
+      "venueCount": 36,
       "uniqueSourceIds": [
-        "S137773608",
-        "S3880285",
-        "S110447773",
-        "S125754415",
-        "S64187185",
-        "S2737427234",
-        "S2734413303"
+        "S41449414",
+        "S142627899",
+        "S8351582",
+        "S204223317",
+        "S4210216081",
+        "S4393917474",
+        "S7407088133",
+        "S4404663975",
+        "S4363608883",
+        "S7407089168",
+        "S4306418083",
+        "S4363608212",
+        "S4210203175",
+        "S7407085879",
+        "S4306420647",
+        "S4306418431",
+        "S4502562",
+        "S59933527",
+        "S153560523",
+        "S7407087723",
+        "S4363608728",
+        "S4306417953",
+        "S4210175768",
+        "S4210192682",
+        "S4210172820",
+        "S4393916909",
+        "S196139623",
+        "S89276529",
+        "S4210190811",
+        "S4210183893",
+        "S7407086087",
+        "S4363607743",
+        "S4210219751",
+        "S7407087778",
+        "S7407087746",
+        "S118992489",
+        "S68686220",
+        "S4210218743",
+        "S52395412",
+        "S4210229300"
       ],
       "fieldIds": [],
       "hasDomainsBreakdown": false,
       "totalByYear": {
-        "2021": 21553,
-        "2022": 20995,
-        "2023": 21374,
-        "2024": 24684,
-        "2025": 27888,
-        "2026": 27649
+        "2021": 6216,
+        "2022": 6290,
+        "2023": 6711,
+        "2024": 7532,
+        "2025": 8230,
+        "2026": 9200
       },
-      "realmId": "life-agri",
-      "secondaryRealmIds": [
-        "med-neuro",
-        "phys-earth"
-      ],
-      "defaultPreprint": "biorxiv"
+      "realmId": "cs-ai",
+      "defaultPreprint": "arxiv",
+      "parentId": "ccf-a",
+      "treeDepth": 3,
+      "treeOrder": 13
     },
     {
-      "id": "biomed-neuro",
-      "group": "cross_flagship",
-      "kind": "venue_curated",
-      "name": "医学、生命科学与神经科学顶刊池 (NEJM / Lancet / Nat Med / Nat Neurosci / Neuron / TMI)",
-      "shortName": "医学与脑科学顶刊",
-      "disciplineTag": "医学与神经科学",
-      "description": "覆盖四大临床医学顶刊、神经科学旗舰与医学影像顶级 IEEE/Elsevier 期刊。",
-      "edition": "BioMed & Neuro 11",
-      "venueCount": 11,
-      "uniqueSourceIds": [
-        "S62468778",
-        "S49861241",
-        "S172573765",
-        "S203256638",
-        "S2298632",
-        "S45757444",
-        "S106963461",
-        "S58069681",
-        "S116571295",
-        "S103225281",
-        "S52395412"
+      "id": "field-phys-earth",
+      "group": "global_fields",
+      "kind": "openalex_field",
+      "name": "III · OpenAlex 全库：物理、化学与地球行星科学 (Fields 31, 16, 19)",
+      "shortName": "III · 全库：物理、化学与地球科学",
+      "disciplineTag": "物化地全库 (F31,16,19)",
+      "description": "互斥归属 OpenAlex 物理与天文 (31)、化学 (16) 及地球与行星科学 (19) 全量基础科学研究文献。",
+      "edition": "OpenAlex Fields 31|16|19",
+      "venueCount": 3,
+      "uniqueSourceIds": [],
+      "fieldIds": [
+        "31",
+        "16",
+        "19"
       ],
-      "fieldIds": [],
       "hasDomainsBreakdown": false,
       "totalByYear": {
-        "2021": 8539,
-        "2022": 8193,
-        "2023": 8218,
-        "2024": 8411,
-        "2025": 8340,
-        "2026": 8503
+        "2021": 890000,
+        "2022": 924000,
+        "2023": 972000,
+        "2024": 1030000,
+        "2025": 1105000,
+        "2026": 1068000
       },
-      "realmId": "med-neuro",
-      "defaultPreprint": "medrxiv"
+      "realmId": "phys-earth",
+      "defaultPreprint": "chemrxiv",
+      "parentId": "field-all-global",
+      "treeDepth": 1,
+      "needsLiveDenom": true,
+      "treeOrder": 14
+    },
+    {
+      "id": "phys-earth-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "物理、化学与地球科学顶刊全集 (72 刊 · PRL/ApJ + JACS/Angew + Nat Geosci)",
+      "shortName": "物理、化学与地球科学顶刊全集",
+      "disciplineTag": "物理/化学/地球",
+      "description": "汇总物理量子与天文 (25刊)、化学催化与分子 (24刊)、地球与气候变化 (23刊) 共 72 本国际权威旗舰期刊。",
+      "edition": "Phys / Chem / Earth 72",
+      "venueCount": 72,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0031-9007",
+        "0034-6861",
+        "1745-2473",
+        "2397-3366",
+        "2160-3308",
+        "2469-9926",
+        "2469-9950",
+        "2469-9985",
+        "2470-0010",
+        "2470-0045",
+        "0034-4885",
+        "0004-637X",
+        "2041-8205",
+        "0004-6361",
+        "0035-8711",
+        "0066-4146",
+        "1947-5454",
+        "2056-6387",
+        "2521-327X",
+        "2334-2536",
+        "0370-1573",
+        "1367-2630",
+        "1029-8479",
+        "2331-7019",
+        "1863-8880",
+        "1755-4330",
+        "2520-1158",
+        "2731-0582",
+        "0002-7863",
+        "1433-7851",
+        "0009-2665",
+        "0306-0012",
+        "0001-4842",
+        "2041-6520",
+        "2451-9294",
+        "1948-7185",
+        "2155-5435",
+        "2374-7943",
+        "0003-2700",
+        "0020-1669",
+        "0022-3263",
+        "1523-7060",
+        "0021-9606",
+        "0024-9297",
+        "1864-5631",
+        "0010-8545",
+        "0066-426X",
+        "0022-2623",
+        "0897-4756",
+        "1752-0894",
+        "1758-678X",
+        "2398-9629",
+        "0012-821X",
+        "0094-8276",
+        "0894-8755",
+        "0886-6236",
+        "2328-4277",
+        "0003-0007",
+        "0091-7613",
+        "8755-1209",
+        "0084-6597",
+        "2169-9313",
+        "2169-897X",
+        "2169-9275",
+        "0016-7037",
+        "0930-7575",
+        "1680-7316",
+        "0034-4257",
+        "0043-1397",
+        "2169-8953",
+        "0012-8252",
+        "0024-3590"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0031-9007",
+          "name": "Physical Review Letters"
+        },
+        {
+          "issn": "0034-6861",
+          "name": "Reviews of Modern Physics"
+        },
+        {
+          "issn": "1745-2473",
+          "name": "Nature Physics"
+        },
+        {
+          "issn": "2397-3366",
+          "name": "Nature Astronomy"
+        },
+        {
+          "issn": "2160-3308",
+          "name": "Physical Review X"
+        },
+        {
+          "issn": "2469-9926",
+          "name": "Physical Review A"
+        },
+        {
+          "issn": "2469-9950",
+          "name": "Physical Review B"
+        },
+        {
+          "issn": "2469-9985",
+          "name": "Physical Review C"
+        },
+        {
+          "issn": "2470-0010",
+          "name": "Physical Review D"
+        },
+        {
+          "issn": "2470-0045",
+          "name": "Physical Review E"
+        },
+        {
+          "issn": "0034-4885",
+          "name": "Reports on Progress in Physics"
+        },
+        {
+          "issn": "0004-637X",
+          "name": "The Astrophysical Journal"
+        },
+        {
+          "issn": "2041-8205",
+          "name": "The Astrophysical Journal Letters"
+        },
+        {
+          "issn": "0004-6361",
+          "name": "Astronomy & Astrophysics"
+        },
+        {
+          "issn": "0035-8711",
+          "name": "Monthly Notices of the Royal Astronomical Society"
+        },
+        {
+          "issn": "0066-4146",
+          "name": "Annual Review of Astronomy and Astrophysics"
+        },
+        {
+          "issn": "1947-5454",
+          "name": "Annual Review of Condensed Matter Physics"
+        },
+        {
+          "issn": "2056-6387",
+          "name": "npj Quantum Information"
+        },
+        {
+          "issn": "2521-327X",
+          "name": "Quantum"
+        },
+        {
+          "issn": "2334-2536",
+          "name": "Optica"
+        },
+        {
+          "issn": "0370-1573",
+          "name": "Physics Reports"
+        },
+        {
+          "issn": "1367-2630",
+          "name": "New Journal of Physics"
+        },
+        {
+          "issn": "1029-8479",
+          "name": "Journal of High Energy Physics"
+        },
+        {
+          "issn": "2331-7019",
+          "name": "Physical Review Applied"
+        },
+        {
+          "issn": "1863-8880",
+          "name": "Laser & Photonics Reviews"
+        },
+        {
+          "issn": "1755-4330",
+          "name": "Nature Chemistry"
+        },
+        {
+          "issn": "2520-1158",
+          "name": "Nature Catalysis"
+        },
+        {
+          "issn": "2731-0582",
+          "name": "Nature Synthesis"
+        },
+        {
+          "issn": "0002-7863",
+          "name": "Journal of the American Chemical Society"
+        },
+        {
+          "issn": "1433-7851",
+          "name": "Angewandte Chemie International Edition"
+        },
+        {
+          "issn": "0009-2665",
+          "name": "Chemical Reviews"
+        },
+        {
+          "issn": "0306-0012",
+          "name": "Chemical Society Reviews"
+        },
+        {
+          "issn": "0001-4842",
+          "name": "Accounts of Chemical Research"
+        },
+        {
+          "issn": "2041-6520",
+          "name": "Chemical Science"
+        },
+        {
+          "issn": "2451-9294",
+          "name": "Chem"
+        },
+        {
+          "issn": "1948-7185",
+          "name": "Journal of Physical Chemistry Letters"
+        },
+        {
+          "issn": "2155-5435",
+          "name": "ACS Catalysis"
+        },
+        {
+          "issn": "2374-7943",
+          "name": "ACS Central Science"
+        },
+        {
+          "issn": "0003-2700",
+          "name": "Analytical Chemistry"
+        },
+        {
+          "issn": "0020-1669",
+          "name": "Inorganic Chemistry"
+        },
+        {
+          "issn": "0022-3263",
+          "name": "Journal of Organic Chemistry"
+        },
+        {
+          "issn": "1523-7060",
+          "name": "Organic Letters"
+        },
+        {
+          "issn": "0021-9606",
+          "name": "Journal of Chemical Physics"
+        },
+        {
+          "issn": "0024-9297",
+          "name": "Macromolecules"
+        },
+        {
+          "issn": "1864-5631",
+          "name": "ChemSusChem"
+        },
+        {
+          "issn": "0010-8545",
+          "name": "Coordination Chemistry Reviews"
+        },
+        {
+          "issn": "0066-426X",
+          "name": "Annual Review of Physical Chemistry"
+        },
+        {
+          "issn": "0022-2623",
+          "name": "Journal of Medicinal Chemistry"
+        },
+        {
+          "issn": "0897-4756",
+          "name": "Chemistry of Materials"
+        },
+        {
+          "issn": "1752-0894",
+          "name": "Nature Geoscience"
+        },
+        {
+          "issn": "1758-678X",
+          "name": "Nature Climate Change"
+        },
+        {
+          "issn": "2398-9629",
+          "name": "Nature Sustainability"
+        },
+        {
+          "issn": "0012-821X",
+          "name": "Earth and Planetary Science Letters"
+        },
+        {
+          "issn": "0094-8276",
+          "name": "Geophysical Research Letters"
+        },
+        {
+          "issn": "0894-8755",
+          "name": "Journal of Climate"
+        },
+        {
+          "issn": "0886-6236",
+          "name": "Global Biogeochemical Cycles"
+        },
+        {
+          "issn": "2328-4277",
+          "name": "Earth's Future"
+        },
+        {
+          "issn": "0003-0007",
+          "name": "Bulletin of the American Meteorological Society"
+        },
+        {
+          "issn": "0091-7613",
+          "name": "Geology"
+        },
+        {
+          "issn": "8755-1209",
+          "name": "Reviews of Geophysics"
+        },
+        {
+          "issn": "0084-6597",
+          "name": "Annual Review of Earth and Planetary Sciences"
+        },
+        {
+          "issn": "2169-9313",
+          "name": "Journal of Geophysical Research: Solid Earth"
+        },
+        {
+          "issn": "2169-897X",
+          "name": "Journal of Geophysical Research: Atmospheres"
+        },
+        {
+          "issn": "2169-9275",
+          "name": "Journal of Geophysical Research: Oceans"
+        },
+        {
+          "issn": "0016-7037",
+          "name": "Geochimica et Cosmochimica Acta"
+        },
+        {
+          "issn": "0930-7575",
+          "name": "Climate Dynamics"
+        },
+        {
+          "issn": "1680-7316",
+          "name": "Atmospheric Chemistry and Physics"
+        },
+        {
+          "issn": "0034-4257",
+          "name": "Remote Sensing of Environment"
+        },
+        {
+          "issn": "0043-1397",
+          "name": "Water Resources Research"
+        },
+        {
+          "issn": "2169-8953",
+          "name": "Journal of Geophysical Research: Biogeosciences"
+        },
+        {
+          "issn": "0012-8252",
+          "name": "Earth-Science Reviews"
+        },
+        {
+          "issn": "0024-3590",
+          "name": "Limnology and Oceanography"
+        }
+      ],
+      "fieldIds": [
+        "31",
+        "16",
+        "19"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 56800,
+        "2022": 58400,
+        "2023": 60900,
+        "2024": 63700,
+        "2025": 66900,
+        "2026": 63600
+      },
+      "realmId": "phys-earth",
+      "defaultPreprint": "arxiv",
+      "parentId": "field-phys-earth",
+      "treeDepth": 2,
+      "needsLiveDenom": true,
+      "treeOrder": 15
+    },
+    {
+      "id": "phys-astro-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "物理学、量子多体与天体物理顶刊池 (PRL / RMP / Nat Phys / PRX / ApJ / Optica)",
+      "shortName": "物理学、量子与天体物理顶刊",
+      "disciplineTag": "物理/量子/天文",
+      "description": "覆盖 PRL、Rev Mod Phys、Nature Physics、Nature Astronomy、PRX、Phys Rev A–E、ApJ、A&A、MNRAS 与 Optica 旗舰期刊。",
+      "edition": "Physics & Astro 25",
+      "venueCount": 25,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0031-9007",
+        "0034-6861",
+        "1745-2473",
+        "2397-3366",
+        "2160-3308",
+        "2469-9926",
+        "2469-9950",
+        "2469-9985",
+        "2470-0010",
+        "2470-0045",
+        "0034-4885",
+        "0004-637X",
+        "2041-8205",
+        "0004-6361",
+        "0035-8711",
+        "0066-4146",
+        "1947-5454",
+        "2056-6387",
+        "2521-327X",
+        "2334-2536",
+        "0370-1573",
+        "1367-2630",
+        "1029-8479",
+        "2331-7019",
+        "1863-8880"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0031-9007",
+          "name": "Physical Review Letters"
+        },
+        {
+          "issn": "0034-6861",
+          "name": "Reviews of Modern Physics"
+        },
+        {
+          "issn": "1745-2473",
+          "name": "Nature Physics"
+        },
+        {
+          "issn": "2397-3366",
+          "name": "Nature Astronomy"
+        },
+        {
+          "issn": "2160-3308",
+          "name": "Physical Review X"
+        },
+        {
+          "issn": "2469-9926",
+          "name": "Physical Review A"
+        },
+        {
+          "issn": "2469-9950",
+          "name": "Physical Review B"
+        },
+        {
+          "issn": "2469-9985",
+          "name": "Physical Review C"
+        },
+        {
+          "issn": "2470-0010",
+          "name": "Physical Review D"
+        },
+        {
+          "issn": "2470-0045",
+          "name": "Physical Review E"
+        },
+        {
+          "issn": "0034-4885",
+          "name": "Reports on Progress in Physics"
+        },
+        {
+          "issn": "0004-637X",
+          "name": "The Astrophysical Journal"
+        },
+        {
+          "issn": "2041-8205",
+          "name": "The Astrophysical Journal Letters"
+        },
+        {
+          "issn": "0004-6361",
+          "name": "Astronomy & Astrophysics"
+        },
+        {
+          "issn": "0035-8711",
+          "name": "Monthly Notices of the Royal Astronomical Society"
+        },
+        {
+          "issn": "0066-4146",
+          "name": "Annual Review of Astronomy and Astrophysics"
+        },
+        {
+          "issn": "1947-5454",
+          "name": "Annual Review of Condensed Matter Physics"
+        },
+        {
+          "issn": "2056-6387",
+          "name": "npj Quantum Information"
+        },
+        {
+          "issn": "2521-327X",
+          "name": "Quantum"
+        },
+        {
+          "issn": "2334-2536",
+          "name": "Optica"
+        },
+        {
+          "issn": "0370-1573",
+          "name": "Physics Reports"
+        },
+        {
+          "issn": "1367-2630",
+          "name": "New Journal of Physics"
+        },
+        {
+          "issn": "1029-8479",
+          "name": "Journal of High Energy Physics"
+        },
+        {
+          "issn": "2331-7019",
+          "name": "Physical Review Applied"
+        },
+        {
+          "issn": "1863-8880",
+          "name": "Laser & Photonics Reviews"
+        }
+      ],
+      "fieldIds": [
+        "31"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 24800,
+        "2022": 25300,
+        "2023": 26400,
+        "2024": 27600,
+        "2025": 28900,
+        "2026": 27400
+      },
+      "realmId": "phys-earth",
+      "defaultPreprint": "arxiv",
+      "parentId": "phys-earth-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 16
     },
     {
       "id": "phys-mat-chem",
       "group": "cross_flagship",
       "kind": "venue_curated",
-      "name": "物理、化学与材料能源顶刊池 (PRL / Nat Mater / Adv Mater / JACS / Angew / Nat Energy / Joule)",
-      "shortName": "物化材料能源顶刊",
-      "disciplineTag": "物理/化学/材料",
-      "description": "覆盖物理学、化学、先进材料、新能源与催化领域国际顶级期刊。",
-      "edition": "Phys/Mat/Chem 10",
-      "venueCount": 10,
-      "uniqueSourceIds": [
-        "S24807848",
-        "S156274416",
-        "S103895331",
-        "S99352657",
-        "S111155417",
-        "S67393510",
-        "S2764528046",
-        "S2898305631",
-        "S202193212",
-        "S4210229375"
+      "name": "化学、催化与分子科学顶刊池 (Nat Chem / JACS / Angew / Chem Rev / Chem / ACS Catal)",
+      "shortName": "化学、催化与分子科学顶刊",
+      "disciplineTag": "化学/催化/分子",
+      "description": "覆盖 Nature Chemistry、Nature Catalysis、JACS、Angew Chem、Chem Rev、Chem Soc Rev、Chem Sci 与 ACS Catalysis 化学旗舰。",
+      "edition": "Chem & Catalysis 24",
+      "venueCount": 24,
+      "uniqueSourceIds": [],
+      "issns": [
+        "1755-4330",
+        "2520-1158",
+        "2731-0582",
+        "0002-7863",
+        "1433-7851",
+        "0009-2665",
+        "0306-0012",
+        "0001-4842",
+        "2041-6520",
+        "2451-9294",
+        "1948-7185",
+        "2155-5435",
+        "2374-7943",
+        "0003-2700",
+        "0020-1669",
+        "0022-3263",
+        "1523-7060",
+        "0021-9606",
+        "0024-9297",
+        "1864-5631",
+        "0010-8545",
+        "0066-426X",
+        "0022-2623",
+        "0897-4756"
       ],
-      "fieldIds": [],
+      "issnGlossary": [
+        {
+          "issn": "1755-4330",
+          "name": "Nature Chemistry"
+        },
+        {
+          "issn": "2520-1158",
+          "name": "Nature Catalysis"
+        },
+        {
+          "issn": "2731-0582",
+          "name": "Nature Synthesis"
+        },
+        {
+          "issn": "0002-7863",
+          "name": "Journal of the American Chemical Society"
+        },
+        {
+          "issn": "1433-7851",
+          "name": "Angewandte Chemie International Edition"
+        },
+        {
+          "issn": "0009-2665",
+          "name": "Chemical Reviews"
+        },
+        {
+          "issn": "0306-0012",
+          "name": "Chemical Society Reviews"
+        },
+        {
+          "issn": "0001-4842",
+          "name": "Accounts of Chemical Research"
+        },
+        {
+          "issn": "2041-6520",
+          "name": "Chemical Science"
+        },
+        {
+          "issn": "2451-9294",
+          "name": "Chem"
+        },
+        {
+          "issn": "1948-7185",
+          "name": "Journal of Physical Chemistry Letters"
+        },
+        {
+          "issn": "2155-5435",
+          "name": "ACS Catalysis"
+        },
+        {
+          "issn": "2374-7943",
+          "name": "ACS Central Science"
+        },
+        {
+          "issn": "0003-2700",
+          "name": "Analytical Chemistry"
+        },
+        {
+          "issn": "0020-1669",
+          "name": "Inorganic Chemistry"
+        },
+        {
+          "issn": "0022-3263",
+          "name": "Journal of Organic Chemistry"
+        },
+        {
+          "issn": "1523-7060",
+          "name": "Organic Letters"
+        },
+        {
+          "issn": "0021-9606",
+          "name": "Journal of Chemical Physics"
+        },
+        {
+          "issn": "0024-9297",
+          "name": "Macromolecules"
+        },
+        {
+          "issn": "1864-5631",
+          "name": "ChemSusChem"
+        },
+        {
+          "issn": "0010-8545",
+          "name": "Coordination Chemistry Reviews"
+        },
+        {
+          "issn": "0066-426X",
+          "name": "Annual Review of Physical Chemistry"
+        },
+        {
+          "issn": "0022-2623",
+          "name": "Journal of Medicinal Chemistry"
+        },
+        {
+          "issn": "0897-4756",
+          "name": "Chemistry of Materials"
+        }
+      ],
+      "fieldIds": [
+        "16"
+      ],
       "hasDomainsBreakdown": false,
       "totalByYear": {
-        "2021": 12357,
-        "2022": 12463,
-        "2023": 14682,
-        "2024": 16843,
-        "2025": 19609,
-        "2026": 18604
+        "2021": 21200,
+        "2022": 21900,
+        "2023": 22800,
+        "2024": 23900,
+        "2025": 25100,
+        "2026": 23800
       },
       "realmId": "phys-earth",
-      "secondaryRealmIds": [
-        "eng-mat-energy"
-      ],
-      "defaultPreprint": "chemrxiv"
+      "defaultPreprint": "chemrxiv",
+      "parentId": "phys-earth-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 17
     },
     {
-      "id": "econ-mgmt-soc",
+      "id": "earth-climate-flagship",
       "group": "cross_flagship",
       "kind": "venue_curated",
-      "name": "经管、心理与社会科学顶刊池 (AER / QJE / Econometrica / JF / Mgmt Sci / NHB / ASR)",
-      "shortName": "经管与社科顶刊",
-      "disciplineTag": "经管与社科",
-      "description": "覆盖经济学五大/管理科学旗舰/心理与社会学权威期刊，观测 AI 经济与社会行为研究。",
-      "edition": "Econ/Mgmt/Soc 10",
-      "venueCount": 10,
-      "uniqueSourceIds": [
-        "S23254222",
-        "S203860005",
-        "S95464858",
-        "S95323914",
-        "S5353659",
-        "S33323087",
-        "S57293258",
-        "S2764866340",
-        "S58854535",
-        "S157620343"
+      "name": "地球科学、大气海洋与气候顶刊池 (Nat Geosci / Nat Clim Change / GRL / EPSL / GCA / JGR)",
+      "shortName": "地球科学、大气海洋与气候顶刊",
+      "disciplineTag": "地学/气候/海洋",
+      "description": "覆盖 Nature Geoscience、Nature Climate Change、GRL、EPSL、JGR 系列、Geology、GCA 与 ACP 等地球气候旗帜期刊。",
+      "edition": "Earth & Climate 23",
+      "venueCount": 23,
+      "uniqueSourceIds": [],
+      "issns": [
+        "1752-0894",
+        "1758-678X",
+        "2398-9629",
+        "0012-821X",
+        "0094-8276",
+        "0894-8755",
+        "0886-6236",
+        "2328-4277",
+        "0003-0007",
+        "0091-7613",
+        "8755-1209",
+        "0084-6597",
+        "2169-9313",
+        "2169-897X",
+        "2169-9275",
+        "0016-7037",
+        "0930-7575",
+        "1680-7316",
+        "0034-4257",
+        "0043-1397",
+        "2169-8953",
+        "0012-8252",
+        "0024-3590"
       ],
-      "fieldIds": [],
+      "issnGlossary": [
+        {
+          "issn": "1752-0894",
+          "name": "Nature Geoscience"
+        },
+        {
+          "issn": "1758-678X",
+          "name": "Nature Climate Change"
+        },
+        {
+          "issn": "2398-9629",
+          "name": "Nature Sustainability"
+        },
+        {
+          "issn": "0012-821X",
+          "name": "Earth and Planetary Science Letters"
+        },
+        {
+          "issn": "0094-8276",
+          "name": "Geophysical Research Letters"
+        },
+        {
+          "issn": "0894-8755",
+          "name": "Journal of Climate"
+        },
+        {
+          "issn": "0886-6236",
+          "name": "Global Biogeochemical Cycles"
+        },
+        {
+          "issn": "2328-4277",
+          "name": "Earth's Future"
+        },
+        {
+          "issn": "0003-0007",
+          "name": "Bulletin of the American Meteorological Society"
+        },
+        {
+          "issn": "0091-7613",
+          "name": "Geology"
+        },
+        {
+          "issn": "8755-1209",
+          "name": "Reviews of Geophysics"
+        },
+        {
+          "issn": "0084-6597",
+          "name": "Annual Review of Earth and Planetary Sciences"
+        },
+        {
+          "issn": "2169-9313",
+          "name": "Journal of Geophysical Research: Solid Earth"
+        },
+        {
+          "issn": "2169-897X",
+          "name": "Journal of Geophysical Research: Atmospheres"
+        },
+        {
+          "issn": "2169-9275",
+          "name": "Journal of Geophysical Research: Oceans"
+        },
+        {
+          "issn": "0016-7037",
+          "name": "Geochimica et Cosmochimica Acta"
+        },
+        {
+          "issn": "0930-7575",
+          "name": "Climate Dynamics"
+        },
+        {
+          "issn": "1680-7316",
+          "name": "Atmospheric Chemistry and Physics"
+        },
+        {
+          "issn": "0034-4257",
+          "name": "Remote Sensing of Environment"
+        },
+        {
+          "issn": "0043-1397",
+          "name": "Water Resources Research"
+        },
+        {
+          "issn": "2169-8953",
+          "name": "Journal of Geophysical Research: Biogeosciences"
+        },
+        {
+          "issn": "0012-8252",
+          "name": "Earth-Science Reviews"
+        },
+        {
+          "issn": "0024-3590",
+          "name": "Limnology and Oceanography"
+        }
+      ],
+      "fieldIds": [
+        "19"
+      ],
       "hasDomainsBreakdown": false,
       "totalByYear": {
-        "2021": 1520,
-        "2022": 1502,
-        "2023": 1457,
-        "2024": 1494,
-        "2025": 1493,
-        "2026": 1308
+        "2021": 10800,
+        "2022": 11200,
+        "2023": 11700,
+        "2024": 12200,
+        "2025": 12900,
+        "2026": 12400
       },
-      "realmId": "econ-soc-law",
-      "defaultPreprint": "ssrn"
+      "realmId": "phys-earth",
+      "defaultPreprint": "arxiv",
+      "parentId": "phys-earth-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 18
     },
     {
-      "id": "field-cs-eng",
+      "id": "field-eng-traditional",
       "group": "global_fields",
       "kind": "openalex_field",
-      "name": "OpenAlex 全学科域 · 计算机科学与工程",
-      "shortName": "全库·计算机与工程",
-      "disciplineTag": "CS & Engineering",
-      "description": "覆盖计算机科学(17)与工程学(22)全量带 DOI 论文，观察不受 CCF 目录限制的全局工程趋势。",
-      "edition": "OpenAlex Field 17|22",
-      "venueCount": 2,
+      "name": "IV · OpenAlex 全库：工程、材料、能源与化学工程 (Fields 22, 25, 21, 15)",
+      "shortName": "IV · 全库：工程、材料与能源系统",
+      "disciplineTag": "工科材料能源 (F22,25,21,15)",
+      "description": "互斥汇总 OpenAlex 工程 (22)、材料科学 (25)、能源 (21) 与化学工程 (15) 全球应用工程与工业体系全库。",
+      "edition": "OpenAlex Fields 22|25|21|15",
+      "venueCount": 4,
       "uniqueSourceIds": [],
       "fieldIds": [
-        "17",
+        "22",
+        "25",
+        "21",
+        "15"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 1080000,
+        "2022": 1135000,
+        "2023": 1210000,
+        "2024": 1305000,
+        "2025": 1410000,
+        "2026": 1375000
+      },
+      "realmId": "eng-mat-energy",
+      "defaultPreprint": "arxiv",
+      "parentId": "field-all-global",
+      "treeDepth": 1,
+      "needsLiveDenom": true,
+      "treeOrder": 19
+    },
+    {
+      "id": "eng-mat-energy-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "工程、芯片、材料与能源顶刊全集 (68 刊 · Nat Electron/Robot + Adv Mater + Joule)",
+      "shortName": "工程、芯片、材料与能源顶刊全集",
+      "disciplineTag": "工科/芯片/材料/能源",
+      "description": "汇总芯片光电子 (17刊)、机器人机械控制 (18刊)、先进材料纳米 (17刊)、清洁能源化工土木 (16刊) 共 68 本权威顶刊。",
+      "edition": "Eng / Mat / Energy 68",
+      "venueCount": 68,
+      "uniqueSourceIds": [],
+      "issns": [
+        "2520-1131",
+        "1749-4885",
+        "2047-7538",
+        "0018-9200",
+        "0018-9383",
+        "0741-3106",
+        "0018-9219",
+        "0018-9480",
+        "1041-1135",
+        "1931-9401",
+        "1077-260X",
+        "0038-1101",
+        "2330-4022",
+        "0894-6507",
+        "0272-1732",
+        "0146-9592",
+        "1094-4087",
+        "1552-3098",
+        "0278-3649",
+        "2470-9476",
+        "0018-9286",
+        "0005-1098",
+        "2377-3766",
+        "0001-1452",
+        "0376-0421",
+        "0022-1120",
+        "0890-6955",
+        "2214-8604",
+        "0007-8506",
+        "0731-5090",
+        "1050-0472",
+        "0094-114X",
+        "1083-4435",
+        "2169-5172",
+        "0018-9251",
+        "1476-1122",
+        "1748-3387",
+        "0935-9648",
+        "1616-301X",
+        "1936-0851",
+        "1530-6984",
+        "1369-7021",
+        "1359-6454",
+        "0079-6425",
+        "0142-9612",
+        "2590-2385",
+        "1613-6810",
+        "0263-8223",
+        "1531-7331",
+        "1359-6462",
+        "2057-3960",
+        "0008-6223",
+        "2058-7546",
+        "2542-4351",
+        "1754-5692",
+        "1614-6832",
+        "2380-8195",
+        "0360-1285",
+        "0306-2619",
+        "1364-0321",
+        "0885-8993",
+        "0885-8950",
+        "0378-7753",
+        "0001-1541",
+        "1385-8947",
+        "0008-8846",
+        "0191-2615",
+        "0043-1354"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "2520-1131",
+          "name": "Nature Electronics"
+        },
+        {
+          "issn": "1749-4885",
+          "name": "Nature Photonics"
+        },
+        {
+          "issn": "2047-7538",
+          "name": "Light: Science & Applications"
+        },
+        {
+          "issn": "0018-9200",
+          "name": "IEEE Journal of Solid-State Circuits"
+        },
+        {
+          "issn": "0018-9383",
+          "name": "IEEE Transactions on Electron Devices"
+        },
+        {
+          "issn": "0741-3106",
+          "name": "IEEE Electron Device Letters"
+        },
+        {
+          "issn": "0018-9219",
+          "name": "Proceedings of the IEEE"
+        },
+        {
+          "issn": "0018-9480",
+          "name": "IEEE Transactions on Microwave Theory and Techniques"
+        },
+        {
+          "issn": "1041-1135",
+          "name": "IEEE Photonics Technology Letters"
+        },
+        {
+          "issn": "1931-9401",
+          "name": "Applied Physics Reviews"
+        },
+        {
+          "issn": "1077-260X",
+          "name": "IEEE Journal of Selected Topics in Quantum Electronics"
+        },
+        {
+          "issn": "0038-1101",
+          "name": "Solid-State Electronics"
+        },
+        {
+          "issn": "2330-4022",
+          "name": "ACS Photonics"
+        },
+        {
+          "issn": "0894-6507",
+          "name": "IEEE Transactions on Semiconductor Manufacturing"
+        },
+        {
+          "issn": "0272-1732",
+          "name": "IEEE Micro"
+        },
+        {
+          "issn": "0146-9592",
+          "name": "Optics Letters"
+        },
+        {
+          "issn": "1094-4087",
+          "name": "Optics Express"
+        },
+        {
+          "issn": "1552-3098",
+          "name": "IEEE Transactions on Robotics"
+        },
+        {
+          "issn": "0278-3649",
+          "name": "The International Journal of Robotics Research"
+        },
+        {
+          "issn": "2470-9476",
+          "name": "Science Robotics"
+        },
+        {
+          "issn": "0018-9286",
+          "name": "IEEE Transactions on Automatic Control"
+        },
+        {
+          "issn": "0005-1098",
+          "name": "Automatica"
+        },
+        {
+          "issn": "2377-3766",
+          "name": "IEEE Robotics and Automation Letters"
+        },
+        {
+          "issn": "0001-1452",
+          "name": "AIAA Journal"
+        },
+        {
+          "issn": "0376-0421",
+          "name": "Progress in Aerospace Sciences"
+        },
+        {
+          "issn": "0022-1120",
+          "name": "Journal of Fluid Mechanics"
+        },
+        {
+          "issn": "0890-6955",
+          "name": "International Journal of Machine Tools and Manufacture"
+        },
+        {
+          "issn": "2214-8604",
+          "name": "Additive Manufacturing"
+        },
+        {
+          "issn": "0007-8506",
+          "name": "CIRP Annals"
+        },
+        {
+          "issn": "0731-5090",
+          "name": "Journal of Guidance, Control, and Dynamics"
+        },
+        {
+          "issn": "1050-0472",
+          "name": "Journal of Mechanical Design"
+        },
+        {
+          "issn": "0094-114X",
+          "name": "Mechanism and Machine Theory"
+        },
+        {
+          "issn": "1083-4435",
+          "name": "IEEE/ASME Transactions on Mechatronics"
+        },
+        {
+          "issn": "2169-5172",
+          "name": "Soft Robotics"
+        },
+        {
+          "issn": "0018-9251",
+          "name": "IEEE Transactions on Aerospace and Electronic Systems"
+        },
+        {
+          "issn": "1476-1122",
+          "name": "Nature Materials"
+        },
+        {
+          "issn": "1748-3387",
+          "name": "Nature Nanotechnology"
+        },
+        {
+          "issn": "0935-9648",
+          "name": "Advanced Materials"
+        },
+        {
+          "issn": "1616-301X",
+          "name": "Advanced Functional Materials"
+        },
+        {
+          "issn": "1936-0851",
+          "name": "ACS Nano"
+        },
+        {
+          "issn": "1530-6984",
+          "name": "Nano Letters"
+        },
+        {
+          "issn": "1369-7021",
+          "name": "Materials Today"
+        },
+        {
+          "issn": "1359-6454",
+          "name": "Acta Materialia"
+        },
+        {
+          "issn": "0079-6425",
+          "name": "Progress in Materials Science"
+        },
+        {
+          "issn": "0142-9612",
+          "name": "Biomaterials"
+        },
+        {
+          "issn": "2590-2385",
+          "name": "Matter"
+        },
+        {
+          "issn": "1613-6810",
+          "name": "Small"
+        },
+        {
+          "issn": "0263-8223",
+          "name": "Composite Structures"
+        },
+        {
+          "issn": "1531-7331",
+          "name": "Annual Review of Materials Research"
+        },
+        {
+          "issn": "1359-6462",
+          "name": "Scripta Materialia"
+        },
+        {
+          "issn": "2057-3960",
+          "name": "npj Computational Materials"
+        },
+        {
+          "issn": "0008-6223",
+          "name": "Carbon"
+        },
+        {
+          "issn": "2058-7546",
+          "name": "Nature Energy"
+        },
+        {
+          "issn": "2542-4351",
+          "name": "Joule"
+        },
+        {
+          "issn": "1754-5692",
+          "name": "Energy & Environmental Science"
+        },
+        {
+          "issn": "1614-6832",
+          "name": "Advanced Energy Materials"
+        },
+        {
+          "issn": "2380-8195",
+          "name": "ACS Energy Letters"
+        },
+        {
+          "issn": "0360-1285",
+          "name": "Progress in Energy and Combustion Science"
+        },
+        {
+          "issn": "0306-2619",
+          "name": "Applied Energy"
+        },
+        {
+          "issn": "1364-0321",
+          "name": "Renewable and Sustainable Energy Reviews"
+        },
+        {
+          "issn": "0885-8993",
+          "name": "IEEE Transactions on Power Electronics"
+        },
+        {
+          "issn": "0885-8950",
+          "name": "IEEE Transactions on Power Systems"
+        },
+        {
+          "issn": "0378-7753",
+          "name": "Journal of Power Sources"
+        },
+        {
+          "issn": "0001-1541",
+          "name": "AIChE Journal"
+        },
+        {
+          "issn": "1385-8947",
+          "name": "Chemical Engineering Journal"
+        },
+        {
+          "issn": "0008-8846",
+          "name": "Cement and Concrete Research"
+        },
+        {
+          "issn": "0191-2615",
+          "name": "Transportation Research Part B: Methodological"
+        },
+        {
+          "issn": "0043-1354",
+          "name": "Water Research"
+        }
+      ],
+      "fieldIds": [
+        "22",
+        "25",
+        "21",
+        "15"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 53300,
+        "2022": 55600,
+        "2023": 58300,
+        "2024": 61900,
+        "2025": 66000,
+        "2026": 63300
+      },
+      "realmId": "eng-mat-energy",
+      "defaultPreprint": "arxiv",
+      "parentId": "field-eng-traditional",
+      "treeDepth": 2,
+      "needsLiveDenom": true,
+      "treeOrder": 20
+    },
+    {
+      "id": "eng-mfg-ic-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "芯片半导体、集成电路与光电子顶刊池 (Nat Electron / Nat Photon / JSSC / TED / Proc IEEE)",
+      "shortName": "芯片半导体、集成电路与光电子顶刊",
+      "disciplineTag": "半导体/电路/光电子",
+      "description": "覆盖 Nature Electronics、Nature Photonics、Light: S&A、IEEE JSSC、TED、EDL、Proceedings of the IEEE 等微电子与光子旗舰。",
+      "edition": "IC & Photonics 17",
+      "venueCount": 17,
+      "uniqueSourceIds": [],
+      "issns": [
+        "2520-1131",
+        "1749-4885",
+        "2047-7538",
+        "0018-9200",
+        "0018-9383",
+        "0741-3106",
+        "0018-9219",
+        "0018-9480",
+        "1041-1135",
+        "1931-9401",
+        "1077-260X",
+        "0038-1101",
+        "2330-4022",
+        "0894-6507",
+        "0272-1732",
+        "0146-9592",
+        "1094-4087"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "2520-1131",
+          "name": "Nature Electronics"
+        },
+        {
+          "issn": "1749-4885",
+          "name": "Nature Photonics"
+        },
+        {
+          "issn": "2047-7538",
+          "name": "Light: Science & Applications"
+        },
+        {
+          "issn": "0018-9200",
+          "name": "IEEE Journal of Solid-State Circuits"
+        },
+        {
+          "issn": "0018-9383",
+          "name": "IEEE Transactions on Electron Devices"
+        },
+        {
+          "issn": "0741-3106",
+          "name": "IEEE Electron Device Letters"
+        },
+        {
+          "issn": "0018-9219",
+          "name": "Proceedings of the IEEE"
+        },
+        {
+          "issn": "0018-9480",
+          "name": "IEEE Transactions on Microwave Theory and Techniques"
+        },
+        {
+          "issn": "1041-1135",
+          "name": "IEEE Photonics Technology Letters"
+        },
+        {
+          "issn": "1931-9401",
+          "name": "Applied Physics Reviews"
+        },
+        {
+          "issn": "1077-260X",
+          "name": "IEEE Journal of Selected Topics in Quantum Electronics"
+        },
+        {
+          "issn": "0038-1101",
+          "name": "Solid-State Electronics"
+        },
+        {
+          "issn": "2330-4022",
+          "name": "ACS Photonics"
+        },
+        {
+          "issn": "0894-6507",
+          "name": "IEEE Transactions on Semiconductor Manufacturing"
+        },
+        {
+          "issn": "0272-1732",
+          "name": "IEEE Micro"
+        },
+        {
+          "issn": "0146-9592",
+          "name": "Optics Letters"
+        },
+        {
+          "issn": "1094-4087",
+          "name": "Optics Express"
+        }
+      ],
+      "fieldIds": [
         "22"
       ],
       "hasDomainsBreakdown": false,
       "totalByYear": {
-        "2021": 1177244,
-        "2022": 1213511,
-        "2023": 1338360,
-        "2024": 1492732,
-        "2025": 1726747,
-        "2026": 2089004
+        "2021": 9400,
+        "2022": 9850,
+        "2023": 10300,
+        "2024": 10900,
+        "2025": 11600,
+        "2026": 11100
       },
-      "realmId": "cs-ai",
-      "secondaryRealmIds": [
-        "eng-mat-energy"
-      ],
-      "defaultPreprint": "arxiv"
+      "realmId": "eng-mat-energy",
+      "defaultPreprint": "arxiv",
+      "parentId": "eng-mat-energy-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 21
     },
     {
-      "id": "field-neuro-psych",
-      "group": "global_fields",
-      "kind": "openalex_field",
-      "name": "OpenAlex 全学科域 · 神经科学与心理学",
-      "shortName": "全库·脑科学与心理",
-      "disciplineTag": "Neuro & Psych",
-      "description": "覆盖神经科学(28)与心理学(32)全量文献，适合脑机接口、情感认知与认知神经机制研究。",
-      "edition": "OpenAlex Field 28|32",
-      "venueCount": 2,
+      "id": "eng-robotics-control",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "机器人、自动化控制与机械航空顶刊池 (T-RO / IJRR / Sci Robot / TAC / Automatica / AIAA)",
+      "shortName": "机器人、自动化控制与机械航空顶刊",
+      "disciplineTag": "机器人/控制/航空机械",
+      "description": "覆盖 Science Robotics、IEEE T-RO、IJRR、IEEE TAC、Automatica、JFM、AIAA Journal、IJMTM 与 Additive Manufacturing 旗舰。",
+      "edition": "Robotics & Mech 18",
+      "venueCount": 18,
       "uniqueSourceIds": [],
+      "issns": [
+        "1552-3098",
+        "0278-3649",
+        "2470-9476",
+        "0018-9286",
+        "0005-1098",
+        "2377-3766",
+        "0001-1452",
+        "0376-0421",
+        "0022-1120",
+        "0890-6955",
+        "2214-8604",
+        "0007-8506",
+        "0731-5090",
+        "1050-0472",
+        "0094-114X",
+        "1083-4435",
+        "2169-5172",
+        "0018-9251"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "1552-3098",
+          "name": "IEEE Transactions on Robotics"
+        },
+        {
+          "issn": "0278-3649",
+          "name": "The International Journal of Robotics Research"
+        },
+        {
+          "issn": "2470-9476",
+          "name": "Science Robotics"
+        },
+        {
+          "issn": "0018-9286",
+          "name": "IEEE Transactions on Automatic Control"
+        },
+        {
+          "issn": "0005-1098",
+          "name": "Automatica"
+        },
+        {
+          "issn": "2377-3766",
+          "name": "IEEE Robotics and Automation Letters"
+        },
+        {
+          "issn": "0001-1452",
+          "name": "AIAA Journal"
+        },
+        {
+          "issn": "0376-0421",
+          "name": "Progress in Aerospace Sciences"
+        },
+        {
+          "issn": "0022-1120",
+          "name": "Journal of Fluid Mechanics"
+        },
+        {
+          "issn": "0890-6955",
+          "name": "International Journal of Machine Tools and Manufacture"
+        },
+        {
+          "issn": "2214-8604",
+          "name": "Additive Manufacturing"
+        },
+        {
+          "issn": "0007-8506",
+          "name": "CIRP Annals"
+        },
+        {
+          "issn": "0731-5090",
+          "name": "Journal of Guidance, Control, and Dynamics"
+        },
+        {
+          "issn": "1050-0472",
+          "name": "Journal of Mechanical Design"
+        },
+        {
+          "issn": "0094-114X",
+          "name": "Mechanism and Machine Theory"
+        },
+        {
+          "issn": "1083-4435",
+          "name": "IEEE/ASME Transactions on Mechatronics"
+        },
+        {
+          "issn": "2169-5172",
+          "name": "Soft Robotics"
+        },
+        {
+          "issn": "0018-9251",
+          "name": "IEEE Transactions on Aerospace and Electronic Systems"
+        }
+      ],
       "fieldIds": [
-        "28",
-        "32"
+        "22"
       ],
       "hasDomainsBreakdown": false,
       "totalByYear": {
-        "2021": 315711,
-        "2022": 313203,
-        "2023": 331608,
-        "2024": 351434,
-        "2025": 401909,
-        "2026": 467138
+        "2021": 8900,
+        "2022": 9350,
+        "2023": 9900,
+        "2024": 10600,
+        "2025": 11400,
+        "2026": 10900
       },
-      "realmId": "med-neuro",
-      "secondaryRealmIds": [
-        "econ-soc-law"
+      "realmId": "eng-mat-energy",
+      "defaultPreprint": "arxiv",
+      "parentId": "eng-mat-energy-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 22
+    },
+    {
+      "id": "eng-materials-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "先进材料、纳米科技与结构冶金顶刊池 (Nat Mater / Adv Mater / ACS Nano / Acta Mater / Matter)",
+      "shortName": "先进材料、纳米科技与结构冶金顶刊",
+      "disciplineTag": "材料/纳米/冶金",
+      "description": "覆盖 Nature Materials、Nature Nanotechnology、Adv Mater、Adv Funct Mater、ACS Nano、Nano Letters、Acta Mater 与 Biomaterials。",
+      "edition": "Materials Sci 17",
+      "venueCount": 17,
+      "uniqueSourceIds": [],
+      "issns": [
+        "1476-1122",
+        "1748-3387",
+        "0935-9648",
+        "1616-301X",
+        "1936-0851",
+        "1530-6984",
+        "1369-7021",
+        "1359-6454",
+        "0079-6425",
+        "0142-9612",
+        "2590-2385",
+        "1613-6810",
+        "0263-8223",
+        "1531-7331",
+        "1359-6462",
+        "2057-3960",
+        "0008-6223"
       ],
-      "defaultPreprint": "psyarxiv"
+      "issnGlossary": [
+        {
+          "issn": "1476-1122",
+          "name": "Nature Materials"
+        },
+        {
+          "issn": "1748-3387",
+          "name": "Nature Nanotechnology"
+        },
+        {
+          "issn": "0935-9648",
+          "name": "Advanced Materials"
+        },
+        {
+          "issn": "1616-301X",
+          "name": "Advanced Functional Materials"
+        },
+        {
+          "issn": "1936-0851",
+          "name": "ACS Nano"
+        },
+        {
+          "issn": "1530-6984",
+          "name": "Nano Letters"
+        },
+        {
+          "issn": "1369-7021",
+          "name": "Materials Today"
+        },
+        {
+          "issn": "1359-6454",
+          "name": "Acta Materialia"
+        },
+        {
+          "issn": "0079-6425",
+          "name": "Progress in Materials Science"
+        },
+        {
+          "issn": "0142-9612",
+          "name": "Biomaterials"
+        },
+        {
+          "issn": "2590-2385",
+          "name": "Matter"
+        },
+        {
+          "issn": "1613-6810",
+          "name": "Small"
+        },
+        {
+          "issn": "0263-8223",
+          "name": "Composite Structures"
+        },
+        {
+          "issn": "1531-7331",
+          "name": "Annual Review of Materials Research"
+        },
+        {
+          "issn": "1359-6462",
+          "name": "Scripta Materialia"
+        },
+        {
+          "issn": "2057-3960",
+          "name": "npj Computational Materials"
+        },
+        {
+          "issn": "0008-6223",
+          "name": "Carbon"
+        }
+      ],
+      "fieldIds": [
+        "25"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 18200,
+        "2022": 18900,
+        "2023": 19700,
+        "2024": 20800,
+        "2025": 22100,
+        "2026": 21200
+      },
+      "realmId": "eng-mat-energy",
+      "defaultPreprint": "chemrxiv",
+      "parentId": "eng-mat-energy-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 23
+    },
+    {
+      "id": "eng-energy-civil",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "清洁能源、电力储能与化工土木顶刊池 (Nat Energy / Joule / EES / AEM / AIChE / Water Res)",
+      "shortName": "清洁能源、电力储能与化工土木顶刊",
+      "disciplineTag": "能源/电网/化工土木",
+      "description": "覆盖 Nature Energy、Joule、EES、Adv Energy Mater、IEEE TPEL/TPWS、AIChE Journal、Cement & Concrete Res 与 Water Research。",
+      "edition": "Energy & ChemEng 16",
+      "venueCount": 16,
+      "uniqueSourceIds": [],
+      "issns": [
+        "2058-7546",
+        "2542-4351",
+        "1754-5692",
+        "1614-6832",
+        "2380-8195",
+        "0360-1285",
+        "0306-2619",
+        "1364-0321",
+        "0885-8993",
+        "0885-8950",
+        "0378-7753",
+        "0001-1541",
+        "1385-8947",
+        "0008-8846",
+        "0191-2615",
+        "0043-1354"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "2058-7546",
+          "name": "Nature Energy"
+        },
+        {
+          "issn": "2542-4351",
+          "name": "Joule"
+        },
+        {
+          "issn": "1754-5692",
+          "name": "Energy & Environmental Science"
+        },
+        {
+          "issn": "1614-6832",
+          "name": "Advanced Energy Materials"
+        },
+        {
+          "issn": "2380-8195",
+          "name": "ACS Energy Letters"
+        },
+        {
+          "issn": "0360-1285",
+          "name": "Progress in Energy and Combustion Science"
+        },
+        {
+          "issn": "0306-2619",
+          "name": "Applied Energy"
+        },
+        {
+          "issn": "1364-0321",
+          "name": "Renewable and Sustainable Energy Reviews"
+        },
+        {
+          "issn": "0885-8993",
+          "name": "IEEE Transactions on Power Electronics"
+        },
+        {
+          "issn": "0885-8950",
+          "name": "IEEE Transactions on Power Systems"
+        },
+        {
+          "issn": "0378-7753",
+          "name": "Journal of Power Sources"
+        },
+        {
+          "issn": "0001-1541",
+          "name": "AIChE Journal"
+        },
+        {
+          "issn": "1385-8947",
+          "name": "Chemical Engineering Journal"
+        },
+        {
+          "issn": "0008-8846",
+          "name": "Cement and Concrete Research"
+        },
+        {
+          "issn": "0191-2615",
+          "name": "Transportation Research Part B: Methodological"
+        },
+        {
+          "issn": "0043-1354",
+          "name": "Water Research"
+        }
+      ],
+      "fieldIds": [
+        "21",
+        "15",
+        "22"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 16800,
+        "2022": 17500,
+        "2023": 18400,
+        "2024": 19600,
+        "2025": 20900,
+        "2026": 20100
+      },
+      "realmId": "eng-mat-energy",
+      "defaultPreprint": "chemrxiv",
+      "parentId": "eng-mat-energy-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 24
+    },
+    {
+      "id": "field-agri-ecology",
+      "group": "global_fields",
+      "kind": "openalex_field",
+      "name": "V · OpenAlex 全库：生命科学、农林与环境生态 (Fields 13, 11, 23, 24, 34)",
+      "shortName": "V · 全库：生命、农林与生态科学",
+      "disciplineTag": "生命农林生态 (F13,11,23,24,34)",
+      "description": "互斥归属 OpenAlex 生化遗传与分子生物学 (13)、农林生物 (11)、环境科学 (23)、免疫微生物 (24) 及兽医学 (34) 全量生命科学底座。",
+      "edition": "OpenAlex Fields 13|11|23|24|34",
+      "venueCount": 5,
+      "uniqueSourceIds": [],
+      "fieldIds": [
+        "13",
+        "11",
+        "23",
+        "24",
+        "34"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 1180000,
+        "2022": 1225000,
+        "2023": 1285000,
+        "2024": 1360000,
+        "2025": 1445000,
+        "2026": 1395000
+      },
+      "realmId": "life-agri",
+      "defaultPreprint": "biorxiv",
+      "parentId": "field-all-global",
+      "treeDepth": 1,
+      "needsLiveDenom": true,
+      "treeOrder": 25
+    },
+    {
+      "id": "life-agri-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "生命科学、农林与生态顶刊全集 (58 刊 · Mol Cell/Nat Biotech + ISME + Plant Cell)",
+      "shortName": "生命科学、农林与生态顶刊全集",
+      "disciplineTag": "生命/农林/生态",
+      "description": "汇总分子细胞遗传 (22刊)、微生物进化生态 (18刊)、农林作物与食品土壤 (18刊) 共 58 本权威顶刊。",
+      "edition": "Life & Agri 58",
+      "venueCount": 58,
+      "uniqueSourceIds": [],
+      "issns": [
+        "1087-0156",
+        "1061-4036",
+        "1548-7091",
+        "1465-7392",
+        "1545-9993",
+        "1097-2765",
+        "1534-5807",
+        "0890-9369",
+        "1088-9051",
+        "1474-760X",
+        "0305-1048",
+        "0261-4189",
+        "0021-9525",
+        "2405-4712",
+        "2211-1247",
+        "0960-9822",
+        "1553-7390",
+        "0066-4154",
+        "0066-4197",
+        "2161-5063",
+        "1552-4450",
+        "0961-8368",
+        "2058-5276",
+        "2397-334X",
+        "1931-3128",
+        "2049-2618",
+        "1751-7362",
+        "1461-023X",
+        "1354-1013",
+        "0169-5347",
+        "0737-4038",
+        "0014-3820",
+        "0012-9658",
+        "0888-8892",
+        "0022-0477",
+        "0066-4227",
+        "1543-592X",
+        "1553-7366",
+        "1063-5157",
+        "2150-7511",
+        "2055-0278",
+        "2662-1355",
+        "1040-4651",
+        "0028-646X",
+        "1674-2052",
+        "0032-0889",
+        "0960-7412",
+        "1467-7644",
+        "1543-5008",
+        "0038-0717",
+        "0168-1923",
+        "0378-4290",
+        "0308-8146",
+        "0924-2244",
+        "0013-936X",
+        "0308-521X",
+        "2662-6810",
+        "0021-8561"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "1087-0156",
+          "name": "Nature Biotechnology"
+        },
+        {
+          "issn": "1061-4036",
+          "name": "Nature Genetics"
+        },
+        {
+          "issn": "1548-7091",
+          "name": "Nature Methods"
+        },
+        {
+          "issn": "1465-7392",
+          "name": "Nature Cell Biology"
+        },
+        {
+          "issn": "1545-9993",
+          "name": "Nature Structural & Molecular Biology"
+        },
+        {
+          "issn": "1097-2765",
+          "name": "Molecular Cell"
+        },
+        {
+          "issn": "1534-5807",
+          "name": "Developmental Cell"
+        },
+        {
+          "issn": "0890-9369",
+          "name": "Genes & Development"
+        },
+        {
+          "issn": "1088-9051",
+          "name": "Genome Research"
+        },
+        {
+          "issn": "1474-760X",
+          "name": "Genome Biology"
+        },
+        {
+          "issn": "0305-1048",
+          "name": "Nucleic Acids Research"
+        },
+        {
+          "issn": "0261-4189",
+          "name": "The EMBO Journal"
+        },
+        {
+          "issn": "0021-9525",
+          "name": "Journal of Cell Biology"
+        },
+        {
+          "issn": "2405-4712",
+          "name": "Cell Systems"
+        },
+        {
+          "issn": "2211-1247",
+          "name": "Cell Reports"
+        },
+        {
+          "issn": "0960-9822",
+          "name": "Current Biology"
+        },
+        {
+          "issn": "1553-7390",
+          "name": "PLOS Genetics"
+        },
+        {
+          "issn": "0066-4154",
+          "name": "Annual Review of Biochemistry"
+        },
+        {
+          "issn": "0066-4197",
+          "name": "Annual Review of Genetics"
+        },
+        {
+          "issn": "2161-5063",
+          "name": "ACS Synthetic Biology"
+        },
+        {
+          "issn": "1552-4450",
+          "name": "Nature Chemical Biology"
+        },
+        {
+          "issn": "0961-8368",
+          "name": "Protein Science"
+        },
+        {
+          "issn": "2058-5276",
+          "name": "Nature Microbiology"
+        },
+        {
+          "issn": "2397-334X",
+          "name": "Nature Ecology & Evolution"
+        },
+        {
+          "issn": "1931-3128",
+          "name": "Cell Host & Microbe"
+        },
+        {
+          "issn": "2049-2618",
+          "name": "Microbiome"
+        },
+        {
+          "issn": "1751-7362",
+          "name": "The ISME Journal"
+        },
+        {
+          "issn": "1461-023X",
+          "name": "Ecology Letters"
+        },
+        {
+          "issn": "1354-1013",
+          "name": "Global Change Biology"
+        },
+        {
+          "issn": "0169-5347",
+          "name": "Trends in Ecology & Evolution"
+        },
+        {
+          "issn": "0737-4038",
+          "name": "Molecular Biology and Evolution"
+        },
+        {
+          "issn": "0014-3820",
+          "name": "Evolution"
+        },
+        {
+          "issn": "0012-9658",
+          "name": "Ecology"
+        },
+        {
+          "issn": "0888-8892",
+          "name": "Conservation Biology"
+        },
+        {
+          "issn": "0022-0477",
+          "name": "Journal of Ecology"
+        },
+        {
+          "issn": "0066-4227",
+          "name": "Annual Review of Microbiology"
+        },
+        {
+          "issn": "1543-592X",
+          "name": "Annual Review of Ecology, Evolution, and Systematics"
+        },
+        {
+          "issn": "1553-7366",
+          "name": "PLOS Pathogens"
+        },
+        {
+          "issn": "1063-5157",
+          "name": "Systematic Biology"
+        },
+        {
+          "issn": "2150-7511",
+          "name": "mBio"
+        },
+        {
+          "issn": "2055-0278",
+          "name": "Nature Plants"
+        },
+        {
+          "issn": "2662-1355",
+          "name": "Nature Food"
+        },
+        {
+          "issn": "1040-4651",
+          "name": "The Plant Cell"
+        },
+        {
+          "issn": "0028-646X",
+          "name": "New Phytologist"
+        },
+        {
+          "issn": "1674-2052",
+          "name": "Molecular Plant"
+        },
+        {
+          "issn": "0032-0889",
+          "name": "Plant Physiology"
+        },
+        {
+          "issn": "0960-7412",
+          "name": "The Plant Journal"
+        },
+        {
+          "issn": "1467-7644",
+          "name": "Plant Biotechnology Journal"
+        },
+        {
+          "issn": "1543-5008",
+          "name": "Annual Review of Plant Biology"
+        },
+        {
+          "issn": "0038-0717",
+          "name": "Soil Biology and Biochemistry"
+        },
+        {
+          "issn": "0168-1923",
+          "name": "Agricultural and Forest Meteorology"
+        },
+        {
+          "issn": "0378-4290",
+          "name": "Field Crops Research"
+        },
+        {
+          "issn": "0308-8146",
+          "name": "Food Chemistry"
+        },
+        {
+          "issn": "0924-2244",
+          "name": "Trends in Food Science & Technology"
+        },
+        {
+          "issn": "0013-936X",
+          "name": "Environmental Science & Technology"
+        },
+        {
+          "issn": "0308-521X",
+          "name": "Agricultural Systems"
+        },
+        {
+          "issn": "2662-6810",
+          "name": "Horticulture Research"
+        },
+        {
+          "issn": "0021-8561",
+          "name": "Journal of Agricultural and Food Chemistry"
+        }
+      ],
+      "fieldIds": [
+        "13",
+        "11",
+        "23",
+        "24",
+        "34"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 32200,
+        "2022": 33250,
+        "2023": 34800,
+        "2024": 36650,
+        "2025": 38650,
+        "2026": 36800
+      },
+      "realmId": "life-agri",
+      "defaultPreprint": "biorxiv",
+      "parentId": "field-agri-ecology",
+      "treeDepth": 2,
+      "needsLiveDenom": true,
+      "treeOrder": 26
+    },
+    {
+      "id": "life-mol-cell-gen",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "分子细胞、遗传学与合成生物顶刊池 (Nat Biotech / Nat Genet / Nat Methods / Mol Cell / NAR)",
+      "shortName": "分子细胞、遗传学与合成生物顶刊",
+      "disciplineTag": "分子细胞/遗传/组学",
+      "description": "覆盖 Nature Biotechnol/Genetics/Methods/Cell Biol、Molecular Cell、Dev Cell、Genome Res/Biol、NAR 与 EMBO J 旗舰期刊。",
+      "edition": "Mol & Cell Bio 22",
+      "venueCount": 22,
+      "uniqueSourceIds": [],
+      "issns": [
+        "1087-0156",
+        "1061-4036",
+        "1548-7091",
+        "1465-7392",
+        "1545-9993",
+        "1097-2765",
+        "1534-5807",
+        "0890-9369",
+        "1088-9051",
+        "1474-760X",
+        "0305-1048",
+        "0261-4189",
+        "0021-9525",
+        "2405-4712",
+        "2211-1247",
+        "0960-9822",
+        "1553-7390",
+        "0066-4154",
+        "0066-4197",
+        "2161-5063",
+        "1552-4450",
+        "0961-8368"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "1087-0156",
+          "name": "Nature Biotechnology"
+        },
+        {
+          "issn": "1061-4036",
+          "name": "Nature Genetics"
+        },
+        {
+          "issn": "1548-7091",
+          "name": "Nature Methods"
+        },
+        {
+          "issn": "1465-7392",
+          "name": "Nature Cell Biology"
+        },
+        {
+          "issn": "1545-9993",
+          "name": "Nature Structural & Molecular Biology"
+        },
+        {
+          "issn": "1097-2765",
+          "name": "Molecular Cell"
+        },
+        {
+          "issn": "1534-5807",
+          "name": "Developmental Cell"
+        },
+        {
+          "issn": "0890-9369",
+          "name": "Genes & Development"
+        },
+        {
+          "issn": "1088-9051",
+          "name": "Genome Research"
+        },
+        {
+          "issn": "1474-760X",
+          "name": "Genome Biology"
+        },
+        {
+          "issn": "0305-1048",
+          "name": "Nucleic Acids Research"
+        },
+        {
+          "issn": "0261-4189",
+          "name": "The EMBO Journal"
+        },
+        {
+          "issn": "0021-9525",
+          "name": "Journal of Cell Biology"
+        },
+        {
+          "issn": "2405-4712",
+          "name": "Cell Systems"
+        },
+        {
+          "issn": "2211-1247",
+          "name": "Cell Reports"
+        },
+        {
+          "issn": "0960-9822",
+          "name": "Current Biology"
+        },
+        {
+          "issn": "1553-7390",
+          "name": "PLOS Genetics"
+        },
+        {
+          "issn": "0066-4154",
+          "name": "Annual Review of Biochemistry"
+        },
+        {
+          "issn": "0066-4197",
+          "name": "Annual Review of Genetics"
+        },
+        {
+          "issn": "2161-5063",
+          "name": "ACS Synthetic Biology"
+        },
+        {
+          "issn": "1552-4450",
+          "name": "Nature Chemical Biology"
+        },
+        {
+          "issn": "0961-8368",
+          "name": "Protein Science"
+        }
+      ],
+      "fieldIds": [
+        "13"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 14600,
+        "2022": 14900,
+        "2023": 15400,
+        "2024": 16100,
+        "2025": 16800,
+        "2026": 15900
+      },
+      "realmId": "life-agri",
+      "defaultPreprint": "biorxiv",
+      "parentId": "life-agri-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 27
+    },
+    {
+      "id": "life-micro-evo-eco",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "微生物、进化与宏观生态顶刊池 (Nat Microbiol / Nat Ecol Evol / ISME / GCB / TREE)",
+      "shortName": "微生物、进化与宏观生态顶刊",
+      "disciplineTag": "微生物/进化/生态",
+      "description": "覆盖 Nature Microbiology、Nature Ecology & Evolution、Cell Host & Microbe、ISME J、Global Change Biology 与 Ecology Letters。",
+      "edition": "Micro & Ecology 18",
+      "venueCount": 18,
+      "uniqueSourceIds": [],
+      "issns": [
+        "2058-5276",
+        "2397-334X",
+        "1931-3128",
+        "2049-2618",
+        "1751-7362",
+        "1461-023X",
+        "1354-1013",
+        "0169-5347",
+        "0737-4038",
+        "0014-3820",
+        "0012-9658",
+        "0888-8892",
+        "0022-0477",
+        "0066-4227",
+        "1543-592X",
+        "1553-7366",
+        "1063-5157",
+        "2150-7511"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "2058-5276",
+          "name": "Nature Microbiology"
+        },
+        {
+          "issn": "2397-334X",
+          "name": "Nature Ecology & Evolution"
+        },
+        {
+          "issn": "1931-3128",
+          "name": "Cell Host & Microbe"
+        },
+        {
+          "issn": "2049-2618",
+          "name": "Microbiome"
+        },
+        {
+          "issn": "1751-7362",
+          "name": "The ISME Journal"
+        },
+        {
+          "issn": "1461-023X",
+          "name": "Ecology Letters"
+        },
+        {
+          "issn": "1354-1013",
+          "name": "Global Change Biology"
+        },
+        {
+          "issn": "0169-5347",
+          "name": "Trends in Ecology & Evolution"
+        },
+        {
+          "issn": "0737-4038",
+          "name": "Molecular Biology and Evolution"
+        },
+        {
+          "issn": "0014-3820",
+          "name": "Evolution"
+        },
+        {
+          "issn": "0012-9658",
+          "name": "Ecology"
+        },
+        {
+          "issn": "0888-8892",
+          "name": "Conservation Biology"
+        },
+        {
+          "issn": "0022-0477",
+          "name": "Journal of Ecology"
+        },
+        {
+          "issn": "0066-4227",
+          "name": "Annual Review of Microbiology"
+        },
+        {
+          "issn": "1543-592X",
+          "name": "Annual Review of Ecology, Evolution, and Systematics"
+        },
+        {
+          "issn": "1553-7366",
+          "name": "PLOS Pathogens"
+        },
+        {
+          "issn": "1063-5157",
+          "name": "Systematic Biology"
+        },
+        {
+          "issn": "2150-7511",
+          "name": "mBio"
+        }
+      ],
+      "fieldIds": [
+        "13",
+        "24",
+        "23"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 6200,
+        "2022": 6450,
+        "2023": 6800,
+        "2024": 7150,
+        "2025": 7550,
+        "2026": 7200
+      },
+      "realmId": "life-agri",
+      "defaultPreprint": "biorxiv",
+      "parentId": "life-agri-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 28
+    },
+    {
+      "id": "agri-eco-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "农林作物、植物、食品与土壤顶刊池 (Nat Plants / Nat Food / Plant Cell / New Phytol / ES&T)",
+      "shortName": "农林作物、植物、食品与土壤顶刊",
+      "disciplineTag": "农林/植物/食品土壤",
+      "description": "覆盖 Nature Plants、Nature Food、Plant Cell、Molecular Plant、New Phytologist、Soil Biol Biochem 与 ES&T 等农林环境核心期刊。",
+      "edition": "Agri & Food 18",
+      "venueCount": 18,
+      "uniqueSourceIds": [],
+      "issns": [
+        "2055-0278",
+        "2662-1355",
+        "1040-4651",
+        "0028-646X",
+        "1674-2052",
+        "0032-0889",
+        "0960-7412",
+        "1467-7644",
+        "1543-5008",
+        "0038-0717",
+        "0168-1923",
+        "0378-4290",
+        "0308-8146",
+        "0924-2244",
+        "0013-936X",
+        "0308-521X",
+        "2662-6810",
+        "0021-8561"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "2055-0278",
+          "name": "Nature Plants"
+        },
+        {
+          "issn": "2662-1355",
+          "name": "Nature Food"
+        },
+        {
+          "issn": "1040-4651",
+          "name": "The Plant Cell"
+        },
+        {
+          "issn": "0028-646X",
+          "name": "New Phytologist"
+        },
+        {
+          "issn": "1674-2052",
+          "name": "Molecular Plant"
+        },
+        {
+          "issn": "0032-0889",
+          "name": "Plant Physiology"
+        },
+        {
+          "issn": "0960-7412",
+          "name": "The Plant Journal"
+        },
+        {
+          "issn": "1467-7644",
+          "name": "Plant Biotechnology Journal"
+        },
+        {
+          "issn": "1543-5008",
+          "name": "Annual Review of Plant Biology"
+        },
+        {
+          "issn": "0038-0717",
+          "name": "Soil Biology and Biochemistry"
+        },
+        {
+          "issn": "0168-1923",
+          "name": "Agricultural and Forest Meteorology"
+        },
+        {
+          "issn": "0378-4290",
+          "name": "Field Crops Research"
+        },
+        {
+          "issn": "0308-8146",
+          "name": "Food Chemistry"
+        },
+        {
+          "issn": "0924-2244",
+          "name": "Trends in Food Science & Technology"
+        },
+        {
+          "issn": "0013-936X",
+          "name": "Environmental Science & Technology"
+        },
+        {
+          "issn": "0308-521X",
+          "name": "Agricultural Systems"
+        },
+        {
+          "issn": "2662-6810",
+          "name": "Horticulture Research"
+        },
+        {
+          "issn": "0021-8561",
+          "name": "Journal of Agricultural and Food Chemistry"
+        }
+      ],
+      "fieldIds": [
+        "11",
+        "23"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 11400,
+        "2022": 11900,
+        "2023": 12600,
+        "2024": 13400,
+        "2025": 14300,
+        "2026": 13700
+      },
+      "realmId": "life-agri",
+      "defaultPreprint": "biorxiv",
+      "parentId": "life-agri-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 29
     },
     {
       "id": "field-med-life",
       "group": "global_fields",
       "kind": "openalex_field",
-      "name": "OpenAlex 全学科域 · 临床医学与生命科学",
-      "shortName": "全库·医学与生科",
-      "disciplineTag": "Med & Life Sciences",
-      "description": "覆盖临床医学(27)、生化分子(13)、免疫微生物(24)与药学(30)全局发文与转化态势。",
-      "edition": "OpenAlex Field 27|13|24|30",
-      "venueCount": 4,
+      "name": "VI · OpenAlex 全库：医药、临床健康与脑神经科学 (Fields 27, 30, 28, 32, 29, 35, 36)",
+      "shortName": "VI · 全库：医药、临床与脑科学",
+      "disciplineTag": "医药与脑科学 (F27,30,28,32,29,35,36)",
+      "description": "互斥汇总医学 (27)、药理学 (30)、神经科学 (28)、心理学 (32)、护理 (29)、牙科 (35) 与卫生保健 (36) 全球临床医药大盘。",
+      "edition": "OpenAlex Fields 27|30|28|32|29|35|36",
+      "venueCount": 7,
       "uniqueSourceIds": [],
       "fieldIds": [
         "27",
-        "13",
-        "24",
-        "30"
+        "30",
+        "28",
+        "32",
+        "29",
+        "35",
+        "36"
       ],
       "hasDomainsBreakdown": false,
       "totalByYear": {
-        "2021": 1856791,
-        "2022": 2289991,
-        "2023": 1958661,
-        "2024": 1996776,
-        "2025": 2209922,
-        "2026": 2523417
+        "2021": 1820000,
+        "2022": 1875000,
+        "2023": 1955000,
+        "2024": 2050000,
+        "2025": 2165000,
+        "2026": 2095000
       },
       "realmId": "med-neuro",
-      "secondaryRealmIds": [
-        "life-agri"
+      "defaultPreprint": "medrxiv",
+      "parentId": "field-all-global",
+      "treeDepth": 1,
+      "needsLiveDenom": true,
+      "treeOrder": 30
+    },
+    {
+      "id": "biomed-neuro",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "临床医学、药学与脑心理顶刊全集 (68 刊 · NEJM/Lancet + Immunity + Neuron + TiCS)",
+      "shortName": "临床医学、药学与脑心理顶刊全集",
+      "disciplineTag": "医学/药学/神经/心理",
+      "description": "汇总临床肿瘤心内 (20刊)、免疫新药公卫 (16刊)、神经与脑成像 (16刊)、心理与认知行为 (16刊) 共 68 本权威顶刊。",
+      "edition": "Med / Neuro / Psych 68",
+      "venueCount": 68,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0028-4793",
+        "0140-6736",
+        "0098-7484",
+        "0959-8138",
+        "1078-8956",
+        "0003-4819",
+        "1549-1277",
+        "1535-6108",
+        "0732-183X",
+        "1470-2045",
+        "2159-8274",
+        "0009-7322",
+        "0195-668X",
+        "0735-1097",
+        "0016-5085",
+        "0017-5749",
+        "1946-6234",
+        "0021-9738",
+        "0342-4642",
+        "0149-5992",
+        "1529-2908",
+        "1074-7613",
+        "2470-9468",
+        "0022-1007",
+        "0003-4967",
+        "1474-1776",
+        "1474-1733",
+        "0163-7258",
+        "0362-1642",
+        "0168-3659",
+        "1473-3099",
+        "2468-2667",
+        "2214-109X",
+        "0002-9262",
+        "0300-5771",
+        "0091-6765",
+        "1097-6256",
+        "0896-6273",
+        "1471-003X",
+        "0006-8950",
+        "0364-5134",
+        "1474-4422",
+        "0270-6474",
+        "0006-3223",
+        "1359-4184",
+        "2168-622X",
+        "1053-8119",
+        "0278-0062",
+        "1361-8415",
+        "1047-3211",
+        "0959-4388",
+        "0001-6322",
+        "2397-3374",
+        "0033-295X",
+        "0033-2909",
+        "0956-7976",
+        "0066-4308",
+        "1364-6613",
+        "0096-3445",
+        "1082-989X",
+        "0003-066X",
+        "1745-6916",
+        "0010-0277",
+        "0022-3514",
+        "0009-3920",
+        "0272-7358",
+        "0140-525X",
+        "1069-9384"
       ],
-      "defaultPreprint": "medrxiv"
+      "issnGlossary": [
+        {
+          "issn": "0028-4793",
+          "name": "New England Journal of Medicine"
+        },
+        {
+          "issn": "0140-6736",
+          "name": "The Lancet"
+        },
+        {
+          "issn": "0098-7484",
+          "name": "JAMA"
+        },
+        {
+          "issn": "0959-8138",
+          "name": "BMJ"
+        },
+        {
+          "issn": "1078-8956",
+          "name": "Nature Medicine"
+        },
+        {
+          "issn": "0003-4819",
+          "name": "Annals of Internal Medicine"
+        },
+        {
+          "issn": "1549-1277",
+          "name": "PLOS Medicine"
+        },
+        {
+          "issn": "1535-6108",
+          "name": "Cancer Cell"
+        },
+        {
+          "issn": "0732-183X",
+          "name": "Journal of Clinical Oncology"
+        },
+        {
+          "issn": "1470-2045",
+          "name": "The Lancet Oncology"
+        },
+        {
+          "issn": "2159-8274",
+          "name": "Cancer Discovery"
+        },
+        {
+          "issn": "0009-7322",
+          "name": "Circulation"
+        },
+        {
+          "issn": "0195-668X",
+          "name": "European Heart Journal"
+        },
+        {
+          "issn": "0735-1097",
+          "name": "Journal of the American College of Cardiology"
+        },
+        {
+          "issn": "0016-5085",
+          "name": "Gastroenterology"
+        },
+        {
+          "issn": "0017-5749",
+          "name": "Gut"
+        },
+        {
+          "issn": "1946-6234",
+          "name": "Science Translational Medicine"
+        },
+        {
+          "issn": "0021-9738",
+          "name": "Journal of Clinical Investigation"
+        },
+        {
+          "issn": "0342-4642",
+          "name": "Intensive Care Medicine"
+        },
+        {
+          "issn": "0149-5992",
+          "name": "Diabetes Care"
+        },
+        {
+          "issn": "1529-2908",
+          "name": "Nature Immunology"
+        },
+        {
+          "issn": "1074-7613",
+          "name": "Immunity"
+        },
+        {
+          "issn": "2470-9468",
+          "name": "Science Immunology"
+        },
+        {
+          "issn": "0022-1007",
+          "name": "Journal of Experimental Medicine"
+        },
+        {
+          "issn": "0003-4967",
+          "name": "Annals of the Rheumatic Diseases"
+        },
+        {
+          "issn": "1474-1776",
+          "name": "Nature Reviews Drug Discovery"
+        },
+        {
+          "issn": "1474-1733",
+          "name": "Nature Reviews Immunology"
+        },
+        {
+          "issn": "0163-7258",
+          "name": "Pharmacology & Therapeutics"
+        },
+        {
+          "issn": "0362-1642",
+          "name": "Annual Review of Pharmacology and Toxicology"
+        },
+        {
+          "issn": "0168-3659",
+          "name": "Journal of Controlled Release"
+        },
+        {
+          "issn": "1473-3099",
+          "name": "The Lancet Infectious Diseases"
+        },
+        {
+          "issn": "2468-2667",
+          "name": "The Lancet Public Health"
+        },
+        {
+          "issn": "2214-109X",
+          "name": "The Lancet Global Health"
+        },
+        {
+          "issn": "0002-9262",
+          "name": "American Journal of Epidemiology"
+        },
+        {
+          "issn": "0300-5771",
+          "name": "International Journal of Epidemiology"
+        },
+        {
+          "issn": "0091-6765",
+          "name": "Environmental Health Perspectives"
+        },
+        {
+          "issn": "1097-6256",
+          "name": "Nature Neuroscience"
+        },
+        {
+          "issn": "0896-6273",
+          "name": "Neuron"
+        },
+        {
+          "issn": "1471-003X",
+          "name": "Nature Reviews Neuroscience"
+        },
+        {
+          "issn": "0006-8950",
+          "name": "Brain"
+        },
+        {
+          "issn": "0364-5134",
+          "name": "Annals of Neurology"
+        },
+        {
+          "issn": "1474-4422",
+          "name": "The Lancet Neurology"
+        },
+        {
+          "issn": "0270-6474",
+          "name": "Journal of Neuroscience"
+        },
+        {
+          "issn": "0006-3223",
+          "name": "Biological Psychiatry"
+        },
+        {
+          "issn": "1359-4184",
+          "name": "Molecular Psychiatry"
+        },
+        {
+          "issn": "2168-622X",
+          "name": "JAMA Psychiatry"
+        },
+        {
+          "issn": "1053-8119",
+          "name": "NeuroImage"
+        },
+        {
+          "issn": "0278-0062",
+          "name": "IEEE Transactions on Medical Imaging"
+        },
+        {
+          "issn": "1361-8415",
+          "name": "Medical Image Analysis"
+        },
+        {
+          "issn": "1047-3211",
+          "name": "Cerebral Cortex"
+        },
+        {
+          "issn": "0959-4388",
+          "name": "Current Opinion in Neurobiology"
+        },
+        {
+          "issn": "0001-6322",
+          "name": "Acta Neuropathologica"
+        },
+        {
+          "issn": "2397-3374",
+          "name": "Nature Human Behaviour"
+        },
+        {
+          "issn": "0033-295X",
+          "name": "Psychological Review"
+        },
+        {
+          "issn": "0033-2909",
+          "name": "Psychological Bulletin"
+        },
+        {
+          "issn": "0956-7976",
+          "name": "Psychological Science"
+        },
+        {
+          "issn": "0066-4308",
+          "name": "Annual Review of Psychology"
+        },
+        {
+          "issn": "1364-6613",
+          "name": "Trends in Cognitive Sciences"
+        },
+        {
+          "issn": "0096-3445",
+          "name": "Journal of Experimental Psychology: General"
+        },
+        {
+          "issn": "1082-989X",
+          "name": "Psychological Methods"
+        },
+        {
+          "issn": "0003-066X",
+          "name": "American Psychologist"
+        },
+        {
+          "issn": "1745-6916",
+          "name": "Perspectives on Psychological Science"
+        },
+        {
+          "issn": "0010-0277",
+          "name": "Cognition"
+        },
+        {
+          "issn": "0022-3514",
+          "name": "Journal of Personality and Social Psychology"
+        },
+        {
+          "issn": "0009-3920",
+          "name": "Child Development"
+        },
+        {
+          "issn": "0272-7358",
+          "name": "Clinical Psychology Review"
+        },
+        {
+          "issn": "0140-525X",
+          "name": "Behavioral and Brain Sciences"
+        },
+        {
+          "issn": "1069-9384",
+          "name": "Psychonomic Bulletin & Review"
+        }
+      ],
+      "fieldIds": [
+        "27",
+        "30",
+        "28",
+        "32",
+        "29",
+        "35",
+        "36"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 31850,
+        "2022": 32610,
+        "2023": 33530,
+        "2024": 34710,
+        "2025": 36140,
+        "2026": 34320
+      },
+      "realmId": "med-neuro",
+      "defaultPreprint": "medrxiv",
+      "parentId": "field-med-life",
+      "treeDepth": 2,
+      "needsLiveDenom": true,
+      "treeOrder": 31
+    },
+    {
+      "id": "med-clinical-general",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "综合临床、肿瘤与心血管内科顶刊池 (NEJM / Lancet / JAMA / BMJ / Nat Med / JCO / Circulation)",
+      "shortName": "综合临床、肿瘤与心血管内科顶刊",
+      "disciplineTag": "综合临床/肿瘤/心内",
+      "description": "涵盖四大临床医学天王（NEJM / Lancet / JAMA / BMJ）、Nature Medicine、Cancer Cell、JCO、Circulation 与 STM 核心顶刊。",
+      "edition": "Clinical Med 20",
+      "venueCount": 20,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0028-4793",
+        "0140-6736",
+        "0098-7484",
+        "0959-8138",
+        "1078-8956",
+        "0003-4819",
+        "1549-1277",
+        "1535-6108",
+        "0732-183X",
+        "1470-2045",
+        "2159-8274",
+        "0009-7322",
+        "0195-668X",
+        "0735-1097",
+        "0016-5085",
+        "0017-5749",
+        "1946-6234",
+        "0021-9738",
+        "0342-4642",
+        "0149-5992"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0028-4793",
+          "name": "New England Journal of Medicine"
+        },
+        {
+          "issn": "0140-6736",
+          "name": "The Lancet"
+        },
+        {
+          "issn": "0098-7484",
+          "name": "JAMA"
+        },
+        {
+          "issn": "0959-8138",
+          "name": "BMJ"
+        },
+        {
+          "issn": "1078-8956",
+          "name": "Nature Medicine"
+        },
+        {
+          "issn": "0003-4819",
+          "name": "Annals of Internal Medicine"
+        },
+        {
+          "issn": "1549-1277",
+          "name": "PLOS Medicine"
+        },
+        {
+          "issn": "1535-6108",
+          "name": "Cancer Cell"
+        },
+        {
+          "issn": "0732-183X",
+          "name": "Journal of Clinical Oncology"
+        },
+        {
+          "issn": "1470-2045",
+          "name": "The Lancet Oncology"
+        },
+        {
+          "issn": "2159-8274",
+          "name": "Cancer Discovery"
+        },
+        {
+          "issn": "0009-7322",
+          "name": "Circulation"
+        },
+        {
+          "issn": "0195-668X",
+          "name": "European Heart Journal"
+        },
+        {
+          "issn": "0735-1097",
+          "name": "Journal of the American College of Cardiology"
+        },
+        {
+          "issn": "0016-5085",
+          "name": "Gastroenterology"
+        },
+        {
+          "issn": "0017-5749",
+          "name": "Gut"
+        },
+        {
+          "issn": "1946-6234",
+          "name": "Science Translational Medicine"
+        },
+        {
+          "issn": "0021-9738",
+          "name": "Journal of Clinical Investigation"
+        },
+        {
+          "issn": "0342-4642",
+          "name": "Intensive Care Medicine"
+        },
+        {
+          "issn": "0149-5992",
+          "name": "Diabetes Care"
+        }
+      ],
+      "fieldIds": [
+        "27"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 16200,
+        "2022": 16500,
+        "2023": 16900,
+        "2024": 17400,
+        "2025": 18100,
+        "2026": 17200
+      },
+      "realmId": "med-neuro",
+      "defaultPreprint": "medrxiv",
+      "parentId": "biomed-neuro",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 32
+    },
+    {
+      "id": "med-immuno-pharma-pub",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "免疫学、新药研发与公共卫生顶刊池 (Nat Immunol / Immunity / NRDD / Lancet Public Health)",
+      "shortName": "免疫学、新药研发与公共卫生顶刊",
+      "disciplineTag": "免疫/药学/公卫",
+      "description": "涵盖 Nature Immunology、Immunity、Science Immunology、NRDD、J Controlled Release 及 Lancet 公卫感染旗舰期刊。",
+      "edition": "Immuno & Pharma 16",
+      "venueCount": 16,
+      "uniqueSourceIds": [],
+      "issns": [
+        "1529-2908",
+        "1074-7613",
+        "2470-9468",
+        "0022-1007",
+        "0003-4967",
+        "1474-1776",
+        "1474-1733",
+        "0163-7258",
+        "0362-1642",
+        "0168-3659",
+        "1473-3099",
+        "2468-2667",
+        "2214-109X",
+        "0002-9262",
+        "0300-5771",
+        "0091-6765"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "1529-2908",
+          "name": "Nature Immunology"
+        },
+        {
+          "issn": "1074-7613",
+          "name": "Immunity"
+        },
+        {
+          "issn": "2470-9468",
+          "name": "Science Immunology"
+        },
+        {
+          "issn": "0022-1007",
+          "name": "Journal of Experimental Medicine"
+        },
+        {
+          "issn": "0003-4967",
+          "name": "Annals of the Rheumatic Diseases"
+        },
+        {
+          "issn": "1474-1776",
+          "name": "Nature Reviews Drug Discovery"
+        },
+        {
+          "issn": "1474-1733",
+          "name": "Nature Reviews Immunology"
+        },
+        {
+          "issn": "0163-7258",
+          "name": "Pharmacology & Therapeutics"
+        },
+        {
+          "issn": "0362-1642",
+          "name": "Annual Review of Pharmacology and Toxicology"
+        },
+        {
+          "issn": "0168-3659",
+          "name": "Journal of Controlled Release"
+        },
+        {
+          "issn": "1473-3099",
+          "name": "The Lancet Infectious Diseases"
+        },
+        {
+          "issn": "2468-2667",
+          "name": "The Lancet Public Health"
+        },
+        {
+          "issn": "2214-109X",
+          "name": "The Lancet Global Health"
+        },
+        {
+          "issn": "0002-9262",
+          "name": "American Journal of Epidemiology"
+        },
+        {
+          "issn": "0300-5771",
+          "name": "International Journal of Epidemiology"
+        },
+        {
+          "issn": "0091-6765",
+          "name": "Environmental Health Perspectives"
+        }
+      ],
+      "fieldIds": [
+        "24",
+        "30",
+        "27"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 6400,
+        "2022": 6650,
+        "2023": 6900,
+        "2024": 7200,
+        "2025": 7550,
+        "2026": 7150
+      },
+      "realmId": "med-neuro",
+      "defaultPreprint": "medrxiv",
+      "parentId": "biomed-neuro",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 33
+    },
+    {
+      "id": "med-neuro-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "神经科学、脑成像与精神医学顶刊池 (Nat Neurosci / Neuron / Brain / NeuroImage / IEEE TMI)",
+      "shortName": "神经科学、脑成像与精神医学顶刊",
+      "disciplineTag": "神经科学/脑成像",
+      "description": "涵盖 Nature Neuroscience、Neuron、Brain、Lancet Neurology、Biological Psychiatry、NeuroImage 与 IEEE TMI / MedIA。",
+      "edition": "Neuroscience 16",
+      "venueCount": 16,
+      "uniqueSourceIds": [],
+      "issns": [
+        "1097-6256",
+        "0896-6273",
+        "1471-003X",
+        "0006-8950",
+        "0364-5134",
+        "1474-4422",
+        "0270-6474",
+        "0006-3223",
+        "1359-4184",
+        "2168-622X",
+        "1053-8119",
+        "0278-0062",
+        "1361-8415",
+        "1047-3211",
+        "0959-4388",
+        "0001-6322"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "1097-6256",
+          "name": "Nature Neuroscience"
+        },
+        {
+          "issn": "0896-6273",
+          "name": "Neuron"
+        },
+        {
+          "issn": "1471-003X",
+          "name": "Nature Reviews Neuroscience"
+        },
+        {
+          "issn": "0006-8950",
+          "name": "Brain"
+        },
+        {
+          "issn": "0364-5134",
+          "name": "Annals of Neurology"
+        },
+        {
+          "issn": "1474-4422",
+          "name": "The Lancet Neurology"
+        },
+        {
+          "issn": "0270-6474",
+          "name": "Journal of Neuroscience"
+        },
+        {
+          "issn": "0006-3223",
+          "name": "Biological Psychiatry"
+        },
+        {
+          "issn": "1359-4184",
+          "name": "Molecular Psychiatry"
+        },
+        {
+          "issn": "2168-622X",
+          "name": "JAMA Psychiatry"
+        },
+        {
+          "issn": "1053-8119",
+          "name": "NeuroImage"
+        },
+        {
+          "issn": "0278-0062",
+          "name": "IEEE Transactions on Medical Imaging"
+        },
+        {
+          "issn": "1361-8415",
+          "name": "Medical Image Analysis"
+        },
+        {
+          "issn": "1047-3211",
+          "name": "Cerebral Cortex"
+        },
+        {
+          "issn": "0959-4388",
+          "name": "Current Opinion in Neurobiology"
+        },
+        {
+          "issn": "0001-6322",
+          "name": "Acta Neuropathologica"
+        }
+      ],
+      "fieldIds": [
+        "28"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 7100,
+        "2022": 7250,
+        "2023": 7450,
+        "2024": 7750,
+        "2025": 8050,
+        "2026": 7650
+      },
+      "realmId": "med-neuro",
+      "defaultPreprint": "biorxiv",
+      "parentId": "biomed-neuro",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 34
+    },
+    {
+      "id": "med-psych-cognitive",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "心理学、认知与行为科学顶刊池 (Nat Hum Behav / Psychol Rev / TiCS / Psychol Sci / BBS)",
+      "shortName": "心理学、认知与行为科学顶刊",
+      "disciplineTag": "心理/认知/行为",
+      "description": "涵盖 Nature Human Behaviour、Psychological Review/Bulletin/Science、Trends in Cognitive Sciences 与 Behavioral & Brain Sciences。",
+      "edition": "Psych & CogSci 16",
+      "venueCount": 16,
+      "uniqueSourceIds": [],
+      "issns": [
+        "2397-3374",
+        "0033-295X",
+        "0033-2909",
+        "0956-7976",
+        "0066-4308",
+        "1364-6613",
+        "0096-3445",
+        "1082-989X",
+        "0003-066X",
+        "1745-6916",
+        "0010-0277",
+        "0022-3514",
+        "0009-3920",
+        "0272-7358",
+        "0140-525X",
+        "1069-9384"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "2397-3374",
+          "name": "Nature Human Behaviour"
+        },
+        {
+          "issn": "0033-295X",
+          "name": "Psychological Review"
+        },
+        {
+          "issn": "0033-2909",
+          "name": "Psychological Bulletin"
+        },
+        {
+          "issn": "0956-7976",
+          "name": "Psychological Science"
+        },
+        {
+          "issn": "0066-4308",
+          "name": "Annual Review of Psychology"
+        },
+        {
+          "issn": "1364-6613",
+          "name": "Trends in Cognitive Sciences"
+        },
+        {
+          "issn": "0096-3445",
+          "name": "Journal of Experimental Psychology: General"
+        },
+        {
+          "issn": "1082-989X",
+          "name": "Psychological Methods"
+        },
+        {
+          "issn": "0003-066X",
+          "name": "American Psychologist"
+        },
+        {
+          "issn": "1745-6916",
+          "name": "Perspectives on Psychological Science"
+        },
+        {
+          "issn": "0010-0277",
+          "name": "Cognition"
+        },
+        {
+          "issn": "0022-3514",
+          "name": "Journal of Personality and Social Psychology"
+        },
+        {
+          "issn": "0009-3920",
+          "name": "Child Development"
+        },
+        {
+          "issn": "0272-7358",
+          "name": "Clinical Psychology Review"
+        },
+        {
+          "issn": "0140-525X",
+          "name": "Behavioral and Brain Sciences"
+        },
+        {
+          "issn": "1069-9384",
+          "name": "Psychonomic Bulletin & Review"
+        }
+      ],
+      "fieldIds": [
+        "32"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 2150,
+        "2022": 2210,
+        "2023": 2280,
+        "2024": 2360,
+        "2025": 2440,
+        "2026": 2320
+      },
+      "realmId": "med-neuro",
+      "defaultPreprint": "psyarxiv",
+      "parentId": "biomed-neuro",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 35
+    },
+    {
+      "id": "field-econ-soc-hum",
+      "group": "global_fields",
+      "kind": "openalex_field",
+      "name": "VII · OpenAlex 全库：经济金融、工商管理与法政社科 (Fields 20, 14, 33)",
+      "shortName": "VII · 全库：经济、法政与社会科学",
+      "disciplineTag": "经管法社全库 (F20,14,33)",
+      "description": "互斥归属经济学与计量金融 (20)、工商管理与会计 (14) 及法政社会学科学 (33) 全量社科语料库（已剥离人文学科 12）。",
+      "edition": "OpenAlex Fields 20|14|33",
+      "venueCount": 3,
+      "uniqueSourceIds": [],
+      "fieldIds": [
+        "20",
+        "14",
+        "33"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 1240000,
+        "2022": 1290000,
+        "2023": 1365000,
+        "2024": 1445000,
+        "2025": 1535000,
+        "2026": 1490000
+      },
+      "realmId": "econ-soc-law",
+      "defaultPreprint": "ssrn",
+      "parentId": "field-all-global",
+      "treeDepth": 1,
+      "needsLiveDenom": true,
+      "treeOrder": 36
+    },
+    {
+      "id": "econ-law-soc-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "经济、管理、法政与社科顶刊全集 (66 刊 · Top5 Econ + UTD24 + HLR/APSR + ASR)",
+      "shortName": "经济、管理、法政与社科顶刊全集",
+      "disciplineTag": "经济/管理/法政/社科",
+      "description": "汇总经济金融 (18刊)、UTD24 工商管科 (18刊)、法学评论与政管 (16刊)、社会人口传播教育 (14刊) 共 66 本权威顶刊。",
+      "edition": "Econ / Mgmt / Law / Soc 66",
+      "venueCount": 66,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0002-8282",
+        "0012-9682",
+        "0033-5533",
+        "0022-3808",
+        "0034-6527",
+        "0022-1082",
+        "0304-405X",
+        "0893-9454",
+        "1945-7782",
+        "1945-7731",
+        "0304-4076",
+        "0034-6535",
+        "0022-0515",
+        "0895-3309",
+        "0304-3932",
+        "0022-1996",
+        "0047-2727",
+        "0013-0133",
+        "0025-1909",
+        "0030-364X",
+        "0001-4273",
+        "0363-7425",
+        "0001-8392",
+        "0143-2095",
+        "1047-7039",
+        "0022-2429",
+        "0022-2437",
+        "0732-2399",
+        "0093-5301",
+        "0276-7783",
+        "1047-7047",
+        "1091-9856",
+        "1523-4614",
+        "1059-1478",
+        "0001-4826",
+        "0021-8456",
+        "0017-811X",
+        "0044-0094",
+        "0038-9765",
+        "0010-1958",
+        "0041-9494",
+        "0028-7881",
+        "0008-1221",
+        "0003-0554",
+        "0092-5853",
+        "0022-3816",
+        "0020-8183",
+        "0043-8871",
+        "0033-3352",
+        "0276-8739",
+        "0048-7333",
+        "0047-2530",
+        "0003-1224",
+        "0002-9602",
+        "0360-0572",
+        "0037-7732",
+        "0070-3370",
+        "0098-7921",
+        "0021-9916",
+        "0093-6502",
+        "1461-4448",
+        "0013-189X",
+        "0034-6543",
+        "0002-8312",
+        "0081-1750",
+        "0011-1384"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0002-8282",
+          "name": "American Economic Review"
+        },
+        {
+          "issn": "0012-9682",
+          "name": "Econometrica"
+        },
+        {
+          "issn": "0033-5533",
+          "name": "The Quarterly Journal of Economics"
+        },
+        {
+          "issn": "0022-3808",
+          "name": "Journal of Political Economy"
+        },
+        {
+          "issn": "0034-6527",
+          "name": "The Review of Economic Studies"
+        },
+        {
+          "issn": "0022-1082",
+          "name": "The Journal of Finance"
+        },
+        {
+          "issn": "0304-405X",
+          "name": "Journal of Financial Economics"
+        },
+        {
+          "issn": "0893-9454",
+          "name": "The Review of Financial Studies"
+        },
+        {
+          "issn": "1945-7782",
+          "name": "American Economic Journal: Applied Economics"
+        },
+        {
+          "issn": "1945-7731",
+          "name": "American Economic Journal: Economic Policy"
+        },
+        {
+          "issn": "0304-4076",
+          "name": "Journal of Econometrics"
+        },
+        {
+          "issn": "0034-6535",
+          "name": "The Review of Economics and Statistics"
+        },
+        {
+          "issn": "0022-0515",
+          "name": "Journal of Economic Literature"
+        },
+        {
+          "issn": "0895-3309",
+          "name": "Journal of Economic Perspectives"
+        },
+        {
+          "issn": "0304-3932",
+          "name": "Journal of Monetary Economics"
+        },
+        {
+          "issn": "0022-1996",
+          "name": "Journal of International Economics"
+        },
+        {
+          "issn": "0047-2727",
+          "name": "Journal of Public Economics"
+        },
+        {
+          "issn": "0013-0133",
+          "name": "The Economic Journal"
+        },
+        {
+          "issn": "0025-1909",
+          "name": "Management Science"
+        },
+        {
+          "issn": "0030-364X",
+          "name": "Operations Research"
+        },
+        {
+          "issn": "0001-4273",
+          "name": "Academy of Management Journal"
+        },
+        {
+          "issn": "0363-7425",
+          "name": "Academy of Management Review"
+        },
+        {
+          "issn": "0001-8392",
+          "name": "Administrative Science Quarterly"
+        },
+        {
+          "issn": "0143-2095",
+          "name": "Strategic Management Journal"
+        },
+        {
+          "issn": "1047-7039",
+          "name": "Organization Science"
+        },
+        {
+          "issn": "0022-2429",
+          "name": "Journal of Marketing"
+        },
+        {
+          "issn": "0022-2437",
+          "name": "Journal of Marketing Research"
+        },
+        {
+          "issn": "0732-2399",
+          "name": "Marketing Science"
+        },
+        {
+          "issn": "0093-5301",
+          "name": "Journal of Consumer Research"
+        },
+        {
+          "issn": "0276-7783",
+          "name": "MIS Quarterly"
+        },
+        {
+          "issn": "1047-7047",
+          "name": "Information Systems Research"
+        },
+        {
+          "issn": "1091-9856",
+          "name": "INFORMS Journal on Computing"
+        },
+        {
+          "issn": "1523-4614",
+          "name": "Manufacturing & Service Operations Management"
+        },
+        {
+          "issn": "1059-1478",
+          "name": "Production and Operations Management"
+        },
+        {
+          "issn": "0001-4826",
+          "name": "The Accounting Review"
+        },
+        {
+          "issn": "0021-8456",
+          "name": "Journal of Accounting Research"
+        },
+        {
+          "issn": "0017-811X",
+          "name": "Harvard Law Review"
+        },
+        {
+          "issn": "0044-0094",
+          "name": "The Yale Law Journal"
+        },
+        {
+          "issn": "0038-9765",
+          "name": "Stanford Law Review"
+        },
+        {
+          "issn": "0010-1958",
+          "name": "Columbia Law Review"
+        },
+        {
+          "issn": "0041-9494",
+          "name": "The University of Chicago Law Review"
+        },
+        {
+          "issn": "0028-7881",
+          "name": "New York University Law Review"
+        },
+        {
+          "issn": "0008-1221",
+          "name": "California Law Review"
+        },
+        {
+          "issn": "0003-0554",
+          "name": "American Political Science Review"
+        },
+        {
+          "issn": "0092-5853",
+          "name": "American Journal of Political Science"
+        },
+        {
+          "issn": "0022-3816",
+          "name": "The Journal of Politics"
+        },
+        {
+          "issn": "0020-8183",
+          "name": "International Organization"
+        },
+        {
+          "issn": "0043-8871",
+          "name": "World Politics"
+        },
+        {
+          "issn": "0033-3352",
+          "name": "Public Administration Review"
+        },
+        {
+          "issn": "0276-8739",
+          "name": "Journal of Policy Analysis and Management"
+        },
+        {
+          "issn": "0048-7333",
+          "name": "Research Policy"
+        },
+        {
+          "issn": "0047-2530",
+          "name": "The Journal of Legal Studies"
+        },
+        {
+          "issn": "0003-1224",
+          "name": "American Sociological Review"
+        },
+        {
+          "issn": "0002-9602",
+          "name": "American Journal of Sociology"
+        },
+        {
+          "issn": "0360-0572",
+          "name": "Annual Review of Sociology"
+        },
+        {
+          "issn": "0037-7732",
+          "name": "Social Forces"
+        },
+        {
+          "issn": "0070-3370",
+          "name": "Demography"
+        },
+        {
+          "issn": "0098-7921",
+          "name": "Population and Development Review"
+        },
+        {
+          "issn": "0021-9916",
+          "name": "Journal of Communication"
+        },
+        {
+          "issn": "0093-6502",
+          "name": "Communication Research"
+        },
+        {
+          "issn": "1461-4448",
+          "name": "New Media & Society"
+        },
+        {
+          "issn": "0013-189X",
+          "name": "Educational Researcher"
+        },
+        {
+          "issn": "0034-6543",
+          "name": "Review of Educational Research"
+        },
+        {
+          "issn": "0002-8312",
+          "name": "American Educational Research Journal"
+        },
+        {
+          "issn": "0081-1750",
+          "name": "Sociological Methodology"
+        },
+        {
+          "issn": "0011-1384",
+          "name": "Criminology"
+        }
+      ],
+      "fieldIds": [
+        "20",
+        "14",
+        "33"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 5670,
+        "2022": 5820,
+        "2023": 6030,
+        "2024": 6280,
+        "2025": 6550,
+        "2026": 6190
+      },
+      "realmId": "econ-soc-law",
+      "defaultPreprint": "ssrn",
+      "parentId": "field-econ-soc-hum",
+      "treeDepth": 2,
+      "needsLiveDenom": true,
+      "treeOrder": 37
+    },
+    {
+      "id": "econ-mgmt-soc",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "经济学与金融学顶刊池 (Top 5 Econ + Top 3 Finance + AEJ + J Econometrics)",
+      "shortName": "经济学与金融学顶刊",
+      "disciplineTag": "经济/金融/计量",
+      "description": "涵盖经济学五大天王（AER / Econometrica / QJE / JPE / REStud）、金融三大顶刊（JF / JFE / RFS）与 AEJ / J Econometrics 系列。",
+      "edition": "Econ & Finance 18",
+      "venueCount": 18,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0002-8282",
+        "0012-9682",
+        "0033-5533",
+        "0022-3808",
+        "0034-6527",
+        "0022-1082",
+        "0304-405X",
+        "0893-9454",
+        "1945-7782",
+        "1945-7731",
+        "0304-4076",
+        "0034-6535",
+        "0022-0515",
+        "0895-3309",
+        "0304-3932",
+        "0022-1996",
+        "0047-2727",
+        "0013-0133"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0002-8282",
+          "name": "American Economic Review"
+        },
+        {
+          "issn": "0012-9682",
+          "name": "Econometrica"
+        },
+        {
+          "issn": "0033-5533",
+          "name": "The Quarterly Journal of Economics"
+        },
+        {
+          "issn": "0022-3808",
+          "name": "Journal of Political Economy"
+        },
+        {
+          "issn": "0034-6527",
+          "name": "The Review of Economic Studies"
+        },
+        {
+          "issn": "0022-1082",
+          "name": "The Journal of Finance"
+        },
+        {
+          "issn": "0304-405X",
+          "name": "Journal of Financial Economics"
+        },
+        {
+          "issn": "0893-9454",
+          "name": "The Review of Financial Studies"
+        },
+        {
+          "issn": "1945-7782",
+          "name": "American Economic Journal: Applied Economics"
+        },
+        {
+          "issn": "1945-7731",
+          "name": "American Economic Journal: Economic Policy"
+        },
+        {
+          "issn": "0304-4076",
+          "name": "Journal of Econometrics"
+        },
+        {
+          "issn": "0034-6535",
+          "name": "The Review of Economics and Statistics"
+        },
+        {
+          "issn": "0022-0515",
+          "name": "Journal of Economic Literature"
+        },
+        {
+          "issn": "0895-3309",
+          "name": "Journal of Economic Perspectives"
+        },
+        {
+          "issn": "0304-3932",
+          "name": "Journal of Monetary Economics"
+        },
+        {
+          "issn": "0022-1996",
+          "name": "Journal of International Economics"
+        },
+        {
+          "issn": "0047-2727",
+          "name": "Journal of Public Economics"
+        },
+        {
+          "issn": "0013-0133",
+          "name": "The Economic Journal"
+        }
+      ],
+      "fieldIds": [
+        "20"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 1680,
+        "2022": 1720,
+        "2023": 1790,
+        "2024": 1860,
+        "2025": 1940,
+        "2026": 1820
+      },
+      "realmId": "econ-soc-law",
+      "defaultPreprint": "ssrn",
+      "parentId": "econ-law-soc-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 38
+    },
+    {
+      "id": "mgmt-mkt-is-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "工商管理、运筹、信息系统与会计顶刊池 (UTD24 / Mgmt Sci / AMJ / MISQ / TAR)",
+      "shortName": "工商管理、运筹与信息系统顶刊",
+      "disciplineTag": "管理/营销/IS/会计",
+      "description": "涵盖 UTD24 核心管科与商学顶刊：Management Science、OR、AMJ、AMR、ASQ、SMJ、MISQ、ISR、Marketing Sci 及会计三大刊。",
+      "edition": "Management UTD24-core 18",
+      "venueCount": 18,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0025-1909",
+        "0030-364X",
+        "0001-4273",
+        "0363-7425",
+        "0001-8392",
+        "0143-2095",
+        "1047-7039",
+        "0022-2429",
+        "0022-2437",
+        "0732-2399",
+        "0093-5301",
+        "0276-7783",
+        "1047-7047",
+        "1091-9856",
+        "1523-4614",
+        "1059-1478",
+        "0001-4826",
+        "0021-8456"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0025-1909",
+          "name": "Management Science"
+        },
+        {
+          "issn": "0030-364X",
+          "name": "Operations Research"
+        },
+        {
+          "issn": "0001-4273",
+          "name": "Academy of Management Journal"
+        },
+        {
+          "issn": "0363-7425",
+          "name": "Academy of Management Review"
+        },
+        {
+          "issn": "0001-8392",
+          "name": "Administrative Science Quarterly"
+        },
+        {
+          "issn": "0143-2095",
+          "name": "Strategic Management Journal"
+        },
+        {
+          "issn": "1047-7039",
+          "name": "Organization Science"
+        },
+        {
+          "issn": "0022-2429",
+          "name": "Journal of Marketing"
+        },
+        {
+          "issn": "0022-2437",
+          "name": "Journal of Marketing Research"
+        },
+        {
+          "issn": "0732-2399",
+          "name": "Marketing Science"
+        },
+        {
+          "issn": "0093-5301",
+          "name": "Journal of Consumer Research"
+        },
+        {
+          "issn": "0276-7783",
+          "name": "MIS Quarterly"
+        },
+        {
+          "issn": "1047-7047",
+          "name": "Information Systems Research"
+        },
+        {
+          "issn": "1091-9856",
+          "name": "INFORMS Journal on Computing"
+        },
+        {
+          "issn": "1523-4614",
+          "name": "Manufacturing & Service Operations Management"
+        },
+        {
+          "issn": "1059-1478",
+          "name": "Production and Operations Management"
+        },
+        {
+          "issn": "0001-4826",
+          "name": "The Accounting Review"
+        },
+        {
+          "issn": "0021-8456",
+          "name": "Journal of Accounting Research"
+        }
+      ],
+      "fieldIds": [
+        "14",
+        "18"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 1520,
+        "2022": 1560,
+        "2023": 1610,
+        "2024": 1670,
+        "2025": 1730,
+        "2026": 1640
+      },
+      "realmId": "econ-soc-law",
+      "defaultPreprint": "ssrn",
+      "parentId": "econ-law-soc-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 39
+    },
+    {
+      "id": "law-policy-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "法学评论、政治学与公共治理顶刊池 (HLR / YLJ / SLR / APSR / AJPS / PAR / Res Policy)",
+      "shortName": "法学评论、政治学与公共治理顶刊",
+      "disciplineTag": "法学/政治/公管",
+      "description": "涵盖美国顶尖法学院评论（HLR / YLJ / SLR / CLR / Chicago / NYU）、政治学（APSR / AJPS / IO）与公共治理创新政策顶刊。",
+      "edition": "Law & Politics 16",
+      "venueCount": 16,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0017-811X",
+        "0044-0094",
+        "0038-9765",
+        "0010-1958",
+        "0041-9494",
+        "0028-7881",
+        "0008-1221",
+        "0003-0554",
+        "0092-5853",
+        "0022-3816",
+        "0020-8183",
+        "0043-8871",
+        "0033-3352",
+        "0276-8739",
+        "0048-7333",
+        "0047-2530"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0017-811X",
+          "name": "Harvard Law Review"
+        },
+        {
+          "issn": "0044-0094",
+          "name": "The Yale Law Journal"
+        },
+        {
+          "issn": "0038-9765",
+          "name": "Stanford Law Review"
+        },
+        {
+          "issn": "0010-1958",
+          "name": "Columbia Law Review"
+        },
+        {
+          "issn": "0041-9494",
+          "name": "The University of Chicago Law Review"
+        },
+        {
+          "issn": "0028-7881",
+          "name": "New York University Law Review"
+        },
+        {
+          "issn": "0008-1221",
+          "name": "California Law Review"
+        },
+        {
+          "issn": "0003-0554",
+          "name": "American Political Science Review"
+        },
+        {
+          "issn": "0092-5853",
+          "name": "American Journal of Political Science"
+        },
+        {
+          "issn": "0022-3816",
+          "name": "The Journal of Politics"
+        },
+        {
+          "issn": "0020-8183",
+          "name": "International Organization"
+        },
+        {
+          "issn": "0043-8871",
+          "name": "World Politics"
+        },
+        {
+          "issn": "0033-3352",
+          "name": "Public Administration Review"
+        },
+        {
+          "issn": "0276-8739",
+          "name": "Journal of Policy Analysis and Management"
+        },
+        {
+          "issn": "0048-7333",
+          "name": "Research Policy"
+        },
+        {
+          "issn": "0047-2530",
+          "name": "The Journal of Legal Studies"
+        }
+      ],
+      "fieldIds": [
+        "33",
+        "14"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 1350,
+        "2022": 1390,
+        "2023": 1440,
+        "2024": 1510,
+        "2025": 1590,
+        "2026": 1510
+      },
+      "realmId": "econ-soc-law",
+      "defaultPreprint": "ssrn",
+      "parentId": "econ-law-soc-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 40
+    },
+    {
+      "id": "soc-comm-edu-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "社会学、人口、传播与教育学顶刊池 (ASR / AJS / Demography / JOC / RER / AERJ)",
+      "shortName": "社会学、人口、传播与教育学顶刊",
+      "disciplineTag": "社会/传播/教育",
+      "description": "涵盖 ASR、AJS、Demography、Journal of Communication、New Media & Society、RER 与 AERJ 等定量社会科学顶刊。",
+      "edition": "Soc, Comm & Edu 14",
+      "venueCount": 14,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0003-1224",
+        "0002-9602",
+        "0360-0572",
+        "0037-7732",
+        "0070-3370",
+        "0098-7921",
+        "0021-9916",
+        "0093-6502",
+        "1461-4448",
+        "0013-189X",
+        "0034-6543",
+        "0002-8312",
+        "0081-1750",
+        "0011-1384"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0003-1224",
+          "name": "American Sociological Review"
+        },
+        {
+          "issn": "0002-9602",
+          "name": "American Journal of Sociology"
+        },
+        {
+          "issn": "0360-0572",
+          "name": "Annual Review of Sociology"
+        },
+        {
+          "issn": "0037-7732",
+          "name": "Social Forces"
+        },
+        {
+          "issn": "0070-3370",
+          "name": "Demography"
+        },
+        {
+          "issn": "0098-7921",
+          "name": "Population and Development Review"
+        },
+        {
+          "issn": "0021-9916",
+          "name": "Journal of Communication"
+        },
+        {
+          "issn": "0093-6502",
+          "name": "Communication Research"
+        },
+        {
+          "issn": "1461-4448",
+          "name": "New Media & Society"
+        },
+        {
+          "issn": "0013-189X",
+          "name": "Educational Researcher"
+        },
+        {
+          "issn": "0034-6543",
+          "name": "Review of Educational Research"
+        },
+        {
+          "issn": "0002-8312",
+          "name": "American Educational Research Journal"
+        },
+        {
+          "issn": "0081-1750",
+          "name": "Sociological Methodology"
+        },
+        {
+          "issn": "0011-1384",
+          "name": "Criminology"
+        }
+      ],
+      "fieldIds": [
+        "33"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 1120,
+        "2022": 1150,
+        "2023": 1190,
+        "2024": 1240,
+        "2025": 1290,
+        "2026": 1220
+      },
+      "realmId": "econ-soc-law",
+      "defaultPreprint": "ssrn",
+      "parentId": "econ-law-soc-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 41
+    },
+    {
+      "id": "field-humanities-arts",
+      "group": "global_fields",
+      "kind": "openalex_field",
+      "name": "VIII · OpenAlex 全库：人文、历史、哲学与艺术 (Field 12)",
+      "shortName": "VIII · 全库：人文、历史与艺术哲学",
+      "disciplineTag": "人文艺术全库 (F12)",
+      "description": "互斥独立 OpenAlex 艺术与人文学科 (12) 全库出版物，配合 13.5 年长引用半衰期公平校准观测人文社科前沿演化。",
+      "edition": "OpenAlex Field 12",
+      "venueCount": 1,
+      "uniqueSourceIds": [],
+      "fieldIds": [
+        "12"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 312000,
+        "2022": 324000,
+        "2023": 342000,
+        "2024": 368000,
+        "2025": 395000,
+        "2026": 385000
+      },
+      "realmId": "humanities-arts",
+      "defaultPreprint": "ssrn",
+      "parentId": "field-all-global",
+      "treeDepth": 1,
+      "needsLiveDenom": false,
+      "treeOrder": 42
+    },
+    {
+      "id": "humanities-arts-flagship",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "文史哲、语言、考古与艺术顶刊全集 (54 刊 · Philos Rev/AHR/PMLA/Language/DSH)",
+      "shortName": "文史哲、语言、考古与艺术顶刊全集",
+      "disciplineTag": "哲学/历史/文学/艺术",
+      "description": "汇总哲学伦理 (14刊)、历史考古科学史 (14刊)、语言学与文学批评 (14刊)、数字人文建筑艺术设计 (12刊) 共 54 本 AHCI 核心顶刊。",
+      "edition": "Humanities & Arts 54",
+      "venueCount": 54,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0031-8108",
+        "0026-4423",
+        "0029-4624",
+        "0022-362X",
+        "0031-8205",
+        "0014-1704",
+        "0048-3915",
+        "0004-8402",
+        "0031-8094",
+        "0031-8116",
+        "0007-0882",
+        "0031-8248",
+        "2330-4014",
+        "0003-2638",
+        "0002-8762",
+        "0031-2746",
+        "0022-2801",
+        "0021-8723",
+        "0013-8266",
+        "0043-5597",
+        "1045-6007",
+        "1084-5453",
+        "0003-598X",
+        "0002-7316",
+        "0305-4403",
+        "0959-7743",
+        "0010-4175",
+        "0021-1753",
+        "0030-8129",
+        "0093-1896",
+        "0028-6087",
+        "0734-6018",
+        "0013-8304",
+        "0026-7929",
+        "0010-4124",
+        "0333-5372",
+        "0097-8507",
+        "0024-3892",
+        "0167-806X",
+        "0022-2267",
+        "0749-596X",
+        "0142-6001",
+        "2055-7671",
+        "0004-3079",
+        "0162-2870",
+        "0141-6790",
+        "0037-9808",
+        "1326-4826",
+        "0142-694X",
+        "0024-094X",
+        "0021-8529",
+        "0007-0904",
+        "0277-9269",
+        "0148-2076"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0031-8108",
+          "name": "The Philosophical Review"
+        },
+        {
+          "issn": "0026-4423",
+          "name": "Mind"
+        },
+        {
+          "issn": "0029-4624",
+          "name": "Noûs"
+        },
+        {
+          "issn": "0022-362X",
+          "name": "The Journal of Philosophy"
+        },
+        {
+          "issn": "0031-8205",
+          "name": "Philosophy and Phenomenological Research"
+        },
+        {
+          "issn": "0014-1704",
+          "name": "Ethics"
+        },
+        {
+          "issn": "0048-3915",
+          "name": "Philosophy & Public Affairs"
+        },
+        {
+          "issn": "0004-8402",
+          "name": "Australasian Journal of Philosophy"
+        },
+        {
+          "issn": "0031-8094",
+          "name": "The Philosophical Quarterly"
+        },
+        {
+          "issn": "0031-8116",
+          "name": "Philosophical Studies"
+        },
+        {
+          "issn": "0007-0882",
+          "name": "The British Journal for the Philosophy of Science"
+        },
+        {
+          "issn": "0031-8248",
+          "name": "Philosophy of Science"
+        },
+        {
+          "issn": "2330-4014",
+          "name": "Ergo: An Open Access Journal of Philosophy"
+        },
+        {
+          "issn": "0003-2638",
+          "name": "Analysis"
+        },
+        {
+          "issn": "0002-8762",
+          "name": "The American Historical Review"
+        },
+        {
+          "issn": "0031-2746",
+          "name": "Past & Present"
+        },
+        {
+          "issn": "0022-2801",
+          "name": "The Journal of Modern History"
+        },
+        {
+          "issn": "0021-8723",
+          "name": "Journal of American History"
+        },
+        {
+          "issn": "0013-8266",
+          "name": "The English Historical Review"
+        },
+        {
+          "issn": "0043-5597",
+          "name": "The William and Mary Quarterly"
+        },
+        {
+          "issn": "1045-6007",
+          "name": "Journal of World History"
+        },
+        {
+          "issn": "1084-5453",
+          "name": "Environmental History"
+        },
+        {
+          "issn": "0003-598X",
+          "name": "Antiquity"
+        },
+        {
+          "issn": "0002-7316",
+          "name": "American Antiquity"
+        },
+        {
+          "issn": "0305-4403",
+          "name": "Journal of Archaeological Science"
+        },
+        {
+          "issn": "0959-7743",
+          "name": "Cambridge Archaeological Journal"
+        },
+        {
+          "issn": "0010-4175",
+          "name": "Comparative Studies in Society and History"
+        },
+        {
+          "issn": "0021-1753",
+          "name": "Isis"
+        },
+        {
+          "issn": "0030-8129",
+          "name": "PMLA"
+        },
+        {
+          "issn": "0093-1896",
+          "name": "Critical Inquiry"
+        },
+        {
+          "issn": "0028-6087",
+          "name": "New Literary History"
+        },
+        {
+          "issn": "0734-6018",
+          "name": "Representations"
+        },
+        {
+          "issn": "0013-8304",
+          "name": "ELH"
+        },
+        {
+          "issn": "0026-7929",
+          "name": "MLQ: Modern Language Quarterly"
+        },
+        {
+          "issn": "0010-4124",
+          "name": "Comparative Literature"
+        },
+        {
+          "issn": "0333-5372",
+          "name": "Poetics Today"
+        },
+        {
+          "issn": "0097-8507",
+          "name": "Language"
+        },
+        {
+          "issn": "0024-3892",
+          "name": "Linguistic Inquiry"
+        },
+        {
+          "issn": "0167-806X",
+          "name": "Natural Language & Linguistic Theory"
+        },
+        {
+          "issn": "0022-2267",
+          "name": "Journal of Linguistics"
+        },
+        {
+          "issn": "0749-596X",
+          "name": "Journal of Memory and Language"
+        },
+        {
+          "issn": "0142-6001",
+          "name": "Applied Linguistics"
+        },
+        {
+          "issn": "2055-7671",
+          "name": "Digital Scholarship in the Humanities"
+        },
+        {
+          "issn": "0004-3079",
+          "name": "The Art Bulletin"
+        },
+        {
+          "issn": "0162-2870",
+          "name": "October"
+        },
+        {
+          "issn": "0141-6790",
+          "name": "Art History"
+        },
+        {
+          "issn": "0037-9808",
+          "name": "Journal of the Society of Architectural Historians"
+        },
+        {
+          "issn": "1326-4826",
+          "name": "Architectural Theory Review"
+        },
+        {
+          "issn": "0142-694X",
+          "name": "Design Studies"
+        },
+        {
+          "issn": "0024-094X",
+          "name": "Leonardo"
+        },
+        {
+          "issn": "0021-8529",
+          "name": "Journal of Aesthetics and Art Criticism"
+        },
+        {
+          "issn": "0007-0904",
+          "name": "The British Journal of Aesthetics"
+        },
+        {
+          "issn": "0277-9269",
+          "name": "The Journal of Musicology"
+        },
+        {
+          "issn": "0148-2076",
+          "name": "19th-Century Music"
+        }
+      ],
+      "fieldIds": [
+        "12"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 2710,
+        "2022": 2775,
+        "2023": 2870,
+        "2024": 2980,
+        "2025": 3120,
+        "2026": 2955
+      },
+      "realmId": "humanities-arts",
+      "defaultPreprint": "ssrn",
+      "parentId": "field-humanities-arts",
+      "treeDepth": 2,
+      "needsLiveDenom": true,
+      "treeOrder": 43
+    },
+    {
+      "id": "hum-phil-ethics",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "哲学、逻辑、伦理与科学哲学顶刊池 (Philos Rev / Mind / Noûs / J Phil / Ethics / BJPS)",
+      "shortName": "哲学、逻辑、伦理与科学哲学顶刊",
+      "disciplineTag": "哲学/伦理/科学哲学",
+      "description": "涵盖分析与欧陆哲学核心顶刊（Philosophical Review / Mind / Noûs / J Phil / PPR）、Ethics 与科学哲学旗帜 BJPS。",
+      "edition": "Philosophy 14",
+      "venueCount": 14,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0031-8108",
+        "0026-4423",
+        "0029-4624",
+        "0022-362X",
+        "0031-8205",
+        "0014-1704",
+        "0048-3915",
+        "0004-8402",
+        "0031-8094",
+        "0031-8116",
+        "0007-0882",
+        "0031-8248",
+        "2330-4014",
+        "0003-2638"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0031-8108",
+          "name": "The Philosophical Review"
+        },
+        {
+          "issn": "0026-4423",
+          "name": "Mind"
+        },
+        {
+          "issn": "0029-4624",
+          "name": "Noûs"
+        },
+        {
+          "issn": "0022-362X",
+          "name": "The Journal of Philosophy"
+        },
+        {
+          "issn": "0031-8205",
+          "name": "Philosophy and Phenomenological Research"
+        },
+        {
+          "issn": "0014-1704",
+          "name": "Ethics"
+        },
+        {
+          "issn": "0048-3915",
+          "name": "Philosophy & Public Affairs"
+        },
+        {
+          "issn": "0004-8402",
+          "name": "Australasian Journal of Philosophy"
+        },
+        {
+          "issn": "0031-8094",
+          "name": "The Philosophical Quarterly"
+        },
+        {
+          "issn": "0031-8116",
+          "name": "Philosophical Studies"
+        },
+        {
+          "issn": "0007-0882",
+          "name": "The British Journal for the Philosophy of Science"
+        },
+        {
+          "issn": "0031-8248",
+          "name": "Philosophy of Science"
+        },
+        {
+          "issn": "2330-4014",
+          "name": "Ergo: An Open Access Journal of Philosophy"
+        },
+        {
+          "issn": "0003-2638",
+          "name": "Analysis"
+        }
+      ],
+      "fieldIds": [
+        "12"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 620,
+        "2022": 635,
+        "2023": 655,
+        "2024": 680,
+        "2025": 710,
+        "2026": 670
+      },
+      "realmId": "humanities-arts",
+      "defaultPreprint": "ssrn",
+      "parentId": "humanities-arts-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 44
+    },
+    {
+      "id": "hum-hist-arch",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "历史学、考古学与科学史顶刊池 (AHR / Past & Present / Antiquity / JAS / Isis)",
+      "shortName": "历史学、考古学与科学史顶刊",
+      "disciplineTag": "历史/考古/科学史",
+      "description": "涵盖 AHR、Past & Present、J Modern History、J World History、Environmental History、Antiquity、JAS 与科学史旗舰 Isis。",
+      "edition": "History & Arch 14",
+      "venueCount": 14,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0002-8762",
+        "0031-2746",
+        "0022-2801",
+        "0021-8723",
+        "0013-8266",
+        "0043-5597",
+        "1045-6007",
+        "1084-5453",
+        "0003-598X",
+        "0002-7316",
+        "0305-4403",
+        "0959-7743",
+        "0010-4175",
+        "0021-1753"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0002-8762",
+          "name": "The American Historical Review"
+        },
+        {
+          "issn": "0031-2746",
+          "name": "Past & Present"
+        },
+        {
+          "issn": "0022-2801",
+          "name": "The Journal of Modern History"
+        },
+        {
+          "issn": "0021-8723",
+          "name": "Journal of American History"
+        },
+        {
+          "issn": "0013-8266",
+          "name": "The English Historical Review"
+        },
+        {
+          "issn": "0043-5597",
+          "name": "The William and Mary Quarterly"
+        },
+        {
+          "issn": "1045-6007",
+          "name": "Journal of World History"
+        },
+        {
+          "issn": "1084-5453",
+          "name": "Environmental History"
+        },
+        {
+          "issn": "0003-598X",
+          "name": "Antiquity"
+        },
+        {
+          "issn": "0002-7316",
+          "name": "American Antiquity"
+        },
+        {
+          "issn": "0305-4403",
+          "name": "Journal of Archaeological Science"
+        },
+        {
+          "issn": "0959-7743",
+          "name": "Cambridge Archaeological Journal"
+        },
+        {
+          "issn": "0010-4175",
+          "name": "Comparative Studies in Society and History"
+        },
+        {
+          "issn": "0021-1753",
+          "name": "Isis"
+        }
+      ],
+      "fieldIds": [
+        "12"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 890,
+        "2022": 910,
+        "2023": 945,
+        "2024": 985,
+        "2025": 1030,
+        "2026": 980
+      },
+      "realmId": "humanities-arts",
+      "defaultPreprint": "ssrn",
+      "parentId": "humanities-arts-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 45
+    },
+    {
+      "id": "hum-lit-ling",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "语言学、文学批评与比较文学顶刊池 (PMLA / Critical Inquiry / NLH / Language / LI)",
+      "shortName": "语言学、文学批评与比较文学顶刊",
+      "disciplineTag": "语言/文学/理论",
+      "description": "涵盖 PMLA、Critical Inquiry、New Literary History、Representations、ELH 与形式语言学核心 Language / Linguistic Inquiry。",
+      "edition": "Lit & Linguistics 14",
+      "venueCount": 14,
+      "uniqueSourceIds": [],
+      "issns": [
+        "0030-8129",
+        "0093-1896",
+        "0028-6087",
+        "0734-6018",
+        "0013-8304",
+        "0026-7929",
+        "0010-4124",
+        "0333-5372",
+        "0097-8507",
+        "0024-3892",
+        "0167-806X",
+        "0022-2267",
+        "0749-596X",
+        "0142-6001"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "0030-8129",
+          "name": "PMLA"
+        },
+        {
+          "issn": "0093-1896",
+          "name": "Critical Inquiry"
+        },
+        {
+          "issn": "0028-6087",
+          "name": "New Literary History"
+        },
+        {
+          "issn": "0734-6018",
+          "name": "Representations"
+        },
+        {
+          "issn": "0013-8304",
+          "name": "ELH"
+        },
+        {
+          "issn": "0026-7929",
+          "name": "MLQ: Modern Language Quarterly"
+        },
+        {
+          "issn": "0010-4124",
+          "name": "Comparative Literature"
+        },
+        {
+          "issn": "0333-5372",
+          "name": "Poetics Today"
+        },
+        {
+          "issn": "0097-8507",
+          "name": "Language"
+        },
+        {
+          "issn": "0024-3892",
+          "name": "Linguistic Inquiry"
+        },
+        {
+          "issn": "0167-806X",
+          "name": "Natural Language & Linguistic Theory"
+        },
+        {
+          "issn": "0022-2267",
+          "name": "Journal of Linguistics"
+        },
+        {
+          "issn": "0749-596X",
+          "name": "Journal of Memory and Language"
+        },
+        {
+          "issn": "0142-6001",
+          "name": "Applied Linguistics"
+        }
+      ],
+      "fieldIds": [
+        "12"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 680,
+        "2022": 695,
+        "2023": 715,
+        "2024": 740,
+        "2025": 775,
+        "2026": 735
+      },
+      "realmId": "humanities-arts",
+      "defaultPreprint": "ssrn",
+      "parentId": "humanities-arts-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 46
+    },
+    {
+      "id": "hum-art-design-dh",
+      "group": "cross_flagship",
+      "kind": "venue_curated",
+      "name": "数字人文、艺术史、建筑与设计顶刊池 (DSH / Art Bulletin / October / Design Studies / Leonardo)",
+      "shortName": "数字人文、艺术史、建筑与设计顶刊",
+      "disciplineTag": "数字人文/艺术/设计",
+      "description": "涵盖 Digital Scholarship in the Humanities、Art Bulletin、October、Art History、JSAH、Design Studies 与 Leonardo。",
+      "edition": "Arts & DH 12",
+      "venueCount": 12,
+      "uniqueSourceIds": [],
+      "issns": [
+        "2055-7671",
+        "0004-3079",
+        "0162-2870",
+        "0141-6790",
+        "0037-9808",
+        "1326-4826",
+        "0142-694X",
+        "0024-094X",
+        "0021-8529",
+        "0007-0904",
+        "0277-9269",
+        "0148-2076"
+      ],
+      "issnGlossary": [
+        {
+          "issn": "2055-7671",
+          "name": "Digital Scholarship in the Humanities"
+        },
+        {
+          "issn": "0004-3079",
+          "name": "The Art Bulletin"
+        },
+        {
+          "issn": "0162-2870",
+          "name": "October"
+        },
+        {
+          "issn": "0141-6790",
+          "name": "Art History"
+        },
+        {
+          "issn": "0037-9808",
+          "name": "Journal of the Society of Architectural Historians"
+        },
+        {
+          "issn": "1326-4826",
+          "name": "Architectural Theory Review"
+        },
+        {
+          "issn": "0142-694X",
+          "name": "Design Studies"
+        },
+        {
+          "issn": "0024-094X",
+          "name": "Leonardo"
+        },
+        {
+          "issn": "0021-8529",
+          "name": "Journal of Aesthetics and Art Criticism"
+        },
+        {
+          "issn": "0007-0904",
+          "name": "The British Journal of Aesthetics"
+        },
+        {
+          "issn": "0277-9269",
+          "name": "The Journal of Musicology"
+        },
+        {
+          "issn": "0148-2076",
+          "name": "19th-Century Music"
+        }
+      ],
+      "fieldIds": [
+        "12"
+      ],
+      "hasDomainsBreakdown": false,
+      "totalByYear": {
+        "2021": 520,
+        "2022": 535,
+        "2023": 555,
+        "2024": 575,
+        "2025": 605,
+        "2026": 570
+      },
+      "realmId": "humanities-arts",
+      "defaultPreprint": "ssrn",
+      "parentId": "humanities-arts-flagship",
+      "treeDepth": 3,
+      "needsLiveDenom": true,
+      "treeOrder": 47
     },
     {
       "id": "field-phys-math",
@@ -568,7 +6296,37 @@
       "secondaryRealmIds": [
         "math-systems"
       ],
-      "defaultPreprint": "arxiv"
+      "defaultPreprint": "arxiv",
+      "hiddenFromTree": true,
+      "treeOrder": 900
+    },
+    {
+      "id": "field-earth-climate",
+      "group": "global_fields",
+      "kind": "openalex_field",
+      "name": "OpenAlex 全学科域 · 地球与行星科学",
+      "shortName": "全库·地球与气候",
+      "disciplineTag": "Earth & Planetary",
+      "description": "覆盖 OpenAlex 地球与行星科学(19)全量学术出版物，追踪全球变暖临界点、大气水文与地震板块观测趋势。",
+      "edition": "OpenAlex Field 19",
+      "venueCount": 1,
+      "uniqueSourceIds": [],
+      "fieldIds": [
+        "19"
+      ],
+      "hasDomainsBreakdown": false,
+      "realmId": "phys-earth",
+      "defaultPreprint": "arxiv",
+      "totalByYear": {
+        "2021": 168000,
+        "2022": 175000,
+        "2023": 186000,
+        "2024": 199000,
+        "2025": 218000,
+        "2026": 214000
+      },
+      "hiddenFromTree": true,
+      "treeOrder": 901
     },
     {
       "id": "field-chem-mat-energy",
@@ -600,634 +6358,41 @@
       "secondaryRealmIds": [
         "eng-mat-energy"
       ],
-      "defaultPreprint": "chemrxiv"
+      "defaultPreprint": "chemrxiv",
+      "hiddenFromTree": true,
+      "treeOrder": 902
     },
     {
-      "id": "field-econ-soc-hum",
+      "id": "field-neuro-psych",
       "group": "global_fields",
       "kind": "openalex_field",
-      "name": "OpenAlex 全学科域 · 经管、社科与人文",
-      "shortName": "全库·经管与社科",
-      "disciplineTag": "Econ & Social Sciences",
-      "description": "覆盖经济学(20)、商科管理(14)、社会科学(33)与人文艺术(12)，追踪社会技术交叉议题。",
-      "edition": "OpenAlex Field 20|14|33|12",
-      "venueCount": 4,
+      "name": "OpenAlex 全学科域 · 神经科学与心理学",
+      "shortName": "全库·脑科学与心理",
+      "disciplineTag": "Neuro & Psych",
+      "description": "覆盖神经科学(28)与心理学(32)全量文献，适合脑机接口、情感认知与认知神经机制研究。",
+      "edition": "OpenAlex Field 28|32",
+      "venueCount": 2,
       "uniqueSourceIds": [],
       "fieldIds": [
-        "20",
-        "14",
-        "33",
-        "12"
+        "28",
+        "32"
       ],
       "hasDomainsBreakdown": false,
       "totalByYear": {
-        "2021": 2629050,
-        "2022": 2318147,
-        "2023": 2794182,
-        "2024": 2627929,
-        "2025": 3016060,
-        "2026": 3403783
+        "2021": 315711,
+        "2022": 313203,
+        "2023": 331608,
+        "2024": 351434,
+        "2025": 401909,
+        "2026": 467138
       },
-      "realmId": "econ-soc-law",
+      "realmId": "med-neuro",
       "secondaryRealmIds": [
-        "humanities-arts"
+        "econ-soc-law"
       ],
-      "defaultPreprint": "ssrn"
-    },
-    {
-      "id": "math-stats-flagship",
-      "group": "cross_flagship",
-      "kind": "venue_curated",
-      "name": "纯数、概率与数理统计顶刊池 (Annals / Inventiones / JAMS / Ann Stat / Biometrika)",
-      "shortName": "纯数与统计顶刊",
-      "disciplineTag": "数学/统计/形式化",
-      "description": "覆盖纯粹数学四大天王（Annals / Inventiones / JAMS / Acta Math）、概率统计顶刊（Ann Stat / Ann Prob / JRSSB / Biometrika）与 SIAM 计算数学旗舰。",
-      "edition": "Math & Stats 10",
-      "venueCount": 10,
-      "uniqueSourceIds": [],
-      "issns": [
-        "0003-486X",
-        "0020-9910",
-        "0894-0347",
-        "0073-8301",
-        "0001-5962",
-        "0090-5364",
-        "0091-1798",
-        "1369-7412",
-        "0006-3444",
-        "0097-5397"
-      ],
-      "issnGlossary": [
-        {
-          "issn": "0003-486X",
-          "name": "Annals of Mathematics"
-        },
-        {
-          "issn": "0020-9910",
-          "name": "Inventiones Mathematicae"
-        },
-        {
-          "issn": "0894-0347",
-          "name": "Journal of the American Mathematical Society"
-        },
-        {
-          "issn": "0073-8301",
-          "name": "Publications Mathématiques de l'IHÉS"
-        },
-        {
-          "issn": "0001-5962",
-          "name": "Acta Mathematica"
-        },
-        {
-          "issn": "0090-5364",
-          "name": "The Annals of Statistics"
-        },
-        {
-          "issn": "0091-1798",
-          "name": "The Annals of Probability"
-        },
-        {
-          "issn": "1369-7412",
-          "name": "Journal of the Royal Statistical Society Series B"
-        },
-        {
-          "issn": "0006-3444",
-          "name": "Biometrika"
-        },
-        {
-          "issn": "0097-5397",
-          "name": "SIAM Journal on Computing"
-        }
-      ],
-      "fieldIds": [
-        "26",
-        "18"
-      ],
-      "hasDomainsBreakdown": false,
-      "realmId": "math-systems",
-      "defaultPreprint": "arxiv",
-      "totalByYear": {
-        "2021": 584,
-        "2022": 590,
-        "2023": 584,
-        "2024": 576,
-        "2025": 530,
-        "2026": 605
-      }
-    },
-    {
-      "id": "field-math-formal",
-      "group": "global_fields",
-      "kind": "openalex_field",
-      "name": "OpenAlex 全学科域 · 数学、统计与决策运筹",
-      "shortName": "全库·数学与统计",
-      "disciplineTag": "Mathematics & Decision",
-      "description": "覆盖 OpenAlex 数学(26)与决策科学(18)全库文献，监测纯数定理证明、概率统计学及运筹优化全球格局。",
-      "edition": "OpenAlex Field 26|18",
-      "venueCount": 2,
-      "uniqueSourceIds": [],
-      "fieldIds": [
-        "26",
-        "18"
-      ],
-      "hasDomainsBreakdown": false,
-      "realmId": "math-systems",
-      "defaultPreprint": "arxiv",
-      "totalByYear": {
-        "2021": 215000,
-        "2022": 221000,
-        "2023": 234000,
-        "2024": 251000,
-        "2025": 276000,
-        "2026": 268000
-      }
-    },
-    {
-      "id": "earth-climate-flagship",
-      "group": "cross_flagship",
-      "kind": "venue_curated",
-      "name": "地球科学、气候与行星顶刊池 (Nat Geosci / Nat Clim Change / GRL / EPSL / Geology)",
-      "shortName": "地球与气候顶刊",
-      "disciplineTag": "地学/气候/行星",
-      "description": "覆盖 Nature Geoscience、Nature Climate Change、GRL、EPSL、Journal of Climate、Global Biogeochemical Cycles 等国际地学气候旗帜期刊。",
-      "edition": "Earth & Climate 9",
-      "venueCount": 9,
-      "uniqueSourceIds": [],
-      "issns": [
-        "1752-0894",
-        "1758-678X",
-        "0012-821X",
-        "0094-8276",
-        "0894-8755",
-        "0886-6236",
-        "2328-4277",
-        "0003-0007",
-        "0091-7613"
-      ],
-      "issnGlossary": [
-        {
-          "issn": "1752-0894",
-          "name": "Nature Geoscience"
-        },
-        {
-          "issn": "1758-678X",
-          "name": "Nature Climate Change"
-        },
-        {
-          "issn": "0012-821X",
-          "name": "Earth and Planetary Science Letters"
-        },
-        {
-          "issn": "0094-8276",
-          "name": "Geophysical Research Letters"
-        },
-        {
-          "issn": "0894-8755",
-          "name": "Journal of Climate"
-        },
-        {
-          "issn": "0886-6236",
-          "name": "Global Biogeochemical Cycles"
-        },
-        {
-          "issn": "2328-4277",
-          "name": "Earth's Future"
-        },
-        {
-          "issn": "0003-0007",
-          "name": "Bulletin of the American Meteorological Society"
-        },
-        {
-          "issn": "0091-7613",
-          "name": "Geology"
-        }
-      ],
-      "fieldIds": [
-        "19"
-      ],
-      "hasDomainsBreakdown": false,
-      "realmId": "phys-earth",
-      "defaultPreprint": "arxiv",
-      "totalByYear": {
-        "2021": 4361,
-        "2022": 4305,
-        "2023": 4048,
-        "2024": 4109,
-        "2025": 4428,
-        "2026": 4541
-      }
-    },
-    {
-      "id": "field-earth-climate",
-      "group": "global_fields",
-      "kind": "openalex_field",
-      "name": "OpenAlex 全学科域 · 地球与行星科学",
-      "shortName": "全库·地球与气候",
-      "disciplineTag": "Earth & Planetary",
-      "description": "覆盖 OpenAlex 地球与行星科学(19)全量学术出版物，追踪全球变暖临界点、大气水文与地震板块观测趋势。",
-      "edition": "OpenAlex Field 19",
-      "venueCount": 1,
-      "uniqueSourceIds": [],
-      "fieldIds": [
-        "19"
-      ],
-      "hasDomainsBreakdown": false,
-      "realmId": "phys-earth",
-      "defaultPreprint": "arxiv",
-      "totalByYear": {
-        "2021": 168000,
-        "2022": 175000,
-        "2023": 186000,
-        "2024": 199000,
-        "2025": 218000,
-        "2026": 214000
-      }
-    },
-    {
-      "id": "eng-mfg-ic-flagship",
-      "group": "cross_flagship",
-      "kind": "venue_curated",
-      "name": "芯片半导体、光子与先进制造顶刊池 (Nat Electron / Nat Photon / JSSC / IEDM / AIAA / Addit Manuf)",
-      "shortName": "芯片/制造/光子顶刊",
-      "disciplineTag": "半导体/航空/制造",
-      "description": "覆盖半导体器件与固态电路 (Nat Electron / JSSC / TED)、光电子、航空航天 (AIAA) 及增材精密制造 (IJMTM / Additive Manufacturing) 核心旗舰期刊。",
-      "edition": "Eng / IC / Mfg 9",
-      "venueCount": 9,
-      "uniqueSourceIds": [],
-      "issns": [
-        "2520-1131",
-        "0018-9200",
-        "0018-9383",
-        "0885-8993",
-        "0001-1452",
-        "0890-6955",
-        "0263-8223",
-        "2214-8604",
-        "1749-4885"
-      ],
-      "issnGlossary": [
-        {
-          "issn": "2520-1131",
-          "name": "Nature Electronics"
-        },
-        {
-          "issn": "0018-9200",
-          "name": "IEEE Journal of Solid-State Circuits"
-        },
-        {
-          "issn": "0018-9383",
-          "name": "IEEE Transactions on Electron Devices"
-        },
-        {
-          "issn": "0885-8993",
-          "name": "IEEE Transactions on Power Electronics"
-        },
-        {
-          "issn": "0001-1452",
-          "name": "AIAA Journal"
-        },
-        {
-          "issn": "0890-6955",
-          "name": "International Journal of Machine Tools and Manufacture"
-        },
-        {
-          "issn": "0263-8223",
-          "name": "Composite Structures"
-        },
-        {
-          "issn": "2214-8604",
-          "name": "Additive Manufacturing"
-        },
-        {
-          "issn": "1749-4885",
-          "name": "Nature Photonics"
-        }
-      ],
-      "fieldIds": [
-        "22"
-      ],
-      "hasDomainsBreakdown": false,
-      "realmId": "eng-mat-energy",
-      "defaultPreprint": "arxiv",
-      "totalByYear": {
-        "2021": 5672,
-        "2022": 5623,
-        "2023": 5424,
-        "2024": 5723,
-        "2025": 5676,
-        "2026": 5432
-      }
-    },
-    {
-      "id": "field-eng-traditional",
-      "group": "global_fields",
-      "kind": "openalex_field",
-      "name": "OpenAlex 全学科域 · 机械/电气/土木/航空传统工科",
-      "shortName": "全库·工程技术",
-      "disciplineTag": "Core Engineering",
-      "description": "聚焦 OpenAlex 纯工程学科(22)全库产出，从软件/AI 剥离后纯粹观察半导体、机器人硬件、能源电力与土木航空工程趋势。",
-      "edition": "OpenAlex Field 22",
-      "venueCount": 1,
-      "uniqueSourceIds": [],
-      "fieldIds": [
-        "22"
-      ],
-      "hasDomainsBreakdown": false,
-      "realmId": "eng-mat-energy",
-      "defaultPreprint": "arxiv",
-      "totalByYear": {
-        "2021": 620000,
-        "2022": 642000,
-        "2023": 688000,
-        "2024": 748000,
-        "2025": 825000,
-        "2026": 815000
-      }
-    },
-    {
-      "id": "agri-eco-flagship",
-      "group": "cross_flagship",
-      "kind": "venue_curated",
-      "name": "农林作物、食品与生态学顶刊池 (Nat Plants / Nat Ecol Evol / Nat Food / Plant Cell / New Phytol)",
-      "shortName": "农林与生态顶刊",
-      "disciplineTag": "农林/植物/生态",
-      "description": "覆盖 Nature Plants、Nature Ecology & Evolution、Nature Food、Plant Cell、Molecular Plant、New Phytologist 与 Global Change Biology 顶尖期刊。",
-      "edition": "Agri & Eco 9",
-      "venueCount": 9,
-      "uniqueSourceIds": [],
-      "issns": [
-        "2055-0278",
-        "2397-334X",
-        "1040-4651",
-        "0028-646X",
-        "1674-2052",
-        "1354-1013",
-        "1461-023X",
-        "0038-0717",
-        "2662-1355"
-      ],
-      "issnGlossary": [
-        {
-          "issn": "2055-0278",
-          "name": "Nature Plants"
-        },
-        {
-          "issn": "2397-334X",
-          "name": "Nature Ecology & Evolution"
-        },
-        {
-          "issn": "1040-4651",
-          "name": "The Plant Cell"
-        },
-        {
-          "issn": "0028-646X",
-          "name": "New Phytologist"
-        },
-        {
-          "issn": "1674-2052",
-          "name": "Molecular Plant"
-        },
-        {
-          "issn": "1354-1013",
-          "name": "Global Change Biology"
-        },
-        {
-          "issn": "1461-023X",
-          "name": "Ecology Letters"
-        },
-        {
-          "issn": "0038-0717",
-          "name": "Soil Biology and Biochemistry"
-        },
-        {
-          "issn": "2662-1355",
-          "name": "Nature Food"
-        }
-      ],
-      "fieldIds": [
-        "11",
-        "23"
-      ],
-      "hasDomainsBreakdown": false,
-      "realmId": "life-agri",
-      "defaultPreprint": "biorxiv",
-      "totalByYear": {
-        "2021": 3274,
-        "2022": 3127,
-        "2023": 3178,
-        "2024": 3276,
-        "2025": 3527,
-        "2026": 3277
-      }
-    },
-    {
-      "id": "field-agri-ecology",
-      "group": "global_fields",
-      "kind": "openalex_field",
-      "name": "OpenAlex 全学科域 · 农林生物与环境生态",
-      "shortName": "全库·农林与生态",
-      "disciplineTag": "Agri & Environment",
-      "description": "覆盖 OpenAlex 农林与生物科学(11)及环境生态科学(23)，监测现代作物育种、土壤微生态与粮食安全全球脉动。",
-      "edition": "OpenAlex Field 11|23",
-      "venueCount": 2,
-      "uniqueSourceIds": [],
-      "fieldIds": [
-        "11",
-        "23"
-      ],
-      "hasDomainsBreakdown": false,
-      "realmId": "life-agri",
-      "defaultPreprint": "biorxiv",
-      "totalByYear": {
-        "2021": 495000,
-        "2022": 512000,
-        "2023": 544000,
-        "2024": 585000,
-        "2025": 638000,
-        "2026": 625000
-      }
-    },
-    {
-      "id": "law-policy-flagship",
-      "group": "cross_flagship",
-      "kind": "venue_curated",
-      "name": "法学、公共政策与政治治理顶刊池 (HLR / YLJ / SLR / APSR / AJPS / PAR / Mgmt Sci)",
-      "shortName": "法政与治理顶刊",
-      "disciplineTag": "法学/政管/政策",
-      "description": "覆盖四大顶尖法学评论（Harvard / Yale / Stanford / Columbia Law Review）、政治学顶刊（APSR / AJPS）、公共管理与创新政策旗舰（PAR / Research Policy）。",
-      "edition": "Law & Policy 9",
-      "venueCount": 9,
-      "uniqueSourceIds": [],
-      "issns": [
-        "0017-811X",
-        "0044-0094",
-        "0038-9765",
-        "0010-1958",
-        "0003-0554",
-        "0092-5853",
-        "0033-3352",
-        "0025-1909",
-        "0048-7333"
-      ],
-      "issnGlossary": [
-        {
-          "issn": "0017-811X",
-          "name": "Harvard Law Review"
-        },
-        {
-          "issn": "0044-0094",
-          "name": "The Yale Law Journal"
-        },
-        {
-          "issn": "0038-9765",
-          "name": "Stanford Law Review"
-        },
-        {
-          "issn": "0010-1958",
-          "name": "Columbia Law Review"
-        },
-        {
-          "issn": "0003-0554",
-          "name": "American Political Science Review"
-        },
-        {
-          "issn": "0092-5853",
-          "name": "American Journal of Political Science"
-        },
-        {
-          "issn": "0033-3352",
-          "name": "Public Administration Review"
-        },
-        {
-          "issn": "0025-1909",
-          "name": "Management Science"
-        },
-        {
-          "issn": "0048-7333",
-          "name": "Research Policy"
-        }
-      ],
-      "fieldIds": [
-        "33",
-        "14"
-      ],
-      "hasDomainsBreakdown": false,
-      "realmId": "econ-soc-law",
-      "defaultPreprint": "ssrn",
-      "totalByYear": {
-        "2021": 1032,
-        "2022": 959,
-        "2023": 1051,
-        "2024": 1022,
-        "2025": 996,
-        "2026": 957
-      }
-    },
-    {
-      "id": "humanities-arts-flagship",
-      "group": "cross_flagship",
-      "kind": "venue_curated",
-      "name": "哲学、历史、文学与数字人文顶刊池 (Philos Rev / Mind / AHR / Past & Present / PMLA / DSH)",
-      "shortName": "文史哲与艺术顶刊",
-      "disciplineTag": "哲学/历史/数字人文",
-      "description": "覆盖哲学顶刊（Philosophical Review / Mind / Noûs / J Phil）、历史旗帜（AHR / Past & Present）、文学与批判理论（PMLA / Critical Inquiry）及数字人文考古顶刊。",
-      "edition": "Humanities & Arts 10",
-      "venueCount": 10,
-      "uniqueSourceIds": [],
-      "issns": [
-        "0031-8108",
-        "0026-4423",
-        "0029-4624",
-        "0022-362X",
-        "0002-8762",
-        "0031-2746",
-        "0030-8129",
-        "0093-1896",
-        "2055-7671",
-        "0003-598X"
-      ],
-      "issnGlossary": [
-        {
-          "issn": "0031-8108",
-          "name": "The Philosophical Review"
-        },
-        {
-          "issn": "0026-4423",
-          "name": "Mind"
-        },
-        {
-          "issn": "0029-4624",
-          "name": "Noûs"
-        },
-        {
-          "issn": "0022-362X",
-          "name": "The Journal of Philosophy"
-        },
-        {
-          "issn": "0002-8762",
-          "name": "The American Historical Review"
-        },
-        {
-          "issn": "0031-2746",
-          "name": "Past & Present"
-        },
-        {
-          "issn": "0030-8129",
-          "name": "PMLA"
-        },
-        {
-          "issn": "0093-1896",
-          "name": "Critical Inquiry"
-        },
-        {
-          "issn": "2055-7671",
-          "name": "Digital Scholarship in the Humanities"
-        },
-        {
-          "issn": "0003-598X",
-          "name": "Antiquity"
-        }
-      ],
-      "fieldIds": [
-        "12"
-      ],
-      "hasDomainsBreakdown": false,
-      "realmId": "humanities-arts",
-      "defaultPreprint": "ssrn",
-      "totalByYear": {
-        "2021": 1430,
-        "2022": 1201,
-        "2023": 1248,
-        "2024": 1371,
-        "2025": 1534,
-        "2026": 1335
-      }
-    },
-    {
-      "id": "field-humanities-arts",
-      "group": "global_fields",
-      "kind": "openalex_field",
-      "name": "OpenAlex 全学科域 · 人文、历史、哲学与艺术",
-      "shortName": "全库·人文与艺术",
-      "disciplineTag": "Arts & Humanities",
-      "description": "独立抽离 OpenAlex 艺术与人文学科(12)全库产出，并支持长半衰期 (13.5y) 校准下的人文数字计算与思想史演进观测。",
-      "edition": "OpenAlex Field 12",
-      "venueCount": 1,
-      "uniqueSourceIds": [],
-      "fieldIds": [
-        "12"
-      ],
-      "hasDomainsBreakdown": false,
-      "realmId": "humanities-arts",
-      "defaultPreprint": "ssrn",
-      "totalByYear": {
-        "2021": 312000,
-        "2022": 324000,
-        "2023": 342000,
-        "2024": 368000,
-        "2025": 395000,
-        "2026": 385000
-      }
+      "defaultPreprint": "psyarxiv",
+      "hiddenFromTree": true,
+      "treeOrder": 903
     }
   ],
   "sourceOwner": {

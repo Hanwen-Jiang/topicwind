@@ -1,10 +1,12 @@
 import React, { useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
+  ChevronDown,
   Clock,
   Compass,
   Database,
   Flame,
+  FolderTree,
   Layers,
   Radar,
   Search,
@@ -20,7 +22,6 @@ import { useAnimatedFilterGrid } from "@/lib/useAnimatedFilterGrid";
 import { useI18n } from "../../i18n/context";
 import { useTheme } from "../../theme/context";
 import {
-  POOL_GROUP_I18N,
   localizeCard,
   localizeConvergenceTag,
   localizePool,
@@ -40,7 +41,6 @@ import type {
   ConvergenceTagId,
   CuratedPackCardMeta,
   KnowledgeRealmId,
-  PoolGroupKey,
   RealmFilterKey,
   VenuePoolMeta,
 } from "../../types/lens";
@@ -127,7 +127,10 @@ export function TopicGalleryView({
     ConvergenceTagId | "all"
   >("all");
   const [showAllPoolsInRealm, setShowAllPoolsInRealm] = useState(false);
-  const [showCsSubPools, setShowCsSubPools] = useState(false);
+  const [rootExpanded, setRootExpanded] = useState(true);
+  const [expandAllTree, setExpandAllTree] = useState(false);
+  const [expandedRealmNodes, setExpandedRealmNodes] = useState<Record<string, boolean>>({});
+  const [expandedFlagshipNodes, setExpandedFlagshipNodes] = useState<Record<string, boolean>>({});
 
   const localizedCards = useMemo(
     () =>
@@ -216,76 +219,69 @@ export function TopicGalleryView({
     });
   }, [realmFilteredCards, searchFilter, sortKey]);
 
-  const visiblePools = useMemo(() => {
-    if (
-      activeRealm === "all" ||
-      activeRealm === "convergence" ||
-      showAllPoolsInRealm
-    ) {
-      return localizedPools;
-    }
-    const spec = REALM_BY_ID[activeRealm];
-    return localizedPools.filter(
-      (p) =>
-        p.realmId === activeRealm ||
-        p.secondaryRealmIds?.includes(activeRealm) ||
-        spec?.poolIds.includes(p.id)
-    );
-  }, [localizedPools, activeRealm, showAllPoolsInRealm]);
-
-  const CS_SUB_POOL_IDS = useMemo(
-    () => new Set(["ai-core", "cv-cg-mm", "nlp-ir-web", "sys-sec-db"]),
-    []
-  );
-
-  const groupedPools = useMemo(() => {
-    const FLAGSHIP_SORT = [
-      "cns-flagship",
-      "math-stats-flagship",
-      "ccf-a",
-      "phys-mat-chem",
-      "earth-climate-flagship",
-      "eng-mfg-ic-flagship",
-      "agri-eco-flagship",
-      "biomed-neuro",
-      "econ-mgmt-soc",
-      "law-policy-flagship",
-      "humanities-arts-flagship",
-    ];
-    const rankMap = new Map(FLAGSHIP_SORT.map((id, idx) => [id, idx]));
-
-    const flagshipItems = visiblePools
-      .filter(
-        (p) =>
-          p.group === "cross_flagship" ||
-          p.id === "ccf-a" ||
-          (p.group === "cs_venues" && !CS_SUB_POOL_IDS.has(p.id))
-      )
-      .sort(
-        (a, b) => (rankMap.get(a.id) ?? 99) - (rankMap.get(b.id) ?? 99)
-      );
-
-    const globalItems = visiblePools.filter((p) => p.group === "global_fields");
-
-    return [
-      {
-        key: "cross_flagship" as PoolGroupKey,
-        meta: POOL_GROUP_I18N.cross_flagship,
-        items: flagshipItems,
-      },
-      {
-        key: "global_fields" as PoolGroupKey,
-        meta: POOL_GROUP_I18N.global_fields,
-        items: globalItems,
-      },
-    ].filter((g) => g.items.length > 0);
-  }, [visiblePools, CS_SUB_POOL_IDS]);
-
-  const csSubPools = useMemo(
+  const treePools = useMemo(
     () =>
-      visiblePools.filter((p) => CS_SUB_POOL_IDS.has(p.id)),
-    [visiblePools, CS_SUB_POOL_IDS]
+      localizedPools
+        .filter((p) => !p.hiddenFromTree)
+        .sort((a, b) => (a.treeOrder ?? 999) - (b.treeOrder ?? 999)),
+    [localizedPools]
   );
+
+  const poolChildrenMap = useMemo(() => {
+    const map = new Map<string, VenuePoolMeta[]>();
+    for (const p of treePools) {
+      if (p.parentId) {
+        const list = map.get(p.parentId) ?? [];
+        list.push(p);
+        map.set(p.parentId, list);
+      }
+    }
+    return map;
+  }, [treePools]);
+
+  const globalRootPool = useMemo(
+    () => treePools.find((p) => p.id === "field-all-global"),
+    [treePools]
+  );
+
+  const cnsFlagshipPool = useMemo(
+    () => treePools.find((p) => p.id === "cns-flagship"),
+    [treePools]
+  );
+
+  const totalFlagshipVenues = useMemo(() => {
+    const cnsCount = cnsFlagshipPool?.venueCount || 0;
+    const realmFlagshipCount = treePools
+      .filter((p) => p.treeDepth === 2)
+      .reduce((acc, p) => acc + (p.venueCount || 0), 0);
+    return cnsCount + realmFlagshipCount;
+  }, [treePools, cnsFlagshipPool]);
+
+  const realmTreeNodes = useMemo(() => {
+    const depth1Globals = treePools.filter(
+      (p) => p.treeDepth === 1 && p.kind === "openalex_field" && p.realmId
+    );
+    const activeSet =
+      activeRealm !== "all" && activeRealm !== "convergence" && !showAllPoolsInRealm
+        ? new Set<KnowledgeRealmId>([activeRealm])
+        : null;
+
+    return KNOWLEDGE_REALMS.filter((r) => !activeSet || activeSet.has(r.id)).map((realm) => {
+      const globalPool =
+        depth1Globals.find((p) => p.realmId === realm.id) ||
+        treePools.find((p) => realm.poolIds.includes(p.id) && p.kind === "openalex_field");
+      const childrenOfGlobal = globalPool ? poolChildrenMap.get(globalPool.id) ?? [] : [];
+      const flagshipPool =
+        childrenOfGlobal.find((p) => p.treeDepth === 2) ?? childrenOfGlobal[0];
+      const subPools = flagshipPool ? poolChildrenMap.get(flagshipPool.id) ?? [] : [];
+      return {
+        realm,
+        globalPool,
+        flagshipPool,
+        subPools,
+      };
+    });
+  }, [treePools, poolChildrenMap, activeRealm, showAllPoolsInRealm]);
 
   const activeRealmSpec =
     activeRealm !== "all" &&
@@ -308,7 +304,7 @@ export function TopicGalleryView({
     `${activeRealm}:${selectedConvergenceTag}:${sortKey}:${searchFilter.trim()}`
   );
   const poolsContainerRef = useAnimatedFilterGrid<HTMLDivElement>(
-    `${activeRealm}:${showAllPoolsInRealm}:${showCsSubPools}`
+    `${activeRealm}:${showAllPoolsInRealm}:${expandAllTree}`
   );
 
   return (
@@ -339,8 +335,8 @@ export function TopicGalleryView({
               <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
               <span>
                 {isEn
-                  ? "8 Knowledge Realms · 26 Deduplicated Pools · 6 Preprint Routers · Half-Life Calibrated"
-                  : "8 大均衡知识总域 · 26 个去重刊会底座 · 6 大预印本时滞路由 · 半衰期校准"}
+                  ? `8 Realms · ${treePools.length || 48}-Pool Containment Tree · ${totalFlagshipVenues || 546} Flagship Venues · 6 Preprint Routers`
+                  : `8 大均衡总域 · ${treePools.length || 48} 层级目录树 · ${totalFlagshipVenues || 546} 去重顶刊会 · 6 大预印本路由`}
               </span>
             </div>
             <h1 className="font-editorial text-3xl font-semibold tracking-tight text-neutral-950 sm:text-[42px] sm:leading-[1.15] dark:text-white">
@@ -367,8 +363,8 @@ export function TopicGalleryView({
               </span>
               <span className="font-mono-num">
                 {isEn
-                  ? `${cards.length} curated tracks · ${pools.length} baseline pools`
-                  : `${cards.length} 条追踪赛道 · ${pools.length} 个去重刊会底座`}
+                  ? `${cards.length} curated tracks · ${treePools.length || 48} hierarchical pools`
+                  : `${cards.length} 条追踪赛道 · ${treePools.length || 48} 个层级底座`}
               </span>
             </div>
 
@@ -916,198 +912,417 @@ export function TopicGalleryView({
         </div>
       </section>
 
-      {/* ZONE D: 26 Balanced Baseline Pools Observatory */}
+      {/* ZONE D: 4-Tier Global-to-Subfield Containment Directory Tree */}
       <section
         id="section-pools"
         className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
       >
-        <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950 sm:p-6">
+        <div className="rounded-2xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950 sm:p-6">
           <div className="flex flex-col gap-3 border-b border-neutral-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <Database className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <FolderTree className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
                 <h2 className="text-base font-bold text-neutral-950 dark:text-white">
                   {isEn
-                    ? `Benchmark Venue & OpenAlex Domain Pools (${visiblePools.length}/${pools.length})`
-                    : `去重刊会与 OpenAlex 全学科底座观测站 (${visiblePools.length}/${pools.length})`}
+                    ? `Global Corpus & Flagship Venue Containment Tree (${treePools.length})`
+                    : `全学科文献与权威顶刊包含目录树 (${treePools.length})`}
                 </h2>
               </div>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
                 {isEn
-                  ? "Select any benchmark pool to auto-route its preprint repository and set it as the search denominator."
-                  : "点选任意底座池即可一键切换顶部检索式分母，并自动联动该领域对应的预印本前哨路由。"}
+                  ? `Hierarchy: Global Corpus ⊃ 8 MECE Realm Corpora ⊃ Realm Flagship Catalogs (${totalFlagshipVenues} venues) ⊃ Subfield Pools. Click any level to set as search denominator.`
+                  : `集合包含树：全球总库 ⊃ 八大总域全库（26个一级学科互斥全覆盖） ⊃ 域旗舰顶刊全集（${totalFlagshipVenues} 刊） ⊃ 细分方向顶刊池。`}
               </p>
             </div>
 
-            {activeRealm !== "all" && activeRealm !== "convergence" && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {activeRealm !== "all" && activeRealm !== "convergence" && (
+                <button
+                  type="button"
+                  aria-pressed={showAllPoolsInRealm}
+                  onClick={() => setShowAllPoolsInRealm((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                    showAllPoolsInRealm
+                      ? "border-teal-500/50 bg-teal-50 text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/60 dark:text-teal-300"
+                      : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
+                  }`}
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  <span>
+                    {showAllPoolsInRealm
+                      ? isEn
+                        ? "Active Realm Only"
+                        : "仅看当前总域"
+                      : isEn
+                        ? "All 8 Realms"
+                        : "显示全部 8 大总域"}
+                  </span>
+                </button>
+              )}
+
               <button
                 type="button"
-                aria-pressed={showAllPoolsInRealm}
-                onClick={() => setShowAllPoolsInRealm((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer shrink-0 ${
-                  showAllPoolsInRealm
+                aria-expanded={expandAllTree}
+                onClick={() => {
+                  const next = !expandAllTree;
+                  setExpandAllTree(next);
+                  if (next) setRootExpanded(true);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  expandAllTree
                     ? "border-teal-500/50 bg-teal-50 text-teal-800 dark:border-teal-500/40 dark:bg-teal-950/60 dark:text-teal-300"
                     : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
                 }`}
               >
-                <Layers className="h-3.5 w-3.5" />
+                <Database className="h-3.5 w-3.5" />
                 <span>
-                  {showAllPoolsInRealm
+                  {expandAllTree
                     ? isEn
-                      ? "Show Only Active Realm Pools"
-                      : "仅显示当前总域底座"
+                      ? "Collapse All Subfields"
+                      : "收起至总域目录"
                     : isEn
-                      ? `Show All ${pools.length} Pools`
-                      : `显示全部 ${pools.length} 个底座`}
+                      ? "Expand All Flagship Tiers"
+                      : "展开全部顶刊层"}
                 </span>
               </button>
-            )}
+            </div>
           </div>
 
-          <div ref={poolsContainerRef} className="mt-5 space-y-6">
-            {groupedPools.map((group) => (
-              <div key={group.key} data-flip-id={group.key} className="space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                  <span>{isEn ? group.meta.en : group.meta.zh}</span>
-                  <div className="flex items-center gap-2">
-                    {group.key === "cross_flagship" &&
-                      csSubPools.length > 0 &&
-                      activeRealm !== "cs-ai" && (
-                        <button
-                          type="button"
-                          aria-expanded={showCsSubPools}
-                          onClick={() => setShowCsSubPools((v) => !v)}
-                          className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-600 transition hover:border-teal-500/50 hover:text-teal-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:text-teal-300 cursor-pointer"
-                        >
-                          <span>
-                            {showCsSubPools
-                              ? isEn
-                                ? "Hide 4 CS Subfields"
-                                : "收起计算机 4 个细分方向"
-                              : isEn
-                                ? `+${csSubPools.length} CS Subfield Pools`
-                                : `展开计算机 ${csSubPools.length} 个细分方向池`}
-                          </span>
-                        </button>
-                      )}
-                    <span className="font-mono text-[11px] text-neutral-400">
-                      {group.items.length}
-                    </span>
+          <div ref={poolsContainerRef} className="mt-5 space-y-3">
+            {/* Tier 0: Global All-Disciplines Root */}
+            {globalRootPool && (
+              <div
+                data-flip-id={globalRootPool.id}
+                className="rounded-xl border border-neutral-300 bg-neutral-50/70 p-3.5 dark:border-neutral-700 dark:bg-neutral-900/70 sm:p-4"
+              >
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded border border-teal-600/30 bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold text-teal-800 dark:border-teal-500/30 dark:bg-teal-950/60 dark:text-teal-300">
+                        {isEn ? "L0 · GLOBAL ROOT" : "L0 · 唯一全学科总根"}
+                      </span>
+                      <span className="text-sm font-bold text-neutral-950 dark:text-white">
+                        {globalRootPool.shortName}
+                      </span>
+                      <span className="font-mono-num text-[11px] text-neutral-500 dark:text-neutral-400">
+                        2025: {formatCompact(globalRootPool.totalByYear?.["2025"] || 0)} · 2026*:{" "}
+                        {formatCompact(globalRootPool.totalByYear?.["2026"] || 0)}
+                      </span>
+                    </div>
+                    <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                      {globalRootPool.description}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      aria-expanded={rootExpanded}
+                      onClick={() => setRootExpanded((v) => !v)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition hover:border-teal-500/50 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-200 cursor-pointer"
+                    >
+                      <span>
+                        {rootExpanded
+                          ? isEn
+                            ? "Collapse Tree"
+                            : "折叠目录树"
+                          : isEn
+                            ? "Expand CNS + 8 Realms"
+                            : "展开 CNS + 8大总域"}
+                      </span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                          rootExpanded ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onSelectPoolPreset(globalRootPool.id)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-neutral-950 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-700 dark:bg-white dark:text-neutral-950 dark:hover:bg-teal-300 cursor-pointer"
+                    >
+                      {isEn ? "Use Global Root →" : "设为全局底座 →"}
+                    </button>
                   </div>
                 </div>
+              </div>
+            )}
 
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {group.items.map((pool) => {
-                    const tot25 = pool.totalByYear?.["2025"] || 0;
-                    const tot26 = pool.totalByYear?.["2026"] || 0;
-                    const ppId =
-                      pool.defaultPreprint ??
-                      resolvePoolPreprintServer(pool.id, undefined, "auto");
-                    const ppSpec = PREPRINT_SERVERS[ppId];
-                    const realmBadge =
-                      pool.realmId && REALM_BY_ID[pool.realmId]
-                        ? REALM_BY_ID[pool.realmId]
-                        : null;
-                    return (
-                      <button
-                        key={pool.id}
-                        type="button"
-                        onClick={() => onSelectPoolPreset(pool.id)}
-                        className="group flex flex-col justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50/50 p-3.5 text-left transition hover:border-teal-500/60 hover:bg-white dark:border-neutral-800 dark:bg-neutral-900/50 dark:hover:bg-neutral-900 cursor-pointer"
-                      >
-                        <div className="space-y-1">
-                          <div className="flex flex-wrap items-center justify-between gap-1.5">
-                            <span className="text-xs font-bold text-neutral-950 group-hover:text-teal-700 dark:text-neutral-100 dark:group-hover:text-teal-300">
-                              {pool.shortName}
+            {/* Tier 1: Direct Children of Global Root (CNS Flagships + 8 Realm Corpora) */}
+            <AnimatedCollapse open={rootExpanded || expandAllTree}>
+              <div className="space-y-3 border-l-2 border-neutral-200 pl-3 sm:pl-5 dark:border-neutral-800">
+                {/* Cross-Disciplinary CNS Branch */}
+                {cnsFlagshipPool && (
+                  <div
+                    data-flip-id={cnsFlagshipPool.id}
+                    className="rounded-xl border border-neutral-200 bg-white p-3.5 dark:border-neutral-800 dark:bg-neutral-950"
+                  >
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="rounded border border-neutral-300 bg-neutral-100 px-1.5 py-0.5 text-[10px] font-bold text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+                            {isEn ? "L1 · CROSS-REALM" : "L1 · 跨界综合顶刊"}
+                          </span>
+                          <span className="text-xs font-bold text-neutral-950 dark:text-white sm:text-sm">
+                            {cnsFlagshipPool.shortName}
+                          </span>
+                          <span className="rounded border border-teal-500/30 bg-teal-50 px-1.5 py-0 text-[10px] font-semibold text-teal-700 dark:border-teal-500/30 dark:bg-teal-950/60 dark:text-teal-300">
+                            {isEn
+                              ? `${cnsFlagshipPool.venueCount} venues`
+                              : `${cnsFlagshipPool.venueCount} 刊`}
+                          </span>
+                          <span
+                            className={`rounded border px-1.5 py-0 text-[10px] font-medium ${PREPRINT_SERVERS.biorxiv.pillClass}`}
+                          >
+                            {PREPRINT_SERVERS.biorxiv.label}
+                          </span>
+                        </div>
+                        <p className="text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                          {cnsFlagshipPool.description}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 shrink-0 sm:justify-end">
+                        <span className="font-mono-num text-[11px] text-neutral-500 dark:text-neutral-400">
+                          25: {formatInt(cnsFlagshipPool.totalByYear?.["2025"] || 0)} · 26*:{" "}
+                          {formatInt(cnsFlagshipPool.totalByYear?.["2026"] || 0)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onSelectPoolPreset(cnsFlagshipPool.id)}
+                          className="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-xs font-semibold text-teal-700 transition hover:border-teal-500 hover:bg-teal-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-teal-300 cursor-pointer"
+                        >
+                          {isEn ? "Use Pool →" : "设为底座 →"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 8 MECE Realm Tree Branches */}
+                {realmTreeNodes.map(({ realm, globalPool, flagshipPool, subPools }) => {
+                  if (!globalPool) return null;
+                  const realmOpen =
+                    expandAllTree ||
+                    activeRealm === realm.id ||
+                    Boolean(expandedRealmNodes[realm.id]);
+                  const flagshipOpen = flagshipPool
+                    ? expandAllTree || Boolean(expandedFlagshipNodes[flagshipPool.id])
+                    : false;
+                  const globalPp =
+                    PREPRINT_SERVERS[
+                      globalPool.defaultPreprint ??
+                        resolvePoolPreprintServer(globalPool.id, undefined, "auto")
+                    ];
+
+                  return (
+                    <div
+                      key={realm.id}
+                      data-flip-id={globalPool.id}
+                      className="rounded-xl border border-neutral-200 bg-white p-3.5 dark:border-neutral-800 dark:bg-neutral-950"
+                    >
+                      {/* Depth 1: Realm MECE Full Corpus */}
+                      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`rounded border px-1.5 py-0 text-[10px] font-bold ${realm.pillClass}`}
+                            >
+                              L1 · {realm.roman}
                             </span>
-                            <div className="flex items-center gap-1">
-                              {realmBadge && (
-                                <span
-                                  className={`rounded border px-1 py-0 text-[9.5px] font-bold ${realmBadge.pillClass}`}
-                                >
-                                  {realmBadge.roman}
-                                </span>
-                              )}
-                              <span
-                                className={`rounded border px-1.5 py-0 text-[9.5px] font-medium ${ppSpec.pillClass}`}
-                              >
-                                {ppSpec.label}
-                              </span>
-                            </div>
+                            <span className="text-xs font-bold text-neutral-950 dark:text-white sm:text-sm">
+                              {globalPool.shortName}
+                            </span>
+                            <span
+                              className={`rounded border px-1.5 py-0 text-[10px] font-medium ${globalPp.pillClass}`}
+                            >
+                              {globalPp.label}
+                            </span>
+                            <span className="font-mono-num text-[11px] text-neutral-500 dark:text-neutral-400">
+                              25: {formatCompact(globalPool.totalByYear?.["2025"] || 0)} · 26*:{" "}
+                              {formatCompact(globalPool.totalByYear?.["2026"] || 0)}
+                            </span>
                           </div>
-                          <p className="line-clamp-2 text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
-                            {pool.description}
+                          <p className="text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                            {globalPool.description}
                           </p>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 border-t border-neutral-200/70 pt-2 font-mono-num text-[10.5px] text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-                          <span>
-                            2025: {formatInt(tot25)} · 2026*: {formatInt(tot26)}
-                          </span>
-                          <span className="font-sans font-semibold text-teal-700 dark:text-teal-400">
-                            {isEn ? "Use Pool →" : "设为底座 →"}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {group.key === "cross_flagship" && csSubPools.length > 0 && (
-                  <AnimatedCollapse open={showCsSubPools || activeRealm === "cs-ai"}>
-                    <div className="mt-2 rounded-xl border border-dashed border-neutral-200 bg-neutral-50/40 p-3 dark:border-neutral-800 dark:bg-neutral-900/30">
-                      <div className="mb-2 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-                        {isEn
-                          ? "Computer Science Subfield Branches (collapsed under CS Flagships by default)"
-                          : "计算机学科细分分支底座（默认折叠归属于「计算机顶会与期刊」）"}
-                      </div>
-                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-                        {csSubPools.map((pool) => {
-                          const tot25 = pool.totalByYear?.["2025"] || 0;
-                          const tot26 = pool.totalByYear?.["2026"] || 0;
-                          const ppId =
-                            pool.defaultPreprint ??
-                            resolvePoolPreprintServer(pool.id, undefined, "auto");
-                          const ppSpec = PREPRINT_SERVERS[ppId];
-                          return (
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          {flagshipPool && (
                             <button
-                              key={pool.id}
                               type="button"
-                              onClick={() => onSelectPoolPreset(pool.id)}
-                              className="group flex flex-col justify-between gap-1.5 rounded-lg border border-neutral-200 bg-white p-3 text-left transition hover:border-teal-500/60 dark:border-neutral-800 dark:bg-neutral-950 cursor-pointer"
+                              aria-expanded={realmOpen}
+                              onClick={() =>
+                                setExpandedRealmNodes((prev) => ({
+                                  ...prev,
+                                  [realm.id]: !realmOpen,
+                                }))
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] font-medium text-neutral-700 transition hover:border-teal-500/50 hover:text-teal-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:text-teal-300 cursor-pointer"
                             >
-                              <div className="space-y-1">
-                                <div className="flex items-center justify-between gap-1.5">
-                                  <span className="text-xs font-bold text-neutral-950 group-hover:text-teal-700 dark:text-neutral-100 dark:group-hover:text-teal-300">
-                                    {pool.shortName}
-                                  </span>
-                                  <span
-                                    className={`rounded border px-1.5 py-0 text-[9.5px] font-medium ${ppSpec.pillClass}`}
-                                  >
-                                    {ppSpec.label}
-                                  </span>
-                                </div>
-                                <p className="line-clamp-2 text-[10.5px] leading-relaxed text-neutral-500 dark:text-neutral-400">
-                                  {pool.description}
-                                </p>
-                              </div>
-                              <div className="flex items-center justify-between gap-2 border-t border-neutral-100 pt-1.5 font-mono-num text-[10px] text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-                                <span>
-                                  25: {formatInt(tot25)} · 26*: {formatInt(tot26)}
-                                </span>
-                                <span className="font-sans font-semibold text-teal-700 dark:text-teal-400">
-                                  {isEn ? "Use →" : "设为底座 →"}
-                                </span>
-                              </div>
+                              <span>
+                                {realmOpen
+                                  ? isEn
+                                    ? `Hide Top ${flagshipPool.venueCount}`
+                                    : `收起域顶刊 (${flagshipPool.venueCount}刊)`
+                                  : isEn
+                                    ? `Top ${flagshipPool.venueCount} Venues`
+                                    : `展开顶刊全集 (${flagshipPool.venueCount}刊)`}
+                              </span>
+                              <ChevronDown
+                                className={`h-3 w-3 transition-transform duration-200 ${
+                                  realmOpen ? "rotate-180" : ""
+                                }`}
+                              />
                             </button>
-                          );
-                        })}
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => onSelectPoolPreset(globalPool.id)}
+                            className="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-xs font-semibold text-teal-700 transition hover:border-teal-500 hover:bg-teal-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-teal-300 cursor-pointer"
+                          >
+                            {isEn ? "Use Corpus →" : "设为全库底座 →"}
+                          </button>
+                        </div>
                       </div>
+
+                      {/* Depth 2: Realm Flagship Venue Catalog */}
+                      {flagshipPool && (
+                        <AnimatedCollapse open={realmOpen}>
+                          <div className="mt-3 space-y-2.5 border-l-2 border-neutral-200 pl-3 sm:pl-4 dark:border-neutral-800">
+                            <div className="rounded-lg border border-neutral-200 bg-neutral-50/70 p-3 dark:border-neutral-800 dark:bg-neutral-900/60">
+                              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                <div className="min-w-0 space-y-1">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="rounded border border-neutral-300 bg-white px-1.5 py-0 text-[10px] font-semibold text-neutral-700 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300">
+                                      {isEn ? "L2 · REALM FLAGSHIPS" : "L2 · 域权威顶刊全集"}
+                                    </span>
+                                    <span className="text-xs font-bold text-neutral-950 dark:text-white">
+                                      {flagshipPool.shortName}
+                                    </span>
+                                    <span className="rounded border border-teal-500/30 bg-teal-50 px-1.5 py-0 text-[10px] font-semibold text-teal-700 dark:border-teal-500/30 dark:bg-teal-950/60 dark:text-teal-300">
+                                      {isEn
+                                        ? `${flagshipPool.venueCount} venues`
+                                        : `${flagshipPool.venueCount} 刊`}
+                                    </span>
+                                    <span className="font-mono-num text-[10.5px] text-neutral-500 dark:text-neutral-400">
+                                      25: {formatInt(flagshipPool.totalByYear?.["2025"] || 0)} · 26*:{" "}
+                                      {formatInt(flagshipPool.totalByYear?.["2026"] || 0)}
+                                    </span>
+                                  </div>
+                                  <p className="text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                                    {flagshipPool.description}
+                                  </p>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                  {subPools.length > 0 && (
+                                    <button
+                                      type="button"
+                                      aria-expanded={flagshipOpen}
+                                      onClick={() =>
+                                        setExpandedFlagshipNodes((prev) => ({
+                                          ...prev,
+                                          [flagshipPool.id]: !flagshipOpen,
+                                        }))
+                                      }
+                                      className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-white px-2 py-1 text-[11px] font-medium text-neutral-700 transition hover:border-teal-500/50 hover:text-teal-800 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-200 dark:hover:text-teal-300 cursor-pointer"
+                                    >
+                                      <span>
+                                        {flagshipOpen
+                                          ? isEn
+                                            ? `Hide ${subPools.length} Subfields`
+                                            : `收起 ${subPools.length} 个细分池`
+                                          : isEn
+                                            ? `${subPools.length} Subfield Pools`
+                                            : `展开 ${subPools.length} 个细分方向池`}
+                                      </span>
+                                      <ChevronDown
+                                        className={`h-3 w-3 transition-transform duration-200 ${
+                                          flagshipOpen ? "rotate-180" : ""
+                                        }`}
+                                      />
+                                    </button>
+                                  )}
+
+                                  <button
+                                    type="button"
+                                    onClick={() => onSelectPoolPreset(flagshipPool.id)}
+                                    className="rounded-md border border-neutral-200 bg-white px-2.5 py-1 text-xs font-semibold text-teal-700 transition hover:border-teal-500 hover:bg-teal-50 dark:border-neutral-700 dark:bg-neutral-950 dark:text-teal-300 cursor-pointer"
+                                  >
+                                    {isEn ? "Use Flagships →" : "设为顶刊全集 →"}
+                                  </button>
+                                </div>
+                              </div>
+
+                              {/* Depth 3: Subfield Venue Pools */}
+                              {subPools.length > 0 && (
+                                <AnimatedCollapse open={flagshipOpen}>
+                                  <div className="mt-3 border-l-2 border-dashed border-neutral-200 pl-2.5 sm:pl-4 dark:border-neutral-800">
+                                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                                      {subPools.map((sub) => {
+                                        const subTot25 = sub.totalByYear?.["2025"] || 0;
+                                        const subTot26 = sub.totalByYear?.["2026"] || 0;
+                                        const subPpId =
+                                          sub.defaultPreprint ??
+                                          resolvePoolPreprintServer(sub.id, undefined, "auto");
+                                        const subPp = PREPRINT_SERVERS[subPpId];
+                                        return (
+                                          <button
+                                            key={sub.id}
+                                            type="button"
+                                            onClick={() => onSelectPoolPreset(sub.id)}
+                                            className="group flex min-w-0 flex-col justify-between gap-2 rounded-lg border border-neutral-200 bg-white p-3 text-left transition hover:border-teal-500/60 hover:bg-neutral-50/70 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:bg-neutral-900 cursor-pointer"
+                                          >
+                                            <div className="space-y-1">
+                                              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                                <span className="text-xs font-bold text-neutral-950 group-hover:text-teal-700 dark:text-neutral-100 dark:group-hover:text-teal-300">
+                                                  {sub.shortName}
+                                                </span>
+                                                <div className="flex items-center gap-1">
+                                                  <span className="rounded border border-neutral-200 bg-neutral-50 px-1 py-0 text-[9.5px] font-semibold text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+                                                    {isEn
+                                                      ? `${sub.venueCount}v`
+                                                      : `${sub.venueCount}刊`}
+                                                  </span>
+                                                  <span
+                                                    className={`rounded border px-1.5 py-0 text-[9.5px] font-medium ${subPp.pillClass}`}
+                                                  >
+                                                    {subPp.label}
+                                                  </span>
+                                                </div>
+                                              </div>
+                                              <p className="line-clamp-2 text-[10.5px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                                                {sub.description}
+                                              </p>
+                                            </div>
+                                            <div className="flex items-center justify-between gap-2 border-t border-neutral-100 pt-1.5 font-mono-num text-[10px] text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+                                              <span>
+                                                25: {formatInt(subTot25)} · 26*: {formatInt(subTot26)}
+                                              </span>
+                                              <span className="font-sans shrink-0 whitespace-nowrap font-semibold text-teal-700 dark:text-teal-400">
+                                                {isEn ? "Use →" : "设为底座 →"}
+                                              </span>
+                                            </div>
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                </AnimatedCollapse>
+                              )}
+                            </div>
+                          </div>
+                        </AnimatedCollapse>
+                      )}
                     </div>
-                  </AnimatedCollapse>
-                )}
+                  );
+                })}
               </div>
-            ))}
+            </AnimatedCollapse>
           </div>
         </div>
       </section>

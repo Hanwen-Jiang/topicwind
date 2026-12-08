@@ -40,6 +40,8 @@ export type ComboboxOption = {
   group?: string;
   /** Optional parent option value so sub-branches stay collapsed until toggled or searched */
   parentValue?: string;
+  /** Optional custom collapsed badge label on parent rows */
+  branchBadge?: string;
   /** Extra words that should find this option */
   keywords?: string;
 };
@@ -75,6 +77,8 @@ export type ComboboxProps = {
   toggleKeyLabel?: string;
   /** Label for parent row's expand/collapse sub-branch pill */
   branchToggleLabel?: (expanded: boolean, count: number) => string;
+  /** Parent values that start expanded whenever the dropdown opens */
+  defaultExpandedValues?: string[];
   "aria-label"?: string;
   className?: string;
 };
@@ -176,7 +180,8 @@ const Row = memo(function Row({
   on,
   active,
   query,
-  isSub,
+  depth = 0,
+  isLastSibling = false,
   childCount,
   branchExpanded,
   branchLabel,
@@ -187,27 +192,30 @@ const Row = memo(function Row({
   on: boolean;
   active: boolean;
   query: string;
-  isSub?: boolean;
+  depth?: number;
+  isLastSibling?: boolean;
   childCount?: number;
   branchExpanded?: boolean;
   branchLabel?: string;
   events: { current: RowEvents };
 }) {
+  const indented = depth > 0;
   return (
     <div
       id={id}
       role="option"
       aria-selected={on}
       data-active={active || undefined}
-      data-sub={isSub || undefined}
+      data-sub={indented || undefined}
+      style={indented ? { paddingLeft: `${8 + depth * 13}px` } : undefined}
       className="ui-cbxc__option"
       onMouseDown={(e) => e.preventDefault()}
       onMouseMove={() => events.current.hover(o.value)}
       onClick={() => events.current.choose(o)}
     >
-      {isSub && (
+      {indented && (
         <span className="ui-cbxc__sub-indent" aria-hidden="true">
-          └
+          {isLastSibling ? "└" : "├"}
         </span>
       )}
       <Visual option={o} />
@@ -237,7 +245,7 @@ const Row = memo(function Row({
             events.current.toggleBranch(o.value);
           }}
         >
-          <span>{branchLabel}</span>
+          <span>{branchExpanded ? branchLabel : o.branchBadge || branchLabel}</span>
           <Glyph d={icons.chevron} className="ui-cbxc__branch-chevron" />
         </button>
       ) : null}
@@ -265,6 +273,7 @@ export function Combobox({
   pickKeyLabel = "to pick",
   toggleKeyLabel = "to toggle",
   branchToggleLabel = (expanded, count) => (expanded ? "Hide" : `+${count}`),
+  defaultExpandedValues,
   className,
 }: ComboboxProps) {
   const uid = "ui-cbxc" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -275,7 +284,7 @@ export function Combobox({
   const maxTags = typeof maxVisibleTags === "number" && Number.isFinite(maxVisibleTags) ? Math.max(0, maxVisibleTags) : undefined;
   const [created, setCreated] = useState<ComboboxOption[]>([]);
   const [open, setOpen] = useState(defaultOpen);
-  const [expandedParents, setExpandedParents] = useState<Set<string>>(() => new Set());
+  const [expandedParents, setExpandedParents] = useState<Set<string>>(() => new Set(defaultExpandedValues ?? []));
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<string | null>(null);
   // The highlight shows while the pointer is over the list or the keyboard moves – leaving the list fades it out
@@ -299,11 +308,16 @@ export function Combobox({
   const listInner = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const byKeyboard = useRef(false);
-  const maxListHeightRef = useRef(300);
+  const maxListHeightRef = useRef(320);
 
+  const defaultExpandedKey = (defaultExpandedValues ?? []).join("\u0001");
   useEffect(() => {
-    if (!open) setExpandedParents(new Set());
-  }, [open]);
+    if (open) {
+      setExpandedParents(new Set(defaultExpandedValues ?? []));
+    } else {
+      setExpandedParents(new Set());
+    }
+  }, [open, defaultExpandedKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Options as they come: a missing label reads as the value, a value listed twice is kept once
   const list = useMemo(() => {
@@ -332,14 +346,43 @@ export function Combobox({
   const childrenByParent = useMemo(() => {
     const m = new Map<string, ComboboxOption[]>();
     for (const o of all) {
-      if (o.parentValue) {
+      if (o.parentValue && byValue.has(o.parentValue)) {
         const arr = m.get(o.parentValue) ?? [];
         arr.push(o);
         m.set(o.parentValue, arr);
       }
     }
     return m;
-  }, [all]);
+  }, [all, byValue]);
+
+  const depthByValue = useMemo(() => {
+    const depths = new Map<string, number>();
+    const getDepth = (v: string, visiting = new Set<string>()): number => {
+      const cached = depths.get(v);
+      if (cached !== undefined) return cached;
+      const opt = byValue.get(v);
+      if (!opt?.parentValue || !byValue.has(opt.parentValue) || visiting.has(v)) {
+        depths.set(v, 0);
+        return 0;
+      }
+      visiting.add(v);
+      const d = 1 + getDepth(opt.parentValue, visiting);
+      depths.set(v, d);
+      return d;
+    };
+    for (const o of all) getDepth(o.value);
+    return depths;
+  }, [all, byValue]);
+
+  const isLastSiblingByValue = useMemo(() => {
+    const map = new Map<string, boolean>();
+    for (const kids of childrenByParent.values()) {
+      kids.forEach((kid, idx) => {
+        map.set(kid.value, idx === kids.length - 1);
+      });
+    }
+    return map;
+  }, [childrenByParent]);
 
   /* ---------- Filtering ---------- */
 
@@ -365,17 +408,22 @@ export function Combobox({
       }
       return out;
     }
-    for (const o of all) {
-      if (o.parentValue) continue;
+    const visit = (o: ComboboxOption, visited = new Set<string>()) => {
+      if (visited.has(o.value)) return;
+      visited.add(o.value);
       appendToGroup(o);
       if (expandedParents.has(o.value)) {
         for (const sub of childrenByParent.get(o.value) ?? []) {
-          appendToGroup(sub);
+          visit(sub, visited);
         }
       }
+    };
+    for (const o of all) {
+      if (o.parentValue && byValue.has(o.parentValue)) continue;
+      visit(o);
     }
     return out;
-  }, [all, folded, needle, expandedParents, childrenByParent]);
+  }, [all, folded, needle, expandedParents, childrenByParent, byValue]);
   const canCreate = creatable && !!q && !all.some((o) => folded.get(o.value)!.label === needle);
   const order = [...groups.flatMap((g) => g.options.map((o) => o.value)), ...(canCreate ? [CREATE] : [])];
   // Positions by value – looked up per row, so a long list doesn't search itself for every row
@@ -560,9 +608,9 @@ export function Combobox({
       const below = window.innerHeight - r.bottom - gap - margin;
       const above = r.top - gap - margin;
       const up = below < 220 && above > below;
-      const maxHeight = Math.max(140, Math.min(320, Math.floor(up ? above : below)));
+      const maxHeight = Math.max(160, Math.min(380, Math.floor(up ? above : below)));
       maxListHeightRef.current = maxHeight;
-      const width = Math.min(Math.max(r.width, 320), window.innerWidth - margin * 2);
+      const width = Math.min(Math.max(r.width, 430), window.innerWidth - margin * 2);
       const left = Math.max(margin, Math.min(r.left, window.innerWidth - width - margin));
       const top = up ? Math.max(margin, r.top - gap) : r.bottom + gap;
       setPlace({ top, left, width, maxHeight, up });
@@ -660,6 +708,21 @@ export function Combobox({
         return;
       }
       move(e.key === "ArrowDown" ? 1 : -1);
+    } else if (e.key === "ArrowRight" && !q && open && current) {
+      const kids = childrenByParent.get(current);
+      if (kids && kids.length > 0 && !expandedParents.has(current)) {
+        e.preventDefault();
+        setExpandedParents((prev) => new Set(prev).add(current));
+      }
+    } else if (e.key === "ArrowLeft" && !q && open && current) {
+      if (expandedParents.has(current)) {
+        e.preventDefault();
+        setExpandedParents((prev) => {
+          const next = new Set(prev);
+          next.delete(current);
+          return next;
+        });
+      }
     } else if (e.key === "Enter") {
       if (!open || !current) return;
       e.preventDefault();
@@ -883,6 +946,7 @@ export function Combobox({
                   {g.options.map((o) => {
                     const subCount = !needle ? childrenByParent.get(o.value)?.length ?? 0 : 0;
                     const branchOpen = expandedParents.has(o.value);
+                    const rowDepth = !needle ? depthByValue.get(o.value) ?? 0 : 0;
                     return (
                       <Row
                         key={o.value}
@@ -892,7 +956,8 @@ export function Combobox({
                         active={current === o.value}
                         query={q}
                         events={rowEvents}
-                        isSub={Boolean(o.parentValue)}
+                        depth={rowDepth}
+                        isLastSibling={!needle && Boolean(isLastSiblingByValue.get(o.value))}
                         childCount={subCount}
                         branchExpanded={branchOpen}
                         branchLabel={branchToggleLabel?.(branchOpen, subCount)}
@@ -1143,7 +1208,7 @@ const css = /* css */ `
   transform-origin: bottom center;
   animation-name: ui-cbxc-open-up;
 }
-.ui-cbxc__list { position: relative; max-height: 300px; padding: 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; transition: height 300ms var(--ui-cbxc-ease); }
+.ui-cbxc__list { position: relative; max-height: 380px; padding: 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; transition: height 300ms var(--ui-cbxc-ease); }
 .ui-cbxc__pill {
   position: absolute;
   top: 0;
@@ -1158,13 +1223,12 @@ const css = /* css */ `
 }
 .ui-cbxc__group-label { padding: 8px 8px 4px; font-size: 10px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ui-cbxc-muted); overflow-wrap: anywhere; }
 .ui-cbxc__group:first-child .ui-cbxc__group-label { padding-top: 4px; }
-.ui-cbxc__option { position: relative; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
-.ui-cbxc__option[data-sub] { padding-left: 20px; }
-.ui-cbxc__sub-indent { flex: none; font-size: 11px; line-height: 1; color: var(--ui-cbxc-muted); opacity: 0.72; }
-.ui-cbxc__text { display: flex; flex: 1; align-items: baseline; gap: 8px; min-width: 0; }
-/* The name wins over the hint when space runs out */
-.ui-cbxc__name { flex: 0 0 auto; max-width: 100%; min-width: 0; overflow: hidden; color: var(--ui-cbxc-ink); white-space: nowrap; text-overflow: ellipsis; }
-.ui-cbxc__hint { flex: 0 100 auto; min-width: 0; overflow: hidden; font-size: 12px; line-height: 16px; color: var(--ui-cbxc-muted); white-space: nowrap; text-overflow: ellipsis; }
+.ui-cbxc__option { position: relative; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; border-radius: 6px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.ui-cbxc__sub-indent { flex: none; width: 10px; text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1; color: var(--ui-cbxc-muted); opacity: 0.72; }
+.ui-cbxc__text { display: flex; flex: 1; align-items: baseline; gap: 6px; min-width: 0; }
+/* Keep concise hints readable; long names ellipsize softly when mobile width is tight */
+.ui-cbxc__name { flex: 0 1 auto; max-width: 100%; min-width: 0; overflow: hidden; color: var(--ui-cbxc-ink); white-space: nowrap; text-overflow: ellipsis; }
+.ui-cbxc__hint { flex: 0 0 auto; font-size: 11.5px; line-height: 16px; color: var(--ui-cbxc-muted); white-space: nowrap; }
 .ui-cbxc mark { border-radius: 3px; background: var(--ui-cbxc-mark); color: inherit; }
 .ui-cbxc__branch-btn {
   display: inline-flex;
