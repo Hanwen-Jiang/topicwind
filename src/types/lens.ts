@@ -227,6 +227,8 @@ export interface LensQuerySpec {
   endYear?: number;
   startMonth?: string;
   endMonth?: string;
+  translatedFrom?: string;
+  recommendedPoolId?: string;
 }
 
 export interface FunnelLayerSeries {

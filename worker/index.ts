@@ -6,8 +6,14 @@ import {
   sanitizeSearchClause,
 } from "../src/shared/analytics";
 import { resolveSeoMeta, type ResolvedSeoMeta } from "../src/shared/seo";
+import { buildLocalQueryPlanAndSuggestions, hasCjk } from "../src/shared/queryPlanner";
 import type { LensQuerySpec, VenueBaselineCatalog } from "../src/types/lens";
-import { executeLiveLensQuery, suggestOpenAlexTopics, type Env } from "./openalex";
+import {
+  executeLiveLensQuery,
+  resolveExecutableQuerySpec,
+  suggestOpenAlexTopics,
+  type Env,
+} from "./openalex";
 
 const BASELINE = baselineJson as unknown as VenueBaselineCatalog;
 const RATE_LIMIT_MAP = new Map<string, { count: number; resetAt: number }>();
@@ -284,11 +290,18 @@ export default {
 
     if (pathname === "/api/suggest") {
       const q = (searchParams.get("q") || "").trim();
-      if (q.length < 2) {
-        return jsonResponse({ results: [] });
+      const pool = (searchParams.get("pool") || "").trim();
+      if (!q || (!hasCjk(q) && q.length < 2)) {
+        return jsonResponse({ plan: null, results: [] });
       }
       const cache = (caches as unknown as { default: Cache }).default;
-      const cacheKeyUrl = new URL(url.origin + "/api/suggest?q=" + encodeURIComponent(q.toLowerCase()));
+      const cacheKeyUrl = new URL(
+        url.origin +
+          "/__suggest_v2?q=" +
+          encodeURIComponent(q.toLowerCase()) +
+          "&pool=" +
+          encodeURIComponent(pool)
+      );
       const cacheReq = new Request(cacheKeyUrl.toString(), { method: "GET" });
       const l1Hit = await cache.match(cacheReq);
       if (l1Hit) {
@@ -296,18 +309,20 @@ export default {
       }
 
       try {
-        const results = await suggestOpenAlexTopics(q, env);
+        const suggestion = await suggestOpenAlexTopics(q, env, pool || undefined);
         const resp = jsonResponse(
-          { results },
+          { plan: suggestion.plan, results: suggestion.results },
           200,
           { "Cache-Control": "public, max-age=86400, s-maxage=604800", "X-Cache": "MISS" }
         );
         ctx.waitUntil(cache.put(cacheReq, resp.clone()));
         return resp;
-      } catch (err) {
+      } catch {
+        const fallback = buildLocalQueryPlanAndSuggestions(q, pool || undefined);
         return jsonResponse(
-          { error: err instanceof Error ? err.message : "OpenAlex suggest error", results: [] },
-          502
+          { plan: fallback.plan, results: fallback.results },
+          200,
+          { "Cache-Control": "public, max-age=300", "X-Cache": "LOCAL" }
         );
       }
     }
@@ -319,7 +334,7 @@ export default {
         return jsonResponse({ error: "缺少查询关键词参数 q" }, 400);
       }
 
-      const topicQuery = sanitizeSearchClause(rawQ, 160);
+      const topicQuery = sanitizeSearchClause(rawQ, 220);
       if (!topicQuery) {
         return jsonResponse({ error: "查询关键词清洗后为空，请检查特殊符号" }, 400);
       }
@@ -372,7 +387,7 @@ export default {
         windowKey
       );
 
-      const spec: LensQuerySpec = {
+      let spec: LensQuerySpec = {
         packId,
         poolId,
         topicQuery,
@@ -391,6 +406,10 @@ export default {
         endMonth: timeCfg.endMonth,
       };
 
+      if (hasCjk(spec.topicQuery)) {
+        spec = await resolveExecutableQuerySpec(spec, env);
+      }
+
       const canonical = buildCanonicalCacheKey(spec);
       const hashHex = await sha256Hex(canonical);
       const cacheUrl = `${url.origin}/__lens_cache/${hashHex}`;
@@ -399,10 +418,14 @@ export default {
 
       const applyReqMeta = (obj: Record<string, unknown>) => {
         if (obj.query && typeof obj.query === "object") {
-          (obj.query as Record<string, unknown>).bucketSize = timeCfg.bucketSize;
-          if (packId) (obj.query as Record<string, unknown>).packId = packId;
+          const qObj = obj.query as Record<string, unknown>;
+          qObj.bucketSize = timeCfg.bucketSize;
+          if (packId) qObj.packId = packId;
+          if (spec.topicLabel) qObj.topicLabel = spec.topicLabel;
+          if (spec.translatedFrom) qObj.translatedFrom = spec.translatedFrom;
+          if (spec.recommendedPoolId) qObj.recommendedPoolId = spec.recommendedPoolId;
           if (preprintServer) {
-            (obj.query as Record<string, unknown>).preprintServer = preprintServer;
+            qObj.preprintServer = preprintServer;
           }
         }
         if (obj.timeConfig && typeof obj.timeConfig === "object") {

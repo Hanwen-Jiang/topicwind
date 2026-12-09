@@ -1,5 +1,5 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronDown, Compass, Search, SlidersHorizontal, Sparkles, Wind, X } from "lucide-react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ChevronDown, Compass, Search, SlidersHorizontal, Sparkles, Wand2, Wind, X } from "lucide-react";
 import { AnimatedCollapse } from "@/components/ui/animated-collapse";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import {
 } from "../../shared/timeAxis";
 import { useI18n } from "../../i18n/context";
 import { localizePoolShortName } from "../../i18n/poolShortNames";
+import type { ApplySearchPlanPayload } from "./SmartSearchPlannerPopover";
 import type {
   AnyAcademicDomainId,
   DomainClassificationResult,
@@ -22,12 +23,18 @@ const LazyPoolSelectorCombobox = lazy(() => import("./PoolSelectorCombobox"));
 
 const LazyLensAdvancedFiltersPanel = lazy(() => import("./LensAdvancedFiltersPanel"));
 
+const LazySmartSearchPlannerPopover = lazy(() => import("./SmartSearchPlannerPopover"));
+
 const prefetchCombobox = () => {
   void import("./PoolSelectorCombobox");
 };
 
 const prefetchAdvancedFilters = () => {
   void import("./LensAdvancedFiltersPanel");
+};
+
+const prefetchSearchPlanner = () => {
+  void import("./SmartSearchPlannerPopover");
 };
 
 interface ThreeSlotLensBarProps {
@@ -45,12 +52,6 @@ interface ThreeSlotLensBarProps {
   initialOpenFilters?: boolean;
 }
 
-interface SuggestItem {
-  id: string;
-  displayName: string;
-  worksCount: number;
-}
-
 interface LiveDomainState {
   classification: DomainClassificationResult;
   roman: string;
@@ -59,6 +60,12 @@ interface LiveDomainState {
   citedHalfLifeYears: number;
   primaryDomain: AnyAcademicDomainId;
   routedPreprintLabel: string;
+}
+
+interface TranslationNoticeState {
+  from: string;
+  to: string;
+  recommendedPoolId?: string;
 }
 
 const QUICK_TRY_EXAMPLES = [
@@ -116,11 +123,23 @@ export function ThreeSlotLensBar({
     Boolean(isHero && initialOpenPool)
   );
 
-  const [suggestions, setSuggestions] = useState<SuggestItem[]>([]);
+  const [suggestActivated, setSuggestActivated] = useState(false);
   const [showSuggest, setShowSuggest] = useState(false);
   const [liveDomainState, setLiveDomainState] = useState<LiveDomainState | null>(null);
+  const [translationNotice, setTranslationNotice] = useState<TranslationNoticeState | null>(() =>
+    !isHero && !spec.packId && spec.translatedFrom && spec.translatedFrom !== spec.topicQuery
+      ? {
+          from: spec.translatedFrom,
+          to: spec.topicQuery,
+          recommendedPoolId: spec.recommendedPoolId,
+        }
+      : null
+  );
 
   const heroInputRef = useRef<HTMLInputElement | null>(null);
+  const exploreInputRef = useRef<HTMLInputElement | null>(null);
+  const searchContainerRef = useRef<HTMLDivElement | null>(null);
+  const popoverKeyHandlerRef = useRef<((e: React.KeyboardEvent) => boolean) | null>(null);
   const didInitSyncRef = useRef(false);
   const everLiveDomainRef = useRef(false);
   if (liveDomainState) {
@@ -154,10 +173,20 @@ export function ThreeSlotLensBar({
       if (spec.overlayMethodId === "custom") {
         setCustomOverlayQuery(spec.overlayQuery || "");
       }
+      if (!spec.packId && spec.translatedFrom && spec.translatedFrom !== spec.topicQuery) {
+        setTranslationNotice({
+          from: spec.translatedFrom,
+          to: spec.topicQuery,
+          recommendedPoolId: spec.recommendedPoolId,
+        });
+      } else {
+        setTranslationNotice(null);
+      }
     } else {
       setTopicQuery("");
       setExcludeTerms([]);
       setOverlayMethodId("");
+      setTranslationNotice(null);
     }
     setIncludeArxiv(spec.includeArxiv);
     setPreprintServer(spec.preprintServer ?? "auto");
@@ -165,28 +194,23 @@ export function ThreeSlotLensBar({
   }, [spec, isHero]);
 
   useEffect(() => {
-    const trimmed = topicQuery.trim();
-    if (!showSuggest || trimmed.length < 3 || trimmed.includes(" OR ") || trimmed.includes('"')) {
-      setSuggestions([]);
-      return;
-    }
-    const timer = setTimeout(async () => {
-      try {
-        const resp = await fetch(`/api/suggest?q=${encodeURIComponent(trimmed)}`);
-        if (resp.ok) {
-          const data = (await resp.json()) as { results?: SuggestItem[] };
-          setSuggestions(data.results || []);
-        }
-      } catch {
-        // Ignore offline suggest failures
+    if (!showSuggest) return;
+    const onOutsideMouseDown = (ev: MouseEvent) => {
+      if (
+        searchContainerRef.current &&
+        !searchContainerRef.current.contains(ev.target as Node)
+      ) {
+        setShowSuggest(false);
       }
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [topicQuery, showSuggest]);
+    };
+    document.addEventListener("mousedown", onOutsideMouseDown);
+    return () => document.removeEventListener("mousedown", onOutsideMouseDown);
+  }, [showSuggest]);
 
   useEffect(() => {
     const q = topicQuery.trim();
-    if (q.length < 3) {
+    const hasCjkChars = /[\u3400-\u9FFF]/.test(q);
+    if (q.length < (hasCjkChars ? 2 : 3)) {
       setLiveDomainState(null);
       return;
     }
@@ -194,9 +218,25 @@ export function ThreeSlotLensBar({
     void Promise.all([
       import("../../shared/domainClassifier"),
       import("../../shared/realmsPreprints"),
-    ]).then(([dc, rp]) => {
+      hasCjkChars ? import("../../shared/queryPlanner") : Promise.resolve(null),
+    ]).then(([dc, rp, qp]) => {
       if (cancelled) return;
-      const classification = dc.classifyAcademicDomain({ text: q });
+      let textForClassify = q;
+      let forcedPoolId: string | undefined;
+      if (qp) {
+        const localPlan = qp.buildLocalQueryPlanAndSuggestions(q, poolId).plan;
+        if (localPlan) {
+          textForClassify = `${localPlan.titleEn} ${localPlan.booleanQuery}`;
+          forcedPoolId = localPlan.recommendedPoolId;
+        }
+      }
+      const classification = dc.classifyAcademicDomain({
+        text: textForClassify,
+        ...(forcedPoolId ? { poolId: forcedPoolId } : {}),
+      });
+      if (forcedPoolId) {
+        classification.recommendedPoolId = forcedPoolId;
+      }
       const dSpec = dc.resolveDomainSpec(classification.primaryDomain);
       const routedId = rp.resolvePoolPreprintServer(
         poolId,
@@ -281,34 +321,273 @@ export function ThreeSlotLensBar({
     );
   };
 
+  const activateSuggest = () => {
+    prefetchSearchPlanner();
+    onEnsurePools?.();
+    setSuggestActivated(true);
+    setShowSuggest(true);
+  };
+
+  const dispatchQuery = useCallback(
+    async ({
+      targetPoolId,
+      targetQuery,
+      targetLabel,
+      targetExcludes,
+      targetOverlayId,
+      translatedFrom,
+      recommendedPoolId,
+    }: {
+      targetPoolId: string;
+      targetQuery: string;
+      targetLabel: string;
+      targetExcludes: string[];
+      targetOverlayId: string;
+      translatedFrom?: string;
+      recommendedPoolId?: string;
+    }) => {
+      let overlayQueryVal =
+        targetOverlayId === "custom" ? customOverlayQuery.trim() || undefined : undefined;
+      if (targetOverlayId && targetOverlayId !== "custom") {
+        const { METHOD_OVERLAY_PRESETS } = await import("../../shared/analytics");
+        overlayQueryVal = METHOD_OVERLAY_PRESETS.find((m) => m.id === targetOverlayId)?.query;
+      }
+      onRunQuery({
+        poolId: targetPoolId,
+        topicQuery: targetQuery,
+        topicLabel: targetLabel,
+        excludeTerms: targetExcludes,
+        overlayMethodId: targetOverlayId || undefined,
+        overlayQuery: overlayQueryVal,
+        includeArxiv,
+        preprintServer,
+        windowKey:
+          timeCfg.startYear === 2021 && timeCfg.endYear === 2025 ? "2021-2025" : "2022-2026",
+        granularity: timeCfg.granularity,
+        bucketSize: timeCfg.bucketSize,
+        startYear: timeCfg.startYear,
+        endYear: timeCfg.endYear,
+        startMonth: timeCfg.startMonth,
+        endMonth: timeCfg.endMonth,
+        translatedFrom,
+        recommendedPoolId,
+      });
+    },
+    [customOverlayQuery, includeArxiv, onRunQuery, preprintServer, timeCfg]
+  );
+
+  const handleFillPlannedDraft = useCallback(
+    (payload: ApplySearchPlanPayload) => {
+      setTopicQuery(payload.query);
+      if (payload.poolId) setPoolId(payload.poolId);
+      if (payload.excludeTerms && payload.excludeTerms.length > 0) {
+        setExcludeTerms(payload.excludeTerms);
+      }
+      if (payload.overlayMethodId) {
+        setOverlayMethodId(payload.overlayMethodId);
+      }
+      if (payload.fromOriginal && payload.fromOriginal !== payload.query) {
+        setTranslationNotice({
+          from: payload.fromOriginal,
+          to: payload.query,
+          recommendedPoolId: payload.poolId,
+        });
+      }
+      if (payload.keepPopoverOpen) {
+        setSuggestActivated(true);
+        setShowSuggest(true);
+        requestAnimationFrame(() => {
+          (isHero ? heroInputRef.current : exploreInputRef.current)?.focus();
+        });
+      } else {
+        setShowSuggest(false);
+        requestAnimationFrame(() => {
+          (isHero ? heroInputRef.current : exploreInputRef.current)?.focus();
+        });
+      }
+    },
+    [isHero]
+  );
+
+  const handleRunPlannedQuery = useCallback(
+    async (payload: ApplySearchPlanPayload) => {
+      setShowSuggest(false);
+      const nextPoolId = payload.poolId || poolId;
+      const nextExcludes =
+        payload.excludeTerms && payload.excludeTerms.length > 0
+          ? payload.excludeTerms
+          : excludeTerms;
+      const nextOverlay = payload.overlayMethodId ?? overlayMethodId;
+      const nextLabel =
+        payload.label || payload.query.replace(/[()"]/g, "").trim().slice(0, 36);
+
+      setTopicQuery(payload.query);
+      if (payload.poolId) setPoolId(payload.poolId);
+      if (payload.excludeTerms && payload.excludeTerms.length > 0) {
+        setExcludeTerms(payload.excludeTerms);
+      }
+      if (payload.overlayMethodId) {
+        setOverlayMethodId(payload.overlayMethodId);
+      }
+      const translatedFromVal =
+        payload.fromOriginal && payload.fromOriginal !== payload.query
+          ? payload.fromOriginal
+          : undefined;
+      const recommendedPoolIdVal = translatedFromVal
+        ? payload.poolId || nextPoolId
+        : undefined;
+      if (translatedFromVal) {
+        setTranslationNotice({
+          from: translatedFromVal,
+          to: payload.query,
+          recommendedPoolId: recommendedPoolIdVal,
+        });
+      } else {
+        setTranslationNotice(null);
+      }
+
+      await dispatchQuery({
+        targetPoolId: nextPoolId,
+        targetQuery: payload.query,
+        targetLabel: nextLabel,
+        targetExcludes: nextExcludes,
+        targetOverlayId: nextOverlay,
+        translatedFrom: translatedFromVal,
+        recommendedPoolId: recommendedPoolIdVal,
+      });
+    },
+    [dispatchQuery, excludeTerms, overlayMethodId, poolId]
+  );
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!topicQuery.trim()) return;
+    const rawQ = topicQuery.trim();
+    if (!rawQ) return;
     setShowSuggest(false);
-    let overlayQueryVal =
-      overlayMethodId === "custom" ? customOverlayQuery.trim() || undefined : undefined;
-    if (overlayMethodId && overlayMethodId !== "custom") {
-      const { METHOD_OVERLAY_PRESETS } = await import("../../shared/analytics");
-      overlayQueryVal = METHOD_OVERLAY_PRESETS.find((m) => m.id === overlayMethodId)?.query;
+
+    let finalQuery = rawQ;
+    let finalLabel = rawQ.replace(/[()"]/g, "").trim().slice(0, 36);
+    let finalExcludes = excludeTerms;
+    let finalTranslatedFrom: string | undefined;
+    let finalRecommendedPoolId: string | undefined;
+
+    const inputHasCjk = /[\u3400-\u9FFF]/.test(rawQ);
+    if (inputHasCjk) {
+      try {
+        const qp = await import("../../shared/queryPlanner");
+        let plan = qp.buildLocalQueryPlanAndSuggestions(rawQ, poolId).plan;
+        if (!plan) {
+          const resp = await fetch(
+            `/api/suggest?q=${encodeURIComponent(rawQ)}&pool=${encodeURIComponent(poolId)}`,
+            { signal: AbortSignal.timeout(2600) }
+          );
+          if (resp.ok) {
+            const parsed = (await resp.json()) as { plan?: typeof plan };
+            plan = parsed.plan ?? null;
+          }
+        }
+        if (plan && plan.booleanQuery && !qp.hasCjk(plan.booleanQuery)) {
+          finalQuery = plan.booleanQuery;
+          const shortTitle = plan.titleZh.split("（")[0].split("：")[0];
+          finalLabel = `${rawQ.slice(0, 14)} · ${shortTitle}`.slice(0, 44);
+          if (finalExcludes.length === 0 && plan.excludeTerms.length > 0) {
+            finalExcludes = plan.excludeTerms;
+            setExcludeTerms(finalExcludes);
+          }
+          finalTranslatedFrom = rawQ;
+          finalRecommendedPoolId = plan.recommendedPoolId;
+          setTopicQuery(finalQuery);
+          setTranslationNotice({
+            from: rawQ,
+            to: finalQuery,
+            recommendedPoolId: plan.recommendedPoolId,
+          });
+        }
+      } catch {
+        // Fallback to worker-side resolution in /api/lens
+      }
+    } else if (translationNotice && rawQ === translationNotice.to) {
+      finalTranslatedFrom = translationNotice.from;
+      finalRecommendedPoolId = translationNotice.recommendedPoolId;
+    } else {
+      setTranslationNotice(null);
     }
-    onRunQuery({
-      poolId,
-      topicQuery: topicQuery.trim(),
-      topicLabel: topicQuery.replace(/[()"]/g, "").trim().slice(0, 36),
-      excludeTerms,
-      overlayMethodId: overlayMethodId || undefined,
-      overlayQuery: overlayQueryVal,
-      includeArxiv,
-      preprintServer,
-      windowKey:
-        timeCfg.startYear === 2021 && timeCfg.endYear === 2025 ? "2021-2025" : "2022-2026",
-      granularity: timeCfg.granularity,
-      bucketSize: timeCfg.bucketSize,
-      startYear: timeCfg.startYear,
-      endYear: timeCfg.endYear,
-      startMonth: timeCfg.startMonth,
-      endMonth: timeCfg.endMonth,
+
+    await dispatchQuery({
+      targetPoolId: poolId,
+      targetQuery: finalQuery,
+      targetLabel: finalLabel,
+      targetExcludes: finalExcludes,
+      targetOverlayId: overlayMethodId,
+      translatedFrom: finalTranslatedFrom,
+      recommendedPoolId: finalRecommendedPoolId,
     });
+  };
+
+  const renderTranslationNotice = () => {
+    if (!translationNotice) return null;
+    const recPoolId = translationNotice.recommendedPoolId;
+    const recPoolLabel = recPoolId
+      ? localizePoolShortName(
+          recPoolId,
+          pools.find((p) => p.id === recPoolId)?.shortName || recPoolId,
+          lang
+        )
+      : "";
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-teal-200/80 bg-teal-50/50 px-2.5 py-1.5 text-[11px] text-teal-950 dark:border-teal-800/70 dark:bg-teal-950/35 dark:text-teal-200">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <Wand2 className="h-3 w-3 shrink-0 text-teal-700 dark:text-teal-400" />
+          <span>
+            {isEn ? (
+              <>
+                Translated &ldquo;<strong>{translationNotice.from}</strong>&rdquo; →{" "}
+                <code className="font-mono text-[10.5px] break-words text-teal-800 dark:text-teal-300">
+                  {translationNotice.to}
+                </code>
+              </>
+            ) : (
+              <>
+                已自动将「<strong>{translationNotice.from}</strong>」转译为英文学术检索式：{" "}
+                <code className="font-mono text-[10.5px] break-words text-teal-800 dark:text-teal-300">
+                  {translationNotice.to}
+                </code>
+              </>
+            )}
+          </span>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {recPoolId && recPoolId !== poolId && (
+            <button
+              type="button"
+              onClick={() => {
+                setPoolId(recPoolId);
+                void dispatchQuery({
+                  targetPoolId: recPoolId,
+                  targetQuery: translationNotice.to,
+                  targetLabel: spec.topicLabel || translationNotice.from,
+                  targetExcludes: excludeTerms,
+                  targetOverlayId: overlayMethodId,
+                  translatedFrom: translationNotice.from,
+                  recommendedPoolId: recPoolId,
+                });
+              }}
+              className="rounded border border-teal-300 bg-white px-2 py-0.5 font-medium text-teal-900 hover:bg-teal-50 dark:border-teal-700 dark:bg-neutral-900 dark:text-teal-200 dark:hover:bg-teal-900/50 cursor-pointer"
+            >
+              {isEn ? `Switch to ${recPoolLabel}` : `切至推荐底座：${recPoolLabel}`}
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label={isEn ? "Dismiss notice" : "关闭提示"}
+            onClick={() => setTranslationNotice(null)}
+            className="rounded p-0.5 text-neutral-600 hover:bg-neutral-200/70 dark:text-neutral-400 dark:hover:bg-neutral-800 cursor-pointer"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      </div>
+    );
   };
 
   if (isHero) {
@@ -321,31 +600,46 @@ export function ThreeSlotLensBar({
                 {renderPoolSelector("hero")}
               </div>
 
-              <div className="relative z-20 min-w-0 flex-1 md:px-2">
+              <div
+                ref={searchContainerRef}
+                className={`relative ${showSuggest ? "z-40" : "z-20"} min-w-0 flex-1 md:px-2`}
+              >
                 <div className="flex h-9 w-full items-center rounded-[10px] border border-neutral-200/90 bg-white px-2.5 shadow-2xs transition focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/20 dark:border-neutral-800 dark:bg-neutral-900 dark:focus-within:border-teal-500">
                   <Search className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
                   <input
                     ref={heroInputRef}
-                    aria-label={isEn ? "Enter English research topic query" : "输入研究方向英文关键词"}
+                    aria-label={
+                      isEn
+                        ? "Search research topics in plain language, Chinese, or English boolean query"
+                        : "支持中文、大白话或英文布尔检索研究方向"
+                    }
                     type="search"
                     dir="auto"
                     value={topicQuery}
-                    onFocus={() => setShowSuggest(true)}
-                    onBlur={() => setTimeout(() => setShowSuggest(false), 180)}
+                    onPointerEnter={prefetchSearchPlanner}
+                    onFocus={activateSuggest}
                     onKeyDown={(e) => {
-                      if (e.key === "Escape" && topicQuery) {
-                        e.preventDefault();
-                        setTopicQuery("");
+                      if (showSuggest && popoverKeyHandlerRef.current?.(e)) {
+                        return;
+                      }
+                      if (e.key === "Escape") {
+                        if (showSuggest) {
+                          e.preventDefault();
+                          setShowSuggest(false);
+                        } else if (topicQuery) {
+                          e.preventDefault();
+                          setTopicQuery("");
+                        }
                       }
                     }}
                     onChange={(e) => {
                       setTopicQuery(e.target.value);
-                      setShowSuggest(true);
+                      activateSuggest();
                     }}
                     placeholder={
                       isEn
-                        ? 'Search any topic, e.g. Embodied AI, "spatial transcriptomics", Perovskite...'
-                        : '输入任意研究方向，如 Embodied AI、"spatial transcriptomics"、Perovskite...'
+                        ? 'Search in plain language, Chinese, or English — e.g. weight loss drug, "spatial transcriptomics"...'
+                        : "支持中文、大白话或英文检索，如：减肥神药、大模型幻觉、常温超导、Embodied AI..."
                     }
                     className="min-w-0 flex-1 bg-transparent px-2 text-[13px] text-neutral-950 placeholder:text-neutral-500 focus:outline-none dark:text-neutral-50 dark:placeholder:text-neutral-400 [&::-webkit-search-cancel-button]:hidden"
                   />
@@ -360,149 +654,144 @@ export function ThreeSlotLensBar({
                     </button>
                   )}
                 </div>
-            {showSuggest && suggestions.length > 0 && (
-              <div className="tw-popover-enter absolute left-0 right-0 top-full z-50 mt-2 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 text-left shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
-                <div className="px-2.5 py-1 text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
-                  {isEn
-                    ? "OpenAlex Topic Suggestions (click to fill)"
-                    : "OpenAlex 权威主题联想（点击填入）"}
-                </div>
-                {suggestions.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onMouseDown={() => {
-                      setTopicQuery(`"${s.displayName}"`);
-                      setShowSuggest(false);
-                    }}
-                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-teal-50 dark:hover:bg-teal-500/15"
-                  >
-                    <span className="font-medium text-neutral-900 dark:text-neutral-100">{s.displayName}</span>
-                    <span className="font-mono-num text-[11px] text-neutral-600 dark:text-neutral-400">
-                      {s.worksCount.toLocaleString("en-US")} {isEn ? "works" : "篇"}
-                    </span>
-                  </button>
-                ))}
+
+                {suggestActivated && showSuggest && (
+                  <Suspense fallback={null}>
+                    <LazySmartSearchPlannerPopover
+                      variant="hero"
+                      isEn={isEn}
+                      lang={lang}
+                      query={topicQuery}
+                      poolId={poolId}
+                      pools={pools}
+                      onClose={() => setShowSuggest(false)}
+                      onFillDraft={handleFillPlannedDraft}
+                      onRunPlannedQuery={handleRunPlannedQuery}
+                      onSelectPack={onSelectPack}
+                      onRegisterKeyHandler={(fn) => {
+                        popoverKeyHandlerRef.current = fn;
+                      }}
+                    />
+                  </Suspense>
+                )}
               </div>
+
+              <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end md:pl-1">
+                <Button
+                  type="button"
+                  variant={expanded ? "secondary" : "ghost"}
+                  size="md"
+                  aria-expanded={expanded}
+                  icon={<SlidersHorizontal className="h-3.5 w-3.5" />}
+                  iconRight={
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform duration-300 ease-out ${
+                        expanded ? "rotate-180 text-teal-600 dark:text-teal-400" : "text-neutral-500"
+                      }`}
+                    />
+                  }
+                  onPointerEnter={prefetchAdvancedFilters}
+                  onFocus={prefetchAdvancedFilters}
+                  onClick={() =>
+                    setExpanded((v) => {
+                      const next = !v;
+                      if (next) setEverExpanded(true);
+                      return next;
+                    })
+                  }
+                  title={isEn ? "Advanced: method overlay & exclusions" : "高级筛选：交叉方法与排除词"}
+                >
+                  <span className="text-xs">{isEn ? "Filters" : "筛选"}</span>
+                  {activeAdvancedCount > 0 && (
+                    <Badge tone="info" count={activeAdvancedCount} size="sm" />
+                  )}
+                </Button>
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="md"
+                  className="flex-1 sm:flex-none"
+                  loading={loading}
+                  disabled={!topicQuery.trim()}
+                  icon={<Wind className="h-3.5 w-3.5" />}
+                >
+                  {isEn ? "Explore" : "探索趋势"}
+                </Button>
+              </div>
+            </div>
+
+            {(expanded || everExpanded) && (
+              <AnimatedCollapse open={expanded} keepMounted={everExpanded}>
+                <Suspense fallback={null}>
+                  <LazyLensAdvancedFiltersPanel
+                    variant="hero"
+                    isEn={isEn}
+                    poolId={poolId}
+                    primaryDomain={liveDomainState?.primaryDomain}
+                    overlayMethodId={overlayMethodId}
+                    onChangeOverlayMethodId={setOverlayMethodId}
+                    customOverlayQuery={customOverlayQuery}
+                    onChangeCustomOverlayQuery={setCustomOverlayQuery}
+                    excludeTerms={excludeTerms}
+                    onChangeExcludeTerms={setExcludeTerms}
+                    includeArxiv={includeArxiv}
+                    onChangeIncludeArxiv={setIncludeArxiv}
+                    preprintServer={preprintServer}
+                    onChangePreprintServer={setPreprintServer}
+                    timeCfg={timeCfg}
+                    onChangeTimeCfg={setTimeCfg}
+                    loading={loading}
+                  />
+                </Suspense>
+              </AnimatedCollapse>
             )}
-          </div>
-
-          <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end md:pl-1">
-            <Button
-              type="button"
-              variant={expanded ? "secondary" : "ghost"}
-              size="md"
-              aria-expanded={expanded}
-              icon={<SlidersHorizontal className="h-3.5 w-3.5" />}
-              iconRight={
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform duration-300 ease-out ${
-                    expanded ? "rotate-180 text-teal-600 dark:text-teal-400" : "text-neutral-500"
-                  }`}
-                />
-              }
-              onPointerEnter={prefetchAdvancedFilters}
-              onFocus={prefetchAdvancedFilters}
-              onClick={() =>
-                setExpanded((v) => {
-                  const next = !v;
-                  if (next) setEverExpanded(true);
-                  return next;
-                })
-              }
-              title={isEn ? "Advanced: method overlay & exclusions" : "高级筛选：交叉方法与排除词"}
-            >
-              <span className="text-xs">{isEn ? "Filters" : "筛选"}</span>
-              {activeAdvancedCount > 0 && (
-                <Badge tone="info" count={activeAdvancedCount} size="sm" />
-              )}
-            </Button>
-
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              className="flex-1 sm:flex-none"
-              loading={loading}
-              disabled={!topicQuery.trim()}
-              icon={<Wind className="h-3.5 w-3.5" />}
-            >
-              {isEn ? "Explore" : "探索趋势"}
-            </Button>
-          </div>
+          </form>
         </div>
 
-        {(expanded || everExpanded) && (
-          <AnimatedCollapse open={expanded} keepMounted={everExpanded}>
-            <Suspense fallback={null}>
-              <LazyLensAdvancedFiltersPanel
-                variant="hero"
-                isEn={isEn}
-                poolId={poolId}
-                primaryDomain={liveDomainState?.primaryDomain}
-                overlayMethodId={overlayMethodId}
-                onChangeOverlayMethodId={setOverlayMethodId}
-                customOverlayQuery={customOverlayQuery}
-                onChangeCustomOverlayQuery={setCustomOverlayQuery}
-                excludeTerms={excludeTerms}
-                onChangeExcludeTerms={setExcludeTerms}
-                includeArxiv={includeArxiv}
-                onChangeIncludeArxiv={setIncludeArxiv}
-                preprintServer={preprintServer}
-                onChangePreprintServer={setPreprintServer}
-                timeCfg={timeCfg}
-                onChangeTimeCfg={setTimeCfg}
-                loading={loading}
-              />
-            </Suspense>
+        {(Boolean(liveDomainState) || everLiveDomainRef.current) && (
+          <AnimatedCollapse open={Boolean(liveDomainState)}>
+            {liveDomainState && (
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-xs text-neutral-600 dark:text-neutral-400">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 shadow-xs dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
+                  <Sparkles className="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0" />
+                  <span className="text-neutral-500 dark:text-neutral-400">
+                    {isEn ? "Predicted Domain:" : "识别总域："}
+                  </span>
+                  <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+                    {liveDomainState.roman} · {isEn ? liveDomainState.labelEn : liveDomainState.labelZh}
+                  </span>
+                  <span className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
+                    ({Math.round(liveDomainState.classification.confidence * 100)}%)
+                  </span>
+                  <span className="font-mono text-[10.5px] text-amber-700 dark:text-amber-300">
+                    H={liveDomainState.citedHalfLifeYears.toFixed(1)}y · {liveDomainState.routedPreprintLabel}
+                  </span>
+                </span>
+                {liveDomainState.classification.recommendedPoolId !== poolId && (
+                  <button
+                    type="button"
+                    onClick={() => setPoolId(liveDomainState.classification.recommendedPoolId)}
+                    className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-teal-800 hover:bg-teal-100 transition-colors cursor-pointer dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300 dark:hover:bg-teal-500/25"
+                  >
+                    {isEn
+                      ? `Use Recommended Pool: ${localizePoolShortName(
+                          liveDomainState.classification.recommendedPoolId,
+                          liveDomainState.classification.recommendedPoolId,
+                          lang
+                        )}`
+                      : `切换推荐池：${localizePoolShortName(
+                          liveDomainState.classification.recommendedPoolId,
+                          pools.find((p) => p.id === liveDomainState.classification.recommendedPoolId)?.shortName ||
+                            liveDomainState.classification.recommendedPoolId,
+                          lang
+                        )}`}
+                  </button>
+                )}
+              </div>
+            )}
           </AnimatedCollapse>
         )}
-      </form>
-    </div>
-
-    {(Boolean(liveDomainState) || everLiveDomainRef.current) && (
-      <AnimatedCollapse open={Boolean(liveDomainState)}>
-        {liveDomainState && (
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-xs text-neutral-600 dark:text-neutral-400">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 shadow-xs dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
-              <Sparkles className="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0" />
-              <span className="text-neutral-500 dark:text-neutral-400">
-                {isEn ? "Predicted Domain:" : "识别总域："}
-              </span>
-              <span className="font-semibold text-neutral-900 dark:text-neutral-100">
-                {liveDomainState.roman} · {isEn ? liveDomainState.labelEn : liveDomainState.labelZh}
-              </span>
-              <span className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
-                ({Math.round(liveDomainState.classification.confidence * 100)}%)
-              </span>
-              <span className="font-mono text-[10.5px] text-amber-700 dark:text-amber-300">
-                H={liveDomainState.citedHalfLifeYears.toFixed(1)}y · {liveDomainState.routedPreprintLabel}
-              </span>
-            </span>
-            {liveDomainState.classification.recommendedPoolId !== poolId && (
-              <button
-                type="button"
-                onClick={() => setPoolId(liveDomainState.classification.recommendedPoolId)}
-                className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-teal-800 hover:bg-teal-100 transition-colors cursor-pointer dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300 dark:hover:bg-teal-500/25"
-              >
-                {isEn
-                  ? `Use Recommended Pool: ${localizePoolShortName(
-                      liveDomainState.classification.recommendedPoolId,
-                      liveDomainState.classification.recommendedPoolId,
-                      lang
-                    )}`
-                  : `切换推荐池：${localizePoolShortName(
-                      liveDomainState.classification.recommendedPoolId,
-                      pools.find((p) => p.id === liveDomainState.classification.recommendedPoolId)?.shortName ||
-                        liveDomainState.classification.recommendedPoolId,
-                      lang
-                    )}`}
-              </button>
-            )}
-          </div>
-        )}
-      </AnimatedCollapse>
-    )}
 
         {onSelectPack && (
           <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs">
@@ -544,30 +833,46 @@ export function ThreeSlotLensBar({
             </div>
           </div>
 
-          <div className="relative z-20 min-w-0 flex-1">
+          <div
+            ref={searchContainerRef}
+            className={`relative ${showSuggest ? "z-40" : "z-20"} min-w-0 flex-1`}
+          >
             <div className="flex h-8 w-full items-center rounded-[10px] border border-neutral-200/90 bg-white px-2.5 shadow-2xs transition focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/20 dark:border-neutral-800 dark:bg-neutral-900 dark:focus-within:border-teal-500">
               <Compass className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <input
-                aria-label={isEn ? "Research topic boolean query" : "研究方向布尔检索式"}
+                ref={exploreInputRef}
+                aria-label={
+                  isEn
+                    ? "Research topic boolean query or plain-language input"
+                    : "支持中文、大白话或英文布尔检索式"
+                }
                 type="search"
                 dir="auto"
                 value={topicQuery}
-                onFocus={() => setShowSuggest(true)}
-                onBlur={() => setTimeout(() => setShowSuggest(false), 180)}
+                onPointerEnter={prefetchSearchPlanner}
+                onFocus={activateSuggest}
                 onKeyDown={(e) => {
-                  if (e.key === "Escape" && topicQuery) {
-                    e.preventDefault();
-                    setTopicQuery("");
+                  if (showSuggest && popoverKeyHandlerRef.current?.(e)) {
+                    return;
+                  }
+                  if (e.key === "Escape") {
+                    if (showSuggest) {
+                      e.preventDefault();
+                      setShowSuggest(false);
+                    } else if (topicQuery) {
+                      e.preventDefault();
+                      setTopicQuery("");
+                    }
                   }
                 }}
                 onChange={(e) => {
                   setTopicQuery(e.target.value);
-                  setShowSuggest(true);
+                  activateSuggest();
                 }}
                 placeholder={
                   isEn
-                    ? "Modify or enter a new English research topic query..."
-                    : "修改或输入新的研究方向英文关键词..."
+                    ? "Enter plain language, Chinese, or English query..."
+                    : "支持中文、大白话或英文关键词（点击获取检索优化规划）..."
                 }
                 className="min-w-0 flex-1 bg-transparent px-2 text-xs text-neutral-950 placeholder:text-neutral-500 focus:outline-none dark:text-neutral-50 dark:placeholder:text-neutral-400 [&::-webkit-search-cancel-button]:hidden"
               />
@@ -582,25 +887,25 @@ export function ThreeSlotLensBar({
                 </button>
               )}
             </div>
-            {showSuggest && suggestions.length > 0 && (
-              <div className="tw-popover-enter absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
-                {suggestions.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onMouseDown={() => {
-                      setTopicQuery(`"${s.displayName}"`);
-                      setShowSuggest(false);
-                    }}
-                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-teal-50 dark:hover:bg-teal-500/15"
-                  >
-                    <span className="font-medium text-neutral-900 dark:text-neutral-100">{s.displayName}</span>
-                    <span className="font-mono-num text-[11px] text-neutral-600 dark:text-neutral-400">
-                      {s.worksCount.toLocaleString("en-US")} {isEn ? "works" : "篇"}
-                    </span>
-                  </button>
-                ))}
-              </div>
+
+            {suggestActivated && showSuggest && (
+              <Suspense fallback={null}>
+                <LazySmartSearchPlannerPopover
+                  variant="explore"
+                  isEn={isEn}
+                  lang={lang}
+                  query={topicQuery}
+                  poolId={poolId}
+                  pools={pools}
+                  onClose={() => setShowSuggest(false)}
+                  onFillDraft={handleFillPlannedDraft}
+                  onRunPlannedQuery={handleRunPlannedQuery}
+                  onSelectPack={onSelectPack}
+                  onRegisterKeyHandler={(fn) => {
+                    popoverKeyHandlerRef.current = fn;
+                  }}
+                />
+              </Suspense>
             )}
           </div>
 
@@ -646,6 +951,8 @@ export function ThreeSlotLensBar({
             </Button>
           </div>
         </div>
+
+        {renderTranslationNotice()}
 
         {(expanded || everExpanded) && (
           <AnimatedCollapse open={expanded} keepMounted={everExpanded}>

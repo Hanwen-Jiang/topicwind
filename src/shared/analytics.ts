@@ -182,7 +182,7 @@ export const KNOWN_BENCHMARKS: { name: string; regex: RegExp }[] = [
   { name: "MS MARCO", regex: /\bms\s*marco\b/i },
 ];
 
-export function sanitizeSearchClause(raw: string, maxLen = 160): string {
+export function sanitizeSearchClause(raw: string, maxLen = 220): string {
   let cleaned = (raw || "")
     .replace(/[\r\n\t]+/g, " ")
     // Commas and colons inside OpenAlex filter values break filter parsing
@@ -244,12 +244,12 @@ export function compileOpenAlexSearch(
   excludeTerms: string[] = [],
   overlayQuery?: string
 ): string {
-  const base = sanitizeSearchClause(topicQuery, 160);
+  const base = sanitizeSearchClause(topicQuery, 220);
   if (!base) {
     throw new Error("检索关键词不能为空");
   }
   const ex = normalizeExcludeTerms(excludeTerms);
-  const overlay = overlayQuery ? sanitizeSearchClause(overlayQuery, 160) : "";
+  const overlay = overlayQuery ? sanitizeSearchClause(overlayQuery, 220) : "";
 
   let expr = base.includes(" OR ") && !base.startsWith("(") ? `(${base})` : base;
   if (overlay) {

@@ -246,6 +246,9 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
         } else {
           url.searchParams.set("pool", nextSpec.poolId);
           url.searchParams.set("q", nextSpec.topicQuery);
+          if (nextSpec.topicLabel && nextSpec.topicLabel !== nextSpec.topicQuery) {
+            url.searchParams.set("label", nextSpec.topicLabel);
+          }
           if (nextSpec.excludeTerms.length > 0) {
             url.searchParams.set("ex", nextSpec.excludeTerms.join(","));
           }
@@ -443,12 +446,24 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
           cleanSpec.packId && !payload.query.packId
             ? { ...payload, query: { ...payload.query, packId: cleanSpec.packId } }
             : payload;
+        const resolvedSpec: LensQuerySpec = {
+          ...cleanSpec,
+          topicQuery: finalReport.query.topicQuery || cleanSpec.topicQuery,
+          topicLabel: finalReport.query.topicLabel ?? cleanSpec.topicLabel,
+          excludeTerms:
+            finalReport.query.excludeTerms && finalReport.query.excludeTerms.length > 0
+              ? finalReport.query.excludeTerms
+              : cleanSpec.excludeTerms,
+          translatedFrom: finalReport.query.translatedFrom ?? cleanSpec.translatedFrom,
+          recommendedPoolId: finalReport.query.recommendedPoolId ?? cleanSpec.recommendedPoolId,
+        };
         const tb = preferredTab || activeTab || "overview";
         setReport(finalReport);
-        setWindowKey(cleanSpec.windowKey);
+        setSpec(resolvedSpec);
+        setWindowKey(resolvedSpec.windowKey);
         setActiveTab(tb);
         setViewMode("report");
-        syncUrlParams("report", cleanSpec, tb, activeTime);
+        syncUrlParams("report", resolvedSpec, tb, activeTime);
         notifyToast("success", isEn ? "Live trend updated" : "实时风向已更新", {
           description: `${localizePoolShortName(finalReport.poolMeta.id, finalReport.poolMeta.shortName, lang)} · ${finalReport.cacheStatus || "LIVE"}`,
         });
@@ -615,10 +630,18 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
             rawPp === "psyarxiv"
               ? rawPp
               : "auto";
+          const explicitPool = sp.get("pool");
+          let initialPoolId = explicitPool || "ai-core";
+          if (!explicitPool && /[\u3400-\u9FFF]/.test(qParam)) {
+            const { buildLocalQueryPlanAndSuggestions } = await import("./shared/queryPlanner");
+            const localPlan = buildLocalQueryPlanAndSuggestions(qParam).plan;
+            initialPoolId = localPlan?.recommendedPoolId || "cns-flagship";
+          }
           await runLiveQuery(
             {
-              poolId: sp.get("pool") || "ai-core",
+              poolId: initialPoolId,
               topicQuery: qParam,
+              topicLabel: sp.get("label") || undefined,
               excludeTerms: ex,
               overlayMethodId: ovId,
               overlayQuery: overlayPresetQuery,

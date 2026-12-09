@@ -16,8 +16,18 @@ import {
   lastDayOfMonth,
   normalizeTimeAxisConfig,
   reconstructAbstract,
+  sanitizeSearchClause,
 } from "../src/shared/analytics";
 import { classifyAcademicDomain } from "../src/shared/domainClassifier";
+import {
+  buildLocalQueryPlanAndSuggestions,
+  formatOpenAlexTermAsQuery,
+  hasCjk,
+  resolvePoolZhLabel,
+  type SmartQueryPlan,
+  type SmartSuggestItem,
+  type SuggestApiResponse,
+} from "../src/shared/queryPlanner";
 import {
   computeTrackImpactMetrics,
   scorePaperWithPreset,
@@ -167,16 +177,370 @@ function encodeFilter(filterExpr: string): string {
     .replace(/%7C/g, "|");
 }
 
-export async function suggestOpenAlexTopics(query: string, env: Env): Promise<any[]> {
+const NON_SCHOLARLY_WIKI_RE =
+  /\b(film|television series|tv series|episode|seasons?|album|song|discography|single|soundtrack|music video|video game|manga|anime|comic|novel|list of|disambiguation|basketball|footballer|soccer|cricketer|politician|actress|actor|singer|youtuber|internet celebrity)\b/i;
+
+const NON_SCHOLARLY_WIKI_CJK_RE =
+  /(电视剧|電視劇|电视连续剧|電視連續劇|连续剧|連續劇|网络剧|網路劇|网剧|網劇|电影|電影|动画|動畫|动漫|動漫|漫画|漫畫|小说|小說|武侠|武俠|综艺|綜藝|真人秀|单曲|單曲|专辑|專輯|唱片|歌曲|演唱会|演唱會|电子游戏|電子遊戲|手机游戏|手機遊戲|手游|手遊|演员|演員|歌手|艺人|藝人|运动员|運動員|足球员|足球員|政治人物|消歧义|消歧義|列表$)/;
+
+const NON_SCHOLARLY_WIKI_CJK_BIO_RE =
+  /(\d{4}年.*出生|(?:中国|中國|香港|台湾|台灣|日本|韩国|韓國|美国|美國)(?:大陆|大陸)?(?:男|女)(?:演员|演員|歌手|艺人|藝人))/;
+
+async function oaSuggestJson(path: string, env: Env): Promise<any | null> {
+  const sep = path.includes("?") ? "&" : "?";
+  const email = env.OPENALEX_POLITE_EMAIL || "root@nsnzd.com";
+  const apiKey = (env.OPENALEX_API_KEY || "").trim();
+  const keyParam = apiKey ? `&api_key=${encodeURIComponent(apiKey)}` : "";
+  const url = `https://api.openalex.org/${path}${sep}mailto=${encodeURIComponent(email)}${keyParam}`;
+  try {
+    const resp = await fetch(url, {
+      headers: {
+        "User-Agent": `TopicWind/2.0 (https://topicwind.com; mailto:${email})`,
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(2400),
+    });
+    if (!resp.ok) return null;
+    return await resp.json();
+  } catch {
+    return null;
+  }
+}
+
+export interface WikiBridgeConcept {
+  zhTitle: string;
+  enTitle: string;
+  query: string;
+  description: string;
+}
+
+function isScholarlyWikiCandidate(enTitle: string, description = "", zhTitle = ""): boolean {
+  if (!enTitle || enTitle.length > 72) return false;
+  if (/^\d{3,4}/.test(enTitle) && /\b(film|album|year|season)\b/i.test(description)) return false;
+  if (NON_SCHOLARLY_WIKI_RE.test(enTitle) || NON_SCHOLARLY_WIKI_RE.test(description)) return false;
+  if (
+    NON_SCHOLARLY_WIKI_CJK_RE.test(description) ||
+    NON_SCHOLARLY_WIKI_CJK_RE.test(zhTitle) ||
+    NON_SCHOLARLY_WIKI_CJK_BIO_RE.test(description)
+  ) {
+    return false;
+  }
+  if (/\b(born \d{4}|chinese politician|american actor|japanese|dynasty|era)\b/i.test(description)) {
+    return false;
+  }
+  return /[A-Za-z]{2,}/.test(enTitle);
+}
+
+export async function resolveWikipediaEnglishConcepts(
+  query: string,
+  env: Env
+): Promise<WikiBridgeConcept[]> {
   const q = query.trim().slice(0, 80);
   if (!q) return [];
-  const data = await oaFetchJson(`autocomplete/topics?q=${encodeURIComponent(q)}`, env);
-  return (data?.results || []).slice(0, 8).map((item: any) => ({
-    id: String(item.id || "").replace("https://openalex.org/", ""),
-    displayName: String(item.display_name || ""),
-    worksCount: Number(item.works_count || 0),
-    hint: String(item.hint || "").slice(0, 140),
+  const email = env.OPENALEX_POLITE_EMAIL || "root@nsnzd.com";
+  const headers = {
+    "User-Agent": `TopicWind/2.0 (https://topicwind.com; mailto:${email})`,
+    Accept: "application/json",
+  };
+  const isCjk = hasCjk(q);
+
+  try {
+    if (isCjk) {
+      const params = new URLSearchParams({
+        action: "query",
+        generator: "search",
+        gsrsearch: q,
+        gsrlimit: "8",
+        prop: "langlinks|description",
+        lllang: "en",
+        redirects: "1",
+        format: "json",
+      });
+      const resp = await fetch(`https://zh.wikipedia.org/w/api.php?${params.toString()}`, {
+        headers,
+        signal: AbortSignal.timeout(2200),
+      });
+      if (!resp.ok) return [];
+      const data = (await resp.json()) as {
+        query?: {
+          pages?: Record<
+            string,
+            {
+              index?: number;
+              title?: string;
+              description?: string;
+              langlinks?: Array<{ "*": string }>;
+            }
+          >;
+        };
+      };
+      const pages = Object.values(data?.query?.pages || {}).sort(
+        (a, b) => (a.index ?? 99) - (b.index ?? 99)
+      );
+      const out: WikiBridgeConcept[] = [];
+      const seenEn = new Set<string>();
+      for (const p of pages) {
+        const enTitle = p.langlinks?.[0]?.["*"]?.trim();
+        if (!enTitle) continue;
+        const desc = (p.description || "").trim();
+        const zhTitle = String(p.title || "");
+        if (!isScholarlyWikiCandidate(enTitle, desc, zhTitle)) continue;
+        const formatted = formatOpenAlexTermAsQuery(enTitle, "keyword");
+        if (!formatted) continue;
+        const key = formatted.toLowerCase();
+        if (seenEn.has(key)) continue;
+        seenEn.add(key);
+        out.push({
+          zhTitle: zhTitle || q,
+          enTitle,
+          query: formatted,
+          description: desc.slice(0, 120),
+        });
+        if (out.length >= 4) break;
+      }
+      return out;
+    }
+
+    const params = new URLSearchParams({
+      action: "query",
+      generator: "search",
+      gsrsearch: q,
+      gsrlimit: "6",
+      prop: "description",
+      redirects: "1",
+      format: "json",
+    });
+    const resp = await fetch(`https://en.wikipedia.org/w/api.php?${params.toString()}`, {
+      headers,
+      signal: AbortSignal.timeout(2000),
+    });
+    if (!resp.ok) return [];
+    const data = (await resp.json()) as {
+      query?: {
+        pages?: Record<string, { index?: number; title?: string; description?: string }>;
+      };
+    };
+    const pages = Object.values(data?.query?.pages || {}).sort(
+      (a, b) => (a.index ?? 99) - (b.index ?? 99)
+    );
+    const out: WikiBridgeConcept[] = [];
+    for (const p of pages) {
+      const enTitle = String(p.title || "").trim();
+      const desc = (p.description || "").trim();
+      if (!isScholarlyWikiCandidate(enTitle, desc)) continue;
+      const formatted = formatOpenAlexTermAsQuery(enTitle, "keyword");
+      if (!formatted) continue;
+      out.push({
+        zhTitle: enTitle,
+        enTitle,
+        query: formatted,
+        description: desc.slice(0, 120),
+      });
+      if (out.length >= 3) break;
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+function extractEnglishLookupSeed(rawInput: string, plan: SmartQueryPlan | null): string {
+  if (plan?.booleanQuery) {
+    const quoted = Array.from(plan.booleanQuery.matchAll(/"([^"]+)"/g)).map((m) => m[1]);
+    if (quoted.length > 0 && quoted[0].length >= 3) {
+      return quoted[0].slice(0, 60);
+    }
+    const stripped = plan.booleanQuery
+      .replace(/[()"]/g, " ")
+      .replace(/\b(?:OR|AND|NOT)\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (stripped) return stripped.split(" ").slice(0, 3).join(" ").slice(0, 60);
+  }
+  return rawInput
+    .replace(/[()"]/g, " ")
+    .replace(/\b(?:OR|AND|NOT)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60);
+}
+
+export async function suggestOpenAlexTopics(
+  query: string,
+  env: Env,
+  poolId?: string
+): Promise<SuggestApiResponse> {
+  const q = query.trim().slice(0, 120);
+  if (!q) return { plan: null, results: [] };
+
+  const local = buildLocalQueryPlanAndSuggestions(q, poolId);
+  const inputHasCjk = hasCjk(q);
+
+  let wikiConcepts: WikiBridgeConcept[] = [];
+  if (inputHasCjk || (!local.plan && q.split(/\s+/).length >= 2)) {
+    wikiConcepts = await resolveWikipediaEnglishConcepts(q, env);
+  }
+
+  let enSeed = "";
+  if (local.plan) {
+    enSeed = extractEnglishLookupSeed(q, local.plan);
+  } else if (wikiConcepts.length > 0) {
+    enSeed = wikiConcepts[0].enTitle.replace(/\s*\([^)]+\)$/, "").slice(0, 60);
+  } else if (!inputHasCjk) {
+    enSeed = extractEnglishLookupSeed(q, null);
+  }
+
+  const oaKeywordItems: SmartSuggestItem[] = [];
+  const oaTopicItems: SmartSuggestItem[] = [];
+
+  if (enSeed && enSeed.length >= 2) {
+    const [kwRes, topicRes] = await Promise.allSettled([
+      oaSuggestJson(`autocomplete/keywords?q=${encodeURIComponent(enSeed)}`, env),
+      oaSuggestJson(`autocomplete/topics?q=${encodeURIComponent(enSeed)}`, env),
+    ]);
+
+    if (kwRes.status === "fulfilled" && kwRes.value?.results) {
+      for (const item of kwRes.value.results.slice(0, 6)) {
+        const displayName = String(item.display_name || "").trim();
+        const formatted = formatOpenAlexTermAsQuery(displayName, "keyword");
+        if (!displayName || !formatted) continue;
+        oaKeywordItems.push({
+          id: `oa-kw-${String(item.id || displayName).replace("https://openalex.org/", "")}`,
+          kind: "oa_keyword",
+          titleZh: displayName,
+          titleEn: displayName,
+          displayName,
+          query: formatted,
+          worksCount: Number(item.works_count || 0),
+          hint: String(item.hint || "").slice(0, 140),
+          hintZh: String(item.hint || "OpenAlex 官方高频学术关键词").slice(0, 140),
+          hintEn: String(item.hint || "OpenAlex canonical scholarly keyword").slice(0, 140),
+        });
+      }
+    }
+
+    if (topicRes.status === "fulfilled" && topicRes.value?.results) {
+      for (const item of topicRes.value.results.slice(0, 5)) {
+        const displayName = String(item.display_name || "").trim();
+        const formatted = formatOpenAlexTermAsQuery(displayName, "topic");
+        if (!displayName || !formatted) continue;
+        oaTopicItems.push({
+          id: `oa-tp-${String(item.id || displayName).replace("https://openalex.org/", "")}`,
+          kind: "oa_topic",
+          titleZh: displayName,
+          titleEn: displayName,
+          displayName,
+          query: formatted,
+          worksCount: Number(item.works_count || 0),
+          hint: String(item.hint || "").slice(0, 140),
+          hintZh: String(item.hint || "OpenAlex 学科主题簇（已自动转为精确组合检索词）").slice(0, 140),
+          hintEn: String(item.hint || "OpenAlex topic cluster converted to boolean query").slice(0, 140),
+        });
+      }
+    }
+  }
+
+  let plan = local.plan;
+  if (!plan && wikiConcepts.length > 0) {
+    const primaryClauses = wikiConcepts.slice(0, 2).map((w) => w.query);
+    if (oaKeywordItems.length > 0 && primaryClauses.length < 2) {
+      primaryClauses.push(oaKeywordItems[0].query);
+    }
+    const dedupClauses = Array.from(new Set(primaryClauses)).slice(0, 2);
+    const rawBool =
+      dedupClauses.length >= 2 ? `(${dedupClauses.join(" OR ")})` : dedupClauses[0];
+    const cleanBool = sanitizeSearchClause(rawBool, 210);
+    const cls = classifyAcademicDomain({
+      text: `${wikiConcepts.map((w) => `${w.enTitle} ${w.description}`).join(" ")} ${cleanBool}`,
+    });
+    const topWiki = wikiConcepts[0];
+    plan = {
+      originalInput: q,
+      wasTranslated: true,
+      isOptimizedExpansion: dedupClauses.length >= 2,
+      titleZh: `${topWiki.zhTitle}（${topWiki.enTitle.replace(/\s*\([^)]+\)$/, "")}）`,
+      titleEn: topWiki.enTitle,
+      booleanQuery: cleanBool,
+      recommendedPoolId: cls.recommendedPoolId,
+      excludeTerms: [],
+      reasonZh: `通过跨语知识图谱将「${q}」转译为国际学术标准表达，并按领域匹配推荐「${resolvePoolZhLabel(
+        cls.recommendedPoolId
+      )}」。`,
+      reasonEn: `Resolved colloquial/non-English input to scholarly English terminology inside recommended domain venues.`,
+    };
+  }
+
+  const wikiItems: SmartSuggestItem[] = wikiConcepts.map((w, idx) => ({
+    id: `wiki-bridge-${idx}`,
+    kind: "bilingual_bridge",
+    titleZh: `${w.zhTitle} → ${w.enTitle.replace(/\s*\([^)]+\)$/, "")}`,
+    titleEn: w.enTitle,
+    displayName: w.query,
+    query: w.query,
+    hintZh: w.description || "跨语概念映射英文规范术语",
+    hintEn: w.description || "Bilingual encyclopedic-to-scholarly term mapping",
+    recommendedPoolId: plan?.recommendedPoolId,
   }));
+
+  const merged: SmartSuggestItem[] = [];
+  const seenQ = new Set<string>();
+  const addMerged = (items: SmartSuggestItem[]) => {
+    for (const item of items) {
+      const norm = item.query.toLowerCase().replace(/\s+/g, " ").trim();
+      if (!norm || seenQ.has(norm)) continue;
+      seenQ.add(norm);
+      merged.push(item);
+      if (merged.length >= 12) return;
+    }
+  };
+
+  addMerged(local.results);
+  addMerged(wikiItems);
+  addMerged(oaKeywordItems);
+  addMerged(oaTopicItems);
+
+  return {
+    plan,
+    results: merged.slice(0, 12),
+  };
+}
+
+export async function resolveExecutableQuerySpec(
+  spec: LensQuerySpec,
+  env: Env
+): Promise<LensQuerySpec> {
+  const raw = (spec.topicQuery || "").trim();
+  if (!raw || !hasCjk(raw)) {
+    return spec;
+  }
+
+  const suggestion = await suggestOpenAlexTopics(raw, env, spec.poolId);
+  const plan = suggestion.plan;
+  if (!plan || !plan.booleanQuery || hasCjk(plan.booleanQuery)) {
+    return spec;
+  }
+
+  const cleanBool = sanitizeSearchClause(plan.booleanQuery, 220);
+  if (!cleanBool) {
+    return spec;
+  }
+
+  const mergedExcludes =
+    spec.excludeTerms.length > 0 ? spec.excludeTerms : plan.excludeTerms || [];
+  const shortPlanTitle = plan.titleZh.split("（")[0].split("：")[0].slice(0, 26);
+  const label =
+    spec.topicLabel && !hasCjk(spec.topicLabel)
+      ? spec.topicLabel
+      : `${raw.slice(0, 18)} · ${shortPlanTitle}`.slice(0, 44);
+
+  return {
+    ...spec,
+    topicQuery: cleanBool,
+    topicLabel: label,
+    excludeTerms: mergedExcludes,
+    translatedFrom: raw,
+    recommendedPoolId: plan.recommendedPoolId,
+  };
 }
 
 async function fetchYearGroups(filterExpr: string, env: Env): Promise<Record<string, number>> {

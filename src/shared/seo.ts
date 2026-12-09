@@ -284,8 +284,8 @@ function buildSsrBodyHtml(params: {
     ? `${poolShort} — Select venue pool or field`
     : `${poolShort} — 选择刊会或学科底座`;
   const searchPlaceholder = isEn
-    ? 'Search any topic, e.g. Embodied AI, "spatial transcriptomics", Perovskite...'
-    : '输入任意研究方向，如 Embodied AI、"spatial transcriptomics"、Perovskite...';
+    ? 'Search in plain language, Chinese, or English — e.g. weight loss drug, "spatial transcriptomics"...'
+    : "支持中文、大白话或英文检索，如：减肥神药、大模型幻觉、常温超导、Embodied AI...";
 
   return [
     `<div class="min-h-screen bg-white text-neutral-950 dark:bg-black dark:text-neutral-50">`,
@@ -328,7 +328,7 @@ function buildSsrBodyHtml(params: {
     `<div class="relative z-20 min-w-0 flex-1 md:px-2">`,
     `<div class="flex h-9 w-full items-center rounded-[10px] border border-neutral-200/90 bg-white px-2.5 shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">`,
     searchSvg,
-    `<input type="search" name="q" data-ssr-search-input dir="auto" aria-label="${isEn ? "Enter English research topic query" : "输入研究方向英文关键词"}" placeholder="${escapeHtml(searchPlaceholder)}" class="min-w-0 flex-1 bg-transparent px-2 text-[13px] text-neutral-950 placeholder:text-neutral-600 focus:outline-none dark:text-neutral-50 dark:placeholder:text-neutral-400" />`,
+    `<input type="search" name="q" data-ssr-search-input dir="auto" aria-label="${isEn ? "Search research topics in plain language, Chinese, or English boolean query" : "支持中文、大白话或英文布尔检索研究方向"}" placeholder="${escapeHtml(searchPlaceholder)}" class="min-w-0 flex-1 bg-transparent px-2 text-[13px] text-neutral-950 placeholder:text-neutral-600 focus:outline-none dark:text-neutral-50 dark:placeholder:text-neutral-400" />`,
     `</div>`,
     `</div>`,
     `<div class="flex shrink-0 items-center justify-between gap-2 sm:justify-end md:pl-1">`,
