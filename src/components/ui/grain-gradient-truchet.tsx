@@ -532,7 +532,7 @@ export function ShaderBackground({
       return;
     }
     const staticOnly = false;
-    const pixelBudget = 260_000;
+    const pixelBudget = window.matchMedia("(pointer: coarse)").matches ? 260_000 : 1_200_000;
 
     const compile = (type: number, src: string) => {
       const s = glCtx.createShader(type)!;

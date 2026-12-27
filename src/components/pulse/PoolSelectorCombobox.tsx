@@ -106,7 +106,6 @@ export default function PoolSelectorCombobox({
 
   return (
     <Combobox
-      defaultOpen
       aria-label={
         selectorVariant === "hero"
           ? isEn

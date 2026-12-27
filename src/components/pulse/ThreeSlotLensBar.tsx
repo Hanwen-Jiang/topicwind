@@ -1,5 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronDown, Compass, Search, SlidersHorizontal, Sparkles, Wand2, Wind, X } from "lucide-react";
+import { TextField } from "@/components/ui/text-field";
+import PoolSelectorCombobox from "./PoolSelectorCombobox";
+import { BookOpen, ArrowLeft, ChevronDown, Compass, Search, SlidersHorizontal, Sparkles, Wand2, Wind, X } from "lucide-react";
 import { AnimatedCollapse } from "@/components/ui/animated-collapse";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,15 +21,9 @@ import type {
   VenuePoolMeta,
 } from "../../types/lens";
 
-const LazyPoolSelectorCombobox = lazy(() => import("./PoolSelectorCombobox"));
-
 const LazyLensAdvancedFiltersPanel = lazy(() => import("./LensAdvancedFiltersPanel"));
 
 const LazySmartSearchPlannerPopover = lazy(() => import("./SmartSearchPlannerPopover"));
-
-const prefetchCombobox = () => {
-  void import("./PoolSelectorCombobox");
-};
 
 const prefetchAdvancedFilters = () => {
   void import("./LensAdvancedFiltersPanel");
@@ -45,12 +41,10 @@ interface ThreeSlotLensBarProps {
   onRunQuery: (nextSpec: LensQuerySpec) => void;
   onSelectPack?: (packId: string) => void;
   onBackToGallery?: () => void;
-  onEnsurePools?: () => void;
+  onFindPapers?: (query: string) => void;
   initialSearchDraft?: string;
   onDraftChange?: (value: string) => void;
   autoFocusSearch?: boolean;
-  initialOpenPool?: boolean;
-  initialOpenFilters?: boolean;
 }
 
 interface LiveDomainState {
@@ -88,12 +82,10 @@ export function ThreeSlotLensBar({
   onRunQuery,
   onSelectPack,
   onBackToGallery,
-  onEnsurePools,
+  onFindPapers,
   initialSearchDraft,
   onDraftChange,
   autoFocusSearch,
-  initialOpenPool,
-  initialOpenFilters,
 }: ThreeSlotLensBarProps) {
   const { lang, isEn } = useI18n();
   const isHero = variant === "hero";
@@ -117,14 +109,8 @@ export function ThreeSlotLensBar({
   const [timeCfg, setTimeCfg] = useState<TimeAxisConfig>(() =>
     normalizeTimeAxisConfig(spec, spec.windowKey)
   );
-  const [expanded, setExpanded] = useState(() => Boolean(isHero && initialOpenFilters));
-  const [everExpanded, setEverExpanded] = useState(() =>
-    Boolean(isHero && initialOpenFilters)
-  );
-  const [comboboxActivated, setComboboxActivated] = useState(() =>
-    Boolean(isHero && initialOpenPool)
-  );
-
+  const [expanded, setExpanded] = useState(false);
+  const [everExpanded, setEverExpanded] = useState(false);
   const [suggestActivated, setSuggestActivated] = useState(false);
   const [showSuggest, setShowSuggest] = useState(false);
   const [liveDomainState, setLiveDomainState] = useState<LiveDomainState | null>(null);
@@ -272,60 +258,17 @@ export function ThreeSlotLensBar({
     (includeArxiv ? 1 : 0) +
     (isCustomTime ? 1 : 0);
 
-  const rawSelectedPool = pools.find((p) => p.id === poolId);
-  const selectedPoolLabel = localizePoolShortName(
-    poolId,
-    rawSelectedPool?.shortName || (poolId === "cns-flagship" ? "CNS 综合顶刊" : poolId),
-    lang
+  const renderPoolSelector = (selectorVariant: "hero" | "explore") => (
+    <PoolSelectorCombobox
+      selectorVariant={selectorVariant}
+      pools={pools}
+      poolId={poolId}
+      onSelectPool={setPoolId}
+    />
   );
-
-  const renderPoolSelector = (selectorVariant: "hero" | "explore") => {
-    const handlePrefetchCombobox = () => {
-      prefetchCombobox();
-      onEnsurePools?.();
-    };
-    const fallbackButton = (
-      <button
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={false}
-        aria-label={
-          isEn
-            ? `${selectedPoolLabel} — ${selectorVariant === "hero" ? "Select venue pool or field" : "Venue pool / discipline"}`
-            : `${selectedPoolLabel} — ${selectorVariant === "hero" ? "选择刊会或学科底座" : "底座刊会 / 学科域"}`
-        }
-        onPointerEnter={handlePrefetchCombobox}
-        onFocus={handlePrefetchCombobox}
-        onClick={() => {
-          handlePrefetchCombobox();
-          setComboboxActivated(true);
-        }}
-        className="flex h-9 w-full items-center justify-between gap-2 rounded-[10px] border border-neutral-200/90 bg-white px-3 text-left text-[13px] font-medium text-neutral-900 shadow-2xs transition hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-neutral-700 cursor-pointer"
-      >
-        <span className="truncate">{selectedPoolLabel}</span>
-        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-neutral-500 dark:text-neutral-400" />
-      </button>
-    );
-
-    if (!comboboxActivated || pools.length === 0) {
-      return fallbackButton;
-    }
-
-    return (
-      <Suspense fallback={fallbackButton}>
-        <LazyPoolSelectorCombobox
-          selectorVariant={selectorVariant}
-          pools={pools}
-          poolId={poolId}
-          onSelectPool={setPoolId}
-        />
-      </Suspense>
-    );
-  };
 
   const activateSuggest = () => {
     prefetchSearchPlanner();
-    onEnsurePools?.();
     setSuggestActivated(true);
     setShowSuggest(true);
   };
@@ -597,66 +540,40 @@ export function ThreeSlotLensBar({
       <div className="relative z-30 mx-auto w-full max-w-4xl space-y-3.5">
         <div className="relative z-30 rounded-2xl border border-neutral-200/95 bg-white p-2 shadow-[0_14px_38px_-14px_rgba(0,0,0,0.12)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-[0_18px_42px_-16px_rgba(0,0,0,0.75)]">
           <form onSubmit={handleSubmit}>
-            <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-0">
+            <div className="relative flex flex-col gap-2 md:flex-row md:items-center md:gap-0">
               <div className="relative z-30 w-full md:w-64 md:shrink-0 md:border-r md:border-neutral-200 md:pr-2 dark:md:border-neutral-800">
                 {renderPoolSelector("hero")}
               </div>
 
               <div
                 ref={searchContainerRef}
-                className={`relative ${showSuggest ? "z-40" : "z-20"} min-w-0 flex-1 md:px-2`}
+                className={`md:relative ${showSuggest ? "z-40" : "z-20"} min-w-0 flex-1 md:px-2`}
               >
-                <div className="flex h-9 w-full items-center rounded-[10px] border border-neutral-200/90 bg-white px-2.5 shadow-2xs transition focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/20 dark:border-neutral-800 dark:bg-neutral-900 dark:focus-within:border-teal-500">
-                  <Search className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-                  <input
-                    ref={heroInputRef}
-                    aria-label={
-                      isEn
-                        ? "Search research topics in plain language, Chinese, or English boolean query"
-                        : "支持中文、大白话或英文布尔检索研究方向"
-                    }
-                    type="search"
-                    dir="auto"
-                    value={topicQuery}
-                    onPointerEnter={prefetchSearchPlanner}
-                    onFocus={activateSuggest}
-                    onKeyDown={(e) => {
-                      if (showSuggest && popoverKeyHandlerRef.current?.(e)) {
-                        return;
-                      }
-                      if (e.key === "Escape") {
-                        if (showSuggest) {
-                          e.preventDefault();
-                          setShowSuggest(false);
-                        } else if (topicQuery) {
-                          e.preventDefault();
-                          setTopicQuery("");
-                        }
-                      }
-                    }}
-                    onChange={(e) => {
-                      setTopicQuery(e.target.value);
-                      onDraftChange?.(e.target.value);
-                      activateSuggest();
-                    }}
-                    placeholder={
-                      isEn
-                        ? 'Search in plain language, Chinese, or English — e.g. weight loss drug, "spatial transcriptomics"...'
-                        : "支持中文、大白话或英文检索，如：减肥神药、大模型幻觉、常温超导、Embodied AI..."
-                    }
-                    className="min-w-0 flex-1 bg-transparent px-2 text-[13px] text-neutral-950 placeholder:text-neutral-500 focus:outline-none dark:text-neutral-50 dark:placeholder:text-neutral-400 [&::-webkit-search-cancel-button]:hidden"
-                  />
-                  {topicQuery.length > 0 && (
-                    <button
-                      type="button"
-                      aria-label={isEn ? "Clear search" : "清空检索词"}
-                      onClick={() => { setTopicQuery(""); onDraftChange?.(""); }}
-                      className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 cursor-pointer"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
+                <TextField
+                  ref={heroInputRef}
+                  type="search"
+                  size="md"
+                  prefix={<Search className="h-4 w-4 text-teal-700" />}
+                  aria-label={isEn ? "Search papers and research topics" : "搜索论文与研究方向"}
+                  value={topicQuery}
+                  clearable
+                  onClear={() => { setTopicQuery(""); onDraftChange?.(""); }}
+                  onPointerEnter={prefetchSearchPlanner}
+                  onFocus={activateSuggest}
+                  onKeyDown={(e) => {
+                    if (e.nativeEvent.isComposing) return;
+                    if (showSuggest && popoverKeyHandlerRef.current?.(e)) return;
+                    if (e.key === "Escape") setShowSuggest(false);
+                  }}
+                  onChange={(e) => {
+                    setTopicQuery(e.target.value);
+                    onDraftChange?.(e.target.value);
+                    activateSuggest();
+                  }}
+                  placeholder={isEn
+                    ? 'Search any topic, e.g. Embodied AI, "spatial transcriptomics", Perovskite...'
+                    : '输入任意研究方向，如 Embodied AI、"spatial transcriptomics"、Perovskite...'}
+                />
 
                 {suggestActivated && showSuggest && (
                   <Suspense fallback={null}>
@@ -709,6 +626,19 @@ export function ThreeSlotLensBar({
                     <Badge tone="info" count={activeAdvancedCount} size="sm" />
                   )}
                 </Button>
+
+                {onFindPapers && topicQuery.trim().length >= 2 && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    className="shrink-0 max-sm:!px-2"
+                    icon={<BookOpen className="h-3.5 w-3.5" />}
+                    onClick={() => onFindPapers(topicQuery.trim())}
+                  >
+                    {isEn ? "Papers" : "找论文"}
+                  </Button>
+                )}
 
                 <Button
                   type="submit"

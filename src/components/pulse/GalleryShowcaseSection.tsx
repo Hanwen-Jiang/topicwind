@@ -1,8 +1,10 @@
 import "@/deferred-ui.css";
 import { useMemo, useRef } from "react";
+import { Entropy } from "@/components/ui/entropy";
 import {
   ArrowUpRight,
   Clock,
+  Flame,
   Radar,
   TrendingUp,
 } from "lucide-react";
@@ -10,10 +12,12 @@ import { AnimatedCollapse } from "@/components/ui/animated-collapse";
 import { Badge } from "@/components/ui/badge";
 import { useAnimatedFilterGrid } from "@/lib/useAnimatedFilterGrid";
 import { useI18n } from "../../i18n/context";
+import { useTheme } from "../../theme/context";
 import { localizeCard, localizeConvergenceTag } from "../../i18n/catalog";
 import {
   CONVERGENCE_TAGS,
   PREPRINT_SERVERS,
+  PREPRINT_SERVER_IDS,
   REALM_BY_ID,
   inferCardConvergenceTags,
   resolveCardRealm,
@@ -27,7 +31,6 @@ import type {
   RealmFilterKey,
 } from "../../types/lens";
 import { formatSignedPct } from "../../utils/format";
-import { TopicIndicators } from "./TopicEvidence";
 import { MiniSparkline } from "./MiniSparkline";
 
 export interface GalleryShowcaseSectionProps {
@@ -50,6 +53,7 @@ export default function GalleryShowcaseSection({
   onQuickExplorePool,
 }: GalleryShowcaseSectionProps) {
   const { lang, isEn } = useI18n();
+  const { isDark } = useTheme();
 
   const sourceCards = cards.length > 0 ? cards : INITIAL_SPOTLIGHT_CARDS;
   const everConvergenceRef = useRef(activeRealm === "convergence");
@@ -330,6 +334,46 @@ export default function GalleryShowcaseSection({
         )}
       </AnimatedCollapse>
 
+      {/* ZONE B: Dual-System Entropy Strip */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-white px-5 py-4 dark:border-neutral-800 dark:bg-neutral-950">
+          <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+                <Flame className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                <span>
+                  {isEn
+                    ? "Fast-Cycle Surges vs. Deep Half-Life Paradigms"
+                    : "短周期急流爆发 × 长半衰期基石范式 · 跨领域统一测量"}
+                </span>
+              </div>
+              <p className="max-w-2xl text-xs text-neutral-500 dark:text-neutral-400">
+                {isEn
+                  ? "6 Preprint Repositories (arXiv · bioRxiv · medRxiv · ChemRxiv · SSRN · PsyArXiv) routed automatically across the selected venue pools, with 2026* shown separately from complete-year growth."
+                  : "按底座与学科特征自动路由六大预印本仓库，单独标注 2026* 在途数据。增速采用完整年度，跨学科排行保留引用半衰期校正。"}
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {PREPRINT_SERVER_IDS.map((pid) => (
+                  <span
+                    key={pid}
+                    className={`rounded-md border px-2 py-0.5 text-[10.5px] font-medium ${PREPRINT_SERVERS[pid].pillClass}`}
+                  >
+                    {PREPRINT_SERVERS[pid].label}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="hidden shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 p-1.5 sm:flex dark:border-neutral-800 dark:bg-black">
+              <Entropy
+                size={132}
+                theme={isDark ? "dark" : "light"}
+                showCaptions={false}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ZONE C1: Spotlight Leaderboard */}
       {spotlightCards.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -340,10 +384,10 @@ export default function GalleryShowcaseSection({
                 {isEn
                   ? activeRealmSpec
                     ? `Spotlight in ${activeRealmSpec.titleEn}`
-                    : "Selected topics · 2021–2026*"
+                    : "Rising Now · 2021–2026* Frontier Spotlight"
                   : activeRealmSpec
                     ? `${activeRealmSpec.shortZh} · 前沿风口领跑榜`
-                    : "重点专题 · 2021–2026*"}
+                    : "当下风口聚光灯 · 2021–2026* 爆发榜"}
               </h2>
             </div>
             <span className="text-[11px] text-neutral-600 dark:text-neutral-400">
@@ -409,7 +453,6 @@ export default function GalleryShowcaseSection({
                       highlightPositive={(card.yoyLatestFullPct ?? 0) >= 0}
                     />
                   </div>
-                  <TopicIndicators id={card.packId}/>
                 </button>
               );
             })}

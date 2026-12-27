@@ -1,3 +1,4 @@
+import { useFirstPaint } from "../../lib/firstPaint";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -354,6 +355,7 @@ export default function PaperResults({ query, onSearch, onBack, onTrends }: Prop
       {en ? "Research landscape" : "返回学科全景"}
     </button>
   );
+  useFirstPaint(Boolean(response || error));
   if (!response)
     return (
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

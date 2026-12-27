@@ -30,6 +30,12 @@ function detectInitialTheme(): { theme: ThemeMode; explicit: boolean } {
       };
     }
   }
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return { theme: saved, explicit: true };
+  } catch {
+    // Fall back to the system preference in private browsing.
+  }
   const prefersDark =
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -49,7 +55,7 @@ function applyThemeToDom(theme: ThemeMode): void {
   if (root.style.colorScheme !== theme) {
     root.style.colorScheme = theme;
   }
-  const nextColor = isDark ? "#000000" : "#ffffff";
+  const nextColor = isDark && !root.hasAttribute("data-tw-loading") ? "#000000" : "#ffffff";
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme && metaTheme.getAttribute("content") !== nextColor) {
     metaTheme.setAttribute("content", nextColor);
@@ -78,23 +84,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     applyThemeToDom(theme);
   }, [theme]);
-
-  useEffect(() => {
-    if (explicit || typeof window === "undefined") return;
-    const timer = window.setTimeout(() => {
-      try {
-        const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-        if (saved === "dark" || saved === "light") {
-          document.cookie = `tw_theme=${saved}; path=/; max-age=31536000; SameSite=Lax`;
-          setExplicit(true);
-          setThemeState(saved);
-        }
-      } catch {
-        // ignore storage errors
-      }
-    }, 2500);
-    return () => window.clearTimeout(timer);
-  }, [explicit]);
 
   useEffect(() => {
     if (explicit || typeof window === "undefined" || typeof window.matchMedia !== "function") {

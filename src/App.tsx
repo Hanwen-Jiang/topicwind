@@ -23,7 +23,7 @@ import {
   enumerateYears,
   normalizeTimeAxisConfig,
 } from "./shared/timeAxis";
-import { INITIAL_HERO_STATS } from "./shared/initialHeroData";
+import { INITIAL_PACK_CARDS, INITIAL_BOOTSTRAP_CATALOG } from "./shared/initialGalleryData";
 import {
   REALM_RECOMMENDED_POOL,
   buildRealmUrlPath,
@@ -32,9 +32,8 @@ import {
 import { useI18n } from "./i18n/context";
 import { localizePoolShortName } from "./i18n/poolShortNames";
 import { useTheme } from "./theme/context";
-import type { BootHandoffState } from "./mountApp";
+import { useFirstPaint } from "./lib/firstPaint";
 import type {
-  CuratedPackCardMeta,
   KnowledgeRealmId,
   LensQuerySpec,
   LensTabKey,
@@ -42,7 +41,6 @@ import type {
   RealmFilterKey,
   TimeAxisConfig,
   UniversalLensReport,
-  VenuePoolMeta,
   WindowKey,
 } from "./types/lens";
 
@@ -80,7 +78,7 @@ const LazyThinkingLoader = lazy(() =>
 
 const DEFAULT_SPEC: LensQuerySpec = {
   packId: "llm-reasoning-rl",
-  poolId: "field-all-global",
+  poolId: "cns-flagship",
   topicQuery: "",
   topicLabel: "",
   excludeTerms: [],
@@ -102,14 +100,16 @@ const FEATURED_SHORTCUTS = [
   { labelZh: "VIII · 数字人文计算", labelEn: "VIII · Digital Humanities", packId: "hum-digital-heritage", poolZh: "文史哲顶刊", poolEn: "Humanities Top" },
 ];
 
-export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
+export function App() {
   const { lang, isEn, toggleLang } = useI18n();
   const { isDark, toggleTheme } = useTheme();
 
-  const [cards, setCards] = useState<CuratedPackCardMeta[]>([]);
-  const [pools, setPools] = useState<VenuePoolMeta[]>([]);
-  const [generatedAt, setGeneratedAt] = useState<string>(INITIAL_HERO_STATS.generatedAt);
-  const [fullDataReady, setFullDataReady] = useState(false);
+  const cards = INITIAL_PACK_CARDS;
+  const { pools, generatedAt } = INITIAL_BOOTSTRAP_CATALOG;
+  const [enteringReport] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return Boolean(params.get("pack") || params.get("q"));
+  });
   const [activeRealm, setActiveRealm] = useState<RealmFilterKey>(
     () => parseRealmFromLocation(window.location.pathname, window.location.search) ?? "all"
   );
@@ -122,81 +122,25 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
     const sp = new URLSearchParams(window.location.search);
     return sp.has("q") || sp.has("pack") ? "" : sp.get("papers")?.trim().slice(0, 350) || "";
   });
-  const [paperDraft, setPaperDraft] = useState(paperQuery || bootHandoff?.searchDraft || "");
-  const [trendMode, setTrendMode] = useState(Boolean(bootHandoff?.openTrends || bootHandoff?.openPool || bootHandoff?.openFilters));
+  const [paperDraft, setPaperDraft] = useState(paperQuery);
   const [report, setReport] = useState<UniversalLensReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [methodologyOpen, setMethodologyOpen] = useState(false);
   const [methodologyEverOpened, setMethodologyEverOpened] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(() =>
-    Boolean(bootHandoff?.openShortcuts)
-  );
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [timePopoverOpen, setTimePopoverOpen] = useState(false);
   const [toasterMounted, setToasterMounted] = useState(false);
-  const [belowFoldActivated, setBelowFoldActivated] = useState(() =>
-    Boolean(bootHandoff?.activateBelowFold)
-  );
+  const [belowFoldActivated, setBelowFoldActivated] = useState(false);
+  useFirstPaint(viewMode === "gallery" && !paperQuery && (!enteringReport || Boolean(errorMsg)));
   const reportRequest = useRef<AbortController | null>(null);
   const cancelReport = useCallback(() => {
     reportRequest.current?.abort();
     reportRequest.current = null;
     setLoading(false);
   }, []);
-  const fullDataLoadingRef = useRef(false);
   const lastAppliedSeoKeyRef = useRef<string | null>(null);
-
-  const ensureFullGalleryData = useCallback(() => {
-    if (fullDataReady || fullDataLoadingRef.current) return;
-    fullDataLoadingRef.current = true;
-    void import("./shared/initialGalleryData")
-      .then((m) => {
-        setCards(m.INITIAL_PACK_CARDS);
-        setPools(m.INITIAL_BOOTSTRAP_CATALOG.pools);
-        if (m.INITIAL_BOOTSTRAP_CATALOG.generatedAt) {
-          setGeneratedAt(m.INITIAL_BOOTSTRAP_CATALOG.generatedAt);
-        }
-        setFullDataReady(true);
-      })
-      .catch(() => {
-        fullDataLoadingRef.current = false;
-      });
-  }, [fullDataReady]);
-
-  const activateBelowFold = useCallback(() => {
-    ensureFullGalleryData();
-    setBelowFoldActivated(true);
-  }, [ensureFullGalleryData]);
-
-  useEffect(() => {
-    const sp = new URLSearchParams(window.location.search);
-    if (
-      activeRealm !== "all" ||
-      sp.has("pack") ||
-      sp.has("q") ||
-      bootHandoff?.fromInteraction ||
-      bootHandoff?.openPool ||
-      bootHandoff?.openFilters ||
-      bootHandoff?.activateBelowFold
-    ) {
-      ensureFullGalleryData();
-    }
-    const warmData = () => ensureFullGalleryData();
-    const revealBelowFold = () => activateBelowFold();
-
-    const warmEvents = ["pointerdown", "mousemove"] as const;
-    const revealEvents = ["scroll", "wheel", "touchmove", "keydown"] as const;
-    warmEvents.forEach((ev) =>
-      window.addEventListener(ev, warmData, { once: true, passive: true })
-    );
-    revealEvents.forEach((ev) =>
-      window.addEventListener(ev, revealBelowFold, { once: true, passive: true })
-    );
-    return () => {
-      warmEvents.forEach((ev) => window.removeEventListener(ev, warmData));
-      revealEvents.forEach((ev) => window.removeEventListener(ev, revealBelowFold));
-    };
-  }, [activeRealm, bootHandoff, ensureFullGalleryData, activateBelowFold]);
+  const activateBelowFold = useCallback(() => setBelowFoldActivated(true), []);
 
   const notifyToast = useCallback(
     (
@@ -229,7 +173,6 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
       if (!sp.get("pack") && !sp.get("q")) {
         setPaperQuery(sp.get("papers")?.trim() || "");
         setPaperDraft(sp.get("papers")?.trim() || "");
-        setTrendMode(false);
         setViewMode("gallery");
         setActiveRealm(realm ?? "all");
         setErrorMsg(null);
@@ -318,7 +261,6 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
   const findPapers = (value: string) => {
     cancelReport();
     const q = value.trim();
-    setTrendMode(false);
     setErrorMsg(null);
     setPaperDraft(q);
     setPaperQuery(q);
@@ -334,7 +276,6 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
   const handleSelectRealm = useCallback(
     (nextRealm: RealmFilterKey) => {
       cancelReport();
-      ensureFullGalleryData();
       setActiveRealm(nextRealm);
       setPaperQuery("");
       setViewMode("gallery");
@@ -357,9 +298,9 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
       }
       const nextPath = buildRealmUrlPath(nextRealm, window.location.search);
       window.history.pushState({}, "", nextPath);
-      requestAnimationFrame(() => document.getElementById("section-focus")?.scrollIntoView({ block: "start" }));
+      window.scrollTo({ top: 0, behavior: "smooth" });
     },
-    [cancelReport, ensureFullGalleryData]
+    [cancelReport]
   );
 
   const loadStaticPack = useCallback(
@@ -369,7 +310,6 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
       preferredTab?: LensTabKey,
       preferredTime?: TimeAxisConfig
     ) => {
-      ensureFullGalleryData();
       reportRequest.current?.abort();
       const current = new AbortController();
       reportRequest.current = current;
@@ -410,7 +350,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
         if (reportRequest.current === current) setLoading(false);
       }
     },
-    [ensureFullGalleryData, isEn, notifyToast, syncUrlParams]
+    [isEn, notifyToast, syncUrlParams]
   );
 
   const runLiveQuery = useCallback(
@@ -423,7 +363,6 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
         timeOverride?: TimeAxisConfig;
       }
     ) => {
-      ensureFullGalleryData();
       const activeTime = normalizeTimeAxisConfig(
         options?.timeOverride ?? nextSpec,
         nextSpec.windowKey
@@ -614,15 +553,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
         const sp = new URLSearchParams(window.location.search);
         const packParam = sp.get("pack");
         const qParam = sp.get("q");
-        if (!packParam && !qParam) {
-          if (bootHandoff?.packId) {
-            await loadStaticPack(bootHandoff.packId);
-          } else if (bootHandoff?.submitSearch && bootHandoff.searchDraft?.trim()) {
-            const q = bootHandoff.searchDraft.trim();
-            findPapers(q);
-          }
-          return;
-        }
+        if (!packParam && !qParam) return;
 
         const wk: WindowKey = sp.get("w") === "2021-2025" ? "2021-2025" : "2022-2026";
         const tb = (sp.get("tab") as LensTabKey) || "overview";
@@ -685,11 +616,11 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
               ? rawPp
               : "auto";
           const explicitPool = sp.get("pool");
-          let initialPoolId = explicitPool || DEFAULT_SPEC.poolId;
+          let initialPoolId = explicitPool || "field-all-global";
           if (!explicitPool && /[\u3400-\u9FFF]/.test(qParam)) {
             const { buildLocalQueryPlanAndSuggestions } = await import("./shared/queryPlanner");
             const localPlan = buildLocalQueryPlanAndSuggestions(qParam).plan;
-            initialPoolId = localPlan?.recommendedPoolId || DEFAULT_SPEC.poolId;
+            initialPoolId = localPlan?.recommendedPoolId || "field-all-global";
           }
           await runLiveQuery(
             {
@@ -726,10 +657,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const visiblePoolsCount =
-    pools.length > 0
-      ? pools.filter((p) => !p.hiddenFromTree).length
-      : INITIAL_HERO_STATS.totalTreePools;
+  const visiblePoolsCount = pools.filter((p) => !p.hiddenFromTree).length;
 
   useEffect(() => {
     const expectedHtmlLang = lang === "en" ? "en" : "zh-CN";
@@ -841,6 +769,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
 
   const scrollToSection = (id: string) => {
     if (paperQuery) findPapers("");
+    setShortcutsOpen(false);
     activateBelowFold();
     requestAnimationFrame(() => {
       const el = document.getElementById(id);
@@ -852,7 +781,6 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
     cancelReport();
     setPaperQuery("");
     setPaperDraft("");
-    setTrendMode(false);
     setErrorMsg(null);
     setViewMode("gallery");
     setTimePopoverOpen(false);
@@ -869,6 +797,17 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
     syncUrlParams("gallery", DEFAULT_SPEC, "overview", DEFAULT_TIME_CONFIG, activeRealm);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const atlasShortcut = viewMode === "gallery" && (
+    <button
+      type="button"
+      onClick={() => scrollToSection("section-atlas")}
+      className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-950"
+    >
+      {isEn ? "Research landscape" : "学科全景"}
+      <span className="font-normal text-neutral-500">{isEn ? "26 fields" : "26 个一级学科"}</span>
+    </button>
+  );
 
   return (
     <div className="min-h-screen bg-white text-neutral-950 dark:bg-black dark:text-neutral-50">
@@ -913,8 +852,8 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
                     className="whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
                   >
                     {isEn
-                      ? `Topics (${fullDataReady ? cards.length : INITIAL_HERO_STATS.totalTracks})`
-                      : `全部赛道 (${fullDataReady ? cards.length : INITIAL_HERO_STATS.totalTracks})`}
+                      ? `Topics (${cards.length})`
+                      : `全部赛道 (${cards.length})`}
                   </button>
                   <button
                     type="button"
@@ -961,6 +900,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
                 </button>
                 {shortcutsOpen && (
                   <div className="tw-popover-enter absolute left-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+                    {atlasShortcut}
                     <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
                       {isEn ? "8-Realm Featured Tracks" : "八大总域精选风向样本"}
                     </div>
@@ -1078,7 +1018,8 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
                   </button>
                   {shortcutsOpen && (
                     <div className="tw-popover-enter absolute right-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
-                      <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+                      {atlasShortcut}
+                    <div className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
                         {isEn ? "8-Realm Featured Tracks" : "八大总域精选风向样本"}
                       </div>
                       {FEATURED_SHORTCUTS.map((sc) => (
@@ -1187,70 +1128,58 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
             </div>
           )}
 
+          {paperQuery ? (
+            <div className="space-y-8 pb-12">
+              <div className="border-b border-neutral-200 px-4 py-5 dark:border-neutral-800">
+                <PaperSearchBar
+                  value={paperDraft}
+                  onChange={setPaperDraft}
+                  onSearch={findPapers}
+                  onExplore={() => {
+                    findPapers("");
+                    setPaperDraft(paperDraft);
+                  }}
+                />
+              </div>
+              <Suspense fallback={null}>
+                <PaperResults
+                  key={paperQuery}
+                  query={paperQuery}
+                  onBack={() => findPapers("")}
+                  onSearch={findPapers}
+                  onTrends={(q) => runLiveQuery({
+                    ...DEFAULT_SPEC,
+                    packId: undefined,
+                    poolId: "field-all-global",
+                    topicQuery: q,
+                    topicLabel: paperQuery.slice(0, 80),
+                    translatedFrom: q === paperQuery ? undefined : paperQuery,
+                    includeArxiv: false,
+                  })}
+                />
+              </Suspense>
+            </div>
+          ) : (
           <TopicGalleryView
             cards={cards}
             pools={pools}
-            fullDataReady={fullDataReady}
+            fullDataReady
             belowFoldActivated={belowFoldActivated}
             onActivateBelowFold={activateBelowFold}
             activeRealm={activeRealm}
             onSelectRealm={handleSelectRealm}
             onFind={findPapers}
-            paperResults={
-              paperQuery ? (
-                <Suspense fallback={
-                  <div className="mx-auto max-w-5xl p-6" role="status">
-                    {isEn ? "Finding papers…" : "正在检索论文…"}
-                  </div>
-                }>
-                  <PaperResults
-                    key={paperQuery}
-                    query={paperQuery}
-                    onBack={() => findPapers("")}
-                    onSearch={findPapers}
-                    onTrends={(q) => runLiveQuery({
-                      ...DEFAULT_SPEC,
-                      packId: undefined,
-                      topicQuery: q,
-                      topicLabel: paperQuery.slice(0, 80),
-                      translatedFrom: q === paperQuery ? undefined : paperQuery,
-                      includeArxiv: false,
-                    })}
-                  />
-                </Suspense>
-              ) : null
-            }
             heroSearchBar={
-              <PaperSearchBar
-                trends={trendMode}
-                value={paperDraft}
-                onChange={setPaperDraft}
-                active={!!paperQuery}
-                autoFocus={bootHandoff?.focusSearch}
-                onSearch={findPapers}
-                onMode={(next) => {
-                  if (next && paperQuery) {
-                    findPapers("");
-                    setPaperDraft(paperDraft);
-                  }
-                  setTrendMode(next);
-                }}
-                trendForm={
-                  <ThreeSlotLensBar
-                    variant="hero"
-                    pools={pools}
-                    spec={spec}
-                    loading={loading}
-                    onRunQuery={(nextSpec) => runLiveQuery(nextSpec)}
-                    onSelectPack={(packId) => loadStaticPack(packId)}
-                    onEnsurePools={ensureFullGalleryData}
-                    initialSearchDraft={paperDraft}
-                    onDraftChange={setPaperDraft}
-                    autoFocusSearch={bootHandoff?.focusSearch}
-                    initialOpenPool={bootHandoff?.openPool}
-                    initialOpenFilters={bootHandoff?.openFilters}
-                  />
-                }
+              <ThreeSlotLensBar
+                variant="hero"
+                pools={pools}
+                spec={spec}
+                loading={loading}
+                onRunQuery={(nextSpec) => runLiveQuery(nextSpec)}
+                onSelectPack={(packId) => loadStaticPack(packId)}
+                onFindPapers={findPapers}
+                initialSearchDraft={paperDraft}
+                onDraftChange={setPaperDraft}
               />
             }
             onSelectPack={(packId) => loadStaticPack(packId)}
@@ -1264,7 +1193,6 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
               })
             }
             onSelectPoolPreset={(poolId) => {
-              setTrendMode(true);
               setSpec((prev) => ({ ...prev, poolId, packId: undefined }));
               window.scrollTo({ top: 0, behavior: "smooth" });
               notifyToast("info", isEn ? "Venue pool selected" : "已选中底座池", {
@@ -1274,6 +1202,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
               });
             }}
           />
+          )}
         </main>
       ) : (
         <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
@@ -1284,7 +1213,6 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
             loading={loading}
             onRunQuery={(nextSpec) => runLiveQuery(nextSpec)}
             onBackToGallery={goGallery}
-            onEnsurePools={ensureFullGalleryData}
           />
 
           {errorMsg && (

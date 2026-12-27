@@ -335,7 +335,7 @@ export default function GalleryBelowFoldSections({
                     highlightPositive={(card.yoyLatestFullPct ?? 0) >= 0}
                   />
                 </div>
-                <TopicIndicators id={card.packId}/>
+                {(sortKey === "high" || sortKey === "risk") && <TopicIndicators id={card.packId} />}
               </button>
             );
           })}

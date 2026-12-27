@@ -41,13 +41,6 @@ function applyEdgeSeoHtmlRewriter(
         }
       },
     })
-    .on('meta[name="theme-color"]', {
-      element(el) {
-        if (edgeTheme === "dark") {
-          el.setAttribute("content", "#000000");
-        }
-      },
-    })
     .on("title", {
       element(el) {
         el.setInnerContent(seo.title);

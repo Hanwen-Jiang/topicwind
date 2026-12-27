@@ -1,3 +1,4 @@
+import { useFirstPaint } from "../../lib/firstPaint";
 import "@/deferred-ui.css";
 import { useMemo, useState } from "react";
 import "../../i18n/poolDetailEnMap";
@@ -229,6 +230,7 @@ export function TopicExploreReportView({
   onAddExclusionAndRun,
 }: TopicExploreReportViewProps) {
   const { lang, isEn } = useI18n();
+  useFirstPaint(true);
   const { isDark } = useTheme();
   const [timelineChoice, setTimelineMode] = useState<TimelineMode | null>(null);
   const [subtopicView, setSubtopicView] = useState<SubtopicView>("rising");
@@ -647,8 +649,6 @@ export function TopicExploreReportView({
               </div>
             </div>
           </div>
-
-          <TopicEvidence report={report} samples={dedupAllPapers} onFind={onFindPapers}/>
 
           {/* Interactive Timeline Toolbar & Master Chart */}
           <div className="space-y-3">
@@ -1502,6 +1502,9 @@ export function TopicExploreReportView({
             }
           />
           <CardContent>
+            <div className="mb-4">
+              <TopicEvidence report={report} samples={dedupAllPapers} onFind={onFindPapers} />
+            </div>
             {evidenceView === "audit" ? (
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-5">
