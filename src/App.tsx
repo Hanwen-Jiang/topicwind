@@ -106,6 +106,7 @@ export function App() {
 
   const cards = INITIAL_PACK_CARDS;
   const { pools, generatedAt } = INITIAL_BOOTSTRAP_CATALOG;
+  const [enteringAtlas] = useState(() => location.hash === "#section-atlas" || new URLSearchParams(location.search).has("atlas"));
   const [enteringReport] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return Boolean(params.get("pack") || params.get("q"));
@@ -132,7 +133,7 @@ export function App() {
   const [timePopoverOpen, setTimePopoverOpen] = useState(false);
   const [toasterMounted, setToasterMounted] = useState(false);
   const [belowFoldActivated, setBelowFoldActivated] = useState(false);
-  useFirstPaint(viewMode === "gallery" && !paperQuery && (!enteringReport || Boolean(errorMsg)));
+  useFirstPaint(viewMode === "gallery" && !paperQuery && ((!enteringReport && !enteringAtlas) || Boolean(errorMsg)));
   const reportRequest = useRef<AbortController | null>(null);
   const cancelReport = useCallback(() => {
     reportRequest.current?.abort();
@@ -201,6 +202,7 @@ export function App() {
       const url = new URL(window.location.href);
       const currentUrlLang = url.searchParams.get("lang");
       url.search = "";
+      url.hash = "";
       if (currentUrlLang === "en" || lang === "en") {
         url.searchParams.set("lang", "en");
       }
@@ -298,6 +300,7 @@ export function App() {
       }
       const nextPath = buildRealmUrlPath(nextRealm, window.location.search);
       window.history.pushState({}, "", nextPath);
+      window.dispatchEvent(new Event("topicwind:reset-atlas"));
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
     [cancelReport]
@@ -795,6 +798,7 @@ export function App() {
           : DEFAULT_SPEC.poolId,
     }));
     syncUrlParams("gallery", DEFAULT_SPEC, "overview", DEFAULT_TIME_CONFIG, activeRealm);
+    window.dispatchEvent(new Event("topicwind:reset-atlas"));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 

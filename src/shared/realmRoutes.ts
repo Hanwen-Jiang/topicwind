@@ -111,6 +111,7 @@ export function buildRealmUrlPath(
   const params = new URLSearchParams(currentSearch || "");
   params.delete("realm");
   params.delete("papers");
+  for (const key of ["atlas", "atlasBy", "atlasRead", "atlasMetric"]) params.delete(key);
   params.delete("pack");
   params.delete("q");
   params.delete("pool");

@@ -177,7 +177,8 @@ interface Box {
   w: number;
   h: number;
 }
-export function tile(items: FieldData[], box: Box): (Box & { item: FieldData })[] {
+export function tile<T extends { total: number }>(items: T[], box: Box): (Box & { item: T })[] {
+  if (!items.length) return [];
   if (items.length === 1) return [{ ...box, item: items[0] }];
   const weight = sum(items.map((i) => i.total));
   let cut = 1,

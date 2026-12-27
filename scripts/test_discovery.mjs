@@ -13,6 +13,9 @@ const code = buildSync({
     export * from "./worker/paperRanking";
     export * from "./worker/paperSearch";
     export * from "./worker/openAlexLimits";
+    export * from "./worker/atlasPapers";
+    export * from "./src/shared/atlasTree";
+    export * from "./src/shared/atlasScope";
     export * from "./src/shared/analytics";
     export * from "./src/shared/impactScoring";
     export * from "./src/shared/fieldEvidence";
@@ -422,4 +425,182 @@ test("rare fields keep nonzero counts, rates and deltas against global denominat
   assert.ok(lib.exports.perMillionScale(main.shareOfPoolPct));
   assert.equal(lib.exports.formatShareRate(main.shareOfPoolPct, true, true), "0.10 / 1M");
   assert.equal(main.latestGrowthPct, null);
+});
+
+const {
+  indexAtlas,
+  buildLevel,
+  parseTrail,
+  pathScope,
+  mapPage,
+  available,
+  worksFilter,
+  atlasRequest,
+  atlasPapers,
+} = lib.exports;
+const raw = load("public/catalog/atlas-tree.json");
+const tree = indexAtlas(raw);
+function checkPartition(level) {
+  for (const m of ["total", "high", "retracted"]) {
+    assert.equal(
+      level.children.reduce((a, child) => a + child[m], 0),
+      level.summary[m],
+      m
+    );
+  }
+  for (const c of level.children) {
+    assert.ok(c.total > 0);
+    assert.ok(c.high >= 0 && c.retracted >= 0 && c.high + c.retracted <= c.total);
+    assert.ok(c.growth === null || Number.isFinite(c.growth));
+    if (c.mini.length)
+      assert.equal(
+        c.mini.reduce((a, x) => a + x.total, 0),
+        c.total
+      );
+  }
+}
+
+test("all nested counts agree with the original atlas for 26 fields, every year and every metric", () => {
+  for (const by of available({})) {
+    const level = buildLevel(tree, {}, by);
+    checkPartition(level);
+    assert.equal(level.summary.total, grandTotal);
+  }
+  const ids = new Set(tree.records.map((r) => r.topic));
+  assert.equal(ids.size, tree.records.length);
+  for (const year of snapshot.years) {
+    const level = buildLevel(tree, { year: String(year) }, "field");
+    checkPartition(level);
+    assert.equal(level.children.length, 26);
+    for (const field of level.children) {
+      const rawField = snapshot.fields[field.id],
+        bucket = snapshot.years.indexOf(year);
+      assert.equal(field.total, rawField.volume[bucket]);
+      assert.equal(field.high, rawField.high[bucket]);
+      assert.equal(field.retracted, rawField.retracted[bucket]);
+      if (year === snapshot.years.at(-1)) assert.equal(field.growth, null);
+    }
+  }
+});
+test("each of the 250 subfields leads to real topic IDs, including every small remainder", () => {
+  const reached = new Set();
+  let subs = 0;
+  for (const field of buildLevel(tree, {}, "field").children) {
+    const second = buildLevel(tree, field.scope, "subfield");
+    checkPartition(second);
+    for (const child of second.children) {
+      subs++;
+      const level = buildLevel(tree, child.scope, "topic");
+      checkPartition(level);
+      let offset = 0;
+      while (offset < level.children.length) {
+        const rows = mapPage(level.children, offset, 10);
+        assert.equal(
+          rows.reduce((v, n) => v + n.total, 0),
+          level.children.slice(offset).reduce((v, n) => v + n.total, 0)
+        );
+        for (const node of rows.filter((n) => !n.more)) {
+          assert.match(node.id, /^T\d+$/);
+          assert.ok(!reached.has(node.id));
+          reached.add(node.id);
+        }
+        const next = level.children.length - (rows.at(-1).more || 0);
+        assert.ok(next > offset);
+        offset = next;
+      }
+    }
+  }
+  assert.equal(subs, Object.keys(raw.subfields).length);
+  assert.equal(reached.size, raw.topics.filter((r) => r[3].slice(3, -3).some((x) => x > 0)).length);
+});
+test("drilling in different orders selects the same works without mixing years or document types", () => {
+  const paths = [
+    "year:2025~type:conference-paper~realm:cs-ai~subfield:1702~topic:T10028",
+    "realm:cs-ai~year:2025~subfield:1702~type:conference-paper~topic:T10028",
+    "field:17~subfield:1702~type:conference-paper~year:2025~topic:T10028",
+  ];
+  for (const trail of paths) {
+    const path = parseTrail(trail, tree);
+    assert.equal(path.length, 5);
+    const scope = pathScope(path);
+    const result = buildLevel(tree, scope).summary;
+    const record = raw.topics.find((r) => r[0] === 10028);
+    const offset = raw.years.indexOf(2025) * 3 + raw.types.indexOf("conference-paper");
+    assert.equal(result.total, record[3][offset]);
+    assert.equal(result.high, record[4][offset]);
+    assert.equal(result.retracted, record[5][offset]);
+    const filter = worksFilter(scope, "all");
+    for (const token of [
+      "publication_year:2025",
+      "primary_topic.field.id:17",
+      "primary_topic.subfield.id:1702",
+      "primary_topic.id:T10028",
+      "type:conference-paper",
+    ])
+      assert.ok(filter.includes(token));
+  }
+  for (const invalid of [
+    "subfield:1702",
+    "realm:cs-ai~subfield:2702",
+    "realm:cs-ai~subfield:1702~topic:T99999",
+    "realm:cs-ai~year:9999",
+  ])
+    assert.deepEqual(parseTrail(invalid, tree), []);
+});
+test("work queries retain scope, distinguish retractions and reject invalid field combinations", () => {
+  const query = atlasRequest(
+    new URLSearchParams(
+      "realm=cs-ai&subfield=1702&topic=T10028&year=2025&type=conference-paper&subset=high&order=recent&cursor=abcd%3D"
+    )
+  );
+  assert.equal(query.get("cursor"), "abcd=");
+  assert.equal(query.get("sort"), "publication_date:desc");
+  assert.equal(query.get("include_pulled"), "true");
+  assert.match(query.get("filter"), /is_in_top_10_percent:true,is_pulled:false,is_retracted:false/);
+  assert.match(worksFilter({ realm: "cs-ai" }, "retracted"), /is_retracted:true/);
+  for (const q of [
+    "",
+    "realm=bad",
+    "field=37",
+    "year=1990",
+    "type=no",
+    "subfield=1702&field=33",
+    "realm=cs-ai&field=32",
+    "topic=speech",
+    "year=2025&order=raw",
+    "year=2025&subset=invalid",
+    "year=2025&cursor=abc,def",
+  ]) {
+    assert.equal(atlasRequest(new URLSearchParams(q)), null, q);
+  }
+});
+test("one tile represents one indexed work even when two papers share the same title", async () => {
+  const previous = globalThis.fetch;
+  try {
+    globalThis.fetch = async () =>
+      Response.json({
+        meta: { count: 2, next_cursor: null },
+        results: [
+          p(71, "Publication", { primary_topic: { id: "https://openalex.org/T10028" } }),
+          p(72, "Publication", {
+            doi: "https://doi.org/10.5555/test",
+            is_retracted: true,
+            pull_notice_works: [{ id: "https://openalex.org/W73" }],
+          }),
+        ],
+      });
+    const reply = await atlasPapers(atlasRequest(new URLSearchParams("year=2023")), {});
+    assert.deepEqual(
+      reply.papers.map((p) => p.id),
+      ["W71", "W72"]
+    );
+    assert.equal(reply.papers[0].topicId, "T10028");
+    assert.equal(reply.papers[1].status, "retracted");
+    assert.equal(reply.papers[1].notices[0], "https://openalex.org/W73");
+    assert.equal(reply.nextCursor, null);
+    globalThis.fetch = async () => new Response("", { status: 503 });
+    await assert.rejects(atlasPapers(atlasRequest(new URLSearchParams("year=2023")), {}));
+  } finally {
+    globalThis.fetch = previous;
+  }
 });

@@ -5,7 +5,7 @@ import type { BookRecord, DiscoveryPlan, DiscoveryResponse, RecallPath } from ".
 import { resolveWikipediaEnglishConcepts, type Env } from "./openalex";
 import { rankPapers, type CrossrefWork, type SourcePage } from "./paperRanking";
 
-const SELECT = [
+export const WORK_FIELDS = [
   "id",
   "ids",
   "alternate_titles",
@@ -48,7 +48,7 @@ function headers(env: Env) {
 }
 
 export function searchParamsFor(plan: DiscoveryPlan, path: RecallPath, now: number, page = 1) {
-  const params = new URLSearchParams({ select: SELECT, include_pulled: "true" });
+  const params = new URLSearchParams({ select: WORK_FIELDS, include_pulled: "true" });
   if (plan.identifier) {
     const { kind, value } = plan.identifier;
     params.set(
@@ -81,6 +81,16 @@ async function openAlex(
   page = 1
 ): Promise<SourcePage> {
   const params = searchParamsFor(plan, path, new Date().getUTCFullYear(), page);
+  const data = await fetchWorks(params, env, pace);
+  return { path, count: data.meta.count, results: data.results };
+}
+
+export async function fetchWorks(
+  params: URLSearchParams,
+  env: Env,
+  pace = openAlexPacer(Boolean(env.OPENALEX_API_KEY))
+) {
+  params = new URLSearchParams(params);
   if (env.OPENALEX_API_KEY) params.set("api_key", env.OPENALEX_API_KEY);
   if (env.OPENALEX_POLITE_EMAIL) params.set("mailto", env.OPENALEX_POLITE_EMAIL);
   const run = async () => {
@@ -98,9 +108,12 @@ async function openAlex(
     resp = await run();
   }
   if (!resp.ok) throw new Error("OpenAlex HTTP " + resp.status);
-  const data = (await resp.json()) as { results: SourcePage["results"]; meta: { count: number } };
+  const data = (await resp.json()) as {
+    results: SourcePage["results"];
+    meta: { count: number; next_cursor?: string | null };
+  };
   if (!Array.isArray(data.results)) throw new Error("Invalid works response");
-  return { path, count: data.meta.count, results: data.results };
+  return data;
 }
 
 async function crossref(plan: DiscoveryPlan, env: Env): Promise<SourcePage> {

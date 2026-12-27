@@ -1,3 +1,4 @@
+import { atlasPapers, atlasRequest } from "./atlasPapers";
 import { OpenAlexLimitError } from "./openAlexLimits";
 import type { DiscoveryResponse } from "../src/types/discovery";
 import { findBooks, findPapers } from "./paperSearch";
@@ -282,6 +283,31 @@ export default {
       return jsonResponse(BASELINE, 200, {
         "Cache-Control": "public, max-age=3600, s-maxage=86400",
       });
+    }
+
+    if (pathname === "/api/atlas/papers") {
+      if (request.method !== "GET") return jsonResponse({ error: "GET only" }, 405);
+      const params = atlasRequest(searchParams);
+      if (!params) return jsonResponse({ error: "invalid_scope" }, 400);
+      const key = await sha256Hex("atlas-v1:" + params.toString());
+      const cache = caches.default;
+      const req = new Request(url.origin + "/__atlas/" + key);
+      const existing = await cache.match(req);
+      if (existing) return existing;
+      if (!checkRateLimit(request.headers.get("CF-Connecting-IP") || "local")) {
+        return jsonResponse({ error: "rate_limit" }, 429, { "Retry-After": "60" });
+      }
+      try {
+        const page = await atlasPapers(params, env);
+        const response = jsonResponse(page, 200, { "Cache-Control": "public, max-age=300, s-maxage=21600" });
+        ctx.waitUntil(cache.put(req, response.clone()).catch(() => undefined));
+        return response;
+      } catch (err) {
+        if (err instanceof OpenAlexLimitError) {
+          return jsonResponse({ error: err.daily ? "daily_budget" : "rate_limit" }, 429, { "Retry-After": String(err.retryAfter) });
+        }
+        return jsonResponse({ error: "upstream_unavailable" }, 503, { "Retry-After": "60" });
+      }
     }
 
     if (pathname === "/api/books") {

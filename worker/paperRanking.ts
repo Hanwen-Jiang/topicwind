@@ -7,7 +7,7 @@ import {
 } from "../src/types/discovery";
 import { reconstructAbstract } from "../src/shared/analytics";
 
-interface Work {
+export interface Work {
   id: string;
   display_name?: string;
   ids?: { arxiv?: string };
@@ -15,6 +15,9 @@ interface Work {
   doi?: string;
   authorships?: { author?: { display_name?: string } }[];
   publication_year?: number;
+  publication_date?: string;
+  authors_count?: number;
+  primary_topic?: { id?: string; display_name?: string; field?: { id?: string }; subfield?: { id?: string } };
   primary_location?: { source?: { display_name?: string }; landing_page_url?: string };
   abstract_inverted_index?: Record<string, number[]> | null;
   type?: string;
@@ -65,7 +68,7 @@ function matches(text: string, word: string) {
   );
 }
 
-function fromOpenAlex(w: Work, path: RecallPath): DiscoveryPaper | null {
+export function fromOpenAlex(w: Work, path?: RecallPath): DiscoveryPaper | null {
   const openAlexUrl = oaLink(w.id);
   if (!openAlexUrl || !w.display_name || !w.display_name.trim()) return null;
   const doi = doiOf(w.doi);
@@ -109,7 +112,7 @@ function fromOpenAlex(w: Work, path: RecallPath): DiscoveryPaper | null {
           : "unknown",
     notices: (w.pull_notice_works || []).map((x) => oaLink(x.id)).filter(Boolean),
     sources: ["OpenAlex"],
-    paths: [path],
+    paths: path ? [path] : [],
     matched: [],
     match: "index",
     score: 0,

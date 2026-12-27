@@ -18,7 +18,7 @@ export function useFirstPaint(ready: boolean) {
         document.querySelector('meta[name="theme-color"]')?.setAttribute(
           "content", root.classList.contains("dark") ? "#000000" : "#ffffff"
         );
-        if (location.hash === "#section-atlas") {
+        if (location.hash === "#section-atlas" || new URLSearchParams(location.search).has("atlas")) {
           document.getElementById("section-atlas")?.scrollIntoView({ block: "start" });
         }
       });
