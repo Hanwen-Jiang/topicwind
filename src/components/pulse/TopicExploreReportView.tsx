@@ -65,7 +65,6 @@ import {
 import {
   IMPACT_PRESET_ORDER,
   IMPACT_WEIGHT_PRESETS,
-  estimateFieldNormalizedFwci,
   scorePaperWithPreset,
 } from "../../shared/impactScoring";
 import { useI18n, type Locale } from "../../i18n/context";
@@ -96,10 +95,14 @@ import {
   formatSignedPp,
 } from "../../utils/format";
 import { exportLensPapersCsv } from "../../utils/slideExport";
+import { StatusChip, publicationType } from "./PaperEvidence";
+import { TopicEvidence } from "./TopicEvidence";
+import { isWithdrawn } from "../../types/discovery";
 import { TimeGranularityBar } from "./TimeGranularityBar";
 
 interface TopicExploreReportViewProps {
   report: UniversalLensReport;
+  onFindPapers: () => void;
   windowKey: WindowKey;
   timeConfig?: TimeAxisConfig;
   onTimeConfigChange?: (next: TimeAxisConfig) => void;
@@ -162,7 +165,6 @@ function computeWindVerdict(
   const shareEnd = timeline.main.sharesPct[timeline.main.sharesPct.length - 1] || 0;
   const yoy = timeline.main.latestGrowthPct ?? 0;
   const cagr = timeline.main.cagrPct ?? 0;
-  const poolCagr = timeline.pool.cagrPct ?? 0;
   const ll = report.preprintLeadLag;
 
   let stageLabel = isEn ? "Established Core" : "稳健深水区";
@@ -170,7 +172,7 @@ function computeWindVerdict(
   if (yoy >= 45 || (cagr >= 25 && shareEnd > shareStart)) {
     stageLabel = isEn ? "Breakout Surge" : "强风破圈期";
     stageTone = "danger";
-  } else if (yoy > 10 || (ll.enabled && (ll.preprintSurgeRatio ?? 0) >= 1.2)) {
+  } else if (yoy > 10 || (ll.enabled && (timeline.arxiv.preprintSurgeRatio ?? 0) >= 1.2)) {
     stageLabel = isEn ? "Early Momentum" : "早鸟上升期";
     stageTone = "success";
   } else if (yoy < -5 && shareEnd < shareStart) {
@@ -187,38 +189,32 @@ function computeWindVerdict(
   const ppEn = ll.preprintServerLabel || ppSpec.label;
   const ppZh = ll.preprintServerLabelZh || ppSpec.labelZh;
 
-  const arxivNote = ll.enabled
-    ? ll.leadSignal === "strong_lead"
-      ? isEn
-        ? `${ppEn} PSR ${ll.preprintSurgeRatio}x (preprints are surging ahead of flagship acceptance, signaling more room to expand over the next 6–12 months).`
-        : `${ppZh} 剪刀差 ${ll.preprintSurgeRatio}x（预印本领先正刊抢跑，未来 6–12 个月录用有望继续放量）。`
-      : ll.leadSignal === "venue_dominant"
-        ? isEn
-          ? `${ppEn} PSR ${ll.preprintSurgeRatio}x (peer-reviewed venue acceptances are actively materializing prior preprint supply).`
-          : `${ppZh} 剪刀差 ${ll.preprintSurgeRatio}x（正刊录用正在集中兑现前期预印本存量）。`
-        : isEn
-          ? `${ppEn} and flagship venue trajectories are closely aligned (PSR ${ll.preprintSurgeRatio ?? "—"}x).`
-          : `${ppZh} 与正式刊会节奏基本同步（PSR ${ll.preprintSurgeRatio ?? "—"}x）。`
-    : isEn
-      ? `${ppEn} preprint lead-lag comparison is currently off.`
-      : `当前未开启 ${ppZh} 预印本时滞对照。`;
-
-  const granTag = isEn ? timeline.granularityLabelEn : timeline.granularityLabelZh;
-  const partialFootnote = timeline.hasPartialBucket
-    ? isEn
-      ? ` (* marks unclosed ${report.partialYear} YTD/MTD, included in window.)`
-      : `（* 代表 ${report.partialYear} 未完全收盘统计期，已纳入计算。）`
+  const psr = timeline.arxiv.preprintSurgeRatio;
+  const arxivNote = ll.enabled && psr !== null
+    ? isEn ? ` ${ppEn} growth factor vs. publications: ${psr}×.` : ` ${ppZh} 与刊会的增长倍数之比为 ${psr}×。`
     : "";
-
+  const partialFootnote = timeline.hasPartialBucket
+    ? isEn ? " * Partial periods count toward volume only, not growth." :
+      " * 在途数据计入总量，增速仅采用完整统计期。"
+    : "";
+  if (timeline.main.latestGrowthPct === null && timeline.main.cagrPct === null) {
+    stageLabel = isEn ? "Insufficient history" : "可比期不足";
+    stageTone = "neutral";
+  }
+  const growth = timeline.main.cagrPct !== null
+    ? isEn ? ` Annualized growth was ${formatSignedPct(cagr)} vs. ${formatSignedPct(timeline.pool.cagrPct)} for the pool.` :
+      `完整期年化增速 ${formatSignedPct(cagr)}，同期底座增速 ${formatSignedPct(timeline.pool.cagrPct)}。`
+    : "";
   const summary = isEn
-    ? `Across ${firstLabel} to ${lastLabel} (${granTag}), real publication share in "${poolShort}" shifted from ${shareStart.toFixed(2)}% to ${shareEnd.toFixed(2)}%, achieving ${formatSignedPct(cagr)} annualized CAGR (vs. ${formatSignedPct(poolCagr)} pool baseline growth). ${arxivNote}${partialFootnote}`
-    : `在 ${firstLabel} 至 ${lastLabel}（${granTag}）区间内，该方向在「${poolShort}」的真实版面份额由 ${shareStart.toFixed(2)}% 演化至 ${shareEnd.toFixed(2)}%，年化复合增速 ${formatSignedPct(cagr)}（同期底座大盘增速 ${formatSignedPct(poolCagr)}）。${arxivNote}${partialFootnote}`;
+    ? `From ${firstLabel} to ${lastLabel}, publication share in ${poolShort} moved from ${shareStart.toFixed(2)}% to ${shareEnd.toFixed(2)}%.${growth}${arxivNote}${partialFootnote}`
+    : `${firstLabel}至${lastLabel}，该方向在「${poolShort}」的发文占比从 ${shareStart.toFixed(2)}% 变为 ${shareEnd.toFixed(2)}%。${growth}${arxivNote}${partialFootnote}`;
 
   return { stageLabel, stageTone, summary };
 }
 
 export function TopicExploreReportView({
   report,
+  onFindPapers,
   windowKey,
   timeConfig,
   onTimeConfigChange,
@@ -399,7 +395,7 @@ export function TopicExploreReportView({
   const sourcePapers: RepresentativePaper[] = useMemo(() => {
     if (evidenceView === "latest") return report.latestPapers;
     if (evidenceView === "topCited") return report.topCitedPapers;
-    return [...dedupAllPapers].sort((a, b) => {
+    return dedupAllPapers.filter(p => !isWithdrawn(p.status)).sort((a, b) => {
       const sa = scorePaperWithPreset(
         a,
         paperWeightPreset,
@@ -545,7 +541,7 @@ export function TopicExploreReportView({
               <div className="grid grid-cols-3 gap-2.5 sm:gap-4 md:col-span-5 md:border-r md:border-neutral-200 md:pr-4 dark:md:border-neutral-800">
                 <div className="min-w-0">
                   <div className="text-[11px] font-medium leading-tight text-neutral-500 dark:text-neutral-400">
-                    {isEn ? "Pool Share" : "池内真实版面份额"}
+                    {isEn ? "Pool share" : "池内发文占比"}
                   </div>
                   <div className="font-mono-num mt-0.5 text-lg font-bold tracking-tight text-neutral-950 sm:text-2xl dark:text-white">
                     {formatPct(timeline.main.shareOfPoolPct, 2)}
@@ -564,7 +560,7 @@ export function TopicExploreReportView({
 
                 <div className="min-w-0">
                   <div className="text-[11px] font-medium leading-tight text-neutral-500 dark:text-neutral-400">
-                    {isEn ? "Annualized CAGR" : "年化复合增速"}
+                    {isEn ? "Full-period CAGR" : "完整期年化增速"}
                   </div>
                   <div className="font-mono-num mt-0.5 text-lg font-bold tracking-tight text-neutral-950 sm:text-2xl dark:text-white">
                     {formatSignedPct(timeline.main.cagrPct)}
@@ -613,7 +609,7 @@ export function TopicExploreReportView({
                   {report.impactSummary && (
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                       <span className="font-mono-num rounded-md border border-neutral-200 bg-white px-2 py-0.5 font-semibold text-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100">
-                        {isEn ? "Impact Score" : "综合加权分"}{" "}
+                        {isEn ? "Sample score" : "样本综合分"}{" "}
                         {report.impactSummary.compositeScore.toFixed(1)}/100
                       </span>
                       {activeHalfLife?.applied && report.impactSummary.rawCompositeScore != null && (
@@ -623,15 +619,15 @@ export function TopicExploreReportView({
                         </span>
                       )}
                       <span className="font-mono-num rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-neutral-700 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300">
-                        {isEn ? "Mean 2Y-IF" : "均影响因子"}{" "}
+                        {isEn ? "2-year citation mean" : "刊会两年均引"}{" "}
                         <strong>{report.impactSummary.meanVenueIf2Yr.toFixed(2)}</strong>
                       </span>
                       <span className="font-mono-num rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-neutral-700 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300">
-                        {isEn ? "Mean FWCI" : "均归一化FWCI"}{" "}
-                        <strong>{report.impactSummary.meanPaperFwci.toFixed(2)}</strong>
+                        {isEn ? "Sample mean FWCI" : "样本平均 FWCI"}{" "}
+                        <strong>{report.impactSummary.fwciSampleSize ? report.impactSummary.meanPaperFwci.toFixed(2) : "—"}</strong>
                       </span>
                       <span className="font-mono-num rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-neutral-700 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300">
-                        Top 10%{" "}
+                        {isEn ? "Sample top 10%" : "样本高引占比"}{" "}
                         <strong>{report.impactSummary.top10PctRate.toFixed(0)}%</strong>
                       </span>
                     </div>
@@ -641,9 +637,13 @@ export function TopicExploreReportView({
             </div>
           </div>
 
+          <TopicEvidence report={report} samples={dedupAllPapers} onFind={onFindPapers}/>
+
           {/* Interactive Timeline Toolbar & Master Chart */}
           <div className="space-y-3">
-            {timeline.config.granularity === "month" && !timeline.hasMonthlyData && !loading && (
+            {timeline.config.granularity === "month" && timeline.hasMonthlyData &&
+            <p className="text-xs text-amber-800 dark:text-amber-300">{isEn ? "Monthly values are estimates calibrated to yearly totals. For accurate counts, use full years." : "月度数据由日期分布按年度总量校准估算。核对实际发文量请使用年视图。"}</p>}
+          {timeline.config.granularity === "month" && !timeline.hasMonthlyData && !loading && (
               <div className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
                 <Info className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
                 <span>
@@ -1671,12 +1671,6 @@ export function TopicExploreReportView({
                         fallbackMeanIf,
                         fallbackMeanH
                       );
-                      const effFwci =
-                        p.fwci ??
-                        estimateFieldNormalizedFwci(
-                          liveScored.citesPerYear,
-                          p.primaryFieldName
-                        );
                       const domSpec = resolveDomainSpec(p.classifiedDomain);
                       return (
                         <article
@@ -1708,7 +1702,11 @@ export function TopicExploreReportView({
                                   </span>
                                 ) : null}
                                 <span className="font-mono-num rounded bg-neutral-100 px-1.5 py-0.5 text-[10.5px] text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
-                                  FWCI {effFwci.toFixed(1)}
+                                  FWCI {p.fwci == null ? "—" : p.fwci.toFixed(1)}
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 text-[11px]">
+                                  {p.publicationType && publicationType(p.publicationType, isEn)}
+                                  <StatusChip status={p.status} notices={p.notices}/>
                                 </span>
                                 {p.isTop1Pct ? (
                                   <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10.5px] font-semibold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300">

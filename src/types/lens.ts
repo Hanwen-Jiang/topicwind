@@ -109,6 +109,7 @@ export interface TrackImpactMetrics {
   presetScores: Record<ImpactWeightPreset, number>;
   meanVenueIf2Yr: number;
   meanVenueHIndex: number;
+  fwciSampleSize?: number;
   medianPaperFwci: number;
   meanPaperFwci: number;
   meanCitations: number;
@@ -300,6 +301,9 @@ export interface ExtractedTermStat {
 }
 
 export interface RepresentativePaper {
+  status?: import("./discovery").PublicationStatus;
+  notices?: string[];
+  publicationType?: string;
   id: string;
   openAlexUrl: string;
   doiUrl: string | null;
@@ -375,6 +379,7 @@ export interface CuratedPackCardMeta {
 }
 
 export interface UniversalLensReport {
+  statusAsOf?: string;
   schemaVersion: "2.0";
   mode: "static_pack" | "live_edge";
   generatedAt: string;

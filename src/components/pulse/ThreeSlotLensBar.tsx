@@ -47,6 +47,7 @@ interface ThreeSlotLensBarProps {
   onBackToGallery?: () => void;
   onEnsurePools?: () => void;
   initialSearchDraft?: string;
+  onDraftChange?: (value: string) => void;
   autoFocusSearch?: boolean;
   initialOpenPool?: boolean;
   initialOpenFilters?: boolean;
@@ -89,6 +90,7 @@ export function ThreeSlotLensBar({
   onBackToGallery,
   onEnsurePools,
   initialSearchDraft,
+  onDraftChange,
   autoFocusSearch,
   initialOpenPool,
   initialOpenFilters,
@@ -183,7 +185,7 @@ export function ThreeSlotLensBar({
         setTranslationNotice(null);
       }
     } else {
-      setTopicQuery("");
+      setTopicQuery(initialSearchDraft || "");
       setExcludeTerms([]);
       setOverlayMethodId("");
       setTranslationNotice(null);
@@ -634,6 +636,7 @@ export function ThreeSlotLensBar({
                     }}
                     onChange={(e) => {
                       setTopicQuery(e.target.value);
+                      onDraftChange?.(e.target.value);
                       activateSuggest();
                     }}
                     placeholder={
@@ -647,7 +650,7 @@ export function ThreeSlotLensBar({
                     <button
                       type="button"
                       aria-label={isEn ? "Clear search" : "清空检索词"}
-                      onClick={() => setTopicQuery("")}
+                      onClick={() => { setTopicQuery(""); onDraftChange?.(""); }}
                       className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 cursor-pointer"
                     >
                       <X className="h-3.5 w-3.5" />

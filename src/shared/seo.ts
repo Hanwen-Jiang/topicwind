@@ -1,3 +1,4 @@
+import { fieldMeta, grandTotal, period, realms } from "./fieldEvidence";
 import {
   PACK_SEO_CATALOG,
   REALM_SEO_CATALOG,
@@ -46,11 +47,11 @@ const INDEXABLE_ROBOTS =
 const NOINDEX_ROBOTS = "noindex, follow";
 
 export const HOMEPAGE_SEO_ZH = {
-  title: "TopicWind · 知风 — 全学科顶刊顶会趋势与科研风向雷达 (topicwind.com)",
+  title: "TopicWind · 知风 — 论文检索与学科趋势",
   description:
-    "知学术之风，察前沿之潮。TopicWind 知风基于 OpenAlex 2.5亿+ 文献与 546 本跨学科旗舰顶刊顶会，实时测算去通胀版面份额、6 大预印本前哨时滞（arXiv/bioRxiv/medRxiv/ChemRxiv/SSRN/PsyArXiv）与引用半衰期校准。",
+    "用中英文、题名或 DOI 查找论文。对比八个学科板块的发文量、增速、高引占比和撤稿记录，追踪 28 个研究专题。",
   ogDescription:
-    "学术 + 趋势 + 一目了然：八大均衡知识总域 × 546 本跨学科顶刊顶会四级包含树 × 6 大预印本前哨剪刀差 × 2026* YTD 多粒度时间轴。",
+    "对比各学科的发文量、增速、高引占比与撤稿记录，查看研究重点和代表论文。",
   keywords: [
     "TopicWind",
     "知风",
@@ -98,11 +99,11 @@ export const HOMEPAGE_SEO_ZH = {
 };
 
 export const HOMEPAGE_SEO_EN = {
-  title: "TopicWind — Cross-Disciplinary Research & Flagship Venue Radar",
+  title: "TopicWind — Paper discovery and research trends",
   description:
-    "Track real-time academic trends across 250M+ OpenAlex works and 546 flagship journals/conferences in 8 realms, with preprint lead-lag & half-life calibration.",
+    "Find papers by subject, title or DOI. Compare volume, growth, citation reach and retractions across eight disciplines and 28 tracked topics.",
   ogDescription:
-    "Sense the Winds of Scholarship: 8 MECE knowledge realms, 48-pool venue containment tree (546 flagships), 6 preprint lead-lag routers & 2026* YTD monthly telemetry.",
+    "Search across years and fields, then compare research volume, growth, citations and withdrawals.",
   keywords: [
     "TopicWind",
     "academic trends",
@@ -238,19 +239,13 @@ function buildSsrBodyHtml(params: {
 
   const heroTitle = params.isHome
     ? isEn
-      ? "Read the Winds of Academic Frontier"
+      ? "Explore the research frontier"
       : "知学术之风，察前沿之潮"
     : params.h1;
 
-  const heroSubtitle = params.isHome
-    ? isEn
-      ? "Google Trends for Scholarship — Track deflated publication share, 2026* YTD trajectories, and multi-preprint lead-lag across top journals, conferences, and repositories (arXiv · bioRxiv · medRxiv · ChemRxiv · SSRN · PsyArXiv)."
-      : "学术版 Google Trends —— 横跨纯数、计算机、物化地、工科能源、生命农林、医药神经、法政经济与人文艺术，穿透扩招泡沫观察 2026* 在途走势与六大预印本先行时滞。"
-    : params.description;
-
   const realmHeading = isEn
-    ? "Navigate Knowledge Realms (/realm/:slug)"
-    : "八大均衡知识总域 & 第九跨界收敛矩阵 (/realm/:slug)";
+    ? "Browse tracked topics"
+    : "按学科浏览专题";
 
   const realmNavHeading = isEn
     ? "Knowledge Realms and Cross-Disciplinary Convergence"
@@ -262,8 +257,6 @@ function buildSsrBodyHtml(params: {
   const langSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`;
   const sparkleSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>`;
   const searchSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`;
-  const slidersSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>`;
-  const windSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/></svg>`;
   const compassSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" aria-hidden="true"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/></svg>`;
 
   const quickTryHtml = SSR_QUICK_TRY.map((item) => {
@@ -279,13 +272,14 @@ function buildSsrBodyHtml(params: {
   }).join("");
 
   const convHref = isEn ? "/realm/convergence?lang=en" : "/realm/convergence";
-  const poolShort = isEn ? "CNS & Multidisciplinary Flagships" : "CNS 综合顶刊";
-  const poolAria = isEn
-    ? `${poolShort} — Select venue pool or field`
-    : `${poolShort} — 选择刊会或学科底座`;
-  const searchPlaceholder = isEn
-    ? 'Search in plain language, Chinese, or English — e.g. weight loss drug, "spatial transcriptomics"...'
-    : "支持中文、大白话或英文检索，如：减肥神药、大模型幻觉、常温超导、Embodied AI...";
+  const searchPlaceholder = isEn ? "Topic, title or DOI" : "研究主题、题名或 DOI";
+  const examples = isEn
+    ? ["Higher-order topology and LLM post-training", "Entropic optimal transport", "Attention Is All You Need"]
+    : ["高阶拓扑与后训练", "最优传输与熵正则化", "Attention Is All You Need"];
+  const rows = realms.map(r => {
+    const name = fieldMeta[r.id][isEn ? 1 : 0];
+    return `<a href="/realm/${r.id}${isEn ? "?lang=en" : ""}" data-ssr-realm="${r.id}" class="grid grid-cols-4 items-center border-b border-neutral-200 py-3 text-right text-xs tabular-nums dark:border-neutral-800"><span class="text-left">${escapeHtml(name)}</span><span>${r.total.toLocaleString("en-US")}</span><span class="text-teal-700 dark:text-teal-300">${r.growth.toFixed(1)}%</span><span>${r.retracted.toLocaleString("en-US")}</span></a>`;
+  }).join("");
 
   return [
     `<div class="min-h-screen bg-white text-neutral-950 dark:bg-black dark:text-neutral-50">`,
@@ -311,36 +305,19 @@ function buildSsrBodyHtml(params: {
     `<main><div class="space-y-8 pb-12">`,
     `<section class="relative z-30 border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black">`,
     `<div class="pointer-events-none absolute inset-0 overflow-hidden bg-[radial-gradient(120%_90%_at_18%_12%,rgba(20,184,166,0.13),transparent_58%),radial-gradient(95%_85%_at_84%_18%,rgba(56,189,248,0.10),transparent_55%)] dark:bg-[radial-gradient(120%_90%_at_18%_12%,rgba(13,148,136,0.20),transparent_60%),radial-gradient(95%_85%_at_84%_18%,rgba(14,116,144,0.15),transparent_55%)]" aria-hidden="true"><div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-white/35 to-white dark:via-black/45 dark:to-black"></div></div>`,
-    `<div class="relative z-10 mx-auto max-w-7xl space-y-6 px-4 pb-8 pt-8 sm:px-6 sm:pt-10 lg:px-8">`,
-    `<div class="mx-auto max-w-3xl space-y-3 text-center">`,
-    `<div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white/90 px-3 py-1 text-[11px] font-medium text-neutral-700 shadow-2xs dark:border-neutral-800 dark:bg-neutral-950/90 dark:text-neutral-300">${sparkleSvg}<span>${escapeHtml(params.kicker)}</span></div>`,
-    `<h1 class="font-editorial text-3xl font-semibold tracking-tight text-neutral-950 sm:text-[42px] sm:leading-[1.15] dark:text-white">${escapeHtml(heroTitle)}</h1>`,
-    `<p class="mx-auto max-w-2xl text-xs leading-relaxed text-neutral-600 sm:text-sm dark:text-neutral-400">${escapeHtml(heroSubtitle)}</p>`,
-    `</div>`,
-    `<div class="relative z-30 mx-auto w-full max-w-4xl space-y-3.5">`,
-    `<div class="relative z-30 rounded-2xl border border-neutral-200/95 bg-white p-2 shadow-sm dark:border-neutral-800 dark:bg-neutral-950">`,
-    `<form action="/" method="get" data-ssr-search-form>`,
+    `<div class="relative z-10 mx-auto max-w-7xl space-y-5 px-4 pb-6 pt-7 text-center sm:px-6 sm:pt-8 lg:px-8">`,
+    `<h1 class="font-editorial break-words text-[27px] font-semibold tracking-tight sm:text-[38px] sm:leading-[1.2]">${escapeHtml(heroTitle)}</h1>`,
+    `<div class="mx-auto max-w-3xl space-y-3"><div class="flex justify-center gap-5 text-sm font-semibold"><span class="border-b-2 border-teal-700 px-2 pb-1.5 text-teal-800 dark:text-teal-300">${isEn ? "Find papers" : "找论文"}</span><button type="button" data-ssr-action="open-trends" class="px-2 pb-1.5 text-neutral-500">${isEn ? "Explore trends" : "看趋势"}</button></div>`,
+    `<form action="/" method="get" data-ssr-search-form class="flex items-center gap-2 rounded-2xl border border-neutral-300 bg-white p-1.5 pl-3.5 sm:pl-5 dark:border-neutral-700 dark:bg-neutral-950">`,
     isEn ? `<input type="hidden" name="lang" value="en" />` : "",
-    `<div class="flex flex-col gap-2 md:flex-row md:items-center md:gap-0">`,
-    `<div class="relative z-30 w-full md:w-64 md:shrink-0 md:border-r md:border-neutral-200 md:pr-2 dark:md:border-neutral-800">`,
-    `<button type="button" data-ssr-action="open-pool" aria-haspopup="listbox" aria-expanded="false" aria-label="${escapeHtml(poolAria)}" class="flex h-9 w-full items-center justify-between gap-2 rounded-[10px] border border-neutral-200/90 bg-white px-3 text-left text-[13px] font-medium text-neutral-900 shadow-2xs dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100"><span class="truncate">${escapeHtml(poolShort)}</span>${chevronSvg}</button>`,
-    `</div>`,
-    `<div class="relative z-20 min-w-0 flex-1 md:px-2">`,
-    `<div class="flex h-9 w-full items-center rounded-[10px] border border-neutral-200/90 bg-white px-2.5 shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">`,
     searchSvg,
-    `<input type="search" name="q" data-ssr-search-input dir="auto" aria-label="${isEn ? "Search research topics in plain language, Chinese, or English boolean query" : "支持中文、大白话或英文布尔检索研究方向"}" placeholder="${escapeHtml(searchPlaceholder)}" class="min-w-0 flex-1 bg-transparent px-2 text-[13px] text-neutral-950 placeholder:text-neutral-600 focus:outline-none dark:text-neutral-50 dark:placeholder:text-neutral-400" />`,
-    `</div>`,
-    `</div>`,
-    `<div class="flex shrink-0 items-center justify-between gap-2 sm:justify-end md:pl-1">`,
-    `<button type="button" data-ssr-action="open-filters" aria-expanded="false" class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200">${slidersSvg}<span>${isEn ? "Filters" : "筛选"}</span>${chevronSvg}</button>`,
-    `<button type="submit" class="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-3 text-xs font-semibold text-white hover:bg-teal-800 sm:flex-none dark:bg-teal-700 dark:text-white dark:hover:bg-teal-600">${windSvg}<span>${isEn ? "Explore" : "探索趋势"}</span></button>`,
-    `</div>`,
-    `</div>`,
-    `</form>`,
-    `</div>`,
-    `<div class="flex flex-wrap items-center justify-center gap-1.5 text-xs"><span class="text-neutral-600 dark:text-neutral-400">${isEn ? "Trending:" : "热门风向："}</span>${quickTryHtml}</div>`,
-    `</div>`,
-    `<div class="mx-auto max-w-6xl space-y-2.5 pt-2">`,
+    `<input type="search" name="papers" data-ssr-search-input dir="auto" required minlength="2" maxlength="350" aria-label="${isEn ? "Search papers" : "搜索论文"}" placeholder="${searchPlaceholder}" class="h-10 min-w-0 flex-1 bg-transparent text-base sm:h-11 sm:text-[15px]"/>`,
+    `<button type="submit" class="h-10 rounded-[11px] bg-teal-700 px-4 text-sm font-semibold text-white sm:h-11 sm:px-6">${isEn ? "Search" : "检索"}</button></form>`,
+    `<div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs text-neutral-500"><span>${isEn ? "Try" : "试试"}</span>${examples.map(q => `<a class="py-1 underline underline-offset-4" href="/?${isEn ? "lang=en&amp;" : ""}papers=${encodeURIComponent(q)}">${escapeHtml(q)}</a>`).join("")}</div></div></div></section>`,
+    `<section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><h2 class="text-xl font-bold sm:text-[23px]">${isEn ? "Research landscape" : "学科全景"} · ${period}</h2>`,
+    `<p class="mt-1 text-xs text-neutral-500">OpenAlex · ${grandTotal.toLocaleString("en-US")} ${isEn ? "works in 26 fields" : "篇 · 26 个一级学科"}</p>`,
+    `<div class="mt-4 grid grid-cols-4 text-right text-xs font-semibold"><span class="text-left">${isEn ? "Field" : "学科"}</span><span>${isEn ? "Works" : "发文量"}</span><span>${isEn ? "YoY" : "年增速"}</span><span>${isEn ? "Retractions" : "撤稿数"}</span></div>${rows}</section>`,
+    `<section><div class="mx-auto max-w-7xl space-y-3 px-4 sm:px-6 lg:px-8"><div class="space-y-2.5">`,
     `<div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-neutral-600 dark:text-neutral-400">`,
     `<h2 class="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider">${compassSvg}<span>${escapeHtml(realmHeading)}</span></h2>`,
     `<span class="font-mono-num">${isEn ? "28 curated tracks · 48 hierarchical pools" : "28 条追踪赛道 · 48 个层级底座"}</span>`,
@@ -353,11 +330,11 @@ function buildSsrBodyHtml(params: {
     `</div>`,
     `</div>`,
     `</section>`,
-    `<div class="min-h-[1600px]" aria-hidden="true"></div>`,
+    `<div class="mx-auto flex max-w-7xl flex-wrap gap-2 px-4">${quickTryHtml}</div>`,
     `</div></main>`,
     `<footer class="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-neutral-200 px-4 py-6 text-xs text-neutral-600 sm:px-6 lg:px-8 dark:border-neutral-800 dark:text-neutral-400">`,
     `<div class="flex items-center gap-2"><span class="font-semibold text-neutral-900 dark:text-neutral-100">${isEn ? "TopicWind" : "TopicWind · 知风"}</span><span>(topicwind.com)</span><span>·</span><span>${isEn ? "Academic Research & Flagship Venue Trend Radar" : "跨学科科研趋势与顶会风向雷达"}</span></div>`,
-    `<div>${isEn ? "Metadata via OpenAlex · Edge compute on Cloudflare Workers · Baseline 2026-12-07T11:24:28Z" : "文献元数据源自 OpenAlex · 运行于 Cloudflare Workers 边缘节点 · 基线更新 2026-12-07T11:24:28Z"}</div>`,
+    `<div>${isEn ? "OpenAlex · Crossref" : "OpenAlex · Crossref"}</div>`,
     `</footer>`,
     `</div>`,
   ].join("");
@@ -419,8 +396,8 @@ function buildJsonLd(params: {
       target: {
         "@type": "EntryPoint",
         urlTemplate: isEn
-          ? `${SITE_ORIGIN}/?lang=en&q={search_term_string}`
-          : `${SITE_ORIGIN}/?q={search_term_string}`,
+          ? `${SITE_ORIGIN}/?lang=en&papers={search_term_string}`
+          : `${SITE_ORIGIN}/?papers={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },
@@ -650,7 +627,8 @@ export function resolveSeoMeta(input: SeoRouteInput): ResolvedSeoMeta {
 
   const packParam = (searchParams.get("pack") || "").trim();
   const pack = packParam ? PACK_SEO_CATALOG[packParam] : undefined;
-  const rawQuery = (searchParams.get("q") || "").trim();
+  const paperSearch = (searchParams.get("papers") || "").trim();
+  const rawQuery = (searchParams.get("q") || paperSearch).trim();
   const realmSlug = parseRealmSlug(input.pathname || "/", searchParams);
   const realm = realmSlug ? REALM_SEO_CATALOG[realmSlug] : undefined;
 
@@ -752,18 +730,22 @@ export function resolveSeoMeta(input: SeoRouteInput): ResolvedSeoMeta {
       input.poolShortOverride || searchParams.get("pool") || (isEn ? "Selected Venue Pool" : "所选刊会池"),
       44
     );
-    const title = isEn
+    const trendTitle = isEn
       ? `"${topicLabel}" in ${poolLabel} — Live Research Trend | TopicWind`
       : `「${topicLabel}」在 ${poolLabel} 的趋势分析 | TopicWind · 知风`;
-    const h1 = isEn
+    const trendH1 = isEn
       ? `"${rawCombined}" Research Trend Analysis in ${poolLabel}`
       : `「${rawCombined}」在 ${poolLabel} 的科研风向趋势分析`;
-    const kicker = isEn
+    const trendKicker = isEn
       ? `TopicWind Live Scientometric Query · ${poolLabel}`
       : `TopicWind · 知风实时科研风向检索 · ${poolLabel}`;
-    const description = isEn
+    const trendDescription = isEn
       ? `Live OpenAlex scientometric trend report for "${topicLabel}" across ${poolLabel}, measuring inflation-adjusted share, multi-preprint lead-lag & 2026* YTD trajectory.`
       : `TopicWind 知风实时分析「${topicLabel}」在 ${poolLabel} 中的去通胀版面份额、多预印本前哨剪刀差与 2026* YTD 爆发象限。`;
+    const title = paperSearch ? (isEn ? `${topicLabel} · Papers | TopicWind` : `${topicLabel} · 论文检索 | 知风`) : trendTitle;
+    const h1 = paperSearch ? topicLabel : trendH1;
+    const kicker = paperSearch ? (isEn ? "Find papers" : "找论文") : trendKicker;
+    const description = paperSearch ? (isEn ? "Search across disciplines, compare citation evidence and check publication status." : "跨学科查找论文，比较引用数据并查阅出版状态。") : trendDescription;
     const keywords = isEn
       ? mergeKeywords([topicLabel, poolLabel], HOMEPAGE_SEO_EN.keywords)
       : mergeKeywords([topicLabel, poolLabel], HOMEPAGE_SEO_ZH.keywords);

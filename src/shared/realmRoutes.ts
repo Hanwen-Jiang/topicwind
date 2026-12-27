@@ -110,6 +110,7 @@ export function buildRealmUrlPath(
 ): string {
   const params = new URLSearchParams(currentSearch || "");
   params.delete("realm");
+  params.delete("papers");
   params.delete("pack");
   params.delete("q");
   params.delete("pool");

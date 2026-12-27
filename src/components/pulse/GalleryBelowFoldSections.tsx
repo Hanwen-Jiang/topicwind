@@ -1,4 +1,5 @@
 import "@/deferred-ui.css";
+import { TopicIndicators, cohort } from "./TopicEvidence";
 import { useEffect, useMemo, useState } from "react";
 import {
   ChevronDown,
@@ -56,7 +57,7 @@ export default function GalleryBelowFoldSections({
 }: GalleryBelowFoldSectionsProps) {
   const { lang, isEn } = useI18n();
   const [searchFilter, setSearchFilter] = useState("");
-  const [sortKey, setSortKey] = useState<"impact" | "yoy" | "volume">("impact");
+  const [sortKey, setSortKey] = useState<"impact" | "yoy" | "volume" | "high" | "risk">("impact");
   const [showAllPoolsInRealm, setShowAllPoolsInRealm] = useState(false);
   const [rootExpanded, setRootExpanded] = useState(true);
   const [expandAllTree, setExpandAllTree] = useState(false);
@@ -116,6 +117,11 @@ export default function GalleryBelowFoldSections({
         return (b.yoyLatestFullPct ?? 0) - (a.yoyLatestFullPct ?? 0);
       }
       if (sortKey === "volume") return b.totalHitsRecent - a.totalHitsRecent;
+      if (sortKey === "high" || sortKey === "risk") {
+        const first = cohort(a.packId), second = cohort(b.packId);
+        const key = sortKey === "high" ? "high" : "retracted";
+        return (second?.[key] || 0) - (first?.[key] || 0);
+      }
       return (
         (b.impactSummary?.compositeScore ?? b.yoyLatestFullPct ?? 0) -
         (a.impactSummary?.compositeScore ?? a.yoyLatestFullPct ?? 0)
@@ -246,6 +252,8 @@ export default function GalleryBelowFoldSections({
               onChange={(e) => setSortKey(e.target.value as typeof sortKey)}
               className="rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-800 focus:border-teal-500 focus:outline-none dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200"
             >
+              <option value="high">{isEn ? "Sort by top-decile count" : "按高引篇数排序"}</option>
+              <option value="risk">{isEn ? "Sort by retraction count" : "按撤稿篇数排序"}</option>
               <option value="impact">
                 {isEn ? "Sort: Calibrated Impact" : "排序：半衰期加权总分"}
               </option>
@@ -318,7 +326,7 @@ export default function GalleryBelowFoldSections({
                             : "text-rose-700 dark:text-rose-400"
                         }
                       >
-                        ({formatSignedPct(card.yoyLatestFullPct)} YoY)
+                        (2025 YoY {formatSignedPct(card.yoyLatestFullPct)})
                       </span>
                     </div>
                   </div>
@@ -327,6 +335,7 @@ export default function GalleryBelowFoldSections({
                     highlightPositive={(card.yoyLatestFullPct ?? 0) >= 0}
                   />
                 </div>
+                <TopicIndicators id={card.packId}/>
               </button>
             );
           })}

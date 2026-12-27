@@ -21,6 +21,9 @@ export function exportLensPapersCsv(papers: RepresentativePaper[], filename: str
     "Overlay_Matched",
     "DOI",
     "OpenAlex_URL",
+    "Publication_type",
+    "Withdrawal_status",
+    "Notice",
   ];
   const esc = (v: string | number | boolean | null | undefined) => {
     const s = String(v ?? "");
@@ -40,6 +43,9 @@ export function exportLensPapersCsv(papers: RepresentativePaper[], filename: str
         p.isOverlayMatched ? "Yes" : "No",
         p.doiUrl ?? "",
         p.openAlexUrl,
+        p.publicationType ?? "",
+        p.status || "unknown",
+        (p.notices || []).join("; "),
       ]
         .map(esc)
         .join(",")

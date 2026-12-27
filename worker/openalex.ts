@@ -377,8 +377,11 @@ export async function suggestOpenAlexTopics(
   const inputHasCjk = hasCjk(q);
 
   let wikiConcepts: WikiBridgeConcept[] = [];
-  if (inputHasCjk || (!local.plan && q.split(/\s+/).length >= 2)) {
-    wikiConcepts = await resolveWikipediaEnglishConcepts(q, env);
+  if (inputHasCjk && !local.plan) {
+    // Fuzzy encyclopedia hits are not translations. Never silently substitute
+    // a related page for a compound query or an unknown research term.
+    wikiConcepts = (await resolveWikipediaEnglishConcepts(q, env))
+      .filter(c => c.zhTitle.replace(/\s/g, "") === q.replace(/\s/g, ""));
   }
 
   let enSeed = "";
@@ -442,13 +445,7 @@ export async function suggestOpenAlexTopics(
 
   let plan = local.plan;
   if (!plan && wikiConcepts.length > 0) {
-    const primaryClauses = wikiConcepts.slice(0, 2).map((w) => w.query);
-    if (oaKeywordItems.length > 0 && primaryClauses.length < 2) {
-      primaryClauses.push(oaKeywordItems[0].query);
-    }
-    const dedupClauses = Array.from(new Set(primaryClauses)).slice(0, 2);
-    const rawBool =
-      dedupClauses.length >= 2 ? `(${dedupClauses.join(" OR ")})` : dedupClauses[0];
+    const rawBool = wikiConcepts[0].query;
     const cleanBool = sanitizeSearchClause(rawBool, 210);
     const cls = classifyAcademicDomain({
       text: `${wikiConcepts.map((w) => `${w.enTitle} ${w.description}`).join(" ")} ${cleanBool}`,
@@ -457,7 +454,7 @@ export async function suggestOpenAlexTopics(
     plan = {
       originalInput: q,
       wasTranslated: true,
-      isOptimizedExpansion: dedupClauses.length >= 2,
+      isOptimizedExpansion: false,
       titleZh: `${topWiki.zhTitle}（${topWiki.enTitle.replace(/\s*\([^)]+\)$/, "")}）`,
       titleEn: topWiki.enTitle,
       booleanQuery: cleanBool,
@@ -751,7 +748,7 @@ export async function executeLiveLensQuery(
         ];
 
   const selectFields =
-    "id,doi,display_name,publication_year,cited_by_count,fwci,citation_normalized_percentile,primary_location,abstract_inverted_index,primary_topic";
+    "id,doi,display_name,publication_year,cited_by_count,fwci,citation_normalized_percentile,primary_location,abstract_inverted_index,primary_topic,is_retracted,is_pulled,pull_notice_works,type";
 
   interface TaskDef {
     kind: string;
@@ -1087,6 +1084,11 @@ export async function executeLiveLensQuery(
     );
 
     return {
+      status: w.is_retracted ? "retracted" : w.is_pulled ? "pulled" :
+        w.is_retracted === false && w.is_pulled === false ? "unflagged" : "unknown",
+      notices: (w.pull_notice_works || []).map((n: { id: string }) => n.id)
+        .filter((id: string) => /^https:\/\/openalex\.org\/W\d+$/.test(id)),
+      publicationType: w.type,
       id: String(w?.id || "").replace("https://openalex.org/", ""),
       openAlexUrl: String(w?.id || ""),
       doiUrl: doi && doi.startsWith("http") ? doi : doi ? `https://doi.org/${doi}` : null,
@@ -1364,9 +1366,7 @@ export async function executeLiveLensQuery(
   );
 
   const layerTotalWin =
-    queriedYears.reduce((acc, y) => acc + (topicByYear[y] || 0), 0) ||
-    layer1?.totalCountByWindow?.["2022-2026"] ||
-    0;
+    queriedYears.reduce((acc, y) => acc + (topicByYear[y] || 0), 0);
   const recentSubTotal = recentYears.reduce((acc, y) => acc + (topicByYear[y] || 0), 0);
   const recentSharePct =
     layerTotalWin > 0 ? (recentSubTotal / layerTotalWin) * 100 : 0;
@@ -1397,6 +1397,7 @@ export async function executeLiveLensQuery(
   return {
     schemaVersion: "2.0",
     mode: "live_edge",
+    statusAsOf: new Date().toISOString().slice(0, 10),
     generatedAt: new Date().toISOString(),
     cacheStatus: "MISS",
     query: {

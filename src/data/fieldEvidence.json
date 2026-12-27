@@ -1,0 +1,1130 @@
+{
+  "asOf": "2026-12-27",
+  "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "types": [
+    "article",
+    "review",
+    "conference-paper"
+  ],
+  "realms": {
+    "math-systems": {
+      "fields": [
+        26,
+        18
+      ],
+      "topics": [
+        {
+          "name": "Technology Adoption and User Behaviour",
+          "count": 44768,
+          "id": "T10068"
+        },
+        {
+          "name": "Construction Project Management and Performance",
+          "count": 40879,
+          "id": "T10395"
+        },
+        {
+          "name": "Multi-Criteria Decision Making",
+          "count": 39104,
+          "id": "T10050"
+        },
+        {
+          "name": "COVID-19 epidemiological studies",
+          "count": 29894,
+          "id": "T10410"
+        },
+        {
+          "name": "Mathematical and Theoretical Epidemiology and Ecology Models",
+          "count": 25900,
+          "id": "T10482"
+        }
+      ],
+      "examples": [
+        {
+          "id": "W4389203481",
+          "name": "Students’ Acceptance of ChatGPT in Higher Education: An Extended Unified Theory of Acceptance and Use of Technology",
+          "year": 2023,
+          "notice": "W7253034445"
+        },
+        {
+          "id": "W4384501967",
+          "name": "RETRACTED: An empirical evaluation of technology acceptance model for Artificial Intelligence in E-commerce",
+          "year": 2023,
+          "notice": "W4416202632"
+        },
+        {
+          "id": "W4220889560",
+          "name": "RETRACTED ARTICLE: An optimal deep learning-based LSTM for stock price prediction using twitter sentiment analysis",
+          "year": 2022,
+          "notice": "W4405380332"
+        }
+      ]
+    },
+    "cs-ai": {
+      "fields": [
+        17
+      ],
+      "topics": [
+        {
+          "name": "Advanced Neural Network Applications",
+          "count": 93026,
+          "id": "T10036"
+        },
+        {
+          "name": "Blockchain Technology Applications and Security",
+          "count": 61624,
+          "id": "T10270"
+        },
+        {
+          "name": "Topic Modeling",
+          "count": 48071,
+          "id": "T10028"
+        },
+        {
+          "name": "Network Security and Intrusion Detection",
+          "count": 46809,
+          "id": "T10400"
+        },
+        {
+          "name": "Sentiment Analysis and Opinion Mining",
+          "count": 37895,
+          "id": "T10664"
+        }
+      ],
+      "examples": [
+        {
+          "id": "W3178180748",
+          "name": "RETRACTED ARTICLE: A Review and State of Art of Internet of Things (IoT)",
+          "year": 2021,
+          "notice": "W4385402295"
+        },
+        {
+          "id": "W4380628716",
+          "name": "RETRACTED ARTICLE: Artificial intelligence-based solutions for climate change: a review",
+          "year": 2023,
+          "notice": "W4414521762"
+        },
+        {
+          "id": "W3209586559",
+          "name": "Application of local fully Convolutional Neural Network combined with YOLO v5 algorithm in small target detection of remote sensing image",
+          "year": 2021,
+          "notice": "W4386495602"
+        }
+      ]
+    },
+    "phys-earth": {
+      "fields": [
+        31,
+        16,
+        19
+      ],
+      "topics": [
+        {
+          "name": "Geological and Geochemical Analysis",
+          "count": 38990,
+          "id": "T10001"
+        },
+        {
+          "name": "Electrochemical sensors and biosensors",
+          "count": 31051,
+          "id": "T10212"
+        },
+        {
+          "name": "Quantum Information and Cryptography",
+          "count": 25840,
+          "id": "T10020"
+        },
+        {
+          "name": "Metal-Organic Frameworks: Synthesis and Applications",
+          "count": 24392,
+          "id": "T10096"
+        },
+        {
+          "name": "Hydrocarbon exploration and reservoir analysis",
+          "count": 24042,
+          "id": "T10399"
+        }
+      ],
+      "examples": [
+        {
+          "id": "W3138709140",
+          "name": "RETRACTED: Synthesis of Yttrium Superhydride Superconductor with a Transition Temperature up to 262 K by Catalytic Hydrogenation at High Pressures",
+          "year": 2021,
+          "notice": "W4399603904"
+        },
+        {
+          "id": "W3165074770",
+          "name": "RETRACTED ARTICLE: A 10 per cent increase in global land evapotranspiration from 2003 to 2019",
+          "year": 2021,
+          "notice": "W4214560266"
+        },
+        {
+          "id": "W4323546583",
+          "name": "RETRACTED ARTICLE: Evidence of near-ambient superconductivity in a N-doped lutetium hydride",
+          "year": 2023,
+          "notice": "W4388455837"
+        }
+      ]
+    },
+    "eng-mat-energy": {
+      "fields": [
+        22,
+        25,
+        21,
+        15
+      ],
+      "topics": [
+        {
+          "name": "Advanced Photocatalysis Techniques",
+          "count": 67700,
+          "id": "T10078"
+        },
+        {
+          "name": "Electrocatalysts for Energy Conversion",
+          "count": 60325,
+          "id": "T10030"
+        },
+        {
+          "name": "Concrete and Cement Materials Research",
+          "count": 47009,
+          "id": "T10033"
+        },
+        {
+          "name": "Lithium- and Sodium-Ion Battery Electrodes",
+          "count": 45314,
+          "id": "T10018"
+        },
+        {
+          "name": "Perovskite Materials and Applications",
+          "count": 44147,
+          "id": "T10247"
+        }
+      ],
+      "examples": [
+        {
+          "id": "W4391247352",
+          "name": "RETRACTED: The renewable energy role in the global energy Transformations",
+          "year": 2024,
+          "notice": "W7234103771"
+        },
+        {
+          "id": "W4200470043",
+          "name": "Nanomaterial by Sol‐Gel Method: Synthesis and Application",
+          "year": 2021,
+          "notice": "W4417292045"
+        },
+        {
+          "id": "W4387401057",
+          "name": "RETRACTED: Green hydrogen: A pathway to a sustainable energy future",
+          "year": 2023,
+          "notice": "W4410445189"
+        }
+      ]
+    },
+    "life-agri": {
+      "fields": [
+        13,
+        11,
+        23,
+        24,
+        34
+      ],
+      "topics": [
+        {
+          "name": "Smart Agriculture and AI",
+          "count": 72945,
+          "id": "T10616"
+        },
+        {
+          "name": "Adsorption and biosorption for pollutant removal",
+          "count": 58483,
+          "id": "T10016"
+        },
+        {
+          "name": "Gut microbiota and health",
+          "count": 45923,
+          "id": "T10066"
+        },
+        {
+          "name": "Agricultural Science and Fertilization",
+          "count": 37366,
+          "id": "T12294"
+        },
+        {
+          "name": "Animal Nutrition and Physiology",
+          "count": 36723,
+          "id": "T10152"
+        }
+      ],
+      "examples": [
+        {
+          "id": "W4393204259",
+          "name": "RETRACTED: Sources, effects and present perspectives of heavy metals contamination: Soil, plants and human food chain",
+          "year": 2024,
+          "notice": "W7125486559"
+        },
+        {
+          "id": "W4224284036",
+          "name": "[Retracted] Global Increase in Breast Cancer Incidence: Risk Factors and Preventive Measures",
+          "year": 2022,
+          "notice": "W4390401027"
+        },
+        {
+          "id": "W4411023767",
+          "name": "RETRACTED ARTICLE: Warming accelerates global drought severity",
+          "year": 2025,
+          "notice": "W7205708145"
+        }
+      ]
+    },
+    "med-neuro": {
+      "fields": [
+        27,
+        30,
+        28,
+        32,
+        29,
+        35,
+        36
+      ],
+      "topics": [
+        {
+          "name": "COVID-19 Clinical Research Studies",
+          "count": 65719,
+          "id": "T10041"
+        },
+        {
+          "name": "COVID-19 and Mental Health",
+          "count": 56737,
+          "id": "T10168"
+        },
+        {
+          "name": "Dementia and Cognitive Impairment Research",
+          "count": 56285,
+          "id": "T10009"
+        },
+        {
+          "name": "SARS-CoV-2 and COVID-19 Research",
+          "count": 55673,
+          "id": "T10118"
+        },
+        {
+          "name": "Educational Games and Gamification",
+          "count": 47120,
+          "id": "T10731"
+        }
+      ],
+      "examples": [
+        {
+          "id": "W3120387768",
+          "name": "RETRACTED: 6-month consequences of COVID-19 in patients discharged from hospital: a cohort study",
+          "year": 2021,
+          "notice": "W4380154528"
+        },
+        {
+          "id": "W4205941964",
+          "name": "RETRACTED ARTICLE: Artificial intelligence in disease diagnosis: a systematic literature review, synthesizing framework and future research agenda",
+          "year": 2022,
+          "notice": "W7134247450"
+        },
+        {
+          "id": "W3131777419",
+          "name": "RETRACTED: Avacopan for the Treatment of ANCA-Associated Vasculitis",
+          "year": 2021,
+          "notice": "W7166508752"
+        }
+      ]
+    },
+    "econ-soc-law": {
+      "fields": [
+        20,
+        14,
+        33
+      ],
+      "topics": [
+        {
+          "name": "Employee Performance and Management",
+          "count": 98837,
+          "id": "T14309"
+        },
+        {
+          "name": "Mathematics Education and Pedagogy",
+          "count": 78838,
+          "id": "T12522"
+        },
+        {
+          "name": "Diverse Aspects of Tourism Research",
+          "count": 71650,
+          "id": "T10055"
+        },
+        {
+          "name": "Education and Islamic Studies",
+          "count": 71133,
+          "id": "T12998"
+        },
+        {
+          "name": "Islamic Finance and Banking Studies",
+          "count": 68599,
+          "id": "T11365"
+        }
+      ],
+      "examples": [
+        {
+          "id": "W4410129808",
+          "name": "RETRACTED ARTICLE: The effect of ChatGPT on students’ learning performance, learning perception, and higher-order thinking: insights from a meta-analysis",
+          "year": 2025,
+          "notice": "W7155241087"
+        },
+        {
+          "id": "W4380078608",
+          "name": "RETRACTED ARTICLE: Impact of artificial intelligence on human loss in decision making, laziness and safety in education",
+          "year": 2023,
+          "notice": "W7127070695"
+        },
+        {
+          "id": "W4394892452",
+          "name": "RETRACTED ARTICLE: The economic commitment of climate change",
+          "year": 2024,
+          "notice": "W4416943563"
+        }
+      ]
+    },
+    "humanities-arts": {
+      "fields": [
+        12
+      ],
+      "topics": [
+        {
+          "name": "EFL/ESL Teaching and Learning",
+          "count": 103335,
+          "id": "T10021"
+        },
+        {
+          "name": "Translation Studies and Practices",
+          "count": 62314,
+          "id": "T10759"
+        },
+        {
+          "name": "Musicology and Musical Analysis",
+          "count": 57164,
+          "id": "T10941"
+        },
+        {
+          "name": "Qur’anic Interpretation Studies",
+          "count": 53827,
+          "id": "T13646"
+        },
+        {
+          "name": "Syntax, Semantics, Linguistic Variation",
+          "count": 44314,
+          "id": "T10034"
+        }
+      ],
+      "examples": [
+        {
+          "id": "W4400578067",
+          "name": "The evolution of ancient healing practices: From shamanism to Hippocratic medicine: A review [RETRACTED]",
+          "year": 2024,
+          "notice": "W7125488026"
+        },
+        {
+          "id": "W3137891591",
+          "name": "RETRACTED ARTICLE: Product modeling design based on genetic algorithm and BP neural network",
+          "year": 2021,
+          "notice": "W4313334806"
+        },
+        {
+          "id": "W4388940013",
+          "name": "RETRACTED ARTICLE: Leveraging Intangible Cultural Heritage Resources for Advancing China’s Knowledge-Based Economy",
+          "year": 2023,
+          "notice": "W4416157788"
+        }
+      ]
+    }
+  },
+  "fields": {
+    "26": {
+      "volume": [
+        105935,
+        97184,
+        91946,
+        94179,
+        102094,
+        115004
+      ],
+      "high": [
+        10811,
+        9839,
+        9219,
+        9424,
+        9723,
+        9528
+      ],
+      "retracted": [
+        117,
+        139,
+        43,
+        53,
+        30,
+        16
+      ]
+    },
+    "18": {
+      "volume": [
+        63157,
+        63142,
+        67825,
+        76662,
+        87764,
+        96780
+      ],
+      "high": [
+        6540,
+        6560,
+        7212,
+        8029,
+        8700,
+        6424
+      ],
+      "retracted": [
+        326,
+        392,
+        338,
+        192,
+        81,
+        16
+      ]
+    },
+    "17": {
+      "volume": [
+        362382,
+        365217,
+        421815,
+        489325,
+        588013,
+        667569
+      ],
+      "high": [
+        37344,
+        38077,
+        44077,
+        51315,
+        59757,
+        55753
+      ],
+      "retracted": [
+        1959,
+        2734,
+        1288,
+        1434,
+        556,
+        111
+      ]
+    },
+    "31": {
+      "volume": [
+        154192,
+        150758,
+        157137,
+        170574,
+        185407,
+        238934
+      ],
+      "high": [
+        15847,
+        15694,
+        16554,
+        17731,
+        18966,
+        20695
+      ],
+      "retracted": [
+        66,
+        104,
+        87,
+        81,
+        43,
+        46
+      ]
+    },
+    "16": {
+      "volume": [
+        105277,
+        102711,
+        102066,
+        107579,
+        111514,
+        113773
+      ],
+      "high": [
+        10512,
+        10311,
+        10266,
+        10670,
+        11015,
+        9200
+      ],
+      "retracted": [
+        174,
+        109,
+        75,
+        95,
+        49,
+        20
+      ]
+    },
+    "19": {
+      "volume": [
+        108941,
+        96366,
+        96448,
+        101944,
+        112825,
+        124714
+      ],
+      "high": [
+        11127,
+        10059,
+        10866,
+        10945,
+        11007,
+        7846
+      ],
+      "retracted": [
+        87,
+        72,
+        47,
+        46,
+        23,
+        15
+      ]
+    },
+    "22": {
+      "volume": [
+        726733,
+        714237,
+        772406,
+        860235,
+        953263,
+        983667
+      ],
+      "high": [
+        74042,
+        73372,
+        79223,
+        86950,
+        90948,
+        81351
+      ],
+      "retracted": [
+        1441,
+        1647,
+        855,
+        1043,
+        410,
+        153
+      ]
+    },
+    "25": {
+      "volume": [
+        200485,
+        199712,
+        206070,
+        224354,
+        238106,
+        244476
+      ],
+      "high": [
+        20153,
+        20233,
+        20965,
+        22639,
+        23153,
+        19724
+      ],
+      "retracted": [
+        333,
+        382,
+        294,
+        331,
+        135,
+        65
+      ]
+    },
+    "21": {
+      "volume": [
+        91173,
+        92991,
+        97972,
+        112195,
+        121624,
+        125328
+      ],
+      "high": [
+        9347,
+        9703,
+        10112,
+        11502,
+        11930,
+        9827
+      ],
+      "retracted": [
+        185,
+        205,
+        160,
+        212,
+        77,
+        28
+      ]
+    },
+    "15": {
+      "volume": [
+        33167,
+        33285,
+        34681,
+        38730,
+        41248,
+        43008
+      ],
+      "high": [
+        3338,
+        3383,
+        3516,
+        3859,
+        4050,
+        3733
+      ],
+      "retracted": [
+        83,
+        80,
+        47,
+        26,
+        32,
+        5
+      ]
+    },
+    "13": {
+      "volume": [
+        213736,
+        205786,
+        196485,
+        211949,
+        226620,
+        241169
+      ],
+      "high": [
+        21394,
+        20944,
+        20130,
+        21682,
+        21990,
+        19834
+      ],
+      "retracted": [
+        770,
+        866,
+        271,
+        273,
+        223,
+        47
+      ]
+    },
+    "11": {
+      "volume": [
+        332625,
+        320016,
+        331404,
+        365326,
+        419142,
+        461557
+      ],
+      "high": [
+        35063,
+        33910,
+        35951,
+        38610,
+        41195,
+        32055
+      ],
+      "retracted": [
+        356,
+        368,
+        256,
+        304,
+        147,
+        53
+      ]
+    },
+    "23": {
+      "volume": [
+        247096,
+        240672,
+        253930,
+        286331,
+        321725,
+        363301
+      ],
+      "high": [
+        27521,
+        27191,
+        28290,
+        32397,
+        33116,
+        25901
+      ],
+      "retracted": [
+        429,
+        416,
+        290,
+        293,
+        144,
+        57
+      ]
+    },
+    "24": {
+      "volume": [
+        63498,
+        61768,
+        61795,
+        69327,
+        72717,
+        77882
+      ],
+      "high": [
+        6319,
+        6207,
+        6325,
+        7330,
+        7031,
+        6024
+      ],
+      "retracted": [
+        69,
+        128,
+        64,
+        54,
+        35,
+        18
+      ]
+    },
+    "34": {
+      "volume": [
+        9121,
+        8651,
+        9007,
+        10022,
+        11201,
+        11644
+      ],
+      "high": [
+        814,
+        886,
+        873,
+        944,
+        899,
+        579
+      ],
+      "retracted": [
+        6,
+        3,
+        2,
+        1,
+        2,
+        0
+      ]
+    },
+    "27": {
+      "volume": [
+        1183970,
+        1113386,
+        1133100,
+        1239394,
+        1408736,
+        1524516
+      ],
+      "high": [
+        118286,
+        111817,
+        115092,
+        124284,
+        130314,
+        114778
+      ],
+      "retracted": [
+        1895,
+        3472,
+        1232,
+        1259,
+        994,
+        285
+      ]
+    },
+    "30": {
+      "volume": [
+        34118,
+        34025,
+        35351,
+        39753,
+        46266,
+        54521
+      ],
+      "high": [
+        3454,
+        3434,
+        3603,
+        4175,
+        4547,
+        4078
+      ],
+      "retracted": [
+        75,
+        119,
+        54,
+        49,
+        37,
+        8
+      ]
+    },
+    "28": {
+      "volume": [
+        72730,
+        68769,
+        69260,
+        73343,
+        85250,
+        91539
+      ],
+      "high": [
+        7351,
+        7074,
+        7283,
+        7572,
+        8506,
+        7332
+      ],
+      "retracted": [
+        134,
+        172,
+        69,
+        65,
+        61,
+        14
+      ]
+    },
+    "32": {
+      "volume": [
+        192874,
+        180556,
+        191599,
+        210971,
+        251014,
+        278234
+      ],
+      "high": [
+        20424,
+        19392,
+        20949,
+        22313,
+        25474,
+        20587
+      ],
+      "retracted": [
+        144,
+        180,
+        81,
+        104,
+        63,
+        25
+      ]
+    },
+    "29": {
+      "volume": [
+        41804,
+        38548,
+        40202,
+        43963,
+        49740,
+        54346
+      ],
+      "high": [
+        4113,
+        3877,
+        4252,
+        4567,
+        4659,
+        4627
+      ],
+      "retracted": [
+        40,
+        88,
+        19,
+        12,
+        24,
+        6
+      ]
+    },
+    "35": {
+      "volume": [
+        52509,
+        48428,
+        49930,
+        56548,
+        65206,
+        68450
+      ],
+      "high": [
+        5067,
+        4943,
+        4997,
+        5505,
+        5931,
+        5223
+      ],
+      "retracted": [
+        52,
+        81,
+        34,
+        39,
+        20,
+        8
+      ]
+    },
+    "36": {
+      "volume": [
+        82257,
+        79171,
+        85473,
+        98476,
+        111525,
+        120343
+      ],
+      "high": [
+        8156,
+        8432,
+        8990,
+        9847,
+        10527,
+        7939
+      ],
+      "retracted": [
+        204,
+        276,
+        114,
+        117,
+        74,
+        7
+      ]
+    },
+    "20": {
+      "volume": [
+        155253,
+        140355,
+        151772,
+        165773,
+        190147,
+        214818
+      ],
+      "high": [
+        16535,
+        15899,
+        17017,
+        17639,
+        19028,
+        17838
+      ],
+      "retracted": [
+        193,
+        310,
+        245,
+        298,
+        68,
+        10
+      ]
+    },
+    "14": {
+      "volume": [
+        286135,
+        276672,
+        330300,
+        380149,
+        450967,
+        481230
+      ],
+      "high": [
+        30578,
+        30059,
+        35042,
+        40329,
+        46443,
+        38427
+      ],
+      "retracted": [
+        406,
+        495,
+        243,
+        363,
+        126,
+        47
+      ]
+    },
+    "33": {
+      "volume": [
+        1066077,
+        956555,
+        1057285,
+        1174684,
+        1416978,
+        1563589
+      ],
+      "high": [
+        117124,
+        106116,
+        118173,
+        129594,
+        133532,
+        96479
+      ],
+      "retracted": [
+        890,
+        1479,
+        420,
+        499,
+        235,
+        87
+      ]
+    },
+    "12": {
+      "volume": [
+        440138,
+        391296,
+        414175,
+        442257,
+        526821,
+        606761
+      ],
+      "high": [
+        42858,
+        40492,
+        41732,
+        47562,
+        42222,
+        37199
+      ],
+      "retracted": [
+        109,
+        221,
+        71,
+        67,
+        53,
+        18
+      ]
+    }
+  }
+}

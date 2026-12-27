@@ -1,4 +1,5 @@
 import type { AcademicDomainId } from "../types/lens";
+import { focusedTerms } from "./paperPlan";
 import { classifyAcademicDomain } from "./domainClassifier";
 
 export interface PlannerSubVariant {
@@ -2924,6 +2925,27 @@ export function buildLocalQueryPlanAndSuggestions(
         reasonEn: `Wrapping multi-word terms in quotes avoids scattered token false positives; routed to recommended domain venues.`,
       };
     }
+  }
+
+  // A broad track may contain several unrelated topics. Keep it available as
+  // a suggestion, but never use a prefix match as a translation on submit.
+  const focused = focusedTerms(trimmed);
+  if (focused && focused.query.length <= 220 && (inputHasCjk || focused.groups.length > 1)) {
+    const titleEn = focused.groups.map(g => g[0]).join(" × ");
+    const recommendedPoolId = focused.groups.length > 1
+      ? "field-all-global"
+      : scored[0]?.entry.recommendedPoolId || "field-all-global";
+    primaryPlan = {
+      originalInput: trimmed, wasTranslated: inputHasCjk, isOptimizedExpansion: true,
+      titleZh: trimmed, titleEn, booleanQuery: focused.query, recommendedPoolId, excludeTerms: [],
+      reasonZh: "只合并同一概念的近义词。不同概念用 AND 连接，可编辑检索式。",
+      reasonEn: "Synonyms are grouped together. Each concept must match.",
+      subVariants: focused.relatedQuery ? [{
+        labelZh: "相邻研究方向", labelEn: "Related concepts", query: focused.relatedQuery,
+      }] : undefined,
+    };
+  } else if (inputHasCjk && !composedPlan && (scored[0]?.score || 0) < 120) {
+    primaryPlan = null;
   }
 
   // Populate suggestion list from matched lexicon entries

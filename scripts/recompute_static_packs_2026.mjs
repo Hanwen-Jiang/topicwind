@@ -54,6 +54,8 @@ const indexCards = JSON.parse(fs.readFileSync(indexPath, "utf-8"));
 const existingCardMap = new Map(indexCards.map((c) => [c.packId, c]));
 
 const updatedPacks = new Map();
+const statusFile = path.join(ROOT, "public/catalog/paper-status.json");
+const evidence = fs.existsSync(statusFile) ? JSON.parse(fs.readFileSync(statusFile, "utf8")) : null;
 
 for (const file of packFiles) {
   const filePath = path.join(PACKS_DIR, file);
@@ -97,9 +99,23 @@ for (const file of packFiles) {
   }
   pack.funnel = newFunnel;
 
+  // The legacy compiler emitted only the first 55 venue IDs in the audit.
+  const venueIds = pack.poolMeta.uniqueSourceIds || [];
+  if (venueIds.length && pack.audit.compiledOpenAlexFilter.startsWith("primary_location.source.id:")) {
+    pack.audit.compiledOpenAlexFilter = pack.audit.compiledOpenAlexFilter.replace(
+      /^primary_location\.source\.id:[^,]+/, "primary_location.source.id:" + venueIds.join("|")
+    );
+  }
   const dedupMap = new Map();
+  if (evidence) pack.statusAsOf = evidence.asOf;
   for (const p of [...(pack.topCitedPapers || []), ...(pack.latestPapers || [])]) {
-    if (p?.id && !dedupMap.has(p.id)) dedupMap.set(p.id, p);
+    if (evidence && p?.id) {
+      const [status, type, ...notices] = evidence.works[p.id] || ["unknown"];
+      p.status = status;
+      p.publicationType = type;
+      p.notices = notices.map(id => "https://openalex.org/" + id);
+    }
+    if (p?.id && !dedupMap.has(p.id) && !["pulled", "retracted"].includes(p.status)) dedupMap.set(p.id, p);
   }
   const sampledDocs = Array.from(dedupMap.values());
 

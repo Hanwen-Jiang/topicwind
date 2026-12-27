@@ -1,23 +1,11 @@
 import type { BootHandoffState } from "./mountApp";
 
 if (typeof window !== "undefined") {
-  const sp = new URLSearchParams(window.location.search);
-  const isDeepRoute =
-    window.location.pathname !== "/" || sp.has("pack") || sp.has("q");
-  const isDesktopFinePointer =
-    window.innerWidth >= 768 &&
-    !(
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(pointer: coarse)").matches
-    );
-
   let bootScheduled = false;
   let booted = false;
   const pending: BootHandoffState = {};
 
   const detachPreMountHandlers = () => {
-    intentEvents.forEach((ev) => window.removeEventListener(ev, onFirstIntent));
-    revealEvents.forEach((ev) => window.removeEventListener(ev, onFirstScroll));
     document.removeEventListener("click", onPreMountClick, true);
     document.removeEventListener("submit", onPreMountSubmit, true);
   };
@@ -31,14 +19,6 @@ if (typeof window !== "undefined") {
       detachPreMountHandlers();
       mountTopicWindApp({ ...pending });
     });
-  };
-
-  const onFirstIntent = () => {
-    triggerBoot({ fromInteraction: true });
-  };
-
-  const onFirstScroll = () => {
-    triggerBoot({ fromInteraction: true, activateBelowFold: true });
   };
 
   const onPreMountClick = (e: MouseEvent) => {
@@ -67,6 +47,11 @@ if (typeof window !== "undefined") {
           // ignore
         }
         triggerBoot({ fromInteraction: true });
+        return;
+      }
+      if (action === "open-trends") {
+        e.preventDefault();
+        triggerBoot({ fromInteraction: true, openTrends: true });
         return;
       }
       if (action === "open-pool") {
@@ -155,28 +140,10 @@ if (typeof window !== "undefined") {
     triggerBoot({ fromInteraction: true, submitSearch: true, searchDraft: val });
   };
 
-  const intentEvents = [
-    "touchstart",
-    "touchmove",
-    "pointerdown",
-    "mousemove",
-    "keydown",
-    "focusin",
-  ] as const;
-  const revealEvents = ["scroll", "wheel"] as const;
-
-  if (isDeepRoute || isDesktopFinePointer) {
-    triggerBoot({ fromInteraction: false });
-  } else {
-    intentEvents.forEach((ev) =>
-      window.addEventListener(ev, onFirstIntent, { once: true, passive: true })
-    );
-    revealEvents.forEach((ev) =>
-      window.addEventListener(ev, onFirstScroll, { once: true, passive: true })
-    );
-    document.addEventListener("click", onPreMountClick, true);
-    document.addEventListener("submit", onPreMountSubmit, true);
-  }
+  document.addEventListener("click", onPreMountClick, true);
+  document.addEventListener("submit", onPreMountSubmit, true);
+  // Render the atlas even on a touch device that has not scrolled yet.
+  triggerBoot({ fromInteraction: false });
 
   let fontsLoaded = false;
   const fontEvents = [

@@ -23,7 +23,7 @@ export const WINDOW_YEARS: Record<WindowKey, string[]> = {
 };
 
 export const WINDOW_FULL_YEARS: Record<WindowKey, string[]> = {
-  "2022-2026": ["2022", "2023", "2024", "2025", "2026"],
+  "2022-2026": ["2022", "2023", "2024", "2025"],
   "2021-2025": ["2021", "2022", "2023", "2024", "2025"],
 };
 

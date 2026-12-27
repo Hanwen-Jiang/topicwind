@@ -11,6 +11,7 @@ import type {
   VenuePoolMeta,
 } from "../../types/lens";
 import { INITIAL_HERO_STATS } from "../../shared/initialHeroData";
+import { FieldAtlas } from "./FieldAtlas";
 import GalleryShowcaseSection from "./GalleryShowcaseSection";
 
 const LazyShaderBackground = lazy(() =>
@@ -44,6 +45,8 @@ interface TopicGalleryViewProps {
   activeRealm: RealmFilterKey;
   onSelectRealm: (realm: RealmFilterKey) => void;
   heroSearchBar: React.ReactNode;
+  paperResults?: React.ReactNode;
+  onFind: (query: string) => void;
   onSelectPack: (packId: string) => void;
   onQuickExplorePool: (poolId: string, topicQuery: string) => void;
   onSelectPoolPreset: (poolId: string) => void;
@@ -58,6 +61,8 @@ export function TopicGalleryView({
   activeRealm,
   onSelectRealm,
   heroSearchBar,
+  paperResults,
+  onFind,
   onSelectPack,
   onQuickExplorePool,
   onSelectPoolPreset,
@@ -69,7 +74,7 @@ export function TopicGalleryView({
   >("all");
   const [showBelowFoldExplorer, setShowBelowFoldExplorer] = useState(false);
   const [canAnimateCanvases, setCanAnimateCanvases] = useState(false);
-  const [showDesktopEntropy, setShowDesktopEntropy] = useState(false);
+
   const rankingSentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -87,7 +92,7 @@ export function TopicGalleryView({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [belowFoldActivated, onActivateBelowFold]);
+  }, [belowFoldActivated, onActivateBelowFold, paperResults]);
 
   useEffect(() => {
     if (!belowFoldActivated || !fullDataReady || showBelowFoldExplorer) return;
@@ -122,7 +127,7 @@ export function TopicGalleryView({
           if (cancelled) return;
           if (!isReducedMotionPreferred() && !isSoftwareWebGLRenderer()) {
             setCanAnimateCanvases(true);
-            setShowDesktopEntropy(true);
+
           }
         }
       );
@@ -181,17 +186,6 @@ export function TopicGalleryView({
   );
   const totalTreePoolsCount =
     visiblePoolItems.length > 0 ? visiblePoolItems.length : INITIAL_HERO_STATS.totalTreePools;
-  const totalFlagshipVenues = useMemo(() => {
-    if (visiblePoolItems.length === 0) {
-      return INITIAL_HERO_STATS.totalFlagshipVenues;
-    }
-    const cnsCount = visiblePoolItems.find((p) => p.id === "cns-flagship")?.venueCount || 0;
-    const realmFlagshipCount = visiblePoolItems
-      .filter((p) => p.treeDepth === 2)
-      .reduce((acc, p) => acc + (p.venueCount || 0), 0);
-    return cnsCount + realmFlagshipCount;
-  }, [visiblePoolItems]);
-
   return (
     <div className="space-y-8 pb-12">
       {/* ZONE A: Monochrome Hero Observatory + Animated Canvases + Search Bar + 8-Realm Router */}
@@ -218,37 +212,30 @@ export function TopicGalleryView({
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-white/35 to-white dark:via-black/45 dark:to-black" />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-7xl space-y-6 px-4 pb-8 pt-8 sm:px-6 sm:pt-10 lg:px-8">
-          <div className="mx-auto max-w-3xl space-y-3 text-center">
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white/90 px-3 py-1 text-[11px] font-medium text-neutral-700 shadow-2xs dark:border-neutral-800 dark:bg-neutral-950/90 dark:text-neutral-300">
-              <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-              <span>
-                {isEn
-                  ? `8 Realms · ${totalTreePoolsCount}-Pool Containment Tree · ${totalFlagshipVenues} Flagship Venues · 6 Preprint Routers`
-                  : `8 大均衡总域 · ${totalTreePoolsCount} 层级目录树 · ${totalFlagshipVenues} 去重顶刊会 · 6 大预印本路由`}
-              </span>
-            </div>
-            <h1 className="font-editorial text-3xl font-semibold tracking-tight text-neutral-950 sm:text-[42px] sm:leading-[1.15] dark:text-white">
-              {isEn ? "Read the Winds of Academic Frontier" : "知学术之风，察前沿之潮"}
+        <div className={`relative z-10 mx-auto max-w-7xl space-y-5 px-4 sm:px-6 lg:px-8 ${paperResults ? "py-5" : "pb-6 pt-7 sm:pt-8"}`}>
+          {!paperResults && <div className="mx-auto max-w-3xl text-center">
+            <h1 className="font-editorial text-[27px] font-semibold tracking-tight text-neutral-950 sm:text-[38px] sm:leading-[1.2] dark:text-white">
+              {isEn ? "Explore the research frontier" : "知学术之风，察前沿之潮"}
             </h1>
-            <p className="mx-auto max-w-2xl text-xs leading-relaxed text-neutral-600 sm:text-sm dark:text-neutral-400">
-              {isEn
-                ? "Google Trends for Scholarship — Track deflated publication share, 2026* YTD trajectories, and multi-preprint lead-lag across top journals, conferences, and repositories (arXiv · bioRxiv · medRxiv · ChemRxiv · SSRN · PsyArXiv)."
-                : "学术版 Google Trends —— 横跨纯数、计算机、物化地、工科能源、生命农林、医药神经、法政经济与人文艺术，穿透扩招泡沫观察 2026* 在途走势与六大预印本先行时滞。"}
-            </p>
-          </div>
-
-          {/* Embedded Hero Search Bar */}
+          </div>}
           {heroSearchBar}
-
+        </div>
+      </section>
+      {paperResults || <>
+        <FieldAtlas
+          active={activeRealm === "all" || activeRealm === "convergence" ? undefined : activeRealm}
+          onFind={onFind}
+          onSelectRealm={onSelectRealm}
+        />
+        <section id="section-focus" className="mx-auto max-w-7xl scroll-mt-20 px-4 sm:px-6 lg:px-8">
           {/* Balanced 8 Realms + 9th Convergence Matrix Switcher (/realm/:slug) */}
-          <div className="mx-auto max-w-6xl space-y-2.5 pt-2">
+          <div className="space-y-3 border-t border-neutral-200 pt-6 dark:border-neutral-800">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-neutral-600 dark:text-neutral-400">
-              <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1.5 text-base font-bold text-neutral-950 dark:text-white">
                 <Compass className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
                 {isEn
-                  ? "Navigate Knowledge Realms (/realm/:slug)"
-                  : "八大均衡知识总域 & 第九跨界收敛矩阵 (/realm/:slug)"}
+                  ? "Browse tracked topics"
+                  : "按学科浏览专题"}
               </span>
               <span className="font-mono-num">
                 {isEn
@@ -268,7 +255,7 @@ export function TopicGalleryView({
                 }`}
               >
                 <span className="truncate">
-                  {isEn ? "All Realms" : "全部总域全景"}
+                  {isEn ? "All Realms" : "全部专题"}
                 </span>
                 <span
                   className={`font-mono-num shrink-0 rounded px-1.5 py-0.5 text-[10px] ${
@@ -335,7 +322,7 @@ export function TopicGalleryView({
                 <span className="flex min-w-0 items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">
-                    {isEn ? "IX · Convergence" : "IX · 跨界收敛"}
+                    {isEn ? "IX · Convergence" : "IX · 跨学科"}
                   </span>
                 </span>
                 <span
@@ -350,7 +337,6 @@ export function TopicGalleryView({
               </button>
             </div>
           </div>
-        </div>
       </section>
 
       {/* Zone B + Zone C1 + Active Realm Banners (synchronous atomic commit for CLS = 0) */}
@@ -361,7 +347,6 @@ export function TopicGalleryView({
           selectedConvergenceTag={selectedConvergenceTag}
           onSelectConvergenceTag={setSelectedConvergenceTag}
           onSelectRealm={onSelectRealm}
-          showDesktopEntropy={showDesktopEntropy}
           onSelectPack={onSelectPack}
           onQuickExplorePool={onQuickExplorePool}
         />
@@ -431,6 +416,7 @@ export function TopicGalleryView({
           </section>
         </>
       )}
+      </>}
     </div>
   );
 }

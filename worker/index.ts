@@ -1,3 +1,5 @@
+import type { DiscoveryResponse } from "../src/types/discovery";
+import { findBooks, findPapers } from "./paperSearch";
 import baselineJson from "./baseline_data.json";
 import {
   buildCanonicalCacheKey,
@@ -288,6 +290,73 @@ export default {
       });
     }
 
+    if (pathname === "/api/books") {
+      const title = (searchParams.get("title") || "").trim().replace(/\s+/g, " ");
+      if (request.method !== "GET") return jsonResponse({ error: "GET only" }, 405);
+      if (title.length < 2 || title.length > 180) return jsonResponse({ error: "query_length" }, 400);
+      const key = await sha256Hex("books-v1:" + title.toLowerCase());
+      const cache = caches.default;
+      const req = new Request(url.origin + "/__books/" + key);
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      if (!checkRateLimit(request.headers.get("CF-Connecting-IP") || "local")) {
+        return jsonResponse({ error: "rate_limit" }, 429);
+      }
+      try {
+        const books = await findBooks(title, env);
+        const response = jsonResponse({ books }, 200, { "Cache-Control": "public, max-age=86400" });
+        ctx.waitUntil(cache.put(req, response.clone()).catch(() => undefined));
+        return response;
+      } catch {
+        return jsonResponse({ error: "upstream_unavailable" }, 503);
+      }
+    }
+
+    if (pathname === "/api/papers") {
+      const input = (searchParams.get("q") || "").trim().replace(/\s+/g, " ");
+      if (request.method !== "GET") return jsonResponse({ error: "GET only" }, 405);
+      if (input.length < 2 || input.length > 350) return jsonResponse({ error: "query_length" }, 400);
+      const page = Number(searchParams.get("page") || 1);
+      if (!Number.isInteger(page) || page < 1 || page > 250) return jsonResponse({ error: "invalid_page" }, 400);
+      const key = await sha256Hex(`papers-v5:${page}:${input}`);
+      const cacheReq = new Request(url.origin + "/__papers/" + key);
+      const cache = caches.default;
+      const hit = await cache.match(cacheReq);
+      if (hit) {
+        const headers = new Headers(hit.headers);
+        headers.set("X-Cache", "HIT_L1");
+        return new Response(hit.body, { headers });
+      }
+      const kvKey = "papers:" + key;
+      const completeHeaders = { "Cache-Control": "public, max-age=60, s-maxage=21600" };
+      if (env.LENS_CACHE) {
+        const saved = await env.LENS_CACHE.get<DiscoveryResponse>(kvKey, "json").catch(() => null);
+        if (saved?.plan.input === input) {
+          const response = jsonResponse(saved, 200, { ...completeHeaders, "X-Cache": "HIT_L2" });
+          ctx.waitUntil(cache.put(cacheReq, response.clone()).catch(() => undefined));
+          return response;
+        }
+      }
+      if (!checkRateLimit(request.headers.get("CF-Connecting-IP") || "local")) {
+        return jsonResponse({ error: "rate_limit" }, 429, { "Retry-After": "60" });
+      }
+      try {
+        const result = await findPapers(input, env, page);
+        if (result.unavailable.length) {
+          // Retrying a partial answer must reach the missing provider.
+          return jsonResponse(result, 200, { "Cache-Control": "no-store", "X-Cache": "PARTIAL" });
+        }
+        const response = jsonResponse(result, 200, { ...completeHeaders, "X-Cache": "MISS" });
+        ctx.waitUntil(cache.put(cacheReq, response.clone()).catch(() => undefined));
+        if (env.LENS_CACHE && result.papers.length) {
+          ctx.waitUntil(env.LENS_CACHE.put(kvKey, JSON.stringify(result), { expirationTtl: 21600 }).catch(() => undefined));
+        }
+        return response;
+      } catch {
+        return jsonResponse({ error: "upstream_unavailable" }, 503, { "Retry-After": "60" });
+      }
+    }
+
     if (pathname === "/api/suggest") {
       const q = (searchParams.get("q") || "").trim();
       const pool = (searchParams.get("pool") || "").trim();
@@ -297,7 +366,7 @@ export default {
       const cache = (caches as unknown as { default: Cache }).default;
       const cacheKeyUrl = new URL(
         url.origin +
-          "/__suggest_v2?q=" +
+          "/__suggest_v3?q=" +
           encodeURIComponent(q.toLowerCase()) +
           "&pool=" +
           encodeURIComponent(pool)

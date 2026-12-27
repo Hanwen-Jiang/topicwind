@@ -1,0 +1,438 @@
+{
+  "asOf": "2026-12-27",
+  "period": [
+    2021,
+    2025
+  ],
+  "tracks": {
+    "llm-reasoning-rl": {
+      "total": 1289,
+      "high": 949,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S199944782|S25538012|S118988714|S4210191458|S4363606243|S4393915740|S4210176548|S4363607764|S4306419644|S4306419637,title_and_abstract.search:(\"chain-of-thought\" OR \"reasoning model\" OR \"test-time compute\" OR \"verifiable reward\" OR RLHF OR \"direct preference optimization\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "ai-agents": {
+      "total": 2466,
+      "high": 1377,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S193109227|S158124317|S100835903|S157670870|S97130795|S26056741|S4306417578|S4306418422|S4210231368|S4210184388|S4210171338|S4363608557|S7407086669|S4393916863|S4306421113|S4306418317|S7407087987|S90422530|S69141925|S62238642|S7407086014|S4363608994|S7407087743|S4306420602|S133795288|S61310614|S190936789|S4393917527|S4306421060|S4210233669|S4306419976|S4306421123|S4306420590|S41449414|S142627899|S8351582|S204223317|S4210216081|S4393917474|S7407088133|S4404663975|S4363608883|S7407089168|S4306418083|S4363608212|S4210203175|S7407085879|S4306420647|S4306418431|S90119964|S4394735545|S30698027|S78926909|S4387289859|S4393915683|S4363608767|S4210210321|S4363608773|S4210226185|S4502562|S59933527|S153560523|S7407087723|S4363608728|S4306417953|S4210175768|S4210192682|S185367456|S4210173141|S84775595|S137030581|S4363608757|S7407086393|S4210172820|S4393916909|S196139623|S199944782|S25538012|S118988714|S4210191458|S4363606243|S4393915740|S4210176548|S4363607764|S4306419644|S4306419637|S89276529|S4210190811|S4210183893|S7407086087|S4363607743|S4210219751|S7407087778|S7407087746|S118992489|S68686220|S4210218743|S52395412|S7407088480|S4210229300,title_and_abstract.search:((\"LLM agent\" OR \"autonomous agent\" OR \"multi-agent\" OR \"tool use\" OR \"agentic workflow\")) NOT (\"chemical agent\" OR \"contrast agent\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "embodied-vla": {
+      "total": 479,
+      "high": 351,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S199944782|S25538012|S118988714|S4210191458|S4363606243|S4393915740|S4210176548|S4363607764|S4306419644|S4306419637,title_and_abstract.search:((\"embodied AI\" OR \"vision-language-action\" OR \"robotic manipulation\" OR \"visuomotor policy\")) NOT (survey),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "3d-gaussian-video": {
+      "total": 1632,
+      "high": 878,
+      "retracted": 1,
+      "filter": "primary_location.source.id:S185367456|S4210173141|S84775595|S137030581|S4363608757|S7407086393|S199944782|S25538012|S4210176548|S4363607764,title_and_abstract.search:(\"gaussian splatting\" OR \"3D reconstruction\" OR \"neural radiance field\" OR 4DGS),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": [
+        {
+          "id": "W4392405578",
+          "title": "Retracted: iMetaTown: A Metaverse System with Multiple Interactive Functions Based on Virtual Reality",
+          "year": 2024,
+          "links": [
+            "W4408126070"
+          ]
+        }
+      ]
+    },
+    "llm-serving-sys": {
+      "total": 169,
+      "high": 94,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S193109227|S158124317|S100835903|S157670870|S97130795|S26056741|S4306417578|S4306418422|S4210231368|S4210184388|S4210171338|S4363608557|S7407086669|S4393916863|S4306421113|S4306418317|S7407087987|S90422530|S69141925|S62238642|S7407086014|S4363608994|S7407087743|S4306420602|S133795288|S61310614|S190936789|S4393917527|S4306421060|S4210233669|S4306419976|S4306421123|S4306420590|S90119964|S4394735545|S30698027|S78926909|S4387289859|S4393915683|S4363608767|S4210210321|S4363608773|S4210226185,title_and_abstract.search:(\"LLM serving\" OR \"KV cache\" OR \"speculative decoding\" OR \"model quantization\" OR \"inference system\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "llm-security-safety": {
+      "total": 613,
+      "high": 440,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S193109227|S158124317|S100835903|S157670870|S97130795|S26056741|S4306417578|S4306418422|S4210231368|S4210184388|S4210171338|S4363608557|S7407086669|S4393916863|S4306421113|S4306418317|S7407087987|S90422530|S69141925|S62238642|S7407086014|S4363608994|S7407087743|S4306420602|S133795288|S61310614|S190936789|S4393917527|S4306421060|S4210233669|S4306419976|S4306421123|S4306420590|S41449414|S142627899|S8351582|S204223317|S4210216081|S4393917474|S7407088133|S4404663975|S4363608883|S7407089168|S4306418083|S4363608212|S4210203175|S7407085879|S4306420647|S4306418431|S90119964|S4394735545|S30698027|S78926909|S4387289859|S4393915683|S4363608767|S4210210321|S4363608773|S4210226185|S4502562|S59933527|S153560523|S7407087723|S4363608728|S4306417953|S4210175768|S4210192682|S185367456|S4210173141|S84775595|S137030581|S4363608757|S7407086393|S4210172820|S4393916909|S196139623|S199944782|S25538012|S118988714|S4210191458|S4363606243|S4393915740|S4210176548|S4363607764|S4306419644|S4306419637|S89276529|S4210190811|S4210183893|S7407086087|S4363607743|S4210219751|S7407087778|S7407087746|S118992489|S68686220|S4210218743|S52395412|S7407088480|S4210229300,title_and_abstract.search:(\"jailbreak\" OR \"prompt injection\" OR \"machine unlearning\" OR \"LLM safety\" OR \"red teaming\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "rag-graph-data": {
+      "total": 374,
+      "high": 240,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S4394735545|S30698027|S4363608773|S4393915740|S7407088480,title_and_abstract.search:(\"retrieval-augmented generation\" OR GraphRAG OR \"dense retrieval\" OR \"vector database\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "bci-neural-decoding": {
+      "total": 69,
+      "high": 29,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S62468778|S49861241|S172573765|S203256638|S2298632|S45757444|S106963461|S58069681|S116571295|S103225281|S52395412,title_and_abstract.search:((\"brain-computer interface\" OR \"neural decoding\" OR \"speech neuroprosthesis\" OR \"intracortical\")) NOT (survey),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "spatial-single-cell": {
+      "total": 1670,
+      "high": 1307,
+      "retracted": 1,
+      "filter": "primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S64187185|S2737427234|S2734413303,title_and_abstract.search:(\"spatial transcriptomics\" OR \"single-cell RNA\" OR \"single-cell multi-omics\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": [
+        {
+          "id": "W4310438905",
+          "title": "RETRACTED ARTICLE: Human fetal cerebellar cell atlas informs medulloblastoma origin and oncogenesis",
+          "year": 2022,
+          "links": [
+            "W4412177798"
+          ]
+        }
+      ]
+    },
+    "med-foundation-imaging": {
+      "total": 476,
+      "high": 277,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S62468778|S49861241|S172573765|S203256638|S2298632|S45757444|S106963461|S58069681|S116571295|S103225281|S52395412,title_and_abstract.search:(\"computational pathology\" OR \"whole slide image\" OR \"medical image segmentation\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "ai4science-protein": {
+      "total": 197,
+      "high": 132,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S64187185|S2737427234|S2734413303,title_and_abstract.search:(\"protein design\" OR \"protein structure prediction\" OR \"de novo protein\" OR \"molecular generation\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "perovskite-solid-battery": {
+      "total": 2332,
+      "high": 1863,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S24807848|S156274416|S103895331|S99352657|S111155417|S67393510|S2764528046|S2898305631|S202193212|S4210229375,title_and_abstract.search:(\"perovskite solar\" OR \"solid-state battery\" OR \"solid electrolyte\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "quantum-error-computing": {
+      "total": 2562,
+      "high": 960,
+      "retracted": 1,
+      "filter": "primary_topic.field.id:31|26,has_doi:true,title_and_abstract.search:(\"quantum error correction\" OR \"fault-tolerant quantum\" OR \"surface code\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": [
+        {
+          "id": "W3120050900",
+          "title": "WITHDRAWN: Advanced patterns of predictions and cavernous data analytics using quantum machine learning",
+          "year": 2021,
+          "links": []
+        }
+      ]
+    },
+    "genai-econ-labor": {
+      "total": 3,
+      "high": 3,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S23254222|S203860005|S95464858|S95323914|S5353659|S33323087|S57293258|S2764866340|S58854535|S157620343,title_and_abstract.search:(\"generative AI\" OR \"large language model\" OR ChatGPT) AND (productivity OR labor OR employment OR firm),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "misinfo-social-behavior": {
+      "total": 25257,
+      "high": 8211,
+      "retracted": 14,
+      "filter": "primary_topic.field.id:20|14|33|12,has_doi:true,title_and_abstract.search:(misinformation OR disinformation OR \"affective polarization\" OR deepfake),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": [
+        {
+          "id": "W3124591688",
+          "title": "Disinformation creep: ADOS and the strategic weapon-ization of breaking news",
+          "year": 2021,
+          "links": [
+            "W4200299666"
+          ]
+        },
+        {
+          "id": "W4392291614",
+          "title": "RETRACTED: Debiasing misinformation: how do people diagnose health recommendations from AI?",
+          "year": 2024,
+          "links": []
+        },
+        {
+          "id": "W4376646875",
+          "title": "RETRACTED ARTICLE: Modeling the Factors That Stimulates the Circulation of Online Misinformation in a Contemporary Digital Age",
+          "year": 2023,
+          "links": [
+            "W4408297158"
+          ]
+        },
+        {
+          "id": "W4381480917",
+          "title": "RETRACTED ARTICLE: Analysing the political effects of ‘fake news’ deflections in the UK",
+          "year": 2023,
+          "links": [
+            "W4392847015"
+          ]
+        },
+        {
+          "id": "W3134443160",
+          "title": "The anti-vaccination infodemic on social media: A behavioral analysis",
+          "year": 2021,
+          "links": [
+            "W4312090250"
+          ]
+        },
+        {
+          "id": "W4416986548",
+          "title": "RETRACTED ARTICLE: Towards improved fake news detection using a hybrid RoBERTa and metadata enhanced XGBoost model",
+          "year": 2025,
+          "links": [
+            "W7156956098"
+          ]
+        },
+        {
+          "id": "W3138575089",
+          "title": "RETRACTED: COVID-19 as an “Infodemic” in Public Health: Critical Role of the Social Media",
+          "year": 2021,
+          "links": [
+            "W4312102948"
+          ]
+        },
+        {
+          "id": "W4410326854",
+          "title": "RETRACTED: The Growing Tide of Antiscience Sentiment: A Global Concern",
+          "year": 2025,
+          "links": [
+            "W4416894440"
+          ]
+        },
+        {
+          "id": "W4392196783",
+          "title": "RETRACTED ARTICLE: A regularization based simple shallow perceptron network for detection of fake news in social networks",
+          "year": 2024,
+          "links": [
+            "W7154912438"
+          ]
+        },
+        {
+          "id": "W4317382669",
+          "title": "Retracted: Deep Neural Networks for Fake News Detection",
+          "year": 2022,
+          "links": [
+            "W4403061851"
+          ]
+        },
+        {
+          "id": "W4220774350",
+          "title": "RETRACTED ARTICLE: SCLAVOEM: hyper parameter optimization approach to predictive modelling of COVID-19 infodemic tweets using smote and classifier vote ensemble",
+          "year": 2022,
+          "links": [
+            "W4401394948"
+          ]
+        },
+        {
+          "id": "W4413848942",
+          "title": "WITHDRAWN: The Impact of Social Media on Patient Behavior in Aesthetic Treatments: Decreased Influence on Patients at a Reference Center for Aesthetic Ultrasonography",
+          "year": 2025,
+          "links": []
+        },
+        {
+          "id": "W4388997422",
+          "title": "Retracted article",
+          "year": 2023,
+          "links": []
+        },
+        {
+          "id": "W4224307322",
+          "title": "WITHDRAWN: Attitude, perceptions and willingness to receive COVID-19 vaccine and its associated factors among general population of Uttar Pradesh, Northern India",
+          "year": 2022,
+          "links": []
+        }
+      ]
+    },
+    "e2e-autonomous-driving": {
+      "total": 595,
+      "high": 194,
+      "retracted": 0,
+      "filter": "primary_topic.field.id:17|22,has_doi:true,title_and_abstract.search:((\"end-to-end autonomous driving\" OR \"end-to-end driving\" OR \"occupancy network\" OR \"vision-based autonomous driving\" OR \"BEV perception\")) NOT (survey),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "math-formal-verification": {
+      "total": 292,
+      "high": 23,
+      "retracted": 1,
+      "filter": "primary_topic.field.id:26|18,has_doi:true,title_and_abstract.search:(\"formal verification\" OR \"Lean 4\" OR \"theorem proving\" OR \"proof assistant\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": [
+        {
+          "id": "W4411395656",
+          "title": "RETRACTED: A Geometric Constraint Framework for Global Regularity of the 3D Navier-stokes Equations",
+          "year": 2025,
+          "links": []
+        }
+      ]
+    },
+    "math-optimal-transport": {
+      "total": 59,
+      "high": 37,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S172180718|S119757635|S45918994|S40212770|S98347115|S145009937|S153560523|S113542759|S130224168|S25010850,title_and_abstract.search:(\"optimal transport\" OR \"Wasserstein\" OR \"Schrodinger bridge\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "phys-altermagnetism": {
+      "total": 772,
+      "high": 439,
+      "retracted": 0,
+      "filter": "primary_topic.field.id:31|26,has_doi:true,title_and_abstract.search:(\"altermagnetism\" OR \"altermagnet\" OR \"moire superconductor\" OR \"fractional Chern\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "earth-climate-tipping": {
+      "total": 301,
+      "high": 103,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S36624081|S140302479|S119230507|S56162041|S80591372|S183584863|S48977010|S32973720|S2764782578,title_and_abstract.search:(\"tipping point\" OR \"extreme heat\" OR \"AMOC\" OR \"direct air capture\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "eng-chiplet-3dic": {
+      "total": 97,
+      "high": 19,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S162355128|S53336109|S29875816|S52363224|S83637746|S120392215|S2764842179|S154368109|S4210239724,title_and_abstract.search:(\"chiplet\" OR \"heterogeneous integration\" OR \"3D IC\" OR \"CFET\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "life-gene-editing": {
+      "total": 1893,
+      "high": 1204,
+      "retracted": 3,
+      "filter": "primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S64187185|S2737427234|S2734413303,title_and_abstract.search:(\"CRISPR\" OR \"prime editing\" OR \"base editing\" OR \"epigenome editing\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": [
+        {
+          "id": "W4404245027",
+          "title": "RETRACTED: Transcriptome-scale RNA-targeting CRISPR screens reveal essential lncRNAs in human cells",
+          "year": 2024,
+          "links": [
+            "W4416948085"
+          ]
+        },
+        {
+          "id": "W3173461521",
+          "title": "RETRACTED ARTICLE: Selective inheritance of target genes from only one parent of sexually reproduced F1 progeny in Arabidopsis",
+          "year": 2021,
+          "links": [
+            "W4281813957"
+          ]
+        },
+        {
+          "id": "W4416717020",
+          "title": "RETRACTED ARTICLE: NSD2 targeting reverses plasticity and drug resistance in prostate cancer",
+          "year": 2025,
+          "links": [
+            "W7166729010"
+          ]
+        }
+      ]
+    },
+    "agri-crop-resilience": {
+      "total": 275,
+      "high": 178,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S58631098|S62391475|S48849333|S74970393|S80967739|S2764884935|S150334665|S2764671299|S4210207988,title_and_abstract.search:(\"drought tolerance\" OR \"crop resilience\" OR \"soil microbiome\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "med-cell-therapy": {
+      "total": 195,
+      "high": 146,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S62468778|S49861241|S172573765|S203256638|S2298632|S45757444|S106963461|S58069681|S116571295|S103225281|S52395412,title_and_abstract.search:(\"CAR-T\" OR \"antibody-drug conjugate\" OR \"mRNA cancer vaccine\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "law-ai-governance": {
+      "total": 88,
+      "high": 81,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S176007004|S117766065|S161895660|S33323087|S183770981|S76877748|S9731383|S161743634|S90314269,title_and_abstract.search:(\"artificial intelligence\" OR \"algorithmic accountability\" OR \"antitrust\" OR \"AI regulation\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "econ-causal-policy": {
+      "total": 133,
+      "high": 96,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S23254222|S203860005|S95464858|S95323914|S5353659|S33323087|S57293258|S2764866340|S58854535|S157620343,title_and_abstract.search:(\"difference-in-differences\" OR \"synthetic control\" OR \"causal inference\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "hum-digital-heritage": {
+      "total": 361,
+      "high": 158,
+      "retracted": 0,
+      "filter": "primary_location.source.id:S197437610|S37480348|S4210171065|S173880072|S41650241|S35579339|S121755651|S170801797|S42922845|S2734814886,title_and_abstract.search:(\"digital humanities\" OR \"cultural heritage\" OR \"computational\" OR \"archive\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": []
+    },
+    "hum-archaeogenetics": {
+      "total": 24895,
+      "high": 4585,
+      "retracted": 9,
+      "filter": "primary_topic.field.id:12,has_doi:true,title_and_abstract.search:(\"ancient DNA\" OR \"archaeogenetics\" OR \"environmental history\" OR \"archaeology\"),publication_year:2021-2025,type:article|review|conference-paper",
+      "notices": [
+        {
+          "id": "W4381737265",
+          "title": "RETRACTED: Rain Gutters in Ancient Egyptian Private Houses: Papyrological and Archaeological Evidence",
+          "year": 2023,
+          "links": [
+            "W7140411905"
+          ]
+        },
+        {
+          "id": "W4283161630",
+          "title": "RETRACTED: Applying geoarchaeological principles to marine archaeology: A reappraisal of the “first marine” and “in situ” lithic scatters in the Dampier Archipelago, NW Australia",
+          "year": 2022,
+          "links": [
+            "W4389607698"
+          ]
+        },
+        {
+          "id": "W4386412085",
+          "title": "RETRACTED: Heritage tourism as a direction to support sustainable tourism development in the regions and the local area",
+          "year": 2023,
+          "links": [
+            "W4406108126"
+          ]
+        },
+        {
+          "id": "W4399805071",
+          "title": "Conserving Palmyra's Ancient Heritage: Challenges, Strategies, and Innovative Solutions",
+          "year": 2024,
+          "links": []
+        },
+        {
+          "id": "W4399683684",
+          "title": "RETRACTED: Uzbek mahalla: History and modern peculiarites of multiethnic, confessional neighborhoods",
+          "year": 2024,
+          "links": [
+            "W4406108128"
+          ]
+        },
+        {
+          "id": "W4297519674",
+          "title": "Practical Research on Artificial Intelligence Algorithms, Paleontology, Data Mining, and Digital Restoration of Public Information",
+          "year": 2022,
+          "links": [
+            "W4385268567"
+          ]
+        },
+        {
+          "id": "W4282002321",
+          "title": "Research on the Development Path of Cultural Heritage Information Visualization from the Perspective of Digital Humanities",
+          "year": 2022,
+          "links": [
+            "W4387329826"
+          ]
+        },
+        {
+          "id": "W4411948957",
+          "title": "Retracted: Examining the Development of Historical Computing Tools for Visualizing Cultural Heritage Data",
+          "year": 2024,
+          "links": [
+            "W7223653156"
+          ]
+        },
+        {
+          "id": "W3216376395",
+          "title": "RETRACTED: Proposing a New Methodology for Monument Conservation “SCOPE MANAGEMENT” by the Use of an Analytic Hierarchy Process Project Management Institute System and the ICOMOS Burra Charter",
+          "year": 2021,
+          "links": [
+            "W7224813122"
+          ]
+        }
+      ]
+    }
+  }
+}

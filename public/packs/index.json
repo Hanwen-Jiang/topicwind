@@ -13,8 +13,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 2459,
     "sharePctRecent": 2.73,
-    "cagrFullYearsPct": 216.3,
-    "yoyLatestFullPct": 38.2,
+    "cagrFullYearsPct": 316.8,
+    "yoyLatestFullPct": 190.6,
     "quadrantBadge": "breakout",
     "sparkline": [
       10,
@@ -29,16 +29,17 @@
     "classifiedDomain": "cs_ai",
     "domainConfidence": 0.99,
     "impactSummary": {
-      "compositeScore": 87.9,
+      "compositeScore": 90.8,
       "presetScores": {
-        "balanced": 87.9,
-        "venue_if": 89.3,
-        "cite_fwci": 89.6,
-        "yoy_surge": 81.6
+        "balanced": 90.8,
+        "venue_if": 91.3,
+        "cite_fwci": 90.6,
+        "yoy_surge": 90.4
       },
       "meanVenueIf2Yr": 29.96,
       "meanVenueHIndex": 593,
-      "medianPaperFwci": 91.2,
+      "fwciSampleSize": 50,
+      "medianPaperFwci": 91.17,
       "meanPaperFwci": 172.35,
       "meanCitations": 2924,
       "top10PctRate": 92,
@@ -48,14 +49,14 @@
         "venueImpact": 92.1,
         "citationImpact": 89.1,
         "fwciQuality": 91.6,
-        "momentumGrowth": 70
+        "momentumGrowth": 89.5
       },
-      "rawCompositeScore": 87.9,
+      "rawCompositeScore": 90.8,
       "rawPresetScores": {
-        "balanced": 87.9,
-        "venue_if": 89.3,
-        "cite_fwci": 89.6,
-        "yoy_surge": 81.6
+        "balanced": 90.8,
+        "venue_if": 91.3,
+        "cite_fwci": 90.6,
+        "yoy_surge": 90.4
       },
       "halfLifeMeta": {
         "domainId": "cs_ai",
@@ -87,8 +88,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 4324,
     "sharePctRecent": 2.18,
-    "cagrFullYearsPct": 74.5,
-    "yoyLatestFullPct": 98.9,
+    "cagrFullYearsPct": 67.1,
+    "yoyLatestFullPct": 97.4,
     "quadrantBadge": "breakout",
     "sparkline": [
       232,
@@ -108,11 +109,12 @@
         "balanced": 76.2,
         "venue_if": 78.3,
         "cite_fwci": 72.1,
-        "yoy_surge": 77.4
+        "yoy_surge": 77.3
       },
       "meanVenueIf2Yr": 22.31,
       "meanVenueHIndex": 457,
-      "medianPaperFwci": 24.8,
+      "fwciSampleSize": 70,
+      "medianPaperFwci": 17.87,
       "meanPaperFwci": 61.81,
       "meanCitations": 751,
       "top10PctRate": 62.9,
@@ -122,14 +124,14 @@
         "venueImpact": 83.9,
         "citationImpact": 74.9,
         "fwciQuality": 63.7,
-        "momentumGrowth": 81.5
+        "momentumGrowth": 81.3
       },
       "rawCompositeScore": 76.2,
       "rawPresetScores": {
         "balanced": 76.2,
         "venue_if": 78.3,
         "cite_fwci": 72.1,
-        "yoy_surge": 77.4
+        "yoy_surge": 77.3
       },
       "halfLifeMeta": {
         "domainId": "cs_ai",
@@ -160,8 +162,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 843,
     "sharePctRecent": 0.94,
-    "cagrFullYearsPct": 94.9,
-    "yoyLatestFullPct": 23.4,
+    "cagrFullYearsPct": 127,
+    "yoyLatestFullPct": 245.5,
     "quadrantBadge": "breakout",
     "sparkline": [
       35,
@@ -176,16 +178,17 @@
     "classifiedDomain": "cs_ai",
     "domainConfidence": 0.75,
     "impactSummary": {
-      "compositeScore": 87.9,
+      "compositeScore": 92.1,
       "presetScores": {
-        "balanced": 87.9,
-        "venue_if": 90.2,
-        "cite_fwci": 89.6,
-        "yoy_surge": 79.6
+        "balanced": 92.1,
+        "venue_if": 93,
+        "cite_fwci": 91,
+        "yoy_surge": 92.4
       },
       "meanVenueIf2Yr": 35.08,
       "meanVenueHIndex": 671,
-      "medianPaperFwci": 42.42,
+      "fwciSampleSize": 50,
+      "medianPaperFwci": 42.34,
       "meanPaperFwci": 61.29,
       "meanCitations": 542,
       "top10PctRate": 96,
@@ -195,14 +198,14 @@
         "venueImpact": 94.5,
         "citationImpact": 86.8,
         "fwciQuality": 93.8,
-        "momentumGrowth": 64.2
+        "momentumGrowth": 92.6
       },
-      "rawCompositeScore": 87.9,
+      "rawCompositeScore": 92.1,
       "rawPresetScores": {
-        "balanced": 87.9,
-        "venue_if": 90.2,
-        "cite_fwci": 89.6,
-        "yoy_surge": 79.6
+        "balanced": 92.1,
+        "venue_if": 93,
+        "cite_fwci": 91,
+        "yoy_surge": 92.4
       },
       "halfLifeMeta": {
         "domainId": "cs_ai",
@@ -233,8 +236,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 2148,
     "sharePctRecent": 5.01,
-    "cagrFullYearsPct": 43.2,
-    "yoyLatestFullPct": -28,
+    "cagrFullYearsPct": 80,
+    "yoyLatestFullPct": 138.5,
     "quadrantBadge": "breakout",
     "sparkline": [
       122,
@@ -249,16 +252,17 @@
     "classifiedDomain": "cs_ai",
     "domainConfidence": 0.99,
     "impactSummary": {
-      "compositeScore": 72,
+      "compositeScore": 81.1,
       "presetScores": {
-        "balanced": 72,
-        "venue_if": 78.1,
-        "cite_fwci": 73.1,
-        "yoy_surge": 53.9
+        "balanced": 81.1,
+        "venue_if": 84.2,
+        "cite_fwci": 76.1,
+        "yoy_surge": 81.2
       },
       "meanVenueIf2Yr": 35.27,
       "meanVenueHIndex": 650,
-      "medianPaperFwci": 51.74,
+      "fwciSampleSize": 50,
+      "medianPaperFwci": 50.45,
       "meanPaperFwci": 71.47,
       "meanCitations": 1331,
       "top10PctRate": 62,
@@ -268,14 +272,14 @@
         "venueImpact": 92.2,
         "citationImpact": 78.6,
         "fwciQuality": 66.6,
-        "momentumGrowth": 23.1
+        "momentumGrowth": 83.7
       },
-      "rawCompositeScore": 72,
+      "rawCompositeScore": 81.1,
       "rawPresetScores": {
-        "balanced": 72,
-        "venue_if": 78.1,
-        "cite_fwci": 73.1,
-        "yoy_surge": 53.9
+        "balanced": 81.1,
+        "venue_if": 84.2,
+        "cite_fwci": 76.1,
+        "yoy_surge": 81.2
       },
       "halfLifeMeta": {
         "domainId": "cs_ai",
@@ -304,8 +308,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 387,
     "sharePctRecent": 0.81,
-    "cagrFullYearsPct": 118.8,
-    "yoyLatestFullPct": 102.7,
+    "cagrFullYearsPct": 124.4,
+    "yoyLatestFullPct": 413.6,
     "quadrantBadge": "breakout",
     "sparkline": [
       9,
@@ -320,16 +324,17 @@
     "classifiedDomain": "cs_ai",
     "domainConfidence": 0.89,
     "impactSummary": {
-      "compositeScore": 63.5,
+      "compositeScore": 66,
       "presetScores": {
-        "balanced": 63.5,
-        "venue_if": 64.1,
-        "cite_fwci": 58.9,
-        "yoy_surge": 69.6
+        "balanced": 66,
+        "venue_if": 65.8,
+        "cite_fwci": 59.7,
+        "yoy_surge": 77.3
       },
       "meanVenueIf2Yr": 9.46,
       "meanVenueHIndex": 198,
-      "medianPaperFwci": 8.32,
+      "fwciSampleSize": 50,
+      "medianPaperFwci": 7.62,
       "meanPaperFwci": 14.44,
       "meanCitations": 139,
       "top10PctRate": 60,
@@ -339,14 +344,14 @@
         "venueImpact": 66.1,
         "citationImpact": 58.7,
         "fwciQuality": 53.5,
-        "momentumGrowth": 82
+        "momentumGrowth": 99
       },
-      "rawCompositeScore": 63.5,
+      "rawCompositeScore": 66,
       "rawPresetScores": {
-        "balanced": 63.5,
-        "venue_if": 64.1,
-        "cite_fwci": 58.9,
-        "yoy_surge": 69.6
+        "balanced": 66,
+        "venue_if": 65.8,
+        "cite_fwci": 59.7,
+        "yoy_surge": 77.3
       },
       "halfLifeMeta": {
         "domainId": "cs_ai",
@@ -375,8 +380,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 1155,
     "sharePctRecent": 0.58,
-    "cagrFullYearsPct": 139.2,
-    "yoyLatestFullPct": 41.7,
+    "cagrFullYearsPct": 184.9,
+    "yoyLatestFullPct": 160.3,
     "quadrantBadge": "breakout",
     "sparkline": [
       8,
@@ -391,16 +396,17 @@
     "classifiedDomain": "cs_ai",
     "domainConfidence": 0.99,
     "impactSummary": {
-      "compositeScore": 73.2,
+      "compositeScore": 75.7,
       "presetScores": {
-        "balanced": 73.2,
-        "venue_if": 76.9,
-        "cite_fwci": 68.3,
-        "yoy_surge": 71.6
+        "balanced": 75.7,
+        "venue_if": 78.5,
+        "cite_fwci": 69.1,
+        "yoy_surge": 78.9
       },
       "meanVenueIf2Yr": 25.18,
       "meanVenueHIndex": 490,
-      "medianPaperFwci": 27.88,
+      "fwciSampleSize": 70,
+      "medianPaperFwci": 24.47,
       "meanPaperFwci": 44.34,
       "meanCitations": 521,
       "top10PctRate": 55.7,
@@ -410,14 +416,14 @@
         "venueImpact": 86.3,
         "citationImpact": 71.2,
         "fwciQuality": 58.2,
-        "momentumGrowth": 71.1
+        "momentumGrowth": 87.4
       },
-      "rawCompositeScore": 73.2,
+      "rawCompositeScore": 75.7,
       "rawPresetScores": {
-        "balanced": 73.2,
-        "venue_if": 76.9,
-        "cite_fwci": 68.3,
-        "yoy_surge": 71.6
+        "balanced": 75.7,
+        "venue_if": 78.5,
+        "cite_fwci": 69.1,
+        "yoy_surge": 78.9
       },
       "halfLifeMeta": {
         "domainId": "cs_ai",
@@ -446,8 +452,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 697,
     "sharePctRecent": 4.06,
-    "cagrFullYearsPct": 109.4,
-    "yoyLatestFullPct": 42.2,
+    "cagrFullYearsPct": 138.3,
+    "yoyLatestFullPct": 173.8,
     "quadrantBadge": "breakout",
     "sparkline": [
       6,
@@ -462,16 +468,17 @@
     "classifiedDomain": "cs_ai",
     "domainConfidence": 0.99,
     "impactSummary": {
-      "compositeScore": 77.1,
+      "compositeScore": 79.7,
       "presetScores": {
-        "balanced": 77.1,
-        "venue_if": 79,
-        "cite_fwci": 75.7,
-        "yoy_surge": 74.8
+        "balanced": 79.7,
+        "venue_if": 80.8,
+        "cite_fwci": 76.6,
+        "yoy_surge": 82.6
       },
       "meanVenueIf2Yr": 20.19,
       "meanVenueHIndex": 335,
-      "medianPaperFwci": 18.04,
+      "fwciSampleSize": 50,
+      "medianPaperFwci": 17.38,
       "meanPaperFwci": 25.29,
       "meanCitations": 280,
       "top10PctRate": 78,
@@ -481,14 +488,14 @@
         "venueImpact": 83.3,
         "citationImpact": 74.6,
         "fwciQuality": 74.6,
-        "momentumGrowth": 71.2
+        "momentumGrowth": 88.4
       },
-      "rawCompositeScore": 77.1,
+      "rawCompositeScore": 79.7,
       "rawPresetScores": {
-        "balanced": 77.1,
-        "venue_if": 79,
-        "cite_fwci": 75.7,
-        "yoy_surge": 74.8
+        "balanced": 79.7,
+        "venue_if": 80.8,
+        "cite_fwci": 76.6,
+        "yoy_surge": 82.6
       },
       "halfLifeMeta": {
         "domainId": "cs_ai",
@@ -519,8 +526,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 95,
     "sharePctRecent": 0.23,
-    "cagrFullYearsPct": 28.8,
-    "yoyLatestFullPct": 120,
+    "cagrFullYearsPct": 7.7,
+    "yoyLatestFullPct": 15.4,
     "quadrantBadge": "breakout",
     "sparkline": [
       13,
@@ -535,15 +542,16 @@
     "classifiedDomain": "med_neuro",
     "domainConfidence": 0.92,
     "impactSummary": {
-      "compositeScore": 62.5,
+      "compositeScore": 58.8,
       "presetScores": {
-        "balanced": 62.5,
-        "venue_if": 66.9,
-        "cite_fwci": 53.1,
-        "yoy_surge": 66.6
+        "balanced": 58.8,
+        "venue_if": 64.4,
+        "cite_fwci": 51.9,
+        "yoy_surge": 55.6
       },
       "meanVenueIf2Yr": 13.07,
       "meanVenueHIndex": 684,
+      "fwciSampleSize": 48,
       "medianPaperFwci": 2.52,
       "meanPaperFwci": 4.86,
       "meanCitations": 81,
@@ -554,14 +562,14 @@
         "venueImpact": 78.4,
         "citationImpact": 54.4,
         "fwciQuality": 39.2,
-        "momentumGrowth": 77.7
+        "momentumGrowth": 53.2
       },
-      "rawCompositeScore": 61.2,
+      "rawCompositeScore": 57.5,
       "rawPresetScores": {
-        "balanced": 61.2,
-        "venue_if": 65.1,
-        "cite_fwci": 52.2,
-        "yoy_surge": 65.9
+        "balanced": 57.5,
+        "venue_if": 62.7,
+        "cite_fwci": 50.9,
+        "yoy_surge": 54.9
       },
       "halfLifeMeta": {
         "domainId": "med_neuro",
@@ -592,8 +600,8 @@
     "includeArxiv": false,
     "totalHitsRecent": 1975,
     "sharePctRecent": 1.61,
-    "cagrFullYearsPct": 17.5,
-    "yoyLatestFullPct": 15.4,
+    "cagrFullYearsPct": 18.2,
+    "yoyLatestFullPct": 17.9,
     "quadrantBadge": "breakout",
     "sparkline": [
       247,
@@ -608,16 +616,17 @@
     "classifiedDomain": "life_agri",
     "domainConfidence": 0.8,
     "impactSummary": {
-      "compositeScore": 73.5,
+      "compositeScore": 73.8,
       "presetScores": {
-        "balanced": 73.5,
-        "venue_if": 78.5,
-        "cite_fwci": 70,
-        "yoy_surge": 66
+        "balanced": 73.8,
+        "venue_if": 78.6,
+        "cite_fwci": 70.1,
+        "yoy_surge": 66.8
       },
       "meanVenueIf2Yr": 20.09,
       "meanVenueHIndex": 975,
-      "medianPaperFwci": 21.23,
+      "fwciSampleSize": 50,
+      "medianPaperFwci": 21.08,
       "meanPaperFwci": 25.88,
       "meanCitations": 747,
       "top10PctRate": 60,
@@ -627,14 +636,14 @@
         "venueImpact": 90.5,
         "citationImpact": 73.2,
         "fwciQuality": 61.1,
-        "momentumGrowth": 54.9
+        "momentumGrowth": 56.7
       },
-      "rawCompositeScore": 72,
+      "rawCompositeScore": 72.3,
       "rawPresetScores": {
-        "balanced": 72,
-        "venue_if": 76.4,
-        "cite_fwci": 69.2,
-        "yoy_surge": 65.2
+        "balanced": 72.3,
+        "venue_if": 76.5,
+        "cite_fwci": 69.3,
+        "yoy_surge": 66
       },
       "halfLifeMeta": {
         "domainId": "life_agri",
@@ -665,8 +674,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 552,
     "sharePctRecent": 1.32,
-    "cagrFullYearsPct": 7.7,
-    "yoyLatestFullPct": -18.2,
+    "cagrFullYearsPct": 18,
+    "yoyLatestFullPct": 38.3,
     "quadrantBadge": "breakout",
     "sparkline": [
       51,
@@ -681,16 +690,17 @@
     "classifiedDomain": "cs_ai",
     "domainConfidence": 0.74,
     "impactSummary": {
-      "compositeScore": 64.1,
+      "compositeScore": 70.9,
       "presetScores": {
-        "balanced": 64.1,
-        "venue_if": 69.4,
-        "cite_fwci": 65.4,
-        "yoy_surge": 47.9
+        "balanced": 70.9,
+        "venue_if": 73.9,
+        "cite_fwci": 67.6,
+        "yoy_surge": 68.2
       },
       "meanVenueIf2Yr": 18.19,
       "meanVenueHIndex": 323,
-      "medianPaperFwci": 13.74,
+      "fwciSampleSize": 50,
+      "medianPaperFwci": 13.54,
       "meanPaperFwci": 32.62,
       "meanCitations": 481,
       "top10PctRate": 64,
@@ -700,14 +710,14 @@
         "venueImpact": 81.4,
         "citationImpact": 69.9,
         "fwciQuality": 60.5,
-        "momentumGrowth": 20
+        "momentumGrowth": 65.1
       },
-      "rawCompositeScore": 64.1,
+      "rawCompositeScore": 70.9,
       "rawPresetScores": {
-        "balanced": 64.1,
-        "venue_if": 69.4,
-        "cite_fwci": 65.4,
-        "yoy_surge": 47.9
+        "balanced": 70.9,
+        "venue_if": 73.9,
+        "cite_fwci": 67.6,
+        "yoy_surge": 68.2
       },
       "halfLifeMeta": {
         "domainId": "cs_ai",
@@ -738,8 +748,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 259,
     "sharePctRecent": 0.21,
-    "cagrFullYearsPct": 31.2,
-    "yoyLatestFullPct": 30.5,
+    "cagrFullYearsPct": 31.4,
+    "yoyLatestFullPct": 11.3,
     "quadrantBadge": "emerging",
     "sparkline": [
       28,
@@ -754,16 +764,17 @@
     "classifiedDomain": "life_agri",
     "domainConfidence": 0.8,
     "impactSummary": {
-      "compositeScore": 73.8,
+      "compositeScore": 72.1,
       "presetScores": {
-        "balanced": 73.8,
-        "venue_if": 78,
-        "cite_fwci": 69.8,
-        "yoy_surge": 69.4
+        "balanced": 72.1,
+        "venue_if": 76.8,
+        "cite_fwci": 69.2,
+        "yoy_surge": 64.2
       },
       "meanVenueIf2Yr": 17.92,
       "meanVenueHIndex": 1161,
-      "medianPaperFwci": 9.8,
+      "fwciSampleSize": 50,
+      "medianPaperFwci": 9.32,
       "meanPaperFwci": 52.29,
       "meanCitations": 1479,
       "top10PctRate": 64,
@@ -773,14 +784,14 @@
         "venueImpact": 88.3,
         "citationImpact": 73.3,
         "fwciQuality": 60.1,
-        "momentumGrowth": 63.8
+        "momentumGrowth": 52.3
       },
-      "rawCompositeScore": 72.3,
+      "rawCompositeScore": 70.6,
       "rawPresetScores": {
-        "balanced": 72.3,
-        "venue_if": 75.9,
-        "cite_fwci": 68.9,
-        "yoy_surge": 68.5
+        "balanced": 70.6,
+        "venue_if": 74.7,
+        "cite_fwci": 68.3,
+        "yoy_surge": 63.4
       },
       "halfLifeMeta": {
         "domainId": "life_agri",
@@ -811,8 +822,8 @@
     "includeArxiv": false,
     "totalHitsRecent": 2958,
     "sharePctRecent": 3.6,
-    "cagrFullYearsPct": 24.9,
-    "yoyLatestFullPct": -4.4,
+    "cagrFullYearsPct": 36.5,
+    "yoyLatestFullPct": 29,
     "quadrantBadge": "breakout",
     "sparkline": [
       248,
@@ -827,16 +838,17 @@
     "classifiedDomain": "eng_mat_energy",
     "domainConfidence": 0.86,
     "impactSummary": {
-      "compositeScore": 69.4,
+      "compositeScore": 75.7,
       "presetScores": {
-        "balanced": 69.4,
-        "venue_if": 77.3,
-        "cite_fwci": 67.8,
-        "yoy_surge": 51.5
+        "balanced": 75.7,
+        "venue_if": 81.5,
+        "cite_fwci": 69.9,
+        "yoy_surge": 70.3
       },
       "meanVenueIf2Yr": 23.48,
       "meanVenueHIndex": 718,
-      "medianPaperFwci": 26.74,
+      "fwciSampleSize": 50,
+      "medianPaperFwci": 26.2,
       "meanPaperFwci": 24.72,
       "meanCitations": 401,
       "top10PctRate": 60,
@@ -846,14 +858,14 @@
         "venueImpact": 95.4,
         "citationImpact": 70.1,
         "fwciQuality": 60.9,
-        "momentumGrowth": 21.6
+        "momentumGrowth": 63.4
       },
-      "rawCompositeScore": 66.8,
+      "rawCompositeScore": 73.1,
       "rawPresetScores": {
-        "balanced": 66.8,
-        "venue_if": 73.7,
-        "cite_fwci": 66.2,
-        "yoy_surge": 50
+        "balanced": 73.1,
+        "venue_if": 77.9,
+        "cite_fwci": 68.3,
+        "yoy_surge": 68.8
       },
       "halfLifeMeta": {
         "domainId": "eng_mat_energy",
@@ -884,8 +896,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 7343,
     "sharePctRecent": 0.36,
-    "cagrFullYearsPct": 72.2,
-    "yoyLatestFullPct": 182.1,
+    "cagrFullYearsPct": 46.1,
+    "yoyLatestFullPct": 84.7,
     "quadrantBadge": "breakout",
     "sparkline": [
       393,
@@ -900,16 +912,17 @@
     "classifiedDomain": "phys_earth",
     "domainConfidence": 0.99,
     "impactSummary": {
-      "compositeScore": 77.5,
+      "compositeScore": 76.1,
       "presetScores": {
-        "balanced": 77.5,
-        "venue_if": 80.6,
-        "cite_fwci": 70.9,
-        "yoy_surge": 80.7
+        "balanced": 76.1,
+        "venue_if": 79.7,
+        "cite_fwci": 70.4,
+        "yoy_surge": 76.5
       },
       "meanVenueIf2Yr": 15.55,
       "meanVenueHIndex": 1083,
-      "medianPaperFwci": 28.1,
+      "fwciSampleSize": 50,
+      "medianPaperFwci": 27.39,
       "meanPaperFwci": 43.22,
       "meanCitations": 679,
       "top10PctRate": 60,
@@ -919,14 +932,14 @@
         "venueImpact": 88.6,
         "citationImpact": 71.6,
         "fwciQuality": 61.2,
-        "momentumGrowth": 88.9
+        "momentumGrowth": 79.6
       },
-      "rawCompositeScore": 75.2,
+      "rawCompositeScore": 73.8,
       "rawPresetScores": {
-        "balanced": 75.2,
-        "venue_if": 77.1,
-        "cite_fwci": 69.6,
-        "yoy_surge": 79.4
+        "balanced": 73.8,
+        "venue_if": 76.2,
+        "cite_fwci": 69.1,
+        "yoy_surge": 75.2
       },
       "halfLifeMeta": {
         "domainId": "phys_earth",
@@ -957,8 +970,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 12,
     "sharePctRecent": 0.17,
-    "cagrFullYearsPct": 200,
-    "yoyLatestFullPct": 350,
+    "cagrFullYearsPct": 100,
+    "yoyLatestFullPct": 100,
     "quadrantBadge": "breakout",
     "sparkline": [
       0,
@@ -973,16 +986,17 @@
     "classifiedDomain": "econ_law_soc",
     "domainConfidence": 0.76,
     "impactSummary": {
-      "compositeScore": 85.7,
+      "compositeScore": 83.4,
       "presetScores": {
-        "balanced": 85.7,
-        "venue_if": 86.6,
-        "cite_fwci": 82.3,
-        "yoy_surge": 89.5
+        "balanced": 83.4,
+        "venue_if": 85.1,
+        "cite_fwci": 81.6,
+        "yoy_surge": 82.6
       },
       "meanVenueIf2Yr": 17.45,
       "meanVenueHIndex": 568,
-      "medianPaperFwci": 14.75,
+      "fwciSampleSize": 12,
+      "medianPaperFwci": 13.32,
       "meanPaperFwci": 78.41,
       "meanCitations": 317,
       "top10PctRate": 100,
@@ -992,14 +1006,14 @@
         "venueImpact": 88.7,
         "citationImpact": 79,
         "fwciQuality": 81.5,
-        "momentumGrowth": 96.9
+        "momentumGrowth": 81.6
       },
-      "rawCompositeScore": 81.9,
+      "rawCompositeScore": 79.6,
       "rawPresetScores": {
-        "balanced": 81.9,
-        "venue_if": 81.7,
-        "cite_fwci": 79.4,
-        "yoy_surge": 87.3
+        "balanced": 79.6,
+        "venue_if": 80.2,
+        "cite_fwci": 78.6,
+        "yoy_surge": 80.4
       },
       "halfLifeMeta": {
         "domainId": "econ_law_soc",
@@ -1030,8 +1044,8 @@
     "includeArxiv": false,
     "totalHitsRecent": 49143,
     "sharePctRecent": 0.35,
-    "cagrFullYearsPct": 33.9,
-    "yoyLatestFullPct": 30.1,
+    "cagrFullYearsPct": 35.2,
+    "yoyLatestFullPct": 61.3,
     "quadrantBadge": "breakout",
     "sparkline": [
       4542,
@@ -1046,16 +1060,17 @@
     "classifiedDomain": "econ_law_soc",
     "domainConfidence": 0.99,
     "impactSummary": {
-      "compositeScore": 78.3,
+      "compositeScore": 79.6,
       "presetScores": {
-        "balanced": 78.3,
-        "venue_if": 84.7,
-        "cite_fwci": 72,
-        "yoy_surge": 72.4
+        "balanced": 79.6,
+        "venue_if": 85.6,
+        "cite_fwci": 72.4,
+        "yoy_surge": 76.2
       },
       "meanVenueIf2Yr": 21.23,
       "meanVenueHIndex": 0,
-      "medianPaperFwci": 50.54,
+      "fwciSampleSize": 50,
+      "medianPaperFwci": 50.23,
       "meanPaperFwci": 53.21,
       "meanCitations": 639,
       "top10PctRate": 60,
@@ -1065,14 +1080,14 @@
         "venueImpact": 100,
         "citationImpact": 72.7,
         "fwciQuality": 61.7,
-        "momentumGrowth": 64.8
+        "momentumGrowth": 73.3
       },
-      "rawCompositeScore": 73.2,
+      "rawCompositeScore": 74.5,
       "rawPresetScores": {
-        "balanced": 73.2,
-        "venue_if": 77.1,
-        "cite_fwci": 69.3,
-        "yoy_surge": 69.5
+        "balanced": 74.5,
+        "venue_if": 77.9,
+        "cite_fwci": 69.8,
+        "yoy_surge": 73.3
       },
       "halfLifeMeta": {
         "domainId": "econ_law_soc",
@@ -1105,8 +1120,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 1339,
     "sharePctRecent": 0.02,
-    "cagrFullYearsPct": 80.4,
-    "yoyLatestFullPct": 86.7,
+    "cagrFullYearsPct": 78.3,
+    "yoyLatestFullPct": 86,
     "quadrantBadge": "breakout",
     "sparkline": [
       66,
@@ -1121,16 +1136,17 @@
     "classifiedDomain": "cs_ai",
     "domainConfidence": 0.72,
     "impactSummary": {
-      "compositeScore": 76.9,
+      "compositeScore": 76.8,
       "presetScores": {
-        "balanced": 76.9,
+        "balanced": 76.8,
         "venue_if": 82,
         "cite_fwci": 69.1,
-        "yoy_surge": 77
+        "yoy_surge": 76.9
       },
       "meanVenueIf2Yr": 35.26,
       "meanVenueHIndex": 697,
-      "medianPaperFwci": 21.13,
+      "fwciSampleSize": 50,
+      "medianPaperFwci": 20.95,
       "meanPaperFwci": 33.43,
       "meanCitations": 315,
       "top10PctRate": 60,
@@ -1140,14 +1156,14 @@
         "venueImpact": 94.3,
         "citationImpact": 67.3,
         "fwciQuality": 60.2,
-        "momentumGrowth": 79.9
+        "momentumGrowth": 79.8
       },
-      "rawCompositeScore": 76.9,
+      "rawCompositeScore": 76.8,
       "rawPresetScores": {
-        "balanced": 76.9,
+        "balanced": 76.8,
         "venue_if": 82,
         "cite_fwci": 69.1,
-        "yoy_surge": 77
+        "yoy_surge": 76.9
       },
       "halfLifeMeta": {
         "domainId": "cs_ai",
@@ -1182,8 +1198,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 6482,
     "sharePctRecent": 0.52,
-    "cagrFullYearsPct": 187.8,
-    "yoyLatestFullPct": 3762,
+    "cagrFullYearsPct": 21.1,
+    "yoyLatestFullPct": 129,
     "quadrantBadge": "breakout",
     "sparkline": [
       67,
@@ -1198,33 +1214,34 @@
     "classifiedDomain": "math_formal",
     "domainConfidence": 0.86,
     "impactSummary": {
-      "compositeScore": 44.1,
+      "compositeScore": 41.6,
       "presetScores": {
-        "balanced": 44.1,
-        "venue_if": 39.3,
-        "cite_fwci": 39.3,
-        "yoy_surge": 63.9
+        "balanced": 41.6,
+        "venue_if": 37.7,
+        "cite_fwci": 38.3,
+        "yoy_surge": 56.9
       },
       "meanVenueIf2Yr": 0.5,
       "meanVenueHIndex": 309,
-      "medianPaperFwci": 1.86,
-      "meanPaperFwci": 10.1,
+      "fwciSampleSize": 23,
+      "medianPaperFwci": 3.18,
+      "meanPaperFwci": 5.7,
       "meanCitations": 19,
-      "top10PctRate": 26.7,
-      "top1PctRate": 10,
+      "top10PctRate": 25,
+      "top1PctRate": 8.3,
       "weightedPaperCount": 12561,
       "components": {
         "venueImpact": 29.8,
         "citationImpact": 39,
-        "fwciQuality": 35.5,
-        "momentumGrowth": 100
+        "fwciQuality": 35,
+        "momentumGrowth": 84.7
       },
-      "rawCompositeScore": 41.7,
+      "rawCompositeScore": 39.3,
       "rawPresetScores": {
-        "balanced": 41.7,
-        "venue_if": 36.8,
-        "cite_fwci": 36.8,
-        "yoy_surge": 62.5
+        "balanced": 39.3,
+        "venue_if": 35.2,
+        "cite_fwci": 35.8,
+        "yoy_surge": 55.5
       },
       "halfLifeMeta": {
         "domainId": "math_formal",
@@ -1254,8 +1271,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 63,
     "sharePctRecent": 2.18,
-    "cagrFullYearsPct": 18.9,
-    "yoyLatestFullPct": 12.5,
+    "cagrFullYearsPct": 21.1,
+    "yoyLatestFullPct": 14.3,
     "quadrantBadge": "breakout",
     "sparkline": [
       15,
@@ -1270,33 +1287,34 @@
     "classifiedDomain": "math_formal",
     "domainConfidence": 0.99,
     "impactSummary": {
-      "compositeScore": 64.1,
+      "compositeScore": 64.3,
       "presetScores": {
-        "balanced": 64.1,
-        "venue_if": 68.3,
-        "cite_fwci": 60.6,
-        "yoy_surge": 60.3
+        "balanced": 64.3,
+        "venue_if": 68.4,
+        "cite_fwci": 60.7,
+        "yoy_surge": 61.1
       },
       "meanVenueIf2Yr": 7.41,
       "meanVenueHIndex": 336,
+      "fwciSampleSize": 51,
       "medianPaperFwci": 4.78,
       "meanPaperFwci": 6.45,
       "meanCitations": 35,
       "top10PctRate": 72.5,
-      "top1PctRate": 27.5,
+      "top1PctRate": 25.5,
       "weightedPaperCount": 169,
       "components": {
         "venueImpact": 77,
         "citationImpact": 53.6,
         "fwciQuality": 62.3,
-        "momentumGrowth": 54.3
+        "momentumGrowth": 55.9
       },
-      "rawCompositeScore": 58.4,
+      "rawCompositeScore": 58.7,
       "rawPresetScores": {
-        "balanced": 58.4,
-        "venue_if": 60.8,
-        "cite_fwci": 56.5,
-        "yoy_surge": 57.1
+        "balanced": 58.7,
+        "venue_if": 61,
+        "cite_fwci": 56.6,
+        "yoy_surge": 57.8
       },
       "halfLifeMeta": {
         "domainId": "math_formal",
@@ -1326,8 +1344,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 2373,
     "sharePctRecent": 0.12,
-    "cagrFullYearsPct": 185,
-    "yoyLatestFullPct": 141.6,
+    "cagrFullYearsPct": 201.2,
+    "yoyLatestFullPct": 157.9,
     "quadrantBadge": "breakout",
     "sparkline": [
       18,
@@ -1342,33 +1360,34 @@
     "classifiedDomain": "phys_earth",
     "domainConfidence": 0.99,
     "impactSummary": {
-      "compositeScore": 69.8,
+      "compositeScore": 70,
       "presetScores": {
-        "balanced": 69.8,
-        "venue_if": 67.9,
-        "cite_fwci": 69.1,
-        "yoy_surge": 75.5
+        "balanced": 70,
+        "venue_if": 68,
+        "cite_fwci": 69.2,
+        "yoy_surge": 76.1
       },
       "meanVenueIf2Yr": 6.02,
       "meanVenueHIndex": 573,
-      "medianPaperFwci": 23.67,
-      "meanPaperFwci": 23.51,
+      "fwciSampleSize": 51,
+      "medianPaperFwci": 25.97,
+      "meanPaperFwci": 27,
       "meanCitations": 299,
       "top10PctRate": 66.7,
-      "top1PctRate": 58.3,
+      "top1PctRate": 56.7,
       "weightedPaperCount": 6779,
       "components": {
         "venueImpact": 64.1,
         "citationImpact": 71.7,
         "fwciQuality": 66.3,
-        "momentumGrowth": 85.9
+        "momentumGrowth": 87.2
       },
-      "rawCompositeScore": 67.5,
+      "rawCompositeScore": 67.7,
       "rawPresetScores": {
-        "balanced": 67.5,
-        "venue_if": 64.7,
-        "cite_fwci": 67.4,
-        "yoy_surge": 74.1
+        "balanced": 67.7,
+        "venue_if": 64.8,
+        "cite_fwci": 67.5,
+        "yoy_surge": 74.7
       },
       "halfLifeMeta": {
         "domainId": "phys_earth",
@@ -1398,8 +1417,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 343,
     "sharePctRecent": 1.6,
-    "cagrFullYearsPct": 12.1,
-    "yoyLatestFullPct": -1.2,
+    "cagrFullYearsPct": 16.9,
+    "yoyLatestFullPct": 27.7,
     "quadrantBadge": "breakout",
     "sparkline": [
       46,
@@ -1414,16 +1433,17 @@
     "classifiedDomain": "phys_earth",
     "domainConfidence": 0.79,
     "impactSummary": {
-      "compositeScore": 52.1,
+      "compositeScore": 58.3,
       "presetScores": {
-        "balanced": 52.1,
-        "venue_if": 57.9,
-        "cite_fwci": 50.6,
-        "yoy_surge": 40.1
+        "balanced": 58.3,
+        "venue_if": 62.1,
+        "cite_fwci": 52.7,
+        "yoy_surge": 58.6
       },
       "meanVenueIf2Yr": 7.63,
       "meanVenueHIndex": 389,
-      "medianPaperFwci": 4.33,
+      "fwciSampleSize": 60,
+      "medianPaperFwci": 4.03,
       "meanPaperFwci": 5.26,
       "meanCitations": 58,
       "top10PctRate": 58.3,
@@ -1433,14 +1453,14 @@
         "venueImpact": 70.7,
         "citationImpact": 48.8,
         "fwciQuality": 48.8,
-        "momentumGrowth": 19.7
+        "momentumGrowth": 60.9
       },
-      "rawCompositeScore": 49.6,
+      "rawCompositeScore": 55.8,
       "rawPresetScores": {
-        "balanced": 49.6,
-        "venue_if": 54.5,
-        "cite_fwci": 48.9,
-        "yoy_surge": 38.6
+        "balanced": 55.8,
+        "venue_if": 58.6,
+        "cite_fwci": 51,
+        "yoy_surge": 57.2
       },
       "halfLifeMeta": {
         "domainId": "phys_earth",
@@ -1470,8 +1490,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 120,
     "sharePctRecent": 0.43,
-    "cagrFullYearsPct": 28.5,
-    "yoyLatestFullPct": -30.2,
+    "cagrFullYearsPct": 57.5,
+    "yoyLatestFullPct": 152.9,
     "quadrantBadge": "breakout",
     "sparkline": [
       7,
@@ -1486,17 +1506,18 @@
     "classifiedDomain": "eng_mat_energy",
     "domainConfidence": 0.99,
     "impactSummary": {
-      "compositeScore": 44.9,
+      "compositeScore": 54.2,
       "presetScores": {
-        "balanced": 44.9,
-        "venue_if": 51.2,
-        "cite_fwci": 40.7,
-        "yoy_surge": 35.9
+        "balanced": 54.2,
+        "venue_if": 57.4,
+        "cite_fwci": 43.7,
+        "yoy_surge": 63.7
       },
       "meanVenueIf2Yr": 5.91,
       "meanVenueHIndex": 306,
+      "fwciSampleSize": 59,
       "medianPaperFwci": 1.38,
-      "meanPaperFwci": 2.23,
+      "meanPaperFwci": 2.27,
       "meanCitations": 24,
       "top10PctRate": 30,
       "top1PctRate": 1.7,
@@ -1505,14 +1526,14 @@
         "venueImpact": 65.8,
         "citationImpact": 40.3,
         "fwciQuality": 33.9,
-        "momentumGrowth": 22.1
+        "momentumGrowth": 83.9
       },
-      "rawCompositeScore": 41.8,
+      "rawCompositeScore": 51,
       "rawPresetScores": {
-        "balanced": 41.8,
-        "venue_if": 47,
-        "cite_fwci": 38.5,
-        "yoy_surge": 34.1
+        "balanced": 51,
+        "venue_if": 53.2,
+        "cite_fwci": 41.6,
+        "yoy_surge": 61.9
       },
       "halfLifeMeta": {
         "domainId": "eng_mat_energy",
@@ -1542,8 +1563,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 2097,
     "sharePctRecent": 1.71,
-    "cagrFullYearsPct": 4.9,
-    "yoyLatestFullPct": -5.5,
+    "cagrFullYearsPct": 8.6,
+    "yoyLatestFullPct": 17.6,
     "quadrantBadge": "mainstream",
     "sparkline": [
       337,
@@ -1558,33 +1579,34 @@
     "classifiedDomain": "life_agri",
     "domainConfidence": 0.89,
     "impactSummary": {
-      "compositeScore": 66,
+      "compositeScore": 71.3,
       "presetScores": {
-        "balanced": 66,
-        "venue_if": 73.4,
-        "cite_fwci": 65.1,
-        "yoy_surge": 48.6
+        "balanced": 71.3,
+        "venue_if": 76.9,
+        "cite_fwci": 66.7,
+        "yoy_surge": 64.7
       },
       "meanVenueIf2Yr": 19.79,
       "meanVenueHIndex": 1075,
-      "medianPaperFwci": 14.97,
-      "meanPaperFwci": 17.25,
+      "fwciSampleSize": 58,
+      "medianPaperFwci": 15.35,
+      "meanPaperFwci": 17.84,
       "meanCitations": 267,
-      "top10PctRate": 61.7,
+      "top10PctRate": 60,
       "top1PctRate": 58.3,
       "weightedPaperCount": 6039,
       "components": {
         "venueImpact": 90.1,
         "citationImpact": 66.4,
-        "fwciQuality": 60.1,
-        "momentumGrowth": 19.1
+        "fwciQuality": 59.6,
+        "momentumGrowth": 55
       },
-      "rawCompositeScore": 64.5,
+      "rawCompositeScore": 69.8,
       "rawPresetScores": {
-        "balanced": 64.5,
-        "venue_if": 71.4,
-        "cite_fwci": 64,
-        "yoy_surge": 47.7
+        "balanced": 69.8,
+        "venue_if": 74.9,
+        "cite_fwci": 65.6,
+        "yoy_surge": 63.8
       },
       "halfLifeMeta": {
         "domainId": "life_agri",
@@ -1614,8 +1636,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 297,
     "sharePctRecent": 1.81,
-    "cagrFullYearsPct": -1.3,
-    "yoyLatestFullPct": -25,
+    "cagrFullYearsPct": 8.2,
+    "yoyLatestFullPct": 38.2,
     "quadrantBadge": "mainstream",
     "sparkline": [
       47,
@@ -1630,33 +1652,34 @@
     "classifiedDomain": "life_agri",
     "domainConfidence": 0.99,
     "impactSummary": {
-      "compositeScore": 57.5,
+      "compositeScore": 64.1,
       "presetScores": {
-        "balanced": 57.5,
-        "venue_if": 63.7,
-        "cite_fwci": 56.8,
-        "yoy_surge": 43.2
+        "balanced": 64.1,
+        "venue_if": 68.1,
+        "cite_fwci": 58.9,
+        "yoy_surge": 63.4
       },
       "meanVenueIf2Yr": 11.14,
       "meanVenueHIndex": 421,
-      "medianPaperFwci": 5.67,
+      "fwciSampleSize": 60,
+      "medianPaperFwci": 5.66,
       "meanPaperFwci": 8.34,
       "meanCitations": 85,
-      "top10PctRate": 63.3,
-      "top1PctRate": 36.7,
+      "top10PctRate": 61.7,
+      "top1PctRate": 35,
       "weightedPaperCount": 742,
       "components": {
         "venueImpact": 77.1,
         "citationImpact": 54.2,
-        "fwciQuality": 56.6,
-        "momentumGrowth": 18.6
+        "fwciQuality": 56.1,
+        "momentumGrowth": 63.6
       },
-      "rawCompositeScore": 55.9,
+      "rawCompositeScore": 62.5,
       "rawPresetScores": {
-        "balanced": 55.9,
-        "venue_if": 61.5,
-        "cite_fwci": 55.7,
-        "yoy_surge": 42.3
+        "balanced": 62.5,
+        "venue_if": 65.9,
+        "cite_fwci": 57.8,
+        "yoy_surge": 62.5
       },
       "halfLifeMeta": {
         "domainId": "life_agri",
@@ -1686,8 +1709,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 324,
     "sharePctRecent": 0.78,
-    "cagrFullYearsPct": 16.3,
-    "yoyLatestFullPct": 24.6,
+    "cagrFullYearsPct": 13.7,
+    "yoyLatestFullPct": -6.8,
     "quadrantBadge": "breakout",
     "sparkline": [
       32,
@@ -1702,33 +1725,34 @@
     "classifiedDomain": "med_neuro",
     "domainConfidence": 0.99,
     "impactSummary": {
-      "compositeScore": 76.9,
+      "compositeScore": 70.9,
       "presetScores": {
-        "balanced": 76.9,
-        "venue_if": 82.6,
-        "cite_fwci": 72.3,
-        "yoy_surge": 70.4
+        "balanced": 70.9,
+        "venue_if": 78.6,
+        "cite_fwci": 70.3,
+        "yoy_surge": 52.5
       },
       "meanVenueIf2Yr": 26.68,
       "meanVenueHIndex": 1079,
-      "medianPaperFwci": 25.12,
-      "meanPaperFwci": 31.65,
+      "fwciSampleSize": 57,
+      "medianPaperFwci": 25.78,
+      "meanPaperFwci": 33.3,
       "meanCitations": 323,
       "top10PctRate": 68.3,
-      "top1PctRate": 61.7,
+      "top1PctRate": 60,
       "weightedPaperCount": 983,
       "components": {
         "venueImpact": 95.5,
         "citationImpact": 69.5,
         "fwciQuality": 67.9,
-        "momentumGrowth": 60.6
+        "momentumGrowth": 20.8
       },
-      "rawCompositeScore": 75.7,
+      "rawCompositeScore": 69.7,
       "rawPresetScores": {
-        "balanced": 75.7,
-        "venue_if": 81.1,
-        "cite_fwci": 71.5,
-        "yoy_surge": 69.7
+        "balanced": 69.7,
+        "venue_if": 77.1,
+        "cite_fwci": 69.5,
+        "yoy_surge": 51.8
       },
       "halfLifeMeta": {
         "domainId": "med_neuro",
@@ -1758,8 +1782,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 118,
     "sharePctRecent": 2.37,
-    "cagrFullYearsPct": 29.2,
-    "yoyLatestFullPct": 44.4,
+    "cagrFullYearsPct": 24.5,
+    "yoyLatestFullPct": 68.8,
     "quadrantBadge": "mainstream",
     "sparkline": [
       11,
@@ -1774,33 +1798,34 @@
     "classifiedDomain": "econ_law_soc",
     "domainConfidence": 0.91,
     "impactSummary": {
-      "compositeScore": 74.2,
+      "compositeScore": 75,
       "presetScores": {
-        "balanced": 74.2,
-        "venue_if": 77.2,
-        "cite_fwci": 71.8,
-        "yoy_surge": 71.7
+        "balanced": 75,
+        "venue_if": 77.7,
+        "cite_fwci": 72.1,
+        "yoy_surge": 74
       },
       "meanVenueIf2Yr": 10.53,
       "meanVenueHIndex": 482,
-      "medianPaperFwci": 11.08,
-      "meanPaperFwci": 30.59,
+      "fwciSampleSize": 58,
+      "medianPaperFwci": 11.04,
+      "meanPaperFwci": 31.43,
       "meanCitations": 120,
       "top10PctRate": 80,
-      "top1PctRate": 56.7,
+      "top1PctRate": 50,
       "weightedPaperCount": 352,
       "components": {
         "venueImpact": 83.2,
         "citationImpact": 65.5,
         "fwciQuality": 74.5,
-        "momentumGrowth": 67.3
+        "momentumGrowth": 72.5
       },
-      "rawCompositeScore": 69.5,
+      "rawCompositeScore": 70.3,
       "rawPresetScores": {
-        "balanced": 69.5,
-        "venue_if": 71,
-        "cite_fwci": 68.5,
-        "yoy_surge": 68.9
+        "balanced": 70.3,
+        "venue_if": 71.5,
+        "cite_fwci": 68.8,
+        "yoy_surge": 71.3
       },
       "halfLifeMeta": {
         "domainId": "econ_law_soc",
@@ -1830,8 +1855,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 163,
     "sharePctRecent": 2.25,
-    "cagrFullYearsPct": 13.2,
-    "yoyLatestFullPct": 70.4,
+    "cagrFullYearsPct": -1.2,
+    "yoyLatestFullPct": -3.6,
     "quadrantBadge": "breakout",
     "sparkline": [
       17,
@@ -1846,33 +1871,34 @@
     "classifiedDomain": "econ_law_soc",
     "domainConfidence": 0.91,
     "impactSummary": {
-      "compositeScore": 72.5,
+      "compositeScore": 64.7,
       "presetScores": {
-        "balanced": 72.5,
-        "venue_if": 77.1,
-        "cite_fwci": 66.9,
-        "yoy_surge": 71.4
+        "balanced": 64.7,
+        "venue_if": 71.9,
+        "cite_fwci": 64.3,
+        "yoy_surge": 47.8
       },
       "meanVenueIf2Yr": 13.55,
       "meanVenueHIndex": 513,
+      "fwciSampleSize": 59,
       "medianPaperFwci": 7.59,
       "meanPaperFwci": 13.89,
       "meanCitations": 89,
       "top10PctRate": 74.6,
-      "top1PctRate": 45.8,
+      "top1PctRate": 33.9,
       "weightedPaperCount": 471,
       "components": {
         "venueImpact": 87,
         "citationImpact": 59.9,
         "fwciQuality": 66,
-        "momentumGrowth": 70.6
+        "momentumGrowth": 18.2
       },
-      "rawCompositeScore": 68,
+      "rawCompositeScore": 60.1,
       "rawPresetScores": {
-        "balanced": 68,
-        "venue_if": 71,
-        "cite_fwci": 63.7,
-        "yoy_surge": 68.7
+        "balanced": 60.1,
+        "venue_if": 65.8,
+        "cite_fwci": 61.1,
+        "yoy_surge": 45.2
       },
       "halfLifeMeta": {
         "domainId": "econ_law_soc",
@@ -1902,8 +1928,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 486,
     "sharePctRecent": 7.27,
-    "cagrFullYearsPct": 5.4,
-    "yoyLatestFullPct": 32.7,
+    "cagrFullYearsPct": -2.4,
+    "yoyLatestFullPct": 48.6,
     "quadrantBadge": "breakout",
     "sparkline": [
       101,
@@ -1918,33 +1944,34 @@
     "classifiedDomain": "humanities_arts",
     "domainConfidence": 0.9,
     "impactSummary": {
-      "compositeScore": 48.2,
+      "compositeScore": 48.9,
       "presetScores": {
-        "balanced": 48.2,
-        "venue_if": 46.8,
-        "cite_fwci": 47.7,
-        "yoy_surge": 53.5
+        "balanced": 48.9,
+        "venue_if": 47.3,
+        "cite_fwci": 47.9,
+        "yoy_surge": 55.6
       },
       "meanVenueIf2Yr": 1.37,
       "meanVenueHIndex": 113,
+      "fwciSampleSize": 59,
       "medianPaperFwci": 7.58,
-      "meanPaperFwci": 21.4,
+      "meanPaperFwci": 21.75,
       "meanCitations": 26,
       "top10PctRate": 55,
-      "top1PctRate": 48.3,
+      "top1PctRate": 43.3,
       "weightedPaperCount": 1028,
       "components": {
         "venueImpact": 42.9,
         "citationImpact": 42,
         "fwciQuality": 53.4,
-        "momentumGrowth": 62
+        "momentumGrowth": 66.8
       },
-      "rawCompositeScore": 43.7,
+      "rawCompositeScore": 44.4,
       "rawPresetScores": {
-        "balanced": 43.7,
-        "venue_if": 41,
-        "cite_fwci": 44.3,
-        "yoy_surge": 50.9
+        "balanced": 44.4,
+        "venue_if": 41.5,
+        "cite_fwci": 44.5,
+        "yoy_surge": 53
       },
       "halfLifeMeta": {
         "domainId": "humanities_arts",
@@ -1974,8 +2001,8 @@
     "includeArxiv": true,
     "totalHitsRecent": 44603,
     "sharePctRecent": 2.46,
-    "cagrFullYearsPct": 10.7,
-    "yoyLatestFullPct": 14.3,
+    "cagrFullYearsPct": 9.5,
+    "yoyLatestFullPct": 23.7,
     "quadrantBadge": "breakout",
     "sparkline": [
       12185,
@@ -1990,33 +2017,34 @@
     "classifiedDomain": "humanities_arts",
     "domainConfidence": 0.85,
     "impactSummary": {
-      "compositeScore": 44.5,
+      "compositeScore": 45.4,
       "presetScores": {
-        "balanced": 44.5,
-        "venue_if": 40.3,
-        "cite_fwci": 48.5,
-        "yoy_surge": 47.9
+        "balanced": 45.4,
+        "venue_if": 40.9,
+        "cite_fwci": 48.8,
+        "yoy_surge": 50.6
       },
       "meanVenueIf2Yr": 0.43,
       "meanVenueHIndex": 377,
+      "fwciSampleSize": 55,
       "medianPaperFwci": 4.82,
-      "meanPaperFwci": 35.23,
+      "meanPaperFwci": 37.51,
       "meanCitations": 64,
       "top10PctRate": 50,
-      "top1PctRate": 43.3,
+      "top1PctRate": 41.7,
       "weightedPaperCount": 97562,
       "components": {
         "venueImpact": 31.1,
         "citationImpact": 52.2,
         "fwciQuality": 50.7,
-        "momentumGrowth": 52.7
+        "momentumGrowth": 58.6
       },
-      "rawCompositeScore": 41.7,
+      "rawCompositeScore": 42.5,
       "rawPresetScores": {
-        "balanced": 41.7,
-        "venue_if": 37.1,
-        "cite_fwci": 45.7,
-        "yoy_surge": 46.2
+        "balanced": 42.5,
+        "venue_if": 37.7,
+        "cite_fwci": 46,
+        "yoy_surge": 48.9
       },
       "halfLifeMeta": {
         "domainId": "humanities_arts",

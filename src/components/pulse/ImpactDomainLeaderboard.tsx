@@ -226,8 +226,8 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
             </div>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
               {isEn
-                ? "Balances Venue 2Y-IF, Citation Velocity, FWCI and 2026* surge. Half-Life Calibration lifts slow-citation fields (Math 11.0y, Humanities 13.5y, Econ/Law 8.8y, Eng 6.8y) onto a fair cross-domain scale."
-                : "综合期刊 2Y-IF、年化引用速率、FWCI 领域归一质量与 2026* 加速动能。启用学科引用半衰期修正系数 γ_d，避免短周期唯 2Y-IF 对数学、人文、法政与工科的系统偏置。"}
+                ? "Exploratory ranking based on venue metrics, citations, FWCI and growth. Citation metrics describe a selected sample of highly cited and recent papers."
+                : "按刊会指标、引用、FWCI 和增长加权排序。论文指标来自高引和近期代表作样本，供探索选题使用。"}
             </p>
           </div>
 
@@ -565,8 +565,8 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                       <p className="line-clamp-1 text-[11px] text-neutral-600 dark:text-neutral-400">
                         {card.poolShortName} ·{" "}
                         {isEn
-                          ? `Top-10% ${imp.top10PctRate.toFixed(0)}%`
-                          : `Top-10%占比 ${imp.top10PctRate.toFixed(0)}%`}
+                          ? `Sample top 10% · ${imp.top10PctRate.toFixed(0)}%`
+                          : `样本高引占比 ${imp.top10PctRate.toFixed(0)}%`}
                       </p>
                     </div>
 
@@ -601,7 +601,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                         {isEn ? "FWCI" : "FWCI归一"}
                       </span>
                       <span className="font-semibold text-neutral-800 dark:text-neutral-200">
-                        {imp.medianPaperFwci.toFixed(2)}×
+                        {imp.fwciSampleSize ? imp.medianPaperFwci.toFixed(2) + "×" : "—"}
                       </span>
                     </div>
                     <div>
@@ -616,7 +616,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                     </div>
                     <div>
                       <span className="block text-[9.5px] font-sans text-neutral-600 dark:text-neutral-400">
-                        {isEn ? "2025 YoY" : "2025 YoY"}
+                        {isEn ? "2025 YoY" : "2025 同比"}
                       </span>
                       <span
                         className={`font-semibold ${
@@ -625,8 +625,7 @@ export const ImpactDomainLeaderboard: React.FC<ImpactDomainLeaderboardProps> = (
                             : "text-rose-700 dark:text-rose-400"
                         }`}
                       >
-                        {(card.yoyLatestFullPct ?? 0) >= 0 ? "+" : ""}
-                        {(card.yoyLatestFullPct ?? 0).toFixed(0)}%
+                        {card.yoyLatestFullPct == null ? "—" : (card.yoyLatestFullPct >= 0 ? "+" : "") + card.yoyLatestFullPct.toFixed(0) + "%"}
                       </span>
                     </div>
                   </div>

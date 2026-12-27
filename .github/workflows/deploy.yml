@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test retrieval and publication metrics
+        run: npm test
+
       - name: Type-check and build frontend assets
         run: npm run build
 

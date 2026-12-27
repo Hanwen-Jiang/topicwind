@@ -434,11 +434,12 @@ function aggregateLayerOverBuckets(
   const shareOfParentPct =
     parentTotal > 0 ? Number(((totalCount / parentTotal) * 100).toFixed(2)) : 0;
 
-  const lastIdx = buckets.length - 1;
+  const lastIdx = buckets.filter(b => !b.isPartial).length - 1;
+  const comparable = lastIdx >= 1 && buckets[lastIdx].spanYears === buckets[lastIdx - 1].spanYears;
   const latestGrowthPct =
-    lastIdx >= 1 ? computeFullPct(counts[lastIdx - 1], counts[lastIdx]) : null;
+    comparable ? computeFullPct(counts[lastIdx - 1], counts[lastIdx]) : null;
   const shareDeltaLatestPp =
-    lastIdx >= 1 ? Number((sharesPct[lastIdx] - sharesPct[lastIdx - 1]).toFixed(3)) : null;
+    comparable ? Number((sharesPct[lastIdx] - sharesPct[lastIdx - 1]).toFixed(3)) : null;
 
   let cagrPct: number | null = null;
   if (lastIdx >= 1 && counts[lastIdx] > 0) {
@@ -562,9 +563,9 @@ export function computeBucketedTimeline(
     arxivTotal = arxivCounts.reduce((a, b) => a + b, 0);
     const axPoolTot = arxivPoolCounts.reduce((a, b) => a + b, 0);
     arxivSharePct = axPoolTot > 0 ? Number(((arxivTotal / axPoolTot) * 100).toFixed(3)) : 0;
-    const lastIdx = buckets.length - 1;
+    const lastIdx = buckets.filter(b => !b.isPartial).length - 1;
     arxivLatestGrowthPct =
-      lastIdx >= 1 ? computeFullPct(arxivCounts[lastIdx - 1], arxivCounts[lastIdx]) : null;
+      lastIdx >= 1 && buckets[lastIdx].spanYears === buckets[lastIdx - 1].spanYears ? computeFullPct(arxivCounts[lastIdx - 1], arxivCounts[lastIdx]) : null;
     if (arxivLatestGrowthPct !== null && venueLatestGrowthPct !== null) {
       const num = Math.max(0.1, arxivLatestGrowthPct / 100 + 1);
       const den = Math.max(0.1, venueLatestGrowthPct / 100 + 1);
@@ -591,10 +592,10 @@ export function computeBucketedTimeline(
     }
     return b.label;
   };
-  const latestTransitionLabel =
-    buckets.length >= 2
-      ? `${shortArrowEnd(buckets[buckets.length - 2])}→${shortArrowEnd(buckets[buckets.length - 1])}`
-      : buckets[0]?.label || "";
+  const closed = buckets.filter(b => !b.isPartial);
+  const latestTransitionLabel = closed.length >= 2 && closed[closed.length - 1].spanYears === closed[closed.length - 2].spanYears
+    ? `${shortArrowEnd(closed[closed.length - 2])}→${shortArrowEnd(closed[closed.length - 1])}`
+    : "—";
 
   const granularityLabelZh =
     config.granularity === "month"
@@ -645,13 +646,13 @@ export function computeBucketedTimeline(
 }
 
 export function buildCanonicalCacheKey(spec: LensQuerySpec): string {
-  const qNorm = sanitizeSearchClause(spec.topicQuery, 160).toLowerCase();
+  const qNorm = sanitizeSearchClause(spec.topicQuery, 220);
   const exNorm = normalizeExcludeTerms(spec.excludeTerms)
     .map((x) => x.toLowerCase())
     .sort()
     .join(",");
   const ovNorm = spec.overlayQuery
-    ? sanitizeSearchClause(spec.overlayQuery, 160).toLowerCase()
+    ? sanitizeSearchClause(spec.overlayQuery, 220)
     : spec.overlayMethodId || "";
   const cfg = normalizeTimeAxisConfig(spec, spec.windowKey);
   const timeKey =
@@ -659,7 +660,7 @@ export function buildCanonicalCacheKey(spec: LensQuerySpec): string {
       ? `m:${cfg.startMonth}-${cfg.endMonth}`
       : `y:${cfg.startYear}-${cfg.endYear}`;
   const pp = spec.preprintServer ?? "auto";
-  return `v5|pool=${spec.poolId}|q=${qNorm}|ex=${exNorm}|ov=${ovNorm}|arxiv=${spec.includeArxiv ? 1 : 0}|pp=${pp}|t=${timeKey}`;
+  return `v6|pool=${spec.poolId}|q=${qNorm}|ex=${exNorm}|ov=${ovNorm}|arxiv=${spec.includeArxiv ? 1 : 0}|pp=${pp}|t=${timeKey}`;
 }
 
 export function extractQueryTokens(topicQuery: string): string[] {
@@ -768,8 +769,9 @@ export function buildFunnelLayer(
     byYearBase100ByWindow[wk] = b100;
   }
 
-  const lastY = effectiveYears[effectiveYears.length - 1] || PARTIAL_YEAR;
-  const prevY = effectiveYears.length >= 2 ? effectiveYears[effectiveYears.length - 2] : undefined;
+  const closed = effectiveYears.filter(y => y < PARTIAL_YEAR);
+  const lastY = closed[closed.length - 1] || PARTIAL_YEAR;
+  const prevY = closed.length >= 2 ? closed[closed.length - 2] : undefined;
   const yoyLatestFullPct = prevY ? computeFullPct(byYearCount[prevY], byYearCount[lastY]) : null;
   const shareDeltaLatestPp = prevY
     ? Number(((byYearSharePct[lastY] || 0) - (byYearSharePct[prevY] || 0)).toFixed(3))
@@ -943,8 +945,9 @@ function buildPreprintLeadLagInner(
     venueByYearBase100ByWindow[wk] = vB100;
   }
 
-  const lastY = effectiveYears[effectiveYears.length - 1] || PARTIAL_YEAR;
-  const prevY = effectiveYears.length >= 2 ? effectiveYears[effectiveYears.length - 2] : undefined;
+  const closed = effectiveYears.filter(y => y < PARTIAL_YEAR);
+  const lastY = closed[closed.length - 1] || PARTIAL_YEAR;
+  const prevY = closed.length >= 2 ? closed[closed.length - 2] : undefined;
   const arxivG = prevY ? computeFullPct(arxivByYearCount[prevY], arxivByYearCount[lastY]) : null;
   const venueG = prevY ? computeFullPct(venueByYearCount[prevY], venueByYearCount[lastY]) : null;
 

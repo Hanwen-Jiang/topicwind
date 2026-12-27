@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PaperSearchBar } from "./components/pulse/PaperSearchBar";
 import { ThreeSlotLensBar } from "./components/pulse/ThreeSlotLensBar";
 import { TopicGalleryView } from "./components/pulse/TopicGalleryView";
 import { TopicWindLogo } from "./components/pulse/TopicWindLogo";
@@ -44,6 +45,8 @@ import type {
   VenuePoolMeta,
   WindowKey,
 } from "./types/lens";
+
+const PaperResults = lazy(() => import("./components/pulse/PaperResults"));
 
 const TopicExploreReportView = lazy(() =>
   import("./components/pulse/TopicExploreReportView").then((m) => ({
@@ -77,7 +80,7 @@ const LazyThinkingLoader = lazy(() =>
 
 const DEFAULT_SPEC: LensQuerySpec = {
   packId: "llm-reasoning-rl",
-  poolId: "cns-flagship",
+  poolId: "field-all-global",
   topicQuery: "",
   topicLabel: "",
   excludeTerms: [],
@@ -115,6 +118,12 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
   const [windowKey, setWindowKey] = useState<WindowKey>("2022-2026");
   const [timeConfig, setTimeConfig] = useState<TimeAxisConfig>(DEFAULT_TIME_CONFIG);
   const [spec, setSpec] = useState<LensQuerySpec>(DEFAULT_SPEC);
+  const [paperQuery, setPaperQuery] = useState(() => {
+    const sp = new URLSearchParams(window.location.search);
+    return sp.has("q") || sp.has("pack") ? "" : sp.get("papers")?.trim().slice(0, 350) || "";
+  });
+  const [paperDraft, setPaperDraft] = useState(paperQuery || bootHandoff?.searchDraft || "");
+  const [trendMode, setTrendMode] = useState(Boolean(bootHandoff?.openTrends || bootHandoff?.openPool || bootHandoff?.openFilters));
   const [report, setReport] = useState<UniversalLensReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -128,6 +137,12 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
   const [belowFoldActivated, setBelowFoldActivated] = useState(() =>
     Boolean(bootHandoff?.activateBelowFold)
   );
+  const reportRequest = useRef<AbortController | null>(null);
+  const cancelReport = useCallback(() => {
+    reportRequest.current?.abort();
+    reportRequest.current = null;
+    setLoading(false);
+  }, []);
   const fullDataLoadingRef = useRef(false);
   const lastAppliedSeoKeyRef = useRef<string | null>(null);
 
@@ -208,11 +223,19 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
       }
     };
     const onPopState = () => {
+      cancelReport();
       const realm = parseRealmFromLocation(window.location.pathname, window.location.search);
       const sp = new URLSearchParams(window.location.search);
       if (!sp.get("pack") && !sp.get("q")) {
+        setPaperQuery(sp.get("papers")?.trim() || "");
+        setPaperDraft(sp.get("papers")?.trim() || "");
+        setTrendMode(false);
         setViewMode("gallery");
         setActiveRealm(realm ?? "all");
+        setErrorMsg(null);
+      } else {
+        // Re-enter the existing deep-link loader and restore its full filter state.
+        window.location.reload();
       }
     };
     document.addEventListener("mousedown", onDocClick);
@@ -220,8 +243,9 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
     return () => {
       document.removeEventListener("mousedown", onDocClick);
       window.removeEventListener("popstate", onPopState);
+      reportRequest.current?.abort();
     };
-  }, []);
+  }, [cancelReport]);
 
   const syncUrlParams = useCallback(
     (
@@ -291,10 +315,28 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
     [activeRealm, lang, timeConfig]
   );
 
+  const findPapers = (value: string) => {
+    cancelReport();
+    const q = value.trim();
+    setTrendMode(false);
+    setErrorMsg(null);
+    setPaperDraft(q);
+    setPaperQuery(q);
+    setViewMode("gallery");
+    setTimePopoverOpen(false);
+    const url = new URL(activeRealm === "all" ? "/" : "/realm/" + activeRealm, window.location.origin);
+    if (lang === "en") url.searchParams.set("lang", "en");
+    if (q) url.searchParams.set("papers", q);
+    if (url.href !== window.location.href) window.history.pushState({}, "", url);
+    window.scrollTo({ top: 0 });
+  };
+
   const handleSelectRealm = useCallback(
     (nextRealm: RealmFilterKey) => {
+      cancelReport();
       ensureFullGalleryData();
       setActiveRealm(nextRealm);
+      setPaperQuery("");
       setViewMode("gallery");
       setShortcutsOpen(false);
       setTimePopoverOpen(false);
@@ -310,12 +352,14 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
           poolId: recommendedPool,
           preprintServer: "auto",
         }));
+      } else {
+        setSpec(prev => ({ ...prev, poolId: DEFAULT_SPEC.poolId, packId: undefined }));
       }
       const nextPath = buildRealmUrlPath(nextRealm, window.location.search);
       window.history.pushState({}, "", nextPath);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      requestAnimationFrame(() => document.getElementById("section-focus")?.scrollIntoView({ block: "start" }));
     },
-    [ensureFullGalleryData]
+    [cancelReport, ensureFullGalleryData]
   );
 
   const loadStaticPack = useCallback(
@@ -326,18 +370,22 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
       preferredTime?: TimeAxisConfig
     ) => {
       ensureFullGalleryData();
+      reportRequest.current?.abort();
+      const current = new AbortController();
+      reportRequest.current = current;
       setLoading(true);
       setErrorMsg(null);
       setShortcutsOpen(false);
       setTimePopoverOpen(false);
       try {
-        const resp = await fetch(`/packs/${encodeURIComponent(packId)}.json`);
+        const resp = await fetch(`/packs/${encodeURIComponent(packId)}.json`, { signal: current.signal });
         if (!resp.ok) {
           throw new Error(
             isEn ? `Failed to load curated pack (HTTP ${resp.status})` : `加载预设赛道包失败 (HTTP ${resp.status})`
           );
         }
         const data = (await resp.json()) as UniversalLensReport;
+        if (current.signal.aborted) return null;
         const wk = preferredWindow || "2022-2026";
         const tb = preferredTab || "overview";
         const cfg = normalizeTimeAxisConfig(preferredTime, wk);
@@ -347,17 +395,19 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
         setWindowKey(wk);
         setTimeConfig(cfg);
         setActiveTab(tb);
+        setPaperQuery("");
         setViewMode("report");
         syncUrlParams("report", nextSpec, tb, cfg);
         window.scrollTo({ top: 0, behavior: "smooth" });
         return { data, nextSpec, cfg, tb };
       } catch (err) {
+        if (current.signal.aborted) return null;
         const msg = err instanceof Error ? err.message : isEn ? "Failed to load topic pack" : "加载预设赛道失败";
         setErrorMsg(msg);
         notifyToast("error", isEn ? "Load failed" : "加载失败", { description: msg });
         return null;
       } finally {
-        setLoading(false);
+        if (reportRequest.current === current) setLoading(false);
       }
     },
     [ensureFullGalleryData, isEn, notifyToast, syncUrlParams]
@@ -378,6 +428,9 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
         options?.timeOverride ?? nextSpec,
         nextSpec.windowKey
       );
+      reportRequest.current?.abort();
+      const current = new AbortController();
+      reportRequest.current = current;
       setLoading(true);
       setErrorMsg(null);
       const cleanSpec: LensQuerySpec = {
@@ -426,7 +479,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
           params.set("label", cleanSpec.topicLabel);
         }
 
-        const resp = await fetch(`/api/lens?${params.toString()}`);
+        const resp = await fetch(`/api/lens?${params.toString()}`, { signal: current.signal });
         const contentType = resp.headers.get("content-type") || "";
         if (!contentType.includes("application/json")) {
           throw new Error(
@@ -436,6 +489,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
           );
         }
         const payload = (await resp.json()) as UniversalLensReport & { error?: string };
+        if (current.signal.aborted) return;
         if (!resp.ok) {
           throw new Error(
             payload.error ||
@@ -462,12 +516,14 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
         setSpec(resolvedSpec);
         setWindowKey(resolvedSpec.windowKey);
         setActiveTab(tb);
+        setPaperQuery("");
         setViewMode("report");
         syncUrlParams("report", resolvedSpec, tb, activeTime);
         notifyToast("success", isEn ? "Live trend updated" : "实时风向已更新", {
           description: `${localizePoolShortName(finalReport.poolMeta.id, finalReport.poolMeta.shortName, lang)} · ${finalReport.cacheStatus || "LIVE"}`,
         });
       } catch (err) {
+        if (current.signal.aborted) return;
         const msg =
           err instanceof Error
             ? err.message
@@ -483,7 +539,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
           notifyToast("error", isEn ? "Aggregation interrupted" : "聚合中断", { description: msg });
         }
       } finally {
-        setLoading(false);
+        if (reportRequest.current === current) setLoading(false);
       }
     },
     [activeTab, isEn, lang, notifyToast, syncUrlParams]
@@ -561,11 +617,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
             await loadStaticPack(bootHandoff.packId);
           } else if (bootHandoff?.submitSearch && bootHandoff.searchDraft?.trim()) {
             const q = bootHandoff.searchDraft.trim();
-            await runLiveQuery({
-              ...DEFAULT_SPEC,
-              topicQuery: q,
-              topicLabel: q.replace(/[()"]/g, "").trim().slice(0, 36),
-            });
+            findPapers(q);
           }
           return;
         }
@@ -631,11 +683,11 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
               ? rawPp
               : "auto";
           const explicitPool = sp.get("pool");
-          let initialPoolId = explicitPool || "ai-core";
+          let initialPoolId = explicitPool || DEFAULT_SPEC.poolId;
           if (!explicitPool && /[\u3400-\u9FFF]/.test(qParam)) {
             const { buildLocalQueryPlanAndSuggestions } = await import("./shared/queryPlanner");
             const localPlan = buildLocalQueryPlanAndSuggestions(qParam).plan;
-            initialPoolId = localPlan?.recommendedPoolId || "cns-flagship";
+            initialPoolId = localPlan?.recommendedPoolId || DEFAULT_SPEC.poolId;
           }
           await runLiveQuery(
             {
@@ -682,7 +734,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
     const activePool = viewMode === "report" ? pools.find((p) => p.id === spec.poolId) : undefined;
     const seoKey =
       viewMode === "gallery"
-        ? `gallery|${lang}|${activeRealm}`
+        ? `gallery|${lang}|${activeRealm}|${paperQuery}`
         : `report|${lang}|${spec.packId || ""}|${spec.poolId}|${spec.topicQuery.trim()}|${spec.topicLabel || ""}|${activePool?.shortName || ""}`;
 
     if (lastAppliedSeoKeyRef.current === null) {
@@ -690,7 +742,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
       if (
         viewMode === "gallery" &&
         !sp.has("pack") &&
-        !sp.has("q") &&
+        !sp.has("q") && !sp.has("papers") &&
         document.documentElement.lang === expectedHtmlLang
       ) {
         lastAppliedSeoKeyRef.current = seoKey;
@@ -714,6 +766,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
     if (lang === "en") {
       seoParams.set("lang", "en");
     }
+    if (paperQuery) seoParams.set("papers", paperQuery);
     if (viewMode === "report") {
       if (spec.packId) {
         seoParams.set("pack", spec.packId);
@@ -731,7 +784,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
           pathname: seoPath,
           search: searchStr ? `?${searchStr}` : "",
           langOverride: lang,
-          topicLabelOverride: spec.topicLabel || spec.topicQuery || undefined,
+          topicLabelOverride: paperQuery || spec.topicLabel || spec.topicQuery || undefined,
           poolShortOverride: activePool
             ? localizePoolShortName(activePool.id, activePool.shortName, lang)
             : localizePoolShortName(spec.poolId, spec.poolId, lang),
@@ -747,6 +800,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
   }, [
     lang,
     viewMode,
+    paperQuery,
     activeRealm,
     spec.packId,
     spec.topicQuery,
@@ -784,6 +838,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
   };
 
   const scrollToSection = (id: string) => {
+    if (paperQuery) findPapers("");
     activateBelowFold();
     requestAnimationFrame(() => {
       const el = document.getElementById(id);
@@ -792,6 +847,11 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
   };
 
   const goGallery = () => {
+    cancelReport();
+    setPaperQuery("");
+    setPaperDraft("");
+    setTrendMode(false);
+    setErrorMsg(null);
     setViewMode("gallery");
     setTimePopoverOpen(false);
     setTimeConfig(DEFAULT_TIME_CONFIG);
@@ -1133,19 +1193,57 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
             onActivateBelowFold={activateBelowFold}
             activeRealm={activeRealm}
             onSelectRealm={handleSelectRealm}
+            onFind={findPapers}
+            paperResults={
+              paperQuery ? (
+                <Suspense fallback={
+                  <div className="mx-auto max-w-5xl p-6" role="status">
+                    {isEn ? "Finding papers…" : "正在检索论文…"}
+                  </div>
+                }>
+                  <PaperResults
+                    key={paperQuery}
+                    query={paperQuery}
+                    onBack={() => findPapers("")}
+                    onSearch={findPapers}
+                    onTrends={(q) => runLiveQuery({
+                      ...DEFAULT_SPEC, packId: undefined, topicQuery: q, includeArxiv: false,
+                    })}
+                  />
+                </Suspense>
+              ) : null
+            }
             heroSearchBar={
-              <ThreeSlotLensBar
-                variant="hero"
-                pools={pools}
-                spec={spec}
-                loading={loading}
-                onRunQuery={(nextSpec) => runLiveQuery(nextSpec)}
-                onSelectPack={(packId) => loadStaticPack(packId)}
-                onEnsurePools={ensureFullGalleryData}
-                initialSearchDraft={bootHandoff?.searchDraft}
-                autoFocusSearch={bootHandoff?.focusSearch}
-                initialOpenPool={bootHandoff?.openPool}
-                initialOpenFilters={bootHandoff?.openFilters}
+              <PaperSearchBar
+                trends={trendMode}
+                value={paperDraft}
+                onChange={setPaperDraft}
+                active={!!paperQuery}
+                autoFocus={bootHandoff?.focusSearch}
+                onSearch={findPapers}
+                onMode={(next) => {
+                  if (next && paperQuery) {
+                    findPapers("");
+                    setPaperDraft(paperDraft);
+                  }
+                  setTrendMode(next);
+                }}
+                trendForm={
+                  <ThreeSlotLensBar
+                    variant="hero"
+                    pools={pools}
+                    spec={spec}
+                    loading={loading}
+                    onRunQuery={(nextSpec) => runLiveQuery(nextSpec)}
+                    onSelectPack={(packId) => loadStaticPack(packId)}
+                    onEnsurePools={ensureFullGalleryData}
+                    initialSearchDraft={paperDraft}
+                    onDraftChange={setPaperDraft}
+                    autoFocusSearch={bootHandoff?.focusSearch}
+                    initialOpenPool={bootHandoff?.openPool}
+                    initialOpenFilters={bootHandoff?.openFilters}
+                  />
+                }
               />
             }
             onSelectPack={(packId) => loadStaticPack(packId)}
@@ -1159,6 +1257,7 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
               })
             }
             onSelectPoolPreset={(poolId) => {
+              setTrendMode(true);
               setSpec((prev) => ({ ...prev, poolId, packId: undefined }));
               window.scrollTo({ top: 0, behavior: "smooth" });
               notifyToast("info", isEn ? "Venue pool selected" : "已选中底座池", {
@@ -1228,6 +1327,8 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
             }
           >
             <TopicExploreReportView
+              key={report.generatedAt + report.query.topicQuery}
+              onFindPapers={() => findPapers(spec.translatedFrom || report.query.topicQuery)}
               report={report}
               windowKey={windowKey}
               timeConfig={timeConfig}
@@ -1289,14 +1390,14 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
           <span>·</span>
           <span>
             {isEn
-              ? "Academic Research & Flagship Venue Trend Radar"
-              : "跨学科科研趋势与顶会风向雷达"}
+              ? "Paper discovery & trends"
+              : "论文检索与学术趋势"}
           </span>
         </div>
         <div>
           {isEn
-            ? `Metadata via OpenAlex · Edge compute on Cloudflare Workers · Baseline ${generatedAt || "—"}`
-            : `文献元数据源自 OpenAlex · 运行于 Cloudflare Workers 边缘节点 · 基线更新 ${generatedAt || "—"}`}
+            ? `OpenAlex · Crossref · Trend baseline ${generatedAt.slice(0, 10) || "—"}`
+            : `OpenAlex · Crossref · 趋势基线 ${generatedAt.slice(0, 10) || "—"}`}
         </div>
       </footer>
 

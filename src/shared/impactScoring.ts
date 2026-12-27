@@ -448,42 +448,18 @@ function computeTrackCore(
     100
   );
 
-  const fwciValues = papers
-    .map((p, idx) =>
-      p.fwci != null && Number.isFinite(p.fwci)
-        ? Math.max(0, p.fwci)
-        : Math.max(
-            0.2,
-            estimateFieldNormalizedFwci(
-              scoredPapers[idx].citesPerYear,
-              p.primaryFieldName,
-              calibrationDomainId
-            )
-          )
-    )
-    .sort((a, b) => a - b);
-
-  const meanPaperFwci =
-    fwciValues.length > 0
-      ? fwciValues.reduce((a, b) => a + b, 0) / fwciValues.length
-      : 0;
-  const medianPaperFwci =
-    fwciValues.length > 0
-      ? fwciValues[Math.floor(fwciValues.length / 2)]
-      : 0;
-
-  const top10Count = papers.filter(
-    (p) =>
-      p.isTop10Pct ||
-      (p.citationPercentile != null && p.citationPercentile >= 0.9) ||
-      (p.fwci != null && p.fwci >= 3.0)
-  ).length;
-  const top1Count = papers.filter(
-    (p) =>
-      p.isTop1Pct ||
-      (p.citationPercentile != null && p.citationPercentile >= 0.99) ||
-      (p.fwci != null && p.fwci >= 10.0)
-  ).length;
+  // Keep estimated scores inside the ranking model. Display only measured
+  // FWCI values and explicit OpenAlex percentile flags in the audit summary.
+  const fwciValues = papers.flatMap(p =>
+    typeof p.fwci === "number" && Number.isFinite(p.fwci) ? [p.fwci] : []
+  ).sort((a, b) => a - b);
+  const meanPaperFwci = fwciValues.length
+    ? fwciValues.reduce((a, b) => a + b, 0) / fwciValues.length : 0;
+  const mid = Math.floor(fwciValues.length / 2);
+  const medianPaperFwci = !fwciValues.length ? 0 : fwciValues.length % 2
+    ? fwciValues[mid] : (fwciValues[mid - 1] + fwciValues[mid]) / 2;
+  const top10Count = papers.filter(p => p.isTop10Pct === true).length;
+  const top1Count = papers.filter(p => p.isTop1Pct === true).length;
 
   const top10PctRate = papers.length > 0 ? (top10Count / papers.length) * 100 : 0;
   const top1PctRate = papers.length > 0 ? (top1Count / papers.length) * 100 : 0;
@@ -538,6 +514,7 @@ function computeTrackCore(
     presetScores,
     meanVenueIf2Yr: Number(meanVenueIf2Yr.toFixed(2)),
     meanVenueHIndex: Math.round(meanVenueHIndex),
+    fwciSampleSize: fwciValues.length,
     medianPaperFwci: Number(medianPaperFwci.toFixed(2)),
     meanPaperFwci: Number(meanPaperFwci.toFixed(2)),
     meanCitations: Math.round(meanCitations),

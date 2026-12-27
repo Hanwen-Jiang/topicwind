@@ -8,6 +8,7 @@ import { ThemeProvider } from "./theme/context";
 export interface BootHandoffState {
   fromInteraction?: boolean;
   openPool?: boolean;
+  openTrends?: boolean;
   openFilters?: boolean;
   openShortcuts?: boolean;
   packId?: string;
