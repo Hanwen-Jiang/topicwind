@@ -439,7 +439,8 @@ const {
   atlasPapers,
 } = lib.exports;
 const raw = load("public/catalog/atlas-tree.json");
-const tree = indexAtlas(raw);
+const localized = load("src/data/topics.zh.json");
+const tree = indexAtlas(raw, localized);
 function checkPartition(level) {
   for (const m of ["total", "high", "retracted"]) {
     assert.equal(
@@ -603,4 +604,33 @@ test("one tile represents one indexed work even when two papers share the same t
   } finally {
     globalThis.fetch = previous;
   }
+});
+
+test("every indexed topic keeps its source label and has a short Chinese label", () => {
+  const seen = new Set();
+  for (const [id, sid, name] of raw.topics) {
+    const [zh, en] = tree.labels["T" + id];
+    assert.equal(en, name);
+    assert.ok(zh && zh.length <= 50 && /[\u3400-\u9fff]/.test(zh), id);
+    assert.ok(!seen.has(sid + ":" + zh), zh);
+    seen.add(sid + ":" + zh);
+  }
+});
+test("atlas locator resolves Chinese, English and OpenAlex labels to the same unique trail", () => {
+  for (const query of ["拓扑与几何数据分析", "Topological and Geometric Data Analysis", "T12536"]) {
+    const item = lib.exports.locate(tree, query, {})[0];
+    assert.equal(item.step.id, "T12536");
+    assert.deepEqual(pathScope(item.path), { realm: "cs-ai", subfield: "1703", topic: "T12536" });
+    assert.equal(item.total, buildLevel(tree, pathScope(item.path)).summary.total);
+  }
+  const field = lib.exports.locate(tree, "计算机科学", {})[0];
+  assert.equal(field.step.id, "cs-ai");
+  const neuro = lib.exports.locate(tree, "脑电与脑机接口", {})[0];
+  assert.deepEqual(pathScope(neuro.path), {
+    realm: "med-neuro",
+    field: "28",
+    subfield: "2805",
+    topic: "T10429",
+  });
+  assert.equal(lib.exports.locate(tree, "no-matching-topic-99999", {}).length, 0);
 });

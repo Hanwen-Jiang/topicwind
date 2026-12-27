@@ -259,3 +259,41 @@ export function parseTrail(text: string, index: AtlasIndex): Step[] {
   }
   return path;
 }
+
+// Resolve a name to its actual taxonomy trail; no generative inference or
+// fuzzy fallback is used to decide which papers belong to a layer.
+export function locate(index: AtlasIndex, input: string, scope: Scope) {
+  const q = input.trim().toLowerCase();
+  if (!q) return [];
+  const found = new Map<string, { step: Step; path: Step[]; rank: number; total: number }>();
+  for (const row of index.records) {
+    if (!inScope(row, scope)) continue;
+    const target: Step[] = [];
+    let amount: number | undefined;
+    for (const by of ["realm", "field", "subfield", "topic"] as const) {
+      if (scope[by] || (by === "realm" && scope.field)) continue;
+      const id = row[by];
+      // The field under a single-field branch is already implied.
+      if (by === "field" && snapshot.realms[row.realm].fields.length === 1) continue;
+      const step = { by, id };
+      target.push(step);
+      const titles = [id, labelOf(index, step, true), labelOf(index, step, false)];
+      if (by === "realm" && snapshot.realms[row.realm].fields.length === 1) {
+        titles.push(row.field, ...index.labels[row.field]);
+      }
+      const names = titles.map((s) => s.toLowerCase());
+      if (!names.some((name) => name.includes(q))) continue;
+      amount ??= summarize([row], scope).total;
+      if (!amount) continue;
+      const key = by + ":" + id;
+      const existing = found.get(key);
+      if (existing) {
+        existing.total += amount;
+        continue;
+      }
+      const rank = names.includes(q) ? 0 : names.some((name) => name.startsWith(q)) ? 1 : 2;
+      found.set(key, { step, path: [...target], rank, total: amount });
+    }
+  }
+  return [...found.values()].sort((a, b) => a.rank - b.rank || b.total - a.total).slice(0, 10);
+}

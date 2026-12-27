@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
-  BookOpen,
   Check,
   ChevronDown,
   ChevronRight,
@@ -40,6 +39,7 @@ import type { KnowledgeRealmId } from "../../types/lens";
 import { formatInt } from "../../utils/format";
 import AtlasMap, { measureName } from "./AtlasMap";
 import AtlasSummary from "./AtlasSummary";
+import { AtlasLocator } from "./AtlasLocator";
 
 const FieldBreakdown = lazy(() =>
   import("./FieldBreakdown").then((m) => ({ default: m.FieldBreakdown }))
@@ -200,7 +200,7 @@ function Explorer({ active, onFind, onSelectRealm, data }: AtlasProps & { data: 
   const section = useRef<HTMLDivElement>(null);
   const navigating = useRef(false);
   const savedLevels = useRef(new Map<string, { offsets: number[]; search: string; table: boolean }>());
-  const levelKey = (steps: Step[], axis?: Dimension) => steps.map(s => s.id).join("~") + ":" + axis;
+  const levelKey = (steps: Step[], axis?: Dimension) => steps.map((s) => s.id).join("~") + ":" + axis;
   const { path, papers, offsets } = view;
   const scope = useMemo(() => pathScope(path), [path]);
   useFirstPaint(
@@ -521,7 +521,7 @@ function Explorer({ active, onFind, onSelectRealm, data }: AtlasProps & { data: 
             </button>
             <button
               type="button"
-              onClick={() => move({path: [], by: "realm", metric, offsets: []})}
+              onClick={() => move({ path: [], by: "realm", metric, offsets: [] })}
               className="px-1 py-2 font-semibold text-teal-700 hover:underline dark:text-teal-300"
             >
               {rootLabel}
@@ -619,10 +619,18 @@ function Explorer({ active, onFind, onSelectRealm, data }: AtlasProps & { data: 
           </label>
         )}
         {!previous && !canSearch && (
-          <span className="hidden items-center gap-1 text-[11px] text-neutral-500 sm:inline-flex dark:text-neutral-400">
-            <BookOpen size={13} />
-            {en ? "Drill down to individual papers" : "逐层放大，直至单篇论文"}
-          </span>
+          <AtlasLocator
+            index={data}
+            onFind={onFind}
+            onChoose={(steps) =>
+              move({
+                path: steps,
+                metric,
+                offsets: [],
+                papers: steps.at(-1)?.by === "topic" ? "all" : undefined,
+              })
+            }
+          />
         )}
       </div>
       {papers ? (
