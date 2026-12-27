@@ -488,9 +488,11 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
               : "当前本地静态预览未挂载 Cloudflare Worker 实时接口，已保留当前本地快照"
           );
         }
-        const payload = (await resp.json()) as UniversalLensReport & { error?: string };
+        const payload = (await resp.json()) as UniversalLensReport & { error?: string; code?: string };
         if (current.signal.aborted) return;
         if (!resp.ok) {
+          if (isEn && payload.code === "daily_budget") throw new Error("OpenAlex daily search budget exhausted. Cached topics are still available.");
+          if (isEn && payload.code === "provider_busy") throw new Error("OpenAlex is busy. Please retry shortly.");
           throw new Error(
             payload.error ||
               (isEn ? `Edge query failed (HTTP ${resp.status})` : `实时边缘查询失败 (HTTP ${resp.status})`)

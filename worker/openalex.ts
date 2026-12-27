@@ -1,3 +1,4 @@
+import { openAlexLimit, openAlexPacer, OpenAlexLimitError } from "./openAlexLimits";
 import {
   ALL_YEARS,
   ARXIV_SOURCE_ID,
@@ -101,10 +102,14 @@ async function mapLimit<T, R>(
   return results;
 }
 
-async function oaFetchJson(path: string, env: Env, userApiKey?: string): Promise<any> {
+type QueryContext = Pick<Env, "OPENALEX_API_KEY" | "OPENALEX_POLITE_EMAIL" | "MAX_CONCURRENT_OA"> & {
+  pace: ReturnType<typeof openAlexPacer>;
+};
+
+async function oaFetchJson(path: string, env: QueryContext): Promise<any> {
   const sep = path.includes("?") ? "&" : "?";
   const email = env.OPENALEX_POLITE_EMAIL || "root@nsnzd.com";
-  const apiKey = (userApiKey || env.OPENALEX_API_KEY || "").trim();
+  const apiKey = (env.OPENALEX_API_KEY || "").trim();
   const keyParam = apiKey ? `&api_key=${encodeURIComponent(apiKey)}` : "";
   const url = `https://api.openalex.org/${path}${sep}mailto=${encodeURIComponent(email)}${keyParam}`;
   const headers: Record<string, string> = {
@@ -115,29 +120,15 @@ async function oaFetchJson(path: string, env: Env, userApiKey?: string): Promise
   let lastErr: unknown;
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
+      await env.pace(decodeURIComponent(path));
       const resp = await fetch(url, {
         headers,
         signal: AbortSignal.timeout(12000),
       });
       if (resp.status === 429) {
-        const body = await resp.text();
-        const rem = resp.headers.get("x-ratelimit-remaining");
-        if (
-          rem === "0" ||
-          body.toLowerCase().includes("daily budget") ||
-          body.toLowerCase().includes("plan upgrade required")
-        ) {
-          throw new Error(
-            "当前网络节点今日 OpenAlex 匿名免费额度已用尽，请稍后重试或配置免费 OpenAlex API Key"
-          );
-        }
-        const retrySec = Number(resp.headers.get("retry-after") || "0");
-        const backoffMs =
-          retrySec > 0
-            ? Math.min(4000, retrySec * 1000)
-            : Math.min(4000, 650 * Math.pow(2, attempt) + Math.floor(Math.random() * 350));
-        lastErr = new Error("OpenAlex HTTP 429");
-        await new Promise((r) => setTimeout(r, backoffMs));
+        const limit = await openAlexLimit(resp);
+        if (limit.daily || limit.retryAfter > 5 || attempt === 3) throw limit;
+        await new Promise(resolve => setTimeout(resolve, limit.retryAfter * 1000 + 75));
         continue;
       }
       if (resp.status >= 500) {
@@ -147,19 +138,14 @@ async function oaFetchJson(path: string, env: Env, userApiKey?: string): Promise
         continue;
       }
       if (!resp.ok) {
-        const body = await resp.text();
-        throw new Error(`OpenAlex HTTP ${resp.status}: ${body.slice(0, 180)}`);
+        await resp.body?.cancel();
+        throw new Error(`OpenAlex HTTP ${resp.status}`);
       }
       return await resp.json();
     } catch (err) {
       lastErr = err;
-      if (
-        err instanceof Error &&
-        (err.message.includes("OpenAlex 匿名免费额度已用尽") ||
-          (err.message.startsWith("OpenAlex HTTP 4") && !err.message.includes("429")))
-      ) {
-        throw err;
-      }
+      if (err instanceof OpenAlexLimitError ||
+          (err instanceof Error && err.message.startsWith("OpenAlex HTTP 4"))) throw err;
       if (attempt < 3) {
         const backoffMs = Math.min(4000, 650 * Math.pow(2, attempt) + Math.floor(Math.random() * 350));
         await new Promise((r) => setTimeout(r, backoffMs));
@@ -540,7 +526,7 @@ export async function resolveExecutableQuerySpec(
   };
 }
 
-async function fetchYearGroups(filterExpr: string, env: Env): Promise<Record<string, number>> {
+async function fetchYearGroups(filterExpr: string, env: QueryContext): Promise<Record<string, number>> {
   const counts: Record<string, number> = {};
   let cursor = "*";
   for (let page = 0; page < 3; page++) {
@@ -568,7 +554,7 @@ async function resolveMonthlyCounts(
   startMonth: string,
   endMonth: string,
   maxTotalSamplePages: number,
-  env: Env
+  env: QueryContext
 ): Promise<Record<string, number>> {
   const months = enumerateMonths(startMonth, endMonth);
   const out: Record<string, number> = Object.fromEntries(months.map((ym) => [ym, 0]));
@@ -665,8 +651,14 @@ async function resolveMonthlyCounts(
 export async function executeLiveLensQuery(
   spec: LensQuerySpec,
   baseline: VenueBaselineCatalog,
-  env: Env
+  bindings: Env
 ): Promise<UniversalLensReport> {
+  const env: QueryContext = {
+    OPENALEX_API_KEY: bindings.OPENALEX_API_KEY,
+    OPENALEX_POLITE_EMAIL: bindings.OPENALEX_POLITE_EMAIL,
+    MAX_CONCURRENT_OA: bindings.MAX_CONCURRENT_OA,
+    pace: openAlexPacer(Boolean(bindings.OPENALEX_API_KEY?.trim())),
+  };
   const pool: VenuePoolMeta | undefined = baseline.pools.find((p) => p.id === spec.poolId);
   if (!pool) {
     throw new Error(`未知的底座池 ID: ${spec.poolId}`);

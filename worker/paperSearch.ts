@@ -1,3 +1,4 @@
+import { openAlexLimit, openAlexPacer } from "./openAlexLimits";
 import { discoveryPlan } from "../src/shared/paperPlan";
 import { buildLocalQueryPlanAndSuggestions, hasCjk } from "../src/shared/queryPlanner";
 import type { BookRecord, DiscoveryPlan, DiscoveryResponse, RecallPath } from "../src/types/discovery";
@@ -76,24 +77,25 @@ async function openAlex(
   plan: DiscoveryPlan,
   path: RecallPath,
   env: Env,
+  pace: ReturnType<typeof openAlexPacer>,
   page = 1
 ): Promise<SourcePage> {
   const params = searchParamsFor(plan, path, new Date().getUTCFullYear(), page);
   if (env.OPENALEX_API_KEY) params.set("api_key", env.OPENALEX_API_KEY);
   if (env.OPENALEX_POLITE_EMAIL) params.set("mailto", env.OPENALEX_POLITE_EMAIL);
-  const run = () =>
-    fetch("https://api.openalex.org/works?" + params, {
+  const run = async () => {
+    await pace(params.get("search.title_and_abstract") || "");
+    return fetch("https://api.openalex.org/works?" + params, {
       headers: headers(env),
       signal: AbortSignal.timeout(7200),
     });
+  };
   let resp = await run();
-  if (resp.status === 429 && resp.headers.get("x-ratelimit-remaining") !== "0") {
-    const wait = Number(resp.headers.get("retry-after") || 1);
-    if (Number.isFinite(wait) && wait <= 3) {
-      await resp.body?.cancel();
-      await new Promise((resolve) => setTimeout(resolve, Math.max(900, 1000 * wait)));
-      resp = await run();
-    }
+  if (resp.status === 429) {
+    const limit = await openAlexLimit(resp);
+    if (limit.daily || limit.retryAfter > 3) throw limit;
+    await new Promise((resolve) => setTimeout(resolve, limit.retryAfter * 1000 + 75));
+    resp = await run();
   }
   if (!resp.ok) throw new Error("OpenAlex HTTP " + resp.status);
   const data = (await resp.json()) as { results: SourcePage["results"]; meta: { count: number } };
@@ -139,9 +141,10 @@ export async function findPapers(input: string, env: Env, page = 1): Promise<Dis
         : ["relevance", "citations", "recent"];
   // Complex Boolean searches are concurrency-limited upstream. A broad
   // adjacent query is more useful than repeating a tiny set sorted by cites.
+  const pace = openAlexPacer(Boolean(env.OPENALEX_API_KEY?.trim()));
   const jobs = paths.map(async (path, i) => {
-    if (i) await new Promise((resolve) => setTimeout(resolve, (plan.relatedQuery ? 950 : 180) * i));
-    return openAlex(plan, path, env, page);
+    if (i) await new Promise((resolve) => setTimeout(resolve, 140 * i));
+    return openAlex(plan, path, env, pace, page);
   });
   // Crossref's title query is a lexical lookup. Never silently relax explicit
   // Boolean constraints or turn a multi-concept search into unrelated titles.

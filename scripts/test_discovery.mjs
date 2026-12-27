@@ -12,6 +12,7 @@ const code = buildSync({
     export * from "./src/shared/queryPlanner";
     export * from "./worker/paperRanking";
     export * from "./worker/paperSearch";
+    export * from "./worker/openAlexLimits";
     export * from "./src/shared/analytics";
     export * from "./src/shared/impactScoring";
     export * from "./src/shared/fieldEvidence";
@@ -29,6 +30,7 @@ const code = buildSync({
 const lib = { exports: {} };
 new Function("module", code)(lib);
 const {
+  openAlexLimit,
   discoveryPlan,
   extendCandidates,
   focusedTerms,
@@ -382,4 +384,28 @@ test("provider outage is distinct from zero hits; partial responses must not poi
     globalThis.fetch = original;
     globalThis.caches = cache;
   }
+});
+
+test("per-second limits cannot be mistaken for exhaustion by text in the response", async () => {
+  const busy = await openAlexLimit(
+    Response.json(
+      {
+        reason: "broad_boolean_query",
+        message: "Your daily budget has not been affected.",
+      },
+      { status: 429, headers: { "Retry-After": "1", "X-RateLimit-Remaining": "0" } }
+    )
+  );
+  assert.equal(busy.daily, false);
+  assert.equal(busy.retryAfter, 1);
+  const daily = await openAlexLimit(
+    Response.json({ reason: "daily_budget" }, { status: 429, headers: { "Retry-After": "8364" } })
+  );
+  assert.equal(daily.daily, true);
+  assert.equal(daily.retryAfter, 8364);
+  const opaque = await openAlexLimit(
+    new Response("", { status: 429, headers: { "Retry-After": "2" } })
+  );
+  assert.equal(opaque.daily, false);
+  assert.equal(opaque.retryAfter, 2);
 });

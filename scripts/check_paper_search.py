@@ -7,7 +7,7 @@ import unicodedata
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 # Query, work identifier (DOI, normalized title or OpenAlex ID), optional author.
 DEVELOPMENT = [
@@ -45,7 +45,9 @@ def audit(url, cases, save=None):
         if i:
             time.sleep(1.2)
         try:
-            with urlopen(url.rstrip('/') + '/api/papers?' + urlencode({'q': q}), timeout=32) as res:
+            req = Request(url.rstrip('/') + '/api/papers?' + urlencode({'q': q}),
+                          headers={'User-Agent': 'TopicWind/3.0 (https://topicwind.com)', 'Accept': 'application/json'})
+            with urlopen(req, timeout=32) as res:
                 data = json.load(res)
                 if save:
                     (save / (str(i) + '.json')).write_text(json.dumps(data, ensure_ascii=False))
@@ -57,7 +59,7 @@ def audit(url, cases, save=None):
             print(q, rank or 'miss', len(active), data['unavailable'], active[0]['title'][:70] if active else 'empty', sep=' | ', flush=True)
         except HTTPError as err:
             print(q, 'unavailable', err.code, sep=' | ', flush=True)
-            if err.code in (429, 503):
+            if err.code in (401, 403, 429, 503):
                 break
 
 

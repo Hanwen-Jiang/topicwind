@@ -1,3 +1,4 @@
+import { OpenAlexLimitError } from "./openAlexLimits";
 import type { DiscoveryResponse } from "../src/types/discovery";
 import { findBooks, findPapers } from "./paperSearch";
 import baselineJson from "./baseline_data.json";
@@ -570,6 +571,13 @@ export default {
         );
         return resp;
       } catch (err) {
+        if (err instanceof OpenAlexLimitError) {
+          return jsonResponse(
+            { error: err.message, code: err.daily ? "daily_budget" : "provider_busy" },
+            429,
+            { "Retry-After": String(err.retryAfter), "Cache-Control": "no-store" }
+          );
+        }
         return jsonResponse(
           {
             error: err instanceof Error ? err.message : "实时聚合失败",
