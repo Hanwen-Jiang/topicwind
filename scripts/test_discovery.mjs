@@ -409,3 +409,17 @@ test("per-second limits cannot be mistaken for exhaustion by text in the respons
   assert.equal(opaque.daily, false);
   assert.equal(opaque.retryAfter, 2);
 });
+
+test("rare fields keep nonzero counts, rates and deltas against global denominators", () => {
+  const report = load("public/packs/rag-graph-data.json");
+  for (const y of report.years) {
+    report.funnel[0].byYearCount[y] = 12000000;
+    report.funnel[1].byYearCount[y] = y === "2026" ? 5 : y === "2025" ? 1 : 0;
+  }
+  const { main } = computeBucketedTimeline(report);
+  assert.equal(main.totalCount, 6);
+  assert.ok(main.sharesPct.at(-1) > 0 && main.shareDeltaLatestPp > 0);
+  assert.ok(lib.exports.perMillionScale(main.shareOfPoolPct));
+  assert.equal(lib.exports.formatShareRate(main.shareOfPoolPct, true, true), "0.10 / 1M");
+  assert.equal(main.latestGrowthPct, null);
+});

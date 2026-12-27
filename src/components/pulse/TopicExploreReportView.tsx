@@ -50,6 +50,9 @@ import { TrendChart } from "@/components/ui/trend-chart";
 import { useAnimatedFilterGrid } from "@/lib/useAnimatedFilterGrid";
 import {
   computeBucketedTimeline,
+  formatRate,
+  formatShareRate,
+  perMillionScale,
   normalizeTimeAxisConfig,
   type BucketedTimelineResult,
 } from "../../shared/analytics";
@@ -205,9 +208,10 @@ function computeWindVerdict(
     ? isEn ? ` Annualized growth was ${formatSignedPct(cagr)} vs. ${formatSignedPct(timeline.pool.cagrPct)} for the pool.` :
       `完整期年化增速 ${formatSignedPct(cagr)}，同期底座增速 ${formatSignedPct(timeline.pool.cagrPct)}。`
     : "";
+  const tiny = perMillionScale(timeline.main.shareOfPoolPct);
   const summary = isEn
-    ? `From ${firstLabel} to ${lastLabel}, publication share in ${poolShort} moved from ${shareStart.toFixed(2)}% to ${shareEnd.toFixed(2)}%.${growth}${arxivNote}${partialFootnote}`
-    : `${firstLabel}至${lastLabel}，该方向在「${poolShort}」的发文占比从 ${shareStart.toFixed(2)}% 变为 ${shareEnd.toFixed(2)}%。${growth}${arxivNote}${partialFootnote}`;
+    ? `From ${firstLabel} to ${lastLabel}, publication share in ${poolShort} moved from ${formatShareRate(shareStart, tiny, isEn)} to ${formatShareRate(shareEnd, tiny, isEn)}.${growth}${arxivNote}${partialFootnote}`
+    : `${firstLabel}至${lastLabel}，该方向在「${poolShort}」的发文占比从 ${formatShareRate(shareStart, tiny, isEn)} 变为 ${formatShareRate(shareEnd, tiny, isEn)}。${growth}${arxivNote}${partialFootnote}`;
 
   return { stageLabel, stageTone, summary };
 }
@@ -226,7 +230,7 @@ export function TopicExploreReportView({
 }: TopicExploreReportViewProps) {
   const { lang, isEn } = useI18n();
   const { isDark } = useTheme();
-  const [timelineMode, setTimelineMode] = useState<TimelineMode>("share");
+  const [timelineChoice, setTimelineMode] = useState<TimelineMode | null>(null);
   const [subtopicView, setSubtopicView] = useState<SubtopicView>("rising");
   const [venueSort, setVenueSort] = useState<VenueSortMode>("affinity");
   const [showFullVenueTable, setShowFullVenueTable] = useState(false);
@@ -279,7 +283,14 @@ export function TopicExploreReportView({
     [report, timeline, lang]
   );
 
-  const mainShareVals = timeline.main.sharesPct.map((v) => Number(v.toFixed(3)));
+  const tiny = perMillionScale(timeline.main.shareOfPoolPct);
+  const timelineMode: TimelineMode = timelineChoice ?? (tiny || timeline.main.totalCount < 20 ? "volume" : "share");
+  const rateLabel = tiny ? (isEn ? "Hits per million" : "每百万篇命中") : (isEn ? "Pool share" : "池内发文占比");
+  const mainShareVals = timeline.main.sharesPct.map((v) => tiny ? v * 10000 : v);
+  const deltaPp = timeline.main.shareDeltaLatestPp;
+  const deltaLabel = tiny && deltaPp !== null
+    ? (deltaPp > 0 ? "+" : "") + formatRate(deltaPp * 10000)
+    : formatSignedPp(deltaPp, 2);
   const mainCountVals = timeline.main.counts;
   const overlayCountVals = timeline.overlay ? timeline.overlay.counts : [];
 
@@ -509,8 +520,8 @@ export function TopicExploreReportView({
                 )}
               </div>
 
-              <h1 className="font-editorial text-2xl font-semibold tracking-tight text-neutral-950 sm:text-[28px] dark:text-white">
-                {localizedTopicTitle}
+              <h1 className="font-editorial break-words text-2xl font-semibold tracking-tight text-neutral-950 sm:text-[28px] dark:text-white">
+                {localizedTopicTitle.length > 100 ? localizedTopicTitle.slice(0, 97) + "…" : localizedTopicTitle}
               </h1>
             </div>
 
@@ -541,10 +552,10 @@ export function TopicExploreReportView({
               <div className="grid grid-cols-3 gap-2.5 sm:gap-4 md:col-span-5 md:border-r md:border-neutral-200 md:pr-4 dark:md:border-neutral-800">
                 <div className="min-w-0">
                   <div className="text-[11px] font-medium leading-tight text-neutral-500 dark:text-neutral-400">
-                    {isEn ? "Pool share" : "池内发文占比"}
+                    {rateLabel}
                   </div>
                   <div className="font-mono-num mt-0.5 text-lg font-bold tracking-tight text-neutral-950 sm:text-2xl dark:text-white">
-                    {formatPct(timeline.main.shareOfPoolPct, 2)}
+                    {tiny ? formatRate(timeline.main.shareOfPoolPct * 10000) : formatPct(timeline.main.shareOfPoolPct, 2)}
                   </div>
                   <div
                     className={`font-mono-num text-[10.5px] font-medium leading-tight sm:text-[11px] ${
@@ -554,7 +565,7 @@ export function TopicExploreReportView({
                     }`}
                   >
                     {timeline.latestTransitionLabel}{" "}
-                    {formatSignedPp(timeline.main.shareDeltaLatestPp, 2)}
+                    {deltaLabel}
                   </div>
                 </div>
 
@@ -659,9 +670,7 @@ export function TopicExploreReportView({
                 {timelineMode === "share" && (
                   <span className="inline-flex items-center gap-1.5 font-medium text-teal-800 dark:text-teal-300">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" />
-                    {isEn
-                      ? "Real share of pool (%) — penetration adjusted for overall venue expansion"
-                      : "目标方向占底座真实份额 (%) —— 消除扩招通胀后的渗透率曲线"}
+                    {tiny ? rateLabel : (isEn ? "Topic share of all works in the pool (%)" : "研究方向占同期底座发文量的比例 (%)")}
                   </span>
                 )}
                 {timelineMode === "volume" && (
@@ -702,7 +711,7 @@ export function TopicExploreReportView({
                   value={timelineMode}
                   onChange={setTimelineMode}
                   options={[
-                    { value: "share", label: isEn ? "Pool Share %" : "版面份额 %" },
+                    { value: "share", label: tiny ? rateLabel : (isEn ? "Pool share %" : "版面份额 %") },
                     { value: "volume", label: isEn ? "Volume" : "绝对篇数" },
                     { value: "arxiv", label: isEn ? `${ppLabelEn} Lead-Lag` : `${ppLabelZh} 前哨对比` },
                   ]}
@@ -715,12 +724,14 @@ export function TopicExploreReportView({
                 variant="area"
                 height={236}
                 labels={bucketLabels}
-                format={(n) => `${n.toFixed(2)}%`}
-                axisFormat={(n) => `${n.toFixed(1)}%`}
+                label={rateLabel}
+                emptyText={isEn ? "No matches in this period" : "所选时间内无匹配记录"}
+                format={n => formatShareRate(tiny ? n / 10000 : n, tiny, isEn)}
+                axisFormat={n => formatRate(n) + (tiny ? "" : "%")}
                 fill={{ opacity: 0.18, fade: 0.94 }}
                 series={[
                   {
-                    label: isEn ? "Pool Share" : "池内版面份额",
+                    label: rateLabel,
                     values: mainShareVals,
                     color: "#0d9488",
                   },
@@ -731,12 +742,15 @@ export function TopicExploreReportView({
             {timelineMode === "volume" && (
               <TrendChart
                 variant="bar"
+                label={isEn ? "Topic volume" : "各期命中篇数"}
+                emptyText={isEn ? "No matches in this period" : "所选时间内无匹配记录"}
+                axisFormat={n => n < 1000 ? String(n) : formatCompact(n)}
                 height={236}
                 labels={bucketLabels}
                 format={(n) => (isEn ? `${formatInt(n)} works` : `${formatInt(n)} 篇`)}
                 series={[
                   {
-                    label: localizeFunnelLayerLabel(mainLayer, report, lang),
+                    label: localizedTopicTitle.slice(0, 42),
                     values: mainCountVals,
                     color: "#0d9488",
                   },
@@ -819,7 +833,7 @@ export function TopicExploreReportView({
                     {b.label}
                   </div>
                   <div className="font-mono-num font-semibold text-teal-700 dark:text-teal-400">
-                    {(timeline.main.sharesPct[idx] || 0).toFixed(2)}%
+                    {formatShareRate(timeline.main.sharesPct[idx] || 0, tiny, isEn)}
                   </div>
                   <div className="font-mono-num text-[10.5px] text-neutral-400 dark:text-neutral-500">
                     {formatCompact(timeline.main.counts[idx] || 0)} {isEn ? "works" : "篇"}
@@ -1343,8 +1357,8 @@ export function TopicExploreReportView({
                           ? "Pool Baseline"
                           : "全集分母"
                         : idx === 1
-                          ? `${isEn ? "Pool Share" : "占底座"} ${formatPct(shareOfPool, 2)}`
-                          : `${isEn ? "Overlay" : "渗透"} ${formatPct(shareOfParent, 1)}`}
+                          ? `${isEn ? "Pool Share" : "占底座"} ${formatShareRate(shareOfPool, perMillionScale(shareOfPool), isEn)}`
+                          : `${isEn ? "Overlay" : "渗透"} ${formatShareRate(shareOfParent, perMillionScale(shareOfParent), isEn)}`}
                     </div>
                   </div>
                 );
@@ -1375,7 +1389,7 @@ export function TopicExploreReportView({
                       {isEn ? "Topic Hits" : "方向命中"}
                     </th>
                     <th className="px-3 py-2 font-medium text-right">
-                      {isEn ? "Pool Share" : "版面份额"}
+                      {rateLabel}
                     </th>
                     {ll.enabled && (
                       <th className="px-3 py-2 font-medium text-right">
@@ -1411,7 +1425,7 @@ export function TopicExploreReportView({
                         {formatInt(timeline.main.counts[idx] || 0)}
                       </td>
                       <td className="px-3 py-2 text-right font-semibold text-teal-700 dark:text-teal-400">
-                        {(timeline.main.sharesPct[idx] || 0).toFixed(2)}%
+                        {formatShareRate(timeline.main.sharesPct[idx] || 0, tiny, isEn)}
                       </td>
                       {ll.enabled && (
                         <td className="px-3 py-2 text-right text-rose-600 dark:text-rose-400">

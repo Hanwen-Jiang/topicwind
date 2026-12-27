@@ -4,7 +4,7 @@ import type {
   UniversalLensReport,
   WindowKey,
 } from "../types/lens";
-import { computeBucketedTimeline } from "../shared/analytics";
+import { computeBucketedTimeline, formatShareRate, perMillionScale } from "../shared/analytics";
 import type { Locale } from "../i18n/context";
 import { localizeDomainShort, localizePoolShortName, localizeReportTopicTitle } from "../i18n/catalog";
 import { downloadTextFile, formatCompact, formatPct, formatSignedPct } from "./format";
@@ -159,8 +159,8 @@ export function exportSlideCardPng(
       label: isEn ? `Topic Hits (${timeline.rangeLabelWithStar})` : `领域命中 (${timeline.rangeLabelWithStar})`,
       val: formatCompact(main.totalCount),
       sub: isEn
-        ? `Pool Share ${formatPct(main.shareOfPoolPct, 2)}`
-        : `占底座总盘 ${formatPct(main.shareOfPoolPct, 2)}`,
+        ? `Pool Share ${formatShareRate(main.shareOfPoolPct, perMillionScale(main.shareOfPoolPct), isEn)}`
+        : `占底座总盘 ${formatShareRate(main.shareOfPoolPct, perMillionScale(main.shareOfPoolPct), isEn)}`,
       accent: "#0D9488",
     },
     {
@@ -306,7 +306,7 @@ export function exportSlideCardPng(
 
       ctx.fillStyle = "#0284C7";
       ctx.font = "500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-      ctx.fillText(`${(main.sharesPct[idx] || 0).toFixed(2)}%`, cx, chartY + chartH + 52);
+      ctx.fillText(formatShareRate(main.sharesPct[idx] || 0, perMillionScale(main.shareOfPoolPct), isEn), cx, chartY + chartH + 52);
     }
   });
   ctx.textAlign = "left";

@@ -401,6 +401,23 @@ export interface BucketedTimelineResult {
   };
 }
 
+// Keep small research areas visible even in a multi-million-paper corpus.
+// A percentage multiplied by 10,000 is a rate per million publications.
+export function perMillionScale(percentage: number) {
+  return percentage > 0 && percentage < 0.01;
+}
+
+export function formatRate(value: number) {
+  if (value === 0) return "0";
+  return Math.abs(value) < 0.01 ? value.toPrecision(2) : value.toFixed(2);
+}
+
+export function formatShareRate(percentage: number, perMillion: boolean, en: boolean) {
+  return perMillion
+    ? formatRate(percentage * 10000) + (en ? " / 1M" : " / 百万")
+    : formatRate(percentage) + "%";
+}
+
 function aggregateLayerOverBuckets(
   layer: Pick<FunnelLayerSeries, "id" | "layerIndex" | "color" | "byYearCount">,
   rawMonthMap: Record<string, number> | undefined,
@@ -417,7 +434,7 @@ function aggregateLayerOverBuckets(
   );
   const sharesPct = counts.map((c, i) => {
     const den = poolCounts[i] || 0;
-    return den > 0 ? Number(((c / den) * 100).toFixed(3)) : 0;
+    return den > 0 ? (c / den) * 100 : 0;
   });
 
   const firstPosIdx = counts.findIndex((c) => c > 0);
@@ -430,16 +447,16 @@ function aggregateLayerOverBuckets(
   const poolTotal = poolCounts.reduce((a, b) => a + b, 0);
   const parentTotal = parentCounts ? parentCounts.reduce((a, b) => a + b, 0) : poolTotal;
 
-  const shareOfPoolPct = poolTotal > 0 ? Number(((totalCount / poolTotal) * 100).toFixed(2)) : 0;
+  const shareOfPoolPct = poolTotal > 0 ? (totalCount / poolTotal) * 100 : 0;
   const shareOfParentPct =
-    parentTotal > 0 ? Number(((totalCount / parentTotal) * 100).toFixed(2)) : 0;
+    parentTotal > 0 ? (totalCount / parentTotal) * 100 : 0;
 
   const lastIdx = buckets.filter(b => !b.isPartial).length - 1;
   const comparable = lastIdx >= 1 && buckets[lastIdx].spanYears === buckets[lastIdx - 1].spanYears;
   const latestGrowthPct =
     comparable ? computeFullPct(counts[lastIdx - 1], counts[lastIdx]) : null;
   const shareDeltaLatestPp =
-    comparable ? Number((sharesPct[lastIdx] - sharesPct[lastIdx - 1]).toFixed(3)) : null;
+    comparable ? sharesPct[lastIdx] - sharesPct[lastIdx - 1] : null;
 
   let cagrPct: number | null = null;
   if (lastIdx >= 1 && counts[lastIdx] > 0) {

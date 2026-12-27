@@ -1209,7 +1209,12 @@ export function App({ bootHandoff }: { bootHandoff?: BootHandoffState } = {}) {
                     onBack={() => findPapers("")}
                     onSearch={findPapers}
                     onTrends={(q) => runLiveQuery({
-                      ...DEFAULT_SPEC, packId: undefined, topicQuery: q, includeArxiv: false,
+                      ...DEFAULT_SPEC,
+                      packId: undefined,
+                      topicQuery: q,
+                      topicLabel: paperQuery.slice(0, 80),
+                      translatedFrom: q === paperQuery ? undefined : paperQuery,
+                      includeArxiv: false,
                     })}
                   />
                 </Suspense>
